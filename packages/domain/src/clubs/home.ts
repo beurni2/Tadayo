@@ -132,7 +132,7 @@ export interface HomeDayFrame {
 }
 
 export type HomeRead =
-  | (HomeBase & { readonly mode: "unavailable" | "awaiting_activation" | "no_days" })
+  | (HomeBase & { readonly mode: "unavailable" | "awaiting_activation" })
   | (HomeBase & {
       readonly mode: "day";
       readonly day: HomeDayFrame;
@@ -140,7 +140,7 @@ export type HomeRead =
       readonly recentDays: readonly RecentDay[];
     })
   | (HomeBase & { readonly mode: "waiting"; readonly next: ChosenDay; readonly recentDays: readonly RecentDay[] })
-  | (HomeBase & { readonly mode: "paused"; readonly recentDays: readonly RecentDay[] });
+  | (HomeBase & { readonly mode: "paused" | "no_days"; readonly recentDays: readonly RecentDay[] });
 
 type Bound<R> = (template: TemplateStringsArray, ...values: readonly (string | R)[]) => R;
 
@@ -385,9 +385,9 @@ export async function readHome(
   switch (mode) {
     case "unavailable":
     case "awaiting_activation":
-    case "no_days":
       return { ...base, mode };
     case "paused":
+    case "no_days":
       return { ...base, mode, recentDays: recentOf(row["recent_days"], clubId) };
     case "waiting":
       if (next === null) throw shape();

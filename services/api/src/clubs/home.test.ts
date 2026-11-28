@@ -127,9 +127,9 @@ function read(value: Body): HomeRead {
   switch (mode) {
     case "unavailable":
     case "awaiting_activation":
-    case "no_days":
       return { ...base, mode };
     case "paused":
+    case "no_days":
       return { ...base, mode, recentDays };
     case "waiting":
       return { ...base, mode, next: day(value["next"], "collecting"), recentDays };

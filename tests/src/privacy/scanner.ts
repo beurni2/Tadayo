@@ -506,7 +506,7 @@ export const BEFORE_REVEAL: Readonly<Record<string, KeyList>> = {
   HomeAwaitingActivation: { required: ["mode", "server_now", "club", "club_today"], optional: [] },
   // Home's open day: opened, but its `next` is the club's next day, still collecting.
   HomeDay: { required: ["mode", "server_now", "club", "club_today", "day", "recent_days"], optional: ["next"] },
-  HomeNoDays: { required: ["mode", "server_now", "club", "club_today"], optional: [] },
+  HomeNoDays: { required: ["mode", "server_now", "club", "club_today", "recent_days"], optional: [] },
   HomePaused: { required: ["mode", "server_now", "club", "club_today", "recent_days"], optional: [] },
   HomeUnavailable: { required: ["mode", "server_now", "club", "club_today"], optional: [] },
   HomeWaiting: { required: ["mode", "server_now", "club", "club_today", "next", "recent_days"], optional: [] },

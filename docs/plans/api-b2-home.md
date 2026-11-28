@@ -46,7 +46,7 @@ One read-only transaction. The clock's sample comes first, then one statement, s
 | `day` | Home's day choice has an open day (`reveal_at <= now < close_at`; `daysByClub`) | `day` (the frame and its first page, section 0.1); `next` when there is one; `recent_days` |
 | `waiting` | the day choice has a next day | `next`; `recent_days` |
 | `paused` | fewer than two active members (FQ16) | `recent_days` |
-| `no_days` | otherwise (FQ134) | none |
+| `no_days` | otherwise (FQ134) | `recent_days` (since `api/b2-home-no-days-recent`: design handoff 12's frame 7 draws the past-day card on no-days Home too) |
 
 `day` and `waiting` come before `paused`, so a paused club's own announced day shows as usual until it closes (FQ50). The day choice never gives a day whose star left or asked to delete their account before it opened (FQ63, `starKeepsDay`), nor a cancelled or suspended day.
 

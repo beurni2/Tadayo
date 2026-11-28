@@ -302,8 +302,9 @@ export const HomeWaiting = named(
 export const HomeNoDays = named(
   "HomeNoDays",
   "The club is active but has no confirmed day yet (spec 04, 05). It never invents a date (T49) and never " +
-    "says who hasn't confirmed (T15).",
-  z.object({ mode: tag("no_days"), ...homeBase }),
+    "says who hasn't confirmed (T15). `recent_days` are the club's closed days the caller can still see " +
+    "something in, newest first, as on waiting and paused Home (design handoff 12's past-day card).",
+  z.object({ mode: tag("no_days"), ...homeBase, recent_days: z.array(DayLink).max(6) }),
 );
 
 export const HomeAwaitingActivation = named(
