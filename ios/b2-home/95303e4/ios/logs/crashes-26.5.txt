@@ -1,0 +1,32 @@
+--- 04:30:01 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-29-043000.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-11-29 04:30:00.00 +0000
+pid: 36023
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.BE60F24E-CFA4-4ACA-B052-F83A75F07656
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 36023, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 04:34:25 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-11-29-043255_sat12-bq155-b5de7e56-86e8-47e3-8a46-3a2201ecf215-5A0A12DBACA0.diag
+Date/Time:        2026-11-29 04:26:18.528 +0000
+End time:         2026-11-29 04:28:14.691 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: DE8CEE85-B7EE-4278-BDA6-6008E6896B98
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x192174000
+
+Command:          STExtractionService
+Path:             /private/var/run/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.BE60F24E-CFA4-4ACA-B052-F83A75F07656"(2535)
+On Behalf Of:     68 samples UNKNOWN [34364] (68 samples originated by UNKNOWN [34309, 34437])
+Architecture:     arm64
+Parent:           UNKNOWN [34300]
+PID:              35768
