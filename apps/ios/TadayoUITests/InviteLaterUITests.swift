@@ -11,7 +11,10 @@ import XCTest
 /// the same page. Back on Members, the row's own More holds Remove invitation, which asks first
 /// with the words for the last person proposed; Keep invitation keeps the row, and Remove
 /// invitation takes it away, the five members staying (handoff 11's frame 5). Back on Club
-/// details, Invite someone is back: the removal freed Nina's place (FQ148).
+/// details, Invite someone is back: the removal freed Nina's place (FQ148). And from Nina's page
+/// itself, More options ends in Remove invitation, which asks the same first; Remove invitation
+/// closes the page onto Club details, read again, Invite someone back (handoff 12's
+/// `invitationPageMore`).
 final class InviteLaterUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -117,6 +120,53 @@ final class InviteLaterUITests: XCTestCase {
         // Back: Club details, read again after the answer, offers Invite someone again.
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(members.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            eventually(10) { app.buttons["Invite someone"].exists },
+            "Invite someone back, Nina's place free")
+    }
+
+    @MainActor func testBenRemovesNinasInvitationFromNinasPage() {
+        let app = signedIn()
+        app.buttons["Switch club. Sunday people selected."].tap()
+        XCTAssertTrue(app.staticTexts["Your clubs"].waitForExistence(timeout: 5))
+        app.buttons["Club details"].tap()
+        let invite = app.buttons["Invite someone"]
+        XCTAssertTrue(invite.waitForExistence(timeout: 5))
+        invite.tap()
+        let person = app.textFields["Person’s name"]
+        XCTAssertTrue(person.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            eventually { (person.value(forKey: "hasKeyboardFocus") as? Bool) ?? false },
+            "the name field focused on arrival")
+        person.typeText("Nina")
+        app.buttons["Create link and share"].tap()
+        closeShareSheet(app)
+        XCTAssertTrue(app.staticTexts["Nina’s invitation"].waitForExistence(timeout: 10))
+
+        // More options ends in Remove invitation, which asks first; Keep invitation keeps it.
+        let more = app.buttons["More options for Nina’s invitation"]
+        XCTAssertTrue(more.exists)
+        removeInvitation(from: more, in: app)
+        let alert = app.alerts["Remove Nina’s invitation?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            text(
+                "Any links for Nina will stop working. Nina won’t be able to join Sunday people "
+                    + "from this invitation.\n\nYou can invite Nina again later with a new "
+                    + "invitation.", in: alert
+            ).exists)
+        alert.buttons["Keep invitation"].tap()
+        XCTAssertTrue(
+            eventually { !app.alerts.firstMatch.exists }, "the confirmation closed")
+        XCTAssertTrue(app.staticTexts["Nina’s invitation"].exists)
+
+        // Remove invitation: the page closes onto Club details, read again, Nina's place free.
+        removeInvitation(from: more, in: app)
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Remove invitation"))
+            .firstMatch.tap()
+        XCTAssertTrue(
+            eventually(10) { !app.staticTexts["Nina’s invitation"].exists }, "Nina's page closed")
         XCTAssertTrue(
             eventually(10) { app.buttons["Invite someone"].exists },
             "Invite someone back, Nina's place free")

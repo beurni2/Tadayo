@@ -61,18 +61,18 @@ public struct InvitationRow: Sendable, Equatable, Identifiable {
 
     public var id: String { candidateID }
 
-    /// The row for a candidate the caller proposed, with the link kept for them, if any.
-    /// `removable` adds Remove invitation to the end of More, on every row, as handoff 11's
-    /// section 1 table offers it: the setup list's rows; the person's invitation page keeps to
-    /// the link (`docs/design/handoff-7/ios-lane-needs.md` item 82). Each row's own action and
-    /// link items stay as they are.
-    public init(_ candidate: Candidate, kept: KeptInvitationLink?, removable: Bool) {
+    /// The row for a candidate the caller proposed, with the link kept for them, if any. More
+    /// ends in Remove invitation on every row, after the link's items, as handoff 11's section 1
+    /// table offers it on the setup list and handoff 12 on the person's invitation page
+    /// (`invitationPageMore`: until the person joins, whatever the link's state). Each row's own
+    /// action and link items stay as they are.
+    public init(_ candidate: Candidate, kept: KeptInvitationLink?) {
         candidateID = candidate.id
         name = candidate.name
         proposedBy = candidate.proposedBy.displayName
         let link = Self.linkParts(candidate, kept: kept)
         (status, action, linkNotSaved) = (link.status, link.action, link.linkNotSaved)
-        menu = link.menu + (removable ? [.removeInvitation] : [])
+        menu = link.menu + [.removeInvitation]
     }
 
     private static func linkParts(_ candidate: Candidate, kept: KeptInvitationLink?) -> (
@@ -244,7 +244,8 @@ public struct InvitationList: Sendable, Equatable {
     /// A read answered not found: the club is no longer the caller's (T9, T14).
     public private(set) var closed = false
     /// The person's invitation page only: the last answer doesn't list its candidate as the
-    /// caller's open candidate, so the page closes back to what's under it.
+    /// caller's open candidate, or the server has answered the page's removal of them, so the
+    /// page closes back to what's under it.
     public private(set) var ended = false
     /// The candidates whose action is on its way: their row's controls wait.
     public private(set) var busy: Set<String> = []
@@ -422,10 +423,13 @@ public struct InvitationList: Sendable, Equatable {
     /// the server's answer the row goes at once and VoiceOver's focus with it (`removedRow`),
     /// every link kept for the person goes, the list is
     /// read again (whether a place is free, and how the others' rows read now), and then
-    /// "{name}’s invitation was removed." is said. A failure keeps the row as it was, with its
-    /// line, and reads the list again; a not found (the person joined, or isn't the caller's to
-    /// remove) reads it again with no line, and says the list was updated once the row has gone.
-    /// The removal takes no key: a repeat returns the same answer (`removeCandidate`).
+    /// "{name}’s invitation has ended." is said (handoff 12's `endedAcknowledgement`). On the
+    /// person's invitation page the answer ends the page at once, whatever the read after it
+    /// says, and says the line then, since the page closes on it (handoff 12's
+    /// `invitationPageMore`). A failure keeps the row as it was, with its line, and reads the
+    /// list again; a not found (the person joined, or isn't the caller's to remove) reads it
+    /// again with no line, and says the list was updated once the row has gone. The removal
+    /// takes no key: a repeat returns the same answer (`removeCandidate`).
     public func remove(_ candidateID: String) async {
         guard canRemove(candidateID), let candidate = mine(candidateID) else { return }
         let clubName = answer?.members.club.name ?? club.name
@@ -453,8 +457,12 @@ public struct InvitationList: Sendable, Equatable {
             relist()
             removedRows += 1
             removedRow = RemovedRow(position: position, sequence: removedRows)
+            if self.candidateID != nil {
+                ended = true
+                say(.removed(name: candidate.name, position: position))
+            }
             await refresh()
-            guard current(), !closed else { return }
+            guard current(), !closed, self.candidateID == nil else { return }
             say(.removed(name: candidate.name, position: position))
         case .failure(.signedOut):
             await signedOut()
@@ -621,13 +629,10 @@ public struct InvitationList: Sendable, Equatable {
         myCandidates.first { $0.id == candidateID }
     }
 
-    /// A candidate's row: on the setup list with Remove invitation in More, on the person's
-    /// invitation page without it (it stays link-only: `docs/design/handoff-7/ios-lane-needs.md`
-    /// item 82).
+    /// A candidate's row, on the setup list and on the person's invitation page alike.
     private func row(for candidate: Candidate) -> InvitationRow? {
         InvitationRow(
-            candidate, kept: book.link(for: candidate.id, club: club.id, account: accountID),
-            removable: candidateID == nil)
+            candidate, kept: book.link(for: candidate.id, club: club.id, account: accountID))
     }
 
     // MARK: Making a link

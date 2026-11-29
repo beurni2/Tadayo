@@ -51,8 +51,8 @@ struct InvitationActions {
 /// the server's answer the row goes and VoiceOver's focus leaves it at once, for Create an
 /// invitation if it shows, else the row now in the removed one's place, else the one before,
 /// else Done for now (`InvitationList.focusAfterRemoval`); once the read after it answers,
-/// "{name}’s invitation was removed." is said once, and focus goes on to Create an invitation if
-/// the read brought it back. A confirmation whose row has gone closes with it.
+/// "{name}’s invitation has ended." is said once (handoff 12's `removal.ended`, naming nobody's
+/// action), and focus goes on to Create an invitation if the read brought it back. A confirmation whose row has gone closes with it.
 struct InvitationsScreen: View {
     let state: InvitationListModel.State
     /// The people whose action is on its way: their controls wait.

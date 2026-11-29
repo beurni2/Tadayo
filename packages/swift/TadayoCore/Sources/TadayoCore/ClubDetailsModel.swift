@@ -69,7 +69,8 @@ import Observation
 
     /// "Couldn’t remove {name}’s invitation to {clubName}. Try again.", or, `uncertain`,
     /// "Couldn’t confirm that {name}’s invitation to {clubName} was removed. Check your
-    /// connection and try again." (handoff 11's section 5), under the person's row; or,
+    /// connection and try again." (handoff 11's section 5), after the proposed list (handoff 12's
+    /// `membersFailed`); or,
     /// `unavailable`, "This invitation is no longer available." for a not found while Members
     /// still lists them, so the server's last word isn't an endless "Try again" (handoff 11's
     /// section 4: `handoff11.remove.unavailable`).
@@ -225,7 +226,7 @@ import Observation
     /// club is on its way (`removalCanStart`). On the server's answer every link kept for the
     /// person goes, with the name step and the invitation page kept for them, the row goes at
     /// once and VoiceOver's focus with it (`removedRow`), Members is read again quietly, and then
-    /// "{name}’s invitation was removed." is said. A failure keeps the row with its line and reads Members
+    /// "{name}’s invitation has ended." is said. A failure keeps the row with its line and reads Members
     /// again; a not found reads them again, and says Members was updated once the row has gone,
     /// or, while they're still listed, that the invitation is no longer available. The details
     /// are read again after every answer. The removal takes no key (`removeCandidate`).
@@ -579,16 +580,18 @@ public struct Roster: Sendable, Equatable {
     public enum RemovalFocus: Sendable, Hashable {
         case proposed(String)
         case member(String)
+        /// The Members heading, the club's name.
+        case heading
     }
 
-    /// Members as it reads after a removal whose proposed row stood at `position`: the proposed
-    /// row now in that place, else the one before it, else the last member's row, as the setup
-    /// list's focus goes to the row in its place or the one before (handoff 11's section 3).
-    /// Members has no Create an invitation or Done for now to take it. Nil with no row at all.
-    public func focusAfterRemoval(at position: Int) -> RemovalFocus? {
+    /// Members as it reads after a removal whose proposed row stood at `position` (handoff 12's
+    /// `membersFocus`): the next surviving row in that place, else the one before it, which is
+    /// the last member's row once no proposed row is left, else the Members heading. Members
+    /// always lists the viewer, so the heading is for a roster with no row at all.
+    public func focusAfterRemoval(at position: Int) -> RemovalFocus {
         if proposed.indices.contains(position) { return .proposed(proposed[position].id) }
         if let last = proposed.last { return .proposed(last.id) }
-        return rows.last.map { .member($0.id) }
+        return rows.last.map { .member($0.id) } ?? .heading
     }
 
     /// The roster with this person's proposed row gone, on their removal's answer.

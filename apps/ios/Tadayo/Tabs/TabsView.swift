@@ -231,6 +231,12 @@ struct TabsView: View {
             .onChange(of: memberInvitationOver) { _, over in
                 if over { closeMemberInvitation() }
             }
+            // The page's removal answered: the ended line, once, here, since the page has come
+            // off by then (handoff 12's `endedAcknowledgement`).
+            .onChange(of: memberInvitation?.notice) { _, notice in
+                guard case .removed(let name, _)? = notice?.kind else { return }
+                Announcement.post(InvitationsScreen.words("remove.success", name), politely: true)
+            }
             .onChange(of: proposing?.closed ?? false) { _, closed in
                 if closed { closeProposedRoster() }
             }
@@ -580,11 +586,22 @@ struct TabsView: View {
     }
 
     /// The page has ended, or its club is no longer the caller's: it comes off, and what's under
-    /// it reads again.
+    /// it reads again. One that ended after Back (a removal that answered then) has Members, or
+    /// Club details, read again quietly, so the removed person's row doesn't stay.
     private func closeMemberInvitation() {
+        var shown = false
         for tab in Array(paths.keys) where paths[tab]?.last == .memberInvitation {
+            shown = true
             paths[tab]?.removeLast()
             memberInvitationLeft(to: paths[tab]?.last)
+        }
+        guard !shown, let shownDetails, let memberInvitation,
+            memberInvitation.club.id == shownDetails.club.id
+        else { return }
+        if paths.values.contains(where: { $0.contains(.members) }) {
+            Task { await shownDetails.refreshMembers() }
+        } else if paths.values.contains(where: { $0.last == .details }) {
+            Task { await shownDetails.refreshDetails() }
         }
     }
 

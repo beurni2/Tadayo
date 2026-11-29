@@ -146,7 +146,8 @@ import Testing
         clubs.revokeAnswers = [.success(())]
         let nina = page(clubs, for: "cand_nina", book: book)
         await nina.load()
-        #expect(loaded(nina)?.rows.first?.menu == [.revokeLink])
+        // The page's More ends in Remove invitation too (handoff 12's `invitationPageMore`).
+        #expect(loaded(nina)?.rows.first?.menu == [.revokeLink, .removeInvitation])
         await nina.revoke("cand_nina")
         #expect(clubs.calls.contains("revokeInvitation inv_nina"))
         #expect(loaded(nina)?.rows.first?.status == .revoked)

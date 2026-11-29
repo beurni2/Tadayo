@@ -105,10 +105,10 @@ import Testing
         #expect(Roster(members(), week: week).proposed.map(\.opens) == [.invitation, .nothing])
     }
 
-    /// Handoff 11's section 3 has the setup list's focus go to the row now in the removed one's
-    /// place, else the one before; Members, with no Create an invitation or Done for now, ends on
-    /// its last member's row.
-    @Test func focusGoesToTheProposedRowInItsPlaceElseTheOneBeforeElseTheLastMember() {
+    /// Handoff 12's `membersFocus`: the next surviving row at the removed one's place, else the
+    /// one before it (the last member's row once no proposed row is left), else the Members
+    /// heading.
+    @Test func focusGoesToTheRowInItsPlaceElseTheOneBeforeElseTheHeading() {
         // Leila's row, first, gone: Nina's now stands in its place.
         let afterLeila = Roster(members(without: ["cand_leila"]), week: week)
         #expect(afterLeila.focusAfterRemoval(at: 0) == .proposed("cand_nina"))
@@ -121,11 +121,11 @@ import Testing
         // The row in the place, not the last one.
         let both = Roster(members(), week: week)
         #expect(both.focusAfterRemoval(at: 0) == .proposed("cand_leila"))
-        // No row at all: nowhere.
+        // No row at all: the heading, never a row that has gone.
         let empty = Roster(
             MemberList(serverClock: Sunday.clock, club: Self.ref, members: [], openRevision: nil),
             week: week)
-        #expect(empty.focusAfterRemoval(at: 0) == nil)
+        #expect(empty.focusAfterRemoval(at: 0) == .heading)
     }
 
     @Test func onTheAnswerTheRowGoesAndMembersIsReadAgainQuietly() async {

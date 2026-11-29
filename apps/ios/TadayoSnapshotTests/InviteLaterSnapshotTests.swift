@@ -6,8 +6,9 @@ import XCTest
 
 /// Inviting someone into an active club (7c; `docs/plans/ios-b1-approve.md` section 2): Club
 /// details with Invite someone (handoff 8's frame 16, `G05-club-details-active`), the person's
-/// invitation page (frame 14, `G05-members-invite`) in each of its link's states, its failure and
-/// loading forms, and Members with the proposer's own proposed row. Ben, the viewer, proposed
+/// invitation page (frame 14, `G05-members-invite`) in each of its link's states, its failure,
+/// loading and removing forms (handoff 12's `invitationPageMore`), and Members with the proposer's
+/// own proposed row. Ben, the viewer, proposed
 /// Nina into Sunday people's five, as frame 14 draws it. The links are made up: no server made
 /// them, and none is drawn or read.
 @MainActor
@@ -58,6 +59,14 @@ final class InviteLaterSnapshotTests: XCTestCase {
         snap(
             pushed(MemberInvitationScreen(state: .loading, row: nil)),
             named: "G05-members-invite-loading", busy: true)
+    }
+
+    func testG05MembersInviteRemoving() {
+        // Built from spec, as Revoke link's form: "Removing…" in the status's place, no glyph,
+        // every control waiting, the primary idle.
+        snap(
+            page(Later.nina(.live, shared: true), busy: true, removing: true),
+            named: "G05-members-invite-removing")
     }
 
     func testG05MembersWithProposedOwn() {
@@ -129,18 +138,19 @@ final class InviteLaterSnapshotTests: XCTestCase {
                 "Link not on this phone. A new link replaces the previous link."
             ),
             (
-                Later.nina(.used, shared: true), "Share again for Nina", false,
+                Later.nina(.used, shared: true), "Share again for Nina", true,
                 "Needs to accept again."
             ),
             (
-                Later.nina(.used, kept: false), nil, false,
+                Later.nina(.used, kept: false), nil, true,
                 "Needs to accept again. This invitation link isn’t saved on this device. Nina can "
                     + "reopen the invitation already received."
             ),
-            (Later.nina(.accepted), nil, false, "Accepted."),
-            // Its only item is the primary's Create new link, so no More options.
-            (Later.nina(.revoked), "Create new link for Nina", false, "Link revoked."),
-            (Later.nina(.expired), "Create new link for Nina", false, "Link expired."),
+            (Later.nina(.accepted), nil, true, "Accepted."),
+            // Its only link item is the primary's Create new link: More options holds Remove
+            // invitation alone (handoff 12's `invitationPageMore`).
+            (Later.nina(.revoked), "Create new link for Nina", true, "Link revoked."),
+            (Later.nina(.expired), "Create new link for Nina", true, "Link expired."),
         ]
         for (row, primary, more, card) in cases {
             let elements = AccessibilityElements.of(page(row))
@@ -171,18 +181,20 @@ final class InviteLaterSnapshotTests: XCTestCase {
             "A new link replaces the previous link.", "\(notHeld)")
     }
 
-    func testMoreOptionsHoldsRevokeLinkForALiveLinkAlone() {
+    func testMoreOptionsEndsInRemoveInvitationInEveryState() {
         // The system's menu isn't read until it opens: its items, by state, as the page builds
-        // them (`InviteLaterUITests` opens it and reads Revoke link's confirmation).
+        // them, the setup list's row's for one person (handoff 12's `invitationPageMore`;
+        // `InviteLaterUITests` opens it and reads Revoke link's and Remove invitation's
+        // confirmations).
         let cases: [(InvitationRow, [InvitationRow.MenuItem])] = [
-            (Later.nina(.live), [.revokeLink]),
-            (Later.nina(.live, shared: true), [.revokeLink]),
-            (Later.nina(.live, kept: false), [.revokeLink]),
-            (Later.nina(.used, shared: true), []),
-            (Later.nina(.used, kept: false), []),
-            (Later.nina(.accepted), []),
-            (Later.nina(.revoked), []),
-            (Later.nina(.expired), []),
+            (Later.nina(.live), [.revokeLink, .removeInvitation]),
+            (Later.nina(.live, shared: true), [.revokeLink, .removeInvitation]),
+            (Later.nina(.live, kept: false), [.revokeLink, .removeInvitation]),
+            (Later.nina(.used, shared: true), [.removeInvitation]),
+            (Later.nina(.used, kept: false), [.removeInvitation]),
+            (Later.nina(.accepted), [.removeInvitation]),
+            (Later.nina(.revoked), [.removeInvitation]),
+            (Later.nina(.expired), [.removeInvitation]),
         ]
         for (row, items) in cases {
             XCTAssertEqual(MemberInvitationScreen.moreItems(row), items, "\(row.status)")
@@ -236,6 +248,22 @@ final class InviteLaterSnapshotTests: XCTestCase {
         XCTAssertNotEqual(share?.value, "In progress", "\(elements)")
     }
 
+    func testWhileARemovalIsOutTheCardSaysRemovingAndEveryControlWaits() {
+        let elements = AccessibilityElements.of(
+            page(Later.nina(.live, shared: true), busy: true, removing: true))
+        // Read as the status, with no full stop after its own ellipsis.
+        XCTAssertTrue(
+            elements.contains { $0.label == "Removing… Each person gets a separate link." },
+            "\(elements)")
+        XCTAssertFalse(elements.contains { $0.label.hasPrefix("Shared") }, "\(elements)")
+        let share = elements.first { $0.label == "Share again for Nina" }
+        XCTAssertTrue(share?.traits.contains(.notEnabled) ?? false, "\(elements)")
+        // The card says what's on its way: the primary isn't the one in progress.
+        XCTAssertNotEqual(share?.value, "In progress", "\(elements)")
+        let more = elements.first { $0.label == "More options for Nina’s invitation" }
+        XCTAssertTrue(more?.traits.contains(.notEnabled) ?? false, "\(elements)")
+    }
+
     func testTheLoadingAndFailureFormsAreTheSetupLists() {
         XCTAssertTrue(
             AccessibilityElements.of(pushed(MemberInvitationScreen(state: .loading, row: nil)))
@@ -262,6 +290,8 @@ final class InviteLaterSnapshotTests: XCTestCase {
             $0.label == "Nina. Proposed by Ben. Proposed."
         }
         XCTAssertTrue(nina?.traits.contains(.button) ?? false, "\(String(describing: nina))")
+        // Handoff 12's `removal.members.open.hint` (FQ149's other reading).
+        XCTAssertEqual(nina?.hint, "Open Nina’s invitation.", "\(String(describing: nina))")
         XCTAssertTrue(AccessibilityElements.activate("Nina. Proposed by Ben. Proposed.", in: view))
         XCTAssertEqual(opened, ["cand_nina"])
     }
@@ -273,6 +303,7 @@ final class InviteLaterSnapshotTests: XCTestCase {
         let nina = elements.first { $0.label == "Nina. Proposed by Ben. Proposed." }
         XCTAssertNotNil(nina, "\(elements)")
         XCTAssertFalse(nina?.traits.contains(.button) ?? true, "\(elements)")
+        XCTAssertEqual(nina?.hint, "", "\(elements)")
     }
 
     func testAnotherMembersCandidateStillOpensNothing() {
@@ -302,13 +333,13 @@ final class InviteLaterSnapshotTests: XCTestCase {
 
     private func page(
         _ row: InvitationRow, failure: InvitationListModel.ActionFailure? = nil,
-        busy: Bool = false, revoking: Bool = false,
+        busy: Bool = false, revoking: Bool = false, removing: Bool = false,
         actions: MemberInvitationActions = MemberInvitationActions()
     ) -> some View {
         pushed(
             MemberInvitationScreen(
                 state: Later.list(row), row: row, busy: busy, revoking: revoking,
-                failure: failure, actions: actions))
+                removing: removing, canRemove: !busy, failure: failure, actions: actions))
     }
 
     /// Members in an active club, where the proposer's own row opens the page.
@@ -366,7 +397,7 @@ private enum Later {
         }
         return InvitationRow(
             Candidate(id: "cand_nina", name: "Nina", proposedBy: people[0], invitation: invitation),
-            kept: held, removable: false)
+            kept: held)
     }
 
     /// Members with Ben's Nina, decided by proposing (FQ60), and Maya's Leila, both proposed in

@@ -34,32 +34,37 @@ import TadayoDesign
 /// another (FQ143, frame 6). For the candidate's proposer, once decided by proposing (FQ60), it
 /// opens the person's invitation page in an active club (`openInvitation`, nil elsewhere;
 /// `G05-members-invite`; handoff 8's `returnPath`: "Club details → Members → own proposed
-/// candidate → G05-members-invite"), a button with the same chevron and no hint, since no
-/// delivery words one (FQ149's default); elsewhere it opens nothing, as a decided row does.
+/// candidate → G05-members-invite"), a button with the same chevron and the hint "Open Leila’s
+/// invitation." (handoff 12's `removal.members.open.hint`, FQ149's other reading); elsewhere it
+/// opens nothing, as a decided row does.
 /// VoiceOver reads "Leila. Proposed by Ben. Proposed." on every proposed row. Nothing counts
 /// approvals or activity (T15, T33, T55). While the list loads, the loading form; after it
 /// fails, frame 11's form with the members' words (`handoff8.loadStates.members`).
 ///
 /// The viewer's own candidate's row has a More of its own (handoff 11's frame 5,
 /// `G05-members-with-proposed-remove`; `Roster.Proposed.removable`), whatever the viewer's
-/// decision: the setup list's ellipsis in a 44-point target, 12 after the row's words, or after
-/// its chevron where the row opens something (item 81, built from spec), ending 4 past the
-/// margin as the setup list's does, its top level with the avatar's, as frame 5 draws it. It
-/// holds Remove invitation alone, under "{name}’s invitation", destructive with `trash`, read as
-/// "More options for Leila’s invitation" and "Remove invitation for Leila"; the row's identity
-/// and More are separate elements. Other members' candidates and members' rows get none. Remove
-/// invitation asks first, in the setup list's alert with the club's name (`last` when nobody
-/// else is proposed, `withOthers` otherwise), which closes if the row goes while it's open.
-/// While the removal is out (`removing`), the row says "Removing…" 8 under the tag with the
-/// system's indicator, its value "In progress", and every More and every proposed row's route
-/// wait (handoff 11's `busy.concurrency`: one roster or link change in flight per club); every
-/// More also waits while the person's invitation page, the name step or G03-approve has an action
-/// out. On the answer the row goes and VoiceOver's focus leaves it at once, for the proposed row
-/// now in its place, else the one before, else the last member's row
-/// (`Roster.focusAfterRemoval`); once the read after it answers, "{name}’s invitation was
-/// removed." is said once. A failure's line (`removalFailure`), handoff 11's words, sits
-/// 24 under that row, the footer 32 under it, said once politely; "Members updated." is said
-/// when a read after a failure no longer lists the person.
+/// decision: the setup list's ellipsis in a 44-point target as tall as the row, its glyph's box
+/// level with the avatar's top, as frame 5 draws it. Where the row opens something, the row's
+/// target ends where More's begins, 44 before the trailing margin, its chevron where #146 put it,
+/// 12 before the target ends (handoff 12's `proposerRow`: the row from x20 to x329, More from x329
+/// to x373, never overlapping); where it opens nothing, More is 12 after the row's words and ends
+/// 4 past the margin, as the setup list's does. It holds Remove invitation alone, under "{name}’s
+/// invitation", destructive with `trash`, read as "More options for Leila’s invitation" and
+/// "Remove invitation for Leila"; the row's identity and More are separate elements. Other
+/// members' candidates and members' rows get none. Remove invitation asks first, in the setup
+/// list's alert with the club's name (`last` when nobody else is proposed, `withOthers`
+/// otherwise), which closes if the row goes while it's open. While the removal is out
+/// (`removing`), the row says "Removing…" 8 under the tag with the system's indicator, its value
+/// "In progress", and every More and every proposed row's route wait (handoff 11's
+/// `busy.concurrency`: one roster or link change in flight per club); every More also waits while
+/// the person's invitation page, the name step or G03-approve has an action out. On the answer
+/// the row goes and VoiceOver's focus leaves it at once, for the row now in its place, else the
+/// one before, else the Members heading (`Roster.focusAfterRemoval`, handoff 12's
+/// `membersFocus`); once the read after it answers, "{name}’s invitation has ended." is said once
+/// (handoff 12's `endedAcknowledgement`). A failure's line (`removalFailure`) sits after the
+/// proposed list, 24 under its last row, wherever the failed row stands, and the footer 32 under
+/// the line (handoff 12's `membersFailed`), said once politely; "Members updated." is said when
+/// a read after a failure no longer lists the person.
 struct MembersScreen: View {
     let members: ClubDetailsModel.Members
     let retry: @MainActor () async -> Void
@@ -107,6 +112,7 @@ struct MembersScreen: View {
     private func loaded(_ roster: Roster) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ClubTitle(name: roster.club.name)
+                .accessibilityFocused($focus, equals: .heading)
             if let subtitle = subtitle(roster.days) {
                 Text(subtitle)
                     .textRole(.body)
@@ -124,16 +130,16 @@ struct MembersScreen: View {
                 }
                 ForEach(roster.proposed) { proposed in
                     proposedRow(proposed, in: roster)
-                    if let removalFailure, removalFailure.candidateID == proposed.id {
-                        InlineError(Text(verbatim: removalFailure.words))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, Spacing.xxl)
-                            .padding(
-                                .bottom, proposed.id == roster.proposed.last?.id ? 0 : Spacing.xxl)
-                    }
                 }
             }
             .padding(.top, Spacing.xxl)
+            if let removalFailure,
+                roster.proposed.contains(where: { $0.id == removalFailure.candidateID })
+            {
+                InlineError(Text(verbatim: removalFailure.words))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, Spacing.xxl)
+            }
             VStack(alignment: .leading, spacing: 0) {
                 Text(
                     verbatim: ClubWords.footer(
@@ -206,8 +212,10 @@ struct MembersScreen: View {
         if proposed.removable {
             HStack(alignment: .top, spacing: 0) {
                 identity(proposed, in: roster)
-                more(proposed)
+                more(proposed, afterRoute: routes(proposed, in: roster))
             }
+            // As tall as the row, so More's target runs its full height.
+            .fixedSize(horizontal: false, vertical: true)
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .fill(Palette.separator)
@@ -220,6 +228,13 @@ struct MembersScreen: View {
         }
     }
 
+    /// Whether the row opens something: G03-approve for a pending decision, or the person's
+    /// invitation page for their proposer where it opens.
+    private func routes(_ proposed: Roster.Proposed, in roster: Roster) -> Bool {
+        (proposed.opens == .approval && roster.openRevision != nil)
+            || (proposed.opens == .invitation && openInvitation != nil)
+    }
+
     /// The row itself, as one element, "In progress" its value while the person's removal is out.
     private func identity(_ proposed: Roster.Proposed, in roster: Roster) -> some View {
         opening(proposed, in: roster)
@@ -230,10 +245,12 @@ struct MembersScreen: View {
     }
 
     /// A button with the chevron and its hint that opens G03-approve when the viewer's decision is
-    /// pending, a button with the chevron that opens the person's invitation page for their
-    /// proposer, and otherwise the row alone, the chevron's room kept unless More takes the
-    /// trailing edge (frame 5: the words end 12 before More's target). The route waits while any
-    /// removal is out, so nothing else changes the roster or a link meanwhile.
+    /// pending, a button with the chevron and its hint that opens the person's invitation page for
+    /// their proposer, and otherwise the row alone, the chevron's room kept unless More takes the
+    /// trailing edge (frame 5: the words end 12 before More's target). Before More, a route's
+    /// chevron ends 12 before the row's target does (handoff 12's `proposerRow`: the chevron's
+    /// own 4 and 8 more). The route waits while any removal is out, so nothing else changes the
+    /// roster or a link meanwhile.
     @ViewBuilder private func opening(_ proposed: Roster.Proposed, in roster: Roster)
         -> some View
     {
@@ -245,7 +262,9 @@ struct MembersScreen: View {
             proposal: .by(proposed.candidate.proposedBy.displayName),
             disclosure: approves || invites ? .shown : proposed.removable ? nil : .reserved,
             separated: !proposed.removable,
-            progress: busy ? String(localized: "remove.busy") : nil)
+            progress: busy ? String(localized: "remove.busy") : nil
+        )
+        .padding(.trailing, proposed.removable && (approves || invites) ? Spacing.s : 0)
         if approves, let revision = roster.openRevision {
             Button {
                 openApproval(revision)
@@ -264,14 +283,21 @@ struct MembersScreen: View {
             }
             .buttonStyle(.plain)
             .disabled(removing != nil)
+            .accessibilityHint(
+                Text(
+                    verbatim: InvitationsScreen.words(
+                        "members.proposed.invitation.hint", proposed.candidate.name)))
         } else {
             row
         }
     }
 
     /// The viewer's own candidate's More (frame 5): Remove invitation alone, unavailable while a
-    /// removal can't start (`removalCanStart`).
-    private func more(_ proposed: Roster.Proposed) -> some View {
+    /// removal can't start (`removalCanStart`). Its target is 44 wide and as tall as the row, its
+    /// glyph's box 12 under the row's top; after a route it starts where the row's target ends and
+    /// ends at the margin (handoff 12's `moreControl`), otherwise 12 after the words and 4 past
+    /// the margin (handoff 11's frame 5).
+    private func more(_ proposed: Roster.Proposed, afterRoute: Bool) -> some View {
         let name = proposed.candidate.name
         return Menu {
             Section {
@@ -294,13 +320,14 @@ struct MembersScreen: View {
                 .textRole(.rowAction)
                 .foregroundStyle(Palette.secondaryText)
                 .frame(width: Size.touchTarget, height: Size.touchTarget)
+                .padding(.top, Spacing.m)
+                .frame(maxHeight: .infinity, alignment: .top)
                 .contentShape(Rectangle())
         }
         .disabled(removing != nil || !removalCanStart)
         .accessibilityLabel(Text(verbatim: InvitationsScreen.words("invite.more.label", name)))
-        .padding(.top, Spacing.m)
-        .padding(.leading, Spacing.m)
-        .padding(.trailing, -InvitationRowView.moreOverhang)
+        .padding(.leading, afterRoute ? 0 : Spacing.m)
+        .padding(.trailing, afterRoute ? 0 : -InvitationRowView.moreOverhang)
     }
 
     private func subtitle(_ days: Roster.Days?) -> LocalizedStringResource? {

@@ -3349,6 +3349,18 @@
         }
       }
     },
+    "members.proposed.invitation.hint" : {
+      "comment" : "handoff 12 handoff12.removal.members.open.hint: the hint on the proposer's own proposed row in Members, which opens the person's invitation page (FQ149's other reading); %@ is the person's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@’s invitation."
+          }
+        }
+      }
+    },
     "members.subtitle.one" : {
       "comment" : "handoff 1 screen-copy G05-members, shown only when every member listed has one weekday (handoff 1's check)",
       "extractionState" : "manual",
@@ -3866,13 +3878,13 @@
       }
     },
     "remove.success" : {
-      "comment" : "handoff 11 handoff11.remove.success.announcement: said once on the server's answer, never from a read; %@ is the person's name",
+      "comment" : "handoff 12 handoff12.removal.ended (replacing handoff 11's handoff11.remove.success.announcement): said once for a removed answer from the server, on the setup list, in Members and from the person's invitation page, never on a missing answer; it names nobody's action; %@ is the person's name",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@’s invitation was removed."
+            "value" : "%@’s invitation has ended."
           }
         }
       }
