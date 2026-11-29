@@ -2284,7 +2284,7 @@ describe("the scanner's own key lists and never-words (the outside audit's A14; 
       expect([...list.required, ...list.optional].sort(), name).toEqual(keysOf(name).sort());
     }
     // What only an opened day holds is on the list too, and reaches no day: the day link, which names a
-    // closed day among Home's recent days while the next one collects, is no schema of an opened card's.
+    // closed day among Home's recent days, is no schema of an opened card's.
     expect(OPENED.filter((name) => BEFORE_REVEAL[name] === undefined)).toEqual([]);
     expect(OPENED.filter((name) => reached(schemas[name] ?? null).has("Occurrence"))).toEqual([]);
   });

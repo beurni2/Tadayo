@@ -195,6 +195,15 @@ describe("Home's serializer against the contract's examples (T55)", () => {
     expect(HomeSchema.safeParse(made).success).toBe(true);
   });
 
+  it("gives no-days Home its recent days, as paused Home (design handoff 12's past-day card)", () => {
+    // The contract's no-days scene lists none, so paused Home's scene, with one closed day, stands in for it.
+    const value: Body = { ...(successExamples("getHome")?.["paused"]?.value as Body), mode: "no_days" };
+    expect(value["recent_days"]).toHaveLength(1);
+    const made = homeBody(sample(value["server_now"] as string), read(value));
+    expect(made).toEqual(value);
+    expect(HomeSchema.safeParse(made).success).toBe(true);
+  });
+
   it("makes open field for field once B6's reactions, favourites and reply previews are taken away", () => {
     const value = withLater[0]?.[1].value as Body;
     const frame = value["day"] as Body;

@@ -12327,8 +12327,7 @@ components:
         - server_now
         - club
         - club_today
-        - recent_days
-      description: The club is active but has no confirmed day yet (spec 04, 05). It never invents a date (T49) and never says who hasn't confirmed (T15). `recent_days` are the club's closed days the caller can still see something in, newest first, as on waiting and paused Home (design handoff 12's past-day card).
+      description: "The club is active but no day is open or coming (spec 04, 05; FQ134): the first days aren't all confirmed yet, no day has been made yet, or every remaining day is held or cancelled. It never invents a date (T49) and never says who hasn't confirmed (T15). The server always sends `recent_days`: the club's closed days the caller can still see something in, newest first, as on waiting and paused Home (design handoff 12's past-day card). It is optional in this schema, as the app asked."
     HomePaused:
       type: object
       properties:
