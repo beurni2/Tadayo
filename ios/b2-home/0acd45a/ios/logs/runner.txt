@@ -1,0 +1,1433 @@
+--- 05:01:17 UTC, the simulator step: start
+hw.model: VirtualMac2,1
+machdep.cpu.brand_string: Apple M1 (Virtual)
+hw.ncpu: 3
+hw.memsize: 7516192768
+Processes: 609 total, 23 running, 7 stuck, 579 sleeping, 2016 threads 
+2026/11/29 05:01:17
+Load Avg: 8.87, 26.31, 16.98 
+CPU usage: 66.5% user, 25.26% sys, 8.68% idle 
+SharedLibs: 775M resident, 201M data, 162M linkedit.
+MemRegions: 383 total, 13M resident, 402M private, 524M shared.
+PhysMem: 6952M used (914M wired, 413M compressor), 205M unused.
+VM: 277T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 158142/202M in, 13088/1826K out.
+Disks: 240913/5276M read, 87510/4979M written.
+
+PID   COMMAND          %CPU MEM   
+354   secinitd         71.1 7250K+
+381   iconservicesagen 41.2 12M+  
+4576  Runner.Worker    9.1  92M+  
+349   BiomeAgent       7.5  7698K 
+1     launchd          7.4  22M-  
+273   softwareupdated  6.9  38M-  
+6065  BitacoraWorker   6.0  3634K+
+6371  top              6.0  3409K+
+--- 05:02:19 UTC, the simulator step
+Processes: 617 total, 4 running, 12 stuck, 601 sleeping, 2016 threads 
+2026/11/29 05:02:19
+Load Avg: 10.15, 23.87, 16.79 
+CPU usage: 37.53% user, 41.45% sys, 21.0% idle 
+SharedLibs: 779M resident, 190M data, 151M linkedit.
+MemRegions: 0 total, 0B resident, 330M private, 563M shared.
+PhysMem: 6980M used (1313M wired, 518M compressor), 177M unused.
+VM: 281T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 2425277/3465M in, 87291/6836K out.
+Disks: 280644/5877M read, 105648/8227M written.
+
+PID   COMMAND          %CPU MEM   
+480   triald           54.5 5826K-
+272   nsurlsessiond    53.3 6786K 
+0     kernel_task      29.4 128K- 
+6831  STExtractionServ 23.2 13M+  
+298   triald_system    8.2  4946K 
+271   com.apple.Mobile 7.5  4578K 
+8437  top              7.2  3521K+
+262   storagekitd      3.6  6018K-
+--- 05:03:20 UTC, the simulator step
+Processes: 644 total, 3 running, 21 stuck, 620 sleeping, 2056 threads 
+2026/11/29 05:03:20
+Load Avg: 5.95, 20.18, 15.89 
+CPU usage: 34.33% user, 28.61% sys, 37.4% idle 
+SharedLibs: 775M resident, 191M data, 152M linkedit.
+MemRegions: 165 total, 3984K resident, 348M private, 559M shared.
+PhysMem: 7071M used (1306M wired, 527M compressor), 87M unused.
+VM: 293T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6036968/8663M in, 189198/13M out.
+Disks: 289277/8006M read, 128593/13G written.
+
+PID    COMMAND          %CPU MEM   
+6831   STExtractionServ 37.8 31M   
+262    storagekitd      14.6 5970K 
+126    diskarbitrationd 7.6  3377K 
+1      launchd          7.2  22M   
+10190  top              6.1  3521K+
+0      kernel_task      4.6  336K+ 
+196    authd            3.9  4113K 
+441    mds_stores       2.5  36M+
+--- 05:04:24 UTC, the simulator step
+Processes: 633 total, 13 running, 5 stuck, 615 sleeping, 1939 threads 
+2026/11/29 05:04:24
+Load Avg: 6.07, 17.27, 15.10 
+CPU usage: 81.22% user, 18.64% sys, 0.13% idle 
+SharedLibs: 722M resident, 116M data, 113M linkedit.
+MemRegions: 0 total, 0B resident, 183M private, 1119M shared.
+PhysMem: 7047M used (1318M wired, 864M compressor), 110M unused.
+VM: 288T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6098076/8751M in, 193692/14M out.
+Disks: 493639/33G read, 137778/13G written.
+
+PID    COMMAND          %CPU  MEM   
+11244  update_dyld_sim_ 133.1 187M+ 
+11239  diskimagesiod    102.1 48M   
+0      kernel_task      14.4  368K  
+12053  top              3.0   4145K+
+1001   provjobd34728686 2.7   16M   
+11937  xcodebuild       2.1   4674K+
+4573   Runner.Listener  0.6   76M+  
+413    axassetsd        0.5   11M+
+--- 05:05:25 UTC, the simulator step
+Processes: 640 total, 4 running, 636 sleeping, 1937 threads 
+2026/11/29 05:05:25
+Load Avg: 5.17, 14.90, 14.36 
+CPU usage: 35.43% user, 38.13% sys, 26.42% idle 
+SharedLibs: 691M resident, 18M data, 14M linkedit.
+MemRegions: 0 total, 0B resident, 19M private, 1768M shared.
+PhysMem: 7039M used (1318M wired, 1347M compressor), 118M unused.
+VM: 291T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6098221/8751M in, 193817/14M out.
+Disks: 742406/38G read, 140306/13G written.
+
+PID    COMMAND          %CPU MEM   
+13131  update_dyld_sim_ 87.5 1310M-
+1001   provjobd34728686 22.9 18M-  
+14299  top              6.5  4145K+
+0      kernel_task      5.9  272K  
+13741  AMPLibraryAgent  4.2  9378K+
+4576   Runner.Worker    0.8  93M+  
+492    amsengagementd   0.4  9650K 
+434    imagent          0.3  9938K+
+--- 05:06:29 UTC, the simulator step
+Processes: 615 total, 5 running, 610 sleeping, 1859 threads 
+2026/11/29 05:06:29
+Load Avg: 10.72, 14.77, 14.35 
+CPU usage: 10.26% user, 63.14% sys, 26.59% idle 
+SharedLibs: 334M resident, 21M data, 15M linkedit.
+MemRegions: 0 total, 0B resident, 16M private, 907M shared.
+PhysMem: 6998M used (1308M wired, 2124M compressor), 159M unused.
+VM: 280T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6098432/8751M in, 194022/14M out.
+Disks: 962960/46G read, 141546/13G written.
+
+PID    COMMAND          %CPU  MEM   
+13131  update_dyld_sim_ 194.4 4365M-
+0      kernel_task      79.1  496K+ 
+16183  top              6.9   4097K+
+1001   provjobd34728686 2.6   18M+  
+4576   Runner.Worker    0.7   84M-  
+796    WiFiAgent        0.6   9202K 
+354    secinitd         0.3   6210K-
+434    imagent          0.3   9938K+
+--- 05:06:44 UTC, the simulator step: end, after 5 min 27 s
+Processes: 616 total, 2 running, 614 sleeping, 1896 threads 
+2026/11/29 05:06:44
+Load Avg: 9.60, 14.40, 14.22 
+CPU usage: 7.67% user, 16.19% sys, 76.13% idle 
+SharedLibs: 312M resident, 24M data, 53M linkedit.
+MemRegions: 40 total, 1456K resident, 28M private, 162M shared.
+PhysMem: 4353M used (1310M wired, 989M compressor), 2805M unused.
+VM: 280T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6098454/8751M in, 194038/14M out.
+Disks: 969517/46G read, 142591/16G written.
+
+PID    COMMAND          %CPU MEM   
+7483   spindump         28.9 17M-  
+441    mds_stores       6.1  35M+  
+16561  top              5.5  3457K+
+16548  mdworker_shared  4.5  3170K+
+123    mds              3.9  27M-  
+16261  mdworker_shared  2.0  3378K+
+298    triald_system    1.3  5826K-
+4716   spotlightknowled 1.2  3490K+
+--- 05:06:46 UTC, the build: start
+Processes: 626 total, 2 running, 624 sleeping, 1952 threads 
+2026/11/29 05:06:46
+Load Avg: 8.91, 14.17, 14.14 
+CPU usage: 4.70% user, 3.82% sys, 91.47% idle 
+SharedLibs: 316M resident, 26M data, 54M linkedit.
+MemRegions: 0 total, 0B resident, 47M private, 192M shared.
+PhysMem: 4517M used (1317M wired, 944M compressor), 2640M unused.
+VM: 285T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6098518/8751M in, 194102/14M out.
+Disks: 971183/46G read, 142599/16G written.
+
+PID    COMMAND          %CPU MEM   
+4576   Runner.Worker    10.7 90M+  
+16582  top              6.5  3473K+
+441    mds_stores       1.8  34M-  
+182    mobileassetd     0.7  12M-  
+0      kernel_task      0.6  368K  
+357    trustd           0.4  11M-  
+16548  mdworker_shared  0.4  3170K-
+1001   provjobd34728686 0.4  18M
+--- 05:07:47 UTC, the build
+Processes: 647 total, 16 running, 631 sleeping, 2006 threads 
+2026/11/29 05:07:47
+Load Avg: 9.49, 13.09, 13.72 
+CPU usage: 75.29% user, 20.58% sys, 4.11% idle 
+SharedLibs: 441M resident, 99M data, 95M linkedit.
+MemRegions: 109 total, 2544K resident, 189M private, 468M shared.
+PhysMem: 6811M used (1351M wired, 787M compressor), 346M unused.
+VM: 294T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6324530/9065M in, 198769/14M out.
+Disks: 1038113/47G read, 157151/17G written.
+
+PID    COMMAND         %CPU MEM   
+19723  SWBBuildService 48.0 152M+ 
+16586  xcodebuild      31.7 155M+ 
+441    mds_stores      19.1 49M-  
+20008  mdworker_shared 16.8 3106K+
+20002  mdworker_shared 15.4 3106K+
+19771  mdworker_shared 15.1 3122K+
+20003  mdworker_shared 13.6 3185K+
+19998  mdworker_shared 12.3 3186K+
+--- 05:08:48 UTC, the build
+Processes: 657 total, 33 running, 8 stuck, 616 sleeping, 2019 threads 
+2026/11/29 05:08:48
+Load Avg: 15.51, 13.82, 13.93 
+CPU usage: 76.29% user, 23.70% sys, 0.0% idle 
+SharedLibs: 417M resident, 95M data, 105M linkedit.
+MemRegions: 0 total, 0B resident, 163M private, 739M shared.
+PhysMem: 7080M used (1358M wired, 852M compressor), 78M unused.
+VM: 299T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6324588/9065M in, 198835/14M out.
+Disks: 1134357/47G read, 171619/18G written.
+
+PID    COMMAND          %CPU MEM   
+23232  swift-frontend   65.8 95M+  
+23022  swift-frontend   65.4 129M+ 
+23160  swift-frontend   64.9 165M+ 
+1001   provjobd34728686 35.7 18M-  
+23280  top              6.2  3617K+
+0      kernel_task      1.4  272K  
+441    mds_stores       1.4  62M+  
+144    dasd             0.6  9810K-
+--- 05:09:50 UTC, the build
+Processes: 654 total, 16 running, 638 sleeping, 1965 threads 
+2026/11/29 05:09:50
+Load Avg: 19.40, 15.33, 14.49 
+CPU usage: 90.65% user, 9.34% sys, 0.0% idle 
+SharedLibs: 335M resident, 91M data, 105M linkedit.
+MemRegions: 0 total, 0B resident, 65M private, 721M shared.
+PhysMem: 7082M used (1362M wired, 1280M compressor), 75M unused.
+VM: 298T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6324655/9065M in, 198906/14M out.
+Disks: 1165316/48G read, 180098/18G written.
+
+PID    COMMAND          %CPU MEM   
+25926  swift-frontend   78.8 187M- 
+24555  swift-frontend   78.7 1423M+
+25371  swift-frontend   78.5 220M+ 
+0      kernel_task      9.0  416K  
+25941  top              6.5  3617K+
+1001   provjobd34728686 0.8  19M   
+144    dasd             0.6  9922K+
+572    modelmanagerd    0.6  7762K+
+--- 05:10:20 UTC, the build: end, after 3 min 35 s
+Processes: 643 total, 2 running, 641 sleeping, 2023 threads 
+2026/11/29 05:10:20
+Load Avg: 13.86, 14.49, 14.22 
+CPU usage: 27.69% user, 29.73% sys, 42.56% idle 
+SharedLibs: 391M resident, 82M data, 152M linkedit.
+MemRegions: 105 total, 3152K resident, 92M private, 370M shared.
+PhysMem: 5260M used (1354M wired, 979M compressor), 1897M unused.
+VM: 293T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6324676/9065M in, 198926/14M out.
+Disks: 1199235/49G read, 182672/19G written.
+
+PID    COMMAND          %CPU MEM   
+7483   spindump         53.6 19M-  
+26896  mdworker_shared  13.2 8514K+
+575    siriknowledged   12.5 9042K-
+817    swcd             10.8 4818K-
+1001   provjobd34728686 7.8  18M   
+441    mds_stores       5.9  25M+  
+27161  top              5.6  3521K+
+397    linkd            4.6  10M-
+--- 05:10:22 UTC, the pass on iOS 27.2: start
+Processes: 650 total, 2 running, 648 sleeping, 2043 threads 
+2026/11/29 05:10:22
+Load Avg: 13.86, 14.49, 14.22 
+CPU usage: 9.24% user, 6.35% sys, 84.39% idle 
+SharedLibs: 392M resident, 84M data, 153M linkedit.
+MemRegions: 337 total, 11M resident, 97M private, 387M shared.
+PhysMem: 5390M used (1357M wired, 940M compressor), 1767M unused.
+VM: 296T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6324731/9065M in, 198993/14M out.
+Disks: 1200824/49G read, 182684/19G written.
+
+PID    COMMAND          %CPU MEM   
+4576   Runner.Worker    14.1 91M+  
+27301  top              5.4  3521K+
+357    trustd           2.4  11M   
+1001   provjobd34728686 2.0  18M+  
+1      launchd          1.8  23M   
+441    mds_stores       1.5  26M+  
+123    mds              1.2  32M+  
+0      kernel_task      1.0  176K+
+--- 05:12:32 UTC, the pass on iOS 27.2
+Processes: 790 total, 164 running, 626 sleeping, 2705 threads 
+2026/11/29 05:12:32
+Load Avg: 245.20, 87.40, 42.24 
+CPU usage: 82.53% user, 17.46% sys, 0.0% idle 
+SharedLibs: 393M resident, 94M data, 134M linkedit.
+MemRegions: 5019 total, 134M resident, 290M private, 624M shared.
+PhysMem: 7071M used (1568M wired, 889M compressor), 86M unused.
+VM: 356T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6326506/9067M in, 199843/14M out.
+Disks: 777887/54G read, 203472/19G written.
+
+PID    COMMAND          %CPU MEM   
+0      kernel_task      39.0 192K- 
+27341  SpringBoard      5.9  59M+  
+27388  diagnosticd      2.4  33M+  
+27483  mobileassetd     1.7  7574K+
+27459  PosterBoard      1.3  14M+  
+27338  launchd_sim      1.1  17M+  
+27347  runningboardd    0.8  6950K+
+27394  diagnosticd      0.8  1825K
+--- 05:14:22 UTC, the pass on iOS 27.2
+Processes: 850 total, 223 running, 1 stuck, 626 sleeping, 3165 threads 
+2026/11/29 05:14:21
+Load Avg: 472.29, 213.88, 97.20 
+CPU usage: 73.30% user, 26.69% sys, 0.0% idle 
+SharedLibs: 205M resident, 61M data, 50M linkedit.
+MemRegions: 4793 total, 121M resident, 304M private, 731M shared.
+PhysMem: 7041M used (3107M wired, 1476M compressor), 116M unused.
+VM: 382T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6625779/9494M in, 207228/16M out.
+Disks: 815345/60G read, 261676/21G written.
+
+PID    COMMAND          %CPU MEM   
+27388  diagnosticd      17.4 7797K-
+0      kernel_task      13.1 192K- 
+27394  diagnosticd      10.2 2017K 
+27347  runningboardd    5.5  14M+  
+27459  PosterBoard      5.0  25M+  
+27396  apsd             4.1  8469K+
+27533  intelligenceplat 3.8  10M   
+28103  NewsToday2       3.6  9014K+
+--- 05:15:31 UTC, the pass on iOS 27.2
+Processes: 821 total, 214 running, 34 stuck, 573 sleeping, 3249 threads 
+2026/11/29 05:15:31
+Load Avg: 562.68, 295.88, 137.46 
+CPU usage: 41.95% user, 58.4% sys, 0.0% idle 
+SharedLibs: 100M resident, 28M data, 70M linkedit.
+MemRegions: 707 total, 12M resident, 107M private, 355M shared.
+PhysMem: 7005M used (3021M wired, 1604M compressor), 153M unused.
+VM: 368T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6630291/9496M in, 211412/16M out.
+Disks: 867707/66G read, 286286/21G written.
+
+PID    COMMAND          %CPU MEM   
+0      kernel_task      52.8 528K- 
+27388  diagnosticd      7.0  7397K+
+27341  SpringBoard      5.1  80M-  
+27394  diagnosticd      4.6  2001K 
+27483  mobileassetd     3.2  13M-  
+27396  apsd             2.8  9669K+
+1001   provjobd34728686 2.6  19M+  
+483    networkservicepr 2.2  9602K-
+--- 05:19:01 UTC, the pass on iOS 27.2
+Processes: 818 total, 113 running, 6 stuck, 699 sleeping, 2905 threads 
+2026/11/29 05:17:00
+Load Avg: 446.24, 341.00, 171.76 
+CPU usage: 58.91% user, 41.8% sys, 0.0% idle 
+SharedLibs: 196M resident, 41M data, 62M linkedit.
+MemRegions: 81747 total, 1131M resident, 320M private, 649M shared.
+PhysMem: 7037M used (1868M wired, 1326M compressor), 120M unused.
+VM: 367T vsize, 57G framework vsize, 0(0) swapins, 0(0) swapouts.
+Networks: packets: 6709795/9602M in, 222452/18M out.
+Disks: 995918/76G read, 302726/21G written.
+
+PID    COMMAND          %CPU MEM  
+31516  top              0.0  4017K
+31513  SiriAUSP         0.0  7366K
+31392  testmanagerd     0.0  4322K
+31191  testmanagerd     0.0  7206K
+29429  MTLCompilerServi 0.0  8613K
+29179  diskimagesiod    0.0  24M  
+29166  diskimagesiod    0.0  24M  
+28791  SetStoreUpdateSe 0.0  5910K
+top didn't finish in 120 s, so it was stopped
+--- 05:20:03 UTC, the pass on iOS 27.2
+Processes: 889 total, 60 running, 13 stuck, 816 sleeping, 2866 threads 
+2026/11/29 05:20:03
+Load Avg: 280.46, 338.83, 205.92 
+CPU usage: 63.36% user, 36.63% sys, 0.0% idle 
+SharedLibs: 169M resident, 29M data, 64M linkedit.
+MemRegions: 0 total, 0B resident, 292M private, 568M shared.
+PhysMem: 6679M used (2085M wired, 1589M compressor), 478M unused.
+VM: 398T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 6754215/9648M in, 240179/22M out.
+Disks: 1142030/89G read, 331729/23G written.
+
+PID    COMMAND          %CPU MEM   
+31541  Tadayo           73.9 171M+ 
+0      kernel_task      44.4 464K+ 
+27388  diagnosticd      19.4 7141K 
+27434  cloudd           16.0 13M+  
+27394  diagnosticd      11.9 2017K 
+27396  apsd             9.2  9301K+
+35593  top              6.5  4353K+
+27365  backboardd       4.1  37M
+--- 05:21:04 UTC, the pass on iOS 27.2
+Processes: 901 total, 34 running, 867 sleeping, 2763 threads 
+2026/11/29 05:21:04
+Load Avg: 150.11, 292.17, 197.61 
+CPU usage: 57.14% user, 42.85% sys, 0.0% idle 
+SharedLibs: 194M resident, 29M data, 63M linkedit.
+MemRegions: 0 total, 0B resident, 309M private, 487M shared.
+PhysMem: 6836M used (1955M wired, 1625M compressor), 321M unused.
+VM: 403T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 6830462/9751M in, 249313/23M out.
+Disks: 1174523/92G read, 349788/23G written.
+
+PID    COMMAND          %CPU MEM   
+1001   provjobd34728686 22.1 18M+  
+27388  diagnosticd      18.2 6917K-
+31541  Tadayo           12.4 124M+ 
+27394  diagnosticd      11.0 2001K 
+0      kernel_task      10.5 592K  
+27396  apsd             7.8  8373K 
+39675  top              6.3  4369K+
+27415  triald           4.4  8390K
+--- 05:22:17 UTC, the pass on iOS 27.2
+Processes: 917 total, 223 running, 694 sleeping, 2940 threads 
+2026/11/29 05:22:17
+Load Avg: 178.31, 264.92, 194.40 
+CPU usage: 51.39% user, 48.55% sys, 0.5% idle 
+SharedLibs: 170M resident, 35M data, 30M linkedit.
+MemRegions: 272 total, 6512K resident, 166M private, 663M shared.
+PhysMem: 6945M used (2646M wired, 1914M compressor), 212M unused.
+VM: 410T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 6837247/9755M in, 255516/25M out.
+Disks: 1210430/95G read, 360670/24G written.
+
+PID    COMMAND          %CPU MEM   
+31541  Tadayo           42.5 225M- 
+0      kernel_task      12.4 672K+ 
+27396  apsd             11.2 12M+  
+27344  logd             9.1  11M+  
+27388  diagnosticd      8.9  7013K-
+262    storagekitd      8.6  6146K+
+28362  CalendarWidgetEx 8.2  22M+  
+27394  diagnosticd      5.5  2017K
+--- 05:23:19 UTC, the pass on iOS 27.2
+Processes: 916 total, 39 running, 877 sleeping, 2795 threads 
+2026/11/29 05:23:19
+Load Avg: 105.26, 230.38, 186.88 
+CPU usage: 55.14% user, 35.35% sys, 9.49% idle 
+SharedLibs: 180M resident, 41M data, 28M linkedit.
+MemRegions: 46 total, 0B resident, 287M private, 531M shared.
+PhysMem: 7052M used (1951M wired, 1716M compressor), 105M unused.
+VM: 410T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 6917496/9865M in, 262881/26M out.
+Disks: 1243991/99G read, 367223/24G written.
+
+PID    COMMAND          %CPU MEM   
+27916  STExtractionServ 80.5 13M+  
+1001   provjobd34728686 15.9 19M+  
+27388  diagnosticd      15.5 7061K 
+0      kernel_task      11.1 784K+ 
+27394  diagnosticd      9.8  2001K 
+27396  apsd             9.3  8917K-
+46473  top              5.2  4385K+
+27410  nsurlsessiond    4.1  10M
+--- 05:24:20 UTC, the pass on iOS 27.2
+Processes: 918 total, 3 running, 915 sleeping, 2753 threads 
+2026/11/29 05:24:20
+Load Avg: 46.20, 190.71, 175.00 
+CPU usage: 43.83% user, 14.52% sys, 41.64% idle 
+SharedLibs: 238M resident, 52M data, 34M linkedit.
+MemRegions: 500 total, 8160K resident, 272M private, 508M shared.
+PhysMem: 7044M used (1932M wired, 1730M compressor), 113M unused.
+VM: 410T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7099103/10G in, 270960/28M out.
+Disks: 1265240/101G read, 370927/24G written.
+
+PID    COMMAND          %CPU MEM   
+27388  diagnosticd      16.4 6933K 
+27394  diagnosticd      10.5 2001K 
+27396  apsd             8.4  8565K 
+51236  top              4.9  4401K+
+0      kernel_task      3.5  768K  
+45398  Tadayo           3.0  107M+ 
+27338  launchd_sim      2.8  31M-  
+27347  runningboardd    2.5  13M-
+--- 05:25:22 UTC, the pass on iOS 27.2
+Processes: 915 total, 2 running, 913 sleeping, 2681 threads 
+2026/11/29 05:25:22
+Load Avg: 29.18, 159.80, 164.52 
+CPU usage: 20.44% user, 29.97% sys, 49.57% idle 
+SharedLibs: 237M resident, 52M data, 35M linkedit.
+MemRegions: 0 total, 0B resident, 275M private, 514M shared.
+PhysMem: 7052M used (1949M wired, 1714M compressor), 105M unused.
+VM: 409T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7105595/10G in, 277065/29M out.
+Disks: 1280410/101G read, 371883/24G written.
+
+PID    COMMAND          %CPU MEM   
+1001   provjobd34728686 19.6 19M-  
+27388  diagnosticd      16.0 6789K 
+27396  apsd             10.2 8581K+
+27394  diagnosticd      9.6  2001K 
+55719  top              4.8  4385K+
+45398  Tadayo           3.1  112M+ 
+0      kernel_task      2.2  176K  
+27365  backboardd       1.4  38M-
+--- 05:26:25 UTC, the pass on iOS 27.2
+Processes: 925 total, 44 running, 881 sleeping, 2804 threads 
+2026/11/29 05:26:25
+Load Avg: 80.65, 149.65, 160.34 
+CPU usage: 50.51% user, 48.12% sys, 1.36% idle 
+SharedLibs: 220M resident, 56M data, 49M linkedit.
+MemRegions: 461 total, 3472K resident, 265M private, 696M shared.
+PhysMem: 7069M used (2014M wired, 1806M compressor), 88M unused.
+VM: 413T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7111117/10G in, 282156/30M out.
+Disks: 1312357/103G read, 373692/24G written.
+
+PID    COMMAND          %CPU MEM   
+57486  Tadayo           48.3 56M+  
+27388  diagnosticd      31.6 7126K+
+27394  diagnosticd      18.1 2017K+
+27396  apsd             17.3 9461K-
+0      kernel_task      14.0 160K  
+59002  top              13.6 4417K+
+1001   provjobd34728686 13.4 19M+  
+27365  backboardd       7.2  39M+
+--- 05:27:27 UTC, the pass on iOS 27.2
+Processes: 922 total, 39 running, 883 sleeping, 2740 threads 
+2026/11/29 05:27:27
+Load Avg: 57.91, 130.09, 152.27 
+CPU usage: 62.3% user, 37.96% sys, 0.0% idle 
+SharedLibs: 222M resident, 53M data, 50M linkedit.
+MemRegions: 0 total, 0B resident, 244M private, 618M shared.
+PhysMem: 7073M used (1983M wired, 1805M compressor), 84M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7116022/10G in, 286655/31M out.
+Disks: 1326891/104G read, 375012/24G written.
+
+PID    COMMAND          %CPU MEM   
+61612  Tadayo           75.8 13M+  
+27388  diagnosticd      20.0 6853K-
+62097  pairedsyncd      18.8 1796K+
+1001   provjobd34728686 16.7 19M+  
+27396  apsd             13.8 9397K-
+27394  diagnosticd      12.4 2001K 
+62100  top              8.3  4401K+
+31542  DTServiceHub     4.6  8214K
+--- 05:28:31 UTC, the pass on iOS 27.2
+Processes: 922 total, 76 running, 846 sleeping, 2811 threads 
+2026/11/29 05:28:31
+Load Avg: 47.18, 113.05, 144.25 
+CPU usage: 59.74% user, 40.25% sys, 0.0% idle 
+SharedLibs: 220M resident, 52M data, 50M linkedit.
+MemRegions: 0 total, 0B resident, 224M private, 597M shared.
+PhysMem: 7031M used (2024M wired, 1844M compressor), 126M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7121022/10G in, 291267/32M out.
+Disks: 1341212/104G read, 375639/24G written.
+
+PID    COMMAND          %CPU MEM   
+63935  Tadayo           30.4 53M+  
+27388  diagnosticd      26.4 7653K 
+0      kernel_task      16.0 448K+ 
+27394  diagnosticd      14.6 1985K 
+27396  apsd             9.4  9845K-
+27341  SpringBoard      8.5  96M   
+27365  backboardd       8.2  39M+  
+1001   provjobd34728686 7.3  19M-
+--- 05:29:33 UTC, the pass on iOS 27.2
+Processes: 922 total, 13 running, 909 sleeping, 2793 threads 
+2026/11/29 05:29:33
+Load Avg: 31.96, 96.80, 136.05 
+CPU usage: 39.40% user, 23.23% sys, 37.35% idle 
+SharedLibs: 212M resident, 52M data, 49M linkedit.
+MemRegions: 0 total, 0B resident, 245M private, 669M shared.
+PhysMem: 7084M used (2072M wired, 1836M compressor), 73M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7126821/10G in, 296634/33M out.
+Disks: 1351290/105G read, 376190/24G written.
+
+PID    COMMAND          %CPU MEM   
+27388  diagnosticd      27.5 7077K+
+66659  Tadayo           22.1 55M+  
+27394  diagnosticd      16.2 2001K 
+27396  apsd             9.7  9141K-
+27365  backboardd       7.7  40M-  
+27341  SpringBoard      6.1  96M   
+68878  top              5.7  4433K+
+27689  xcodebuild       5.4  185M+
+--- 05:30:36 UTC, the pass on iOS 27.2
+Processes: 926 total, 6 running, 920 sleeping, 2794 threads 
+2026/11/29 05:30:36
+Load Avg: 25.47, 81.82, 127.51 
+CPU usage: 31.46% user, 38.66% sys, 29.86% idle 
+SharedLibs: 212M resident, 52M data, 50M linkedit.
+MemRegions: 80 total, 2512K resident, 242M private, 607M shared.
+PhysMem: 7052M used (1995M wired, 1841M compressor), 106M unused.
+VM: 414T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7132554/10G in, 301995/34M out.
+Disks: 1364289/105G read, 376743/24G written.
+
+PID    COMMAND          %CPU MEM   
+123    mds              17.8 28M   
+262    storagekitd      14.4 6114K-
+27388  diagnosticd      13.9 7014K-
+27396  apsd             8.7  9237K+
+441    mds_stores       8.1  25M-  
+27394  diagnosticd      7.9  2001K 
+126    diskarbitrationd 5.9  3681K 
+72600  top              5.6  4433K+
+--- 05:31:37 UTC, the pass on iOS 27.2
+Processes: 923 total, 3 running, 920 sleeping, 2815 threads 
+2026/11/29 05:31:37
+Load Avg: 15.07, 68.63, 119.46 
+CPU usage: 46.70% user, 12.8% sys, 41.20% idle 
+SharedLibs: 228M resident, 54M data, 55M linkedit.
+MemRegions: 0 total, 0B resident, 207M private, 614M shared.
+PhysMem: 7066M used (1986M wired, 1860M compressor), 91M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7138487/10G in, 307549/35M out.
+Disks: 1380554/105G read, 377654/24G written.
+
+PID    COMMAND          %CPU MEM   
+76660  Tadayo           78.5 11M+  
+27388  diagnosticd      18.0 7030K 
+27396  apsd             12.0 9253K-
+27394  diagnosticd      10.6 2001K 
+76665  top              6.8  4417K+
+0      kernel_task      3.0  240K  
+144    dasd             2.6  9842K+
+27329  SimRenderServer  1.6  172M-
+--- 05:32:40 UTC, the pass on iOS 27.2
+Processes: 922 total, 3 running, 919 sleeping, 2817 threads 
+2026/11/29 05:32:40
+Load Avg: 21.38, 60.81, 113.08 
+CPU usage: 45.79% user, 25.74% sys, 28.46% idle 
+SharedLibs: 226M resident, 54M data, 55M linkedit.
+MemRegions: 0 total, 0B resident, 217M private, 607M shared.
+PhysMem: 7049M used (2013M wired, 1856M compressor), 108M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7144089/10G in, 312721/37M out.
+Disks: 1390473/106G read, 378482/24G written.
+
+PID    COMMAND          %CPU MEM   
+0      kernel_task      30.3 224K+ 
+27388  diagnosticd      25.1 7269K+
+78908  Tadayo           24.4 55M+  
+27394  diagnosticd      14.1 2001K 
+27396  apsd             9.9  9349K-
+79850  top              6.2  4433K+
+27689  xcodebuild       5.2  216M+ 
+27365  backboardd       5.0  40M+
+--- 05:33:43 UTC, the pass on iOS 27.2
+Processes: 921 total, 35 running, 886 sleeping, 2788 threads 
+2026/11/29 05:33:43
+Load Avg: 32.85, 56.84, 107.77 
+CPU usage: 58.16% user, 36.98% sys, 4.84% idle 
+SharedLibs: 227M resident, 53M data, 55M linkedit.
+MemRegions: 0 total, 0B resident, 211M private, 601M shared.
+PhysMem: 7007M used (1977M wired, 1853M compressor), 150M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7149362/10G in, 317612/38M out.
+Disks: 1399091/106G read, 379116/24G written.
+
+PID    COMMAND          %CPU MEM   
+83115  Tadayo           59.8 11M+  
+27388  diagnosticd      21.8 7014K-
+1001   provjobd34728686 14.8 19M   
+27396  apsd             14.4 8917K-
+27394  diagnosticd      12.5 2001K 
+83168  top              8.4  4417K+
+1      launchd          4.5  23M   
+0      kernel_task      3.5  272K+
+--- 05:34:46 UTC, the pass on iOS 27.2
+Processes: 923 total, 60 running, 863 sleeping, 2849 threads 
+2026/11/29 05:34:46
+Load Avg: 68.98, 62.94, 106.58 
+CPU usage: 52.52% user, 44.48% sys, 2.99% idle 
+SharedLibs: 215M resident, 52M data, 55M linkedit.
+MemRegions: 0 total, 0B resident, 225M private, 604M shared.
+PhysMem: 7075M used (2025M wired, 1847M compressor), 82M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7281531/10G in, 334234/39M out.
+Disks: 1414677/107G read, 394993/25G written.
+
+PID    COMMAND          %CPU MEM   
+84775  Tadayo           37.8 53M+  
+0      kernel_task      29.9 240K  
+27388  diagnosticd      25.3 7158K 
+27396  apsd             15.0 9189K-
+27394  diagnosticd      13.8 2001K 
+1001   provjobd34728686 13.7 19M+  
+85569  pairedsyncd      10.5 1780K+
+85619  top              9.5  4417K+
+--- 05:35:48 UTC, the pass on iOS 27.2
+Processes: 921 total, 36 running, 885 sleeping, 2772 threads 
+2026/11/29 05:35:48
+Load Avg: 38.18, 55.03, 100.39 
+CPU usage: 39.84% user, 42.89% sys, 17.25% idle 
+SharedLibs: 238M resident, 53M data, 57M linkedit.
+MemRegions: 0 total, 0B resident, 227M private, 608M shared.
+PhysMem: 7052M used (1995M wired, 1851M compressor), 105M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7287061/10G in, 339363/41M out.
+Disks: 1425239/107G read, 395434/25G written.
+
+PID    COMMAND          %CPU MEM   
+562    WeatherWidget    49.0 20M+  
+27388  diagnosticd      24.0 6837K+
+27396  apsd             15.0 8901K-
+27394  diagnosticd      13.3 2001K 
+1001   provjobd34728686 10.5 19M-  
+0      kernel_task      8.1  352K- 
+89327  top              7.2  4417K+
+27329  SimRenderServer  2.1  150M-
+--- 05:36:50 UTC, the pass on iOS 27.2
+Processes: 922 total, 2 running, 920 sleeping, 2797 threads 
+2026/11/29 05:36:50
+Load Avg: 23.59, 47.81, 94.60 
+CPU usage: 27.72% user, 23.83% sys, 48.44% idle 
+SharedLibs: 227M resident, 53M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 228M private, 603M shared.
+PhysMem: 6979M used (2006M wired, 1856M compressor), 178M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7293087/10G in, 344951/42M out.
+Disks: 1433951/107G read, 395793/25G written.
+
+PID    COMMAND          %CPU MEM   
+27388  diagnosticd      22.3 6854K 
+27396  apsd             14.5 9525K+
+27365  backboardd       12.9 40M   
+27394  diagnosticd      12.3 2001K 
+27329  SimRenderServer  11.2 151M- 
+0      kernel_task      11.1 432K- 
+27334  SimMetalHost     7.7  69M-  
+93395  top              5.9  4433K+
+--- 05:37:52 UTC, the pass on iOS 27.2
+Processes: 922 total, 2 running, 920 sleeping, 2797 threads 
+2026/11/29 05:37:52
+Load Avg: 16.68, 41.34, 88.99 
+CPU usage: 41.25% user, 34.42% sys, 24.31% idle 
+SharedLibs: 227M resident, 53M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 232M private, 629M shared.
+PhysMem: 7058M used (2045M wired, 1854M compressor), 99M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7299218/10G in, 350697/43M out.
+Disks: 1439572/108G read, 396383/25G written.
+
+PID    COMMAND          %CPU MEM   
+96646  Tadayo           20.7 48M-  
+27388  diagnosticd      15.2 6694K 
+262    storagekitd      9.8  6066K-
+27394  diagnosticd      8.8  2001K 
+27396  apsd             8.4  9525K+
+0      kernel_task      6.7  656K- 
+126    diskarbitrationd 4.6  3681K 
+97254  top              4.3  4417K+
+--- 05:38:55 UTC, the pass on iOS 27.2
+Processes: 922 total, 26 running, 896 sleeping, 2740 threads 
+2026/11/29 05:38:55
+Load Avg: 17.88, 36.73, 83.74 
+CPU usage: 57.3% user, 34.63% sys, 8.33% idle 
+SharedLibs: 228M resident, 53M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 231M private, 598M shared.
+PhysMem: 7026M used (1968M wired, 1853M compressor), 131M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7305170/10G in, 356203/44M out.
+Disks: 1443184/108G read, 397017/25G written.
+
+PID    COMMAND          %CPU MEM   
+791    Tadayo           39.7 41M+  
+27388  diagnosticd      18.7 6677K 
+1001   provjobd34728686 11.6 19M-  
+27394  diagnosticd      10.0 2001K 
+27396  apsd             9.9  8581K+
+1470   top              6.3  4417K+
+56624  TadayoUITests-Ru 3.7  54M+  
+27689  xcodebuild       3.2  267M+
+--- 05:39:57 UTC, the pass on iOS 27.2
+Processes: 921 total, 2 running, 919 sleeping, 2744 threads 
+2026/11/29 05:39:57
+Load Avg: 19.76, 33.90, 79.49 
+CPU usage: 20.95% user, 16.44% sys, 62.59% idle 
+SharedLibs: 227M resident, 53M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 231M private, 594M shared.
+PhysMem: 7037M used (1989M wired, 1854M compressor), 120M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7310653/10G in, 361260/45M out.
+Disks: 1450356/108G read, 397513/25G written.
+
+PID    COMMAND          %CPU MEM   
+27388  diagnosticd      23.5 6933K+
+27396  apsd             13.7 8693K+
+27394  diagnosticd      12.3 2001K 
+4911   top              7.0  4417K+
+0      kernel_task      2.9  240K  
+27329  SimRenderServer  2.1  150M- 
+27365  backboardd       1.4  40M   
+28087  trustd           1.4  7669K
+--- 05:40:59 UTC, the pass on iOS 27.2
+Processes: 922 total, 4 running, 918 sleeping, 2764 threads 
+2026/11/29 05:40:59
+Load Avg: 32.52, 34.80, 76.46 
+CPU usage: 45.7% user, 27.57% sys, 27.35% idle 
+SharedLibs: 228M resident, 53M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 228M private, 619M shared.
+PhysMem: 7034M used (2035M wired, 1862M compressor), 123M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7315692/10G in, 365901/46M out.
+Disks: 1457943/108G read, 398010/25G written.
+
+PID    COMMAND          %CPU MEM   
+7183   Tadayo           38.8 49M+  
+27388  diagnosticd      36.5 6885K 
+27394  diagnosticd      19.9 2001K 
+27396  apsd             14.0 8853K-
+8140   top              10.7 4417K+
+27689  xcodebuild       9.1  280M+ 
+27365  backboardd       8.0  40M   
+27341  SpringBoard      7.7  95M
+--- 05:42:01 UTC, the pass on iOS 27.2
+Processes: 922 total, 48 running, 874 sleeping, 2770 threads 
+2026/11/29 05:42:01
+Load Avg: 36.87, 36.22, 74.18 
+CPU usage: 49.16% user, 39.85% sys, 10.97% idle 
+SharedLibs: 229M resident, 53M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 235M private, 589M shared.
+PhysMem: 7025M used (1997M wired, 1857M compressor), 132M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7320949/10G in, 370700/47M out.
+Disks: 1467389/109G read, 398590/25G written.
+
+PID    COMMAND          %CPU MEM   
+10408  Tadayo           33.4 47M+  
+27388  diagnosticd      32.6 6917K+
+27394  diagnosticd      18.1 2001K 
+27396  apsd             17.3 9077K-
+1001   provjobd34728686 15.1 18M+  
+10913  top              11.7 4417K+
+56624  TadayoUITests-Ru 9.4  54M   
+27689  xcodebuild       8.0  290M+
+--- 05:43:03 UTC, the pass on iOS 27.2
+Processes: 922 total, 11 running, 911 sleeping, 2781 threads 
+2026/11/29 05:43:03
+Load Avg: 36.43, 36.08, 71.54 
+CPU usage: 48.28% user, 13.45% sys, 38.25% idle 
+SharedLibs: 228M resident, 53M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 225M private, 602M shared.
+PhysMem: 7026M used (1984M wired, 1868M compressor), 131M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7326215/10G in, 375518/48M out.
+Disks: 1475139/109G read, 399260/25G written.
+
+PID    COMMAND          %CPU MEM   
+14278  Tadayo           74.1 11M+  
+27388  diagnosticd      18.5 6933K+
+27396  apsd             12.4 9173K+
+27394  diagnosticd      10.0 2017K 
+14543  top              6.8  4417K+
+28087  trustd           1.7  7669K 
+0      kernel_task      1.4  304K  
+27428  securityd        1.0  8149K
+--- 05:44:09 UTC, the pass on iOS 27.2
+Processes: 924 total, 72 running, 852 sleeping, 2778 threads 
+2026/11/29 05:44:09
+Load Avg: 47.89, 38.66, 69.85 
+CPU usage: 52.75% user, 47.25% sys, 0.0% idle 
+SharedLibs: 227M resident, 52M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 230M private, 592M shared.
+PhysMem: 7052M used (1981M wired, 1871M compressor), 105M unused.
+VM: 413T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7331490/10G in, 380360/49M out.
+Disks: 1482033/109G read, 399782/25G written.
+
+PID    COMMAND          %CPU MEM   
+16436  Tadayo           14.7 53M+  
+27388  diagnosticd      14.0 6949K 
+262    storagekitd      9.5  6066K+
+27396  apsd             7.9  9109K-
+27394  diagnosticd      6.9  2017K 
+0      kernel_task      5.2  512K- 
+1001   provjobd34728686 4.8  19M   
+126    diskarbitrationd 4.2  3665K
+--- 05:45:11 UTC, the pass on iOS 27.2
+Processes: 924 total, 34 running, 1 stuck, 889 sleeping, 2795 threads 
+2026/11/29 05:45:11
+Load Avg: 28.58, 35.19, 66.28 
+CPU usage: 34.41% user, 51.37% sys, 14.21% idle 
+SharedLibs: 228M resident, 52M data, 54M linkedit.
+MemRegions: 477 total, 14M resident, 218M private, 569M shared.
+PhysMem: 7053M used (1959M wired, 1828M compressor), 104M unused.
+VM: 413T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7336811/10G in, 385227/51M out.
+Disks: 1494957/109G read, 400322/25G written.
+
+PID    COMMAND          %CPU MEM   
+27388  diagnosticd      28.8 7125K 
+1001   provjobd34728686 19.7 19M+  
+27396  apsd             17.9 9397K-
+27394  diagnosticd      14.8 2017K 
+19896  top              10.0 4417K+
+0      kernel_task      5.7  416K+ 
+262    storagekitd      1.8  6066K+
+28087  trustd           1.3  7669K
+--- 05:46:07 UTC, the pass on iOS 27.2: end, after 35 min 44 s
+Processes: 922 total, 2 running, 920 sleeping, 2676 threads 
+2026/11/29 05:46:07
+Load Avg: 40.82, 38.19, 65.49 
+CPU usage: 19.83% user, 16.25% sys, 63.91% idle 
+SharedLibs: 248M resident, 52M data, 83M linkedit.
+MemRegions: 0 total, 0B resident, 152M private, 481M shared.
+PhysMem: 6804M used (1995M wired, 1905M compressor), 354M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7342071/10G in, 390052/52M out.
+Disks: 1549378/110G read, 404159/26G written.
+
+PID    COMMAND          %CPU MEM   
+27388  diagnosticd      27.7 7158K 
+27396  apsd             17.6 9445K+
+27394  diagnosticd      14.7 2017K 
+22909  top              8.9  4401K+
+0      kernel_task      1.7  224K  
+28087  trustd           1.7  7669K 
+27428  securityd        1.1  8197K 
+186    airportd         1.1  6722K
+--- 05:46:08 UTC, the pass on iOS 26.5: start
+Processes: 923 total, 4 running, 919 sleeping, 2696 threads 
+2026/11/29 05:46:08
+Load Avg: 40.82, 38.19, 65.49 
+CPU usage: 26.94% user, 36.78% sys, 36.26% idle 
+SharedLibs: 248M resident, 52M data, 83M linkedit.
+MemRegions: 43 total, 1456K resident, 152M private, 481M shared.
+PhysMem: 6823M used (1995M wired, 1904M compressor), 334M unused.
+VM: 412T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7342245/10G in, 390212/52M out.
+Disks: 1549586/110G read, 404163/26G written.
+
+PID    COMMAND          %CPU MEM   
+27388  diagnosticd      31.1 7094K-
+27396  apsd             18.6 10M+  
+1001   provjobd34728686 17.5 19M+  
+27394  diagnosticd      15.9 2017K 
+22914  top              7.6  4401K+
+0      kernel_task      2.6  224K  
+441    mds_stores       1.8  29M-  
+28087  trustd           1.7  7669K
+--- 05:47:30 UTC, the pass on iOS 26.5
+Processes: 709 total, 128 running, 581 sleeping, 2445 threads 
+2026/11/29 05:47:30
+Load Avg: 170.05, 76.89, 77.67 
+CPU usage: 50.95% user, 49.4% sys, 0.0% idle 
+SharedLibs: 276M resident, 78M data, 82M linkedit.
+MemRegions: 1115 total, 36M resident, 356M private, 434M shared.
+PhysMem: 7071M used (1647M wired, 1208M compressor), 86M unused.
+VM: 320T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7361264/10G in, 393283/52M out.
+Disks: 1654529/115G read, 431967/27G written.
+
+PID    COMMAND          %CPU MEM   
+0      kernel_task      7.2  592K+ 
+23427  lsd              6.3  9781K+
+262    storagekitd      5.7  6146K-
+11930  diskimagesiod    5.5  47M   
+23414  diagnosticd      2.6  10M   
+1      launchd          2.5  23M+  
+126    diskarbitrationd 2.4  3649K 
+23430  containermanager 1.8  11M
+--- 05:48:31 UTC, the pass on iOS 26.5
+Processes: 765 total, 97 running, 24 stuck, 644 sleeping, 2691 threads 
+2026/11/29 05:48:31
+Load Avg: 244.27, 116.42, 92.43 
+CPU usage: 68.73% user, 31.26% sys, 0.0% idle 
+SharedLibs: 225M resident, 75M data, 80M linkedit.
+MemRegions: 108 total, 4896K resident, 456M private, 478M shared.
+PhysMem: 7075M used (1737M wired, 1540M compressor), 82M unused.
+VM: 344T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7593552/10G in, 396356/52M out.
+Disks: 1690287/116G read, 450451/28G written.
+
+PID    COMMAND          %CPU MEM   
+24452  STExtractionServ 91.0 19M-  
+24712  spotlightknowled 27.6 8821K+
+0      kernel_task      12.9 400K  
+1001   provjobd34728686 10.1 19M-  
+23414  diagnosticd      9.3  12M   
+11930  diskimagesiod    8.7  48M+  
+24750  top              6.6  3745K+
+27394  diagnosticd      6.2  2033K
+--- 05:49:33 UTC, the pass on iOS 26.5
+Processes: 792 total, 72 running, 76 stuck, 644 sleeping, 2769 threads 
+2026/11/29 05:49:33
+Load Avg: 321.70, 162.80, 111.45 
+CPU usage: 39.1% user, 60.98% sys, 0.0% idle 
+SharedLibs: 132M resident, 31M data, 53M linkedit.
+MemRegions: 0 total, 0B resident, 172M private, 550M shared.
+PhysMem: 7042M used (1790M wired, 1962M compressor), 114M unused.
+VM: 356T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7710671/11G in, 400569/53M out.
+Disks: 1758679/119G read, 467430/29G written.
+
+PID    COMMAND          %CPU MEM   
+23414  diagnosticd      37.5 12M+  
+25220  xcodebuild       33.0 24M+  
+1001   provjobd34728686 22.4 19M-  
+23429  apsd             19.4 14M-  
+27394  diagnosticd      19.1 2017K 
+25954  top              11.8 4145K+
+0      kernel_task      10.2 736K  
+23369  SpringBoard      1.9  87M+
+--- 05:50:38 UTC, the pass on iOS 26.5
+Processes: 812 total, 205 running, 607 sleeping, 2864 threads 
+2026/11/29 05:50:38
+Load Avg: 308.62, 187.31, 124.29 
+CPU usage: 54.58% user, 45.41% sys, 0.0% idle 
+SharedLibs: 167M resident, 34M data, 52M linkedit.
+MemRegions: 0 total, 0B resident, 171M private, 459M shared.
+PhysMem: 7065M used (1810M wired, 2116M compressor), 93M unused.
+VM: 365T vsize, 57G framework vsize, 0(0) swapins, 164(0) swapouts.
+Networks: packets: 7715155/11G in, 404593/54M out.
+Disks: 1843498/121G read, 492361/29G written.
+
+PID    COMMAND          %CPU MEM   
+23414  diagnosticd      32.1 12M   
+27090  FitnessIntellige 23.9 14M   
+27394  diagnosticd      18.6 1985K 
+23379  healthd          14.8 21M+  
+262    storagekitd      12.6 6146K-
+23429  apsd             9.4  15M-  
+126    diskarbitrationd 5.8  3633K 
+577    siriactionsd     5.6  15M+
+--- 05:52:00 UTC, the pass on iOS 26.5
+Processes: 808 total, 254 running, 3 stuck, 551 sleeping, 3073 threads 
+2026/11/29 05:51:59
+Load Avg: 468.13, 262.54, 158.39 
+CPU usage: 64.6% user, 35.93% sys, 0.0% idle 
+SharedLibs: 103M resident, 23M data, 17M linkedit.
+MemRegions: 948 total, 35M resident, 156M private, 334M shared.
+PhysMem: 7073M used (2538M wired, 2192M compressor), 85M unused.
+VM: 362T vsize, 57G framework vsize, 12(4) swapins, 12588(0) swapouts.
+Networks: packets: 7726917/11G in, 409832/55M out.
+Disks: 1897126/123G read, 522380/30G written.
+
+PID    COMMAND          %CPU MEM   
+23414  diagnosticd      28.8 12M-  
+27394  diagnosticd      17.7 2017K+
+0      kernel_task      13.5 2176K+
+23429  apsd             12.3 17M+  
+11930  diskimagesiod    11.3 48M   
+23550  linkd            7.8  12M-  
+23324  launchd_sim      7.0  30M+  
+23434  chronod          5.9  27M+
+--- 05:53:06 UTC, the pass on iOS 26.5
+Processes: 772 total, 337 running, 435 sleeping, 3183 threads 
+2026/11/29 05:53:06
+Load Avg: 620.51, 343.65, 196.30 
+CPU usage: 61.81% user, 38.18% sys, 0.0% idle 
+SharedLibs: 156M resident, 36M data, 58M linkedit.
+MemRegions: 267 total, 8560K resident, 209M private, 483M shared.
+PhysMem: 7071M used (1932M wired, 2248M compressor), 86M unused.
+VM: 345T vsize, 57G framework vsize, 504(16) swapins, 12588(0) swapouts.
+Networks: packets: 7731574/11G in, 414019/56M out.
+Disks: 1947406/124G read, 527675/30G written.
+
+PID    COMMAND          %CPU MEM   
+29766  Tadayo           28.8 73M+  
+0      kernel_task      21.1 1136K 
+23414  diagnosticd      12.1 12M+  
+27394  diagnosticd      7.6  1985K 
+23474  MTLCompilerServi 7.5  5509K-
+23429  apsd             6.1  19M-  
+23390  backboardd       5.4  63M+  
+30188  top              5.2  4113K+
+--- 05:54:08 UTC, the pass on iOS 26.5
+Processes: 794 total, 171 running, 623 sleeping, 2894 threads 
+2026/11/29 05:54:08
+Load Avg: 475.10, 368.65, 217.41 
+CPU usage: 64.53% user, 35.46% sys, 0.0% idle 
+SharedLibs: 155M resident, 37M data, 41M linkedit.
+MemRegions: 805 total, 10M resident, 132M private, 445M shared.
+PhysMem: 7038M used (1896M wired, 2533M compressor), 120M unused.
+VM: 355T vsize, 57G framework vsize, 921(0) swapins, 12588(0) swapouts.
+Networks: packets: 7740751/11G in, 419987/57M out.
+Disks: 1987334/125G read, 532034/30G written.
+
+PID    COMMAND          %CPU MEM   
+32825  com.apple.Safari 21.2 22M   
+23414  diagnosticd      19.2 12M-  
+27394  diagnosticd      12.8 1985K 
+23429  apsd             10.1 15M+  
+1001   provjobd34728686 9.4  19M+  
+23324  launchd_sim      8.9  32M   
+29766  Tadayo           5.4  92M-  
+32838  top              5.3  4177K+
+--- 05:55:10 UTC, the pass on iOS 26.5
+Processes: 786 total, 4 running, 108 stuck, 674 sleeping, 2553 threads 
+2026/11/29 05:55:10
+Load Avg: 256.78, 329.26, 213.22 
+CPU usage: 48.0% user, 48.75% sys, 3.23% idle 
+SharedLibs: 133M resident, 27M data, 20M linkedit.
+MemRegions: 0 total, 0B resident, 150M private, 443M shared.
+PhysMem: 7028M used (1967M wired, 2585M compressor), 129M unused.
+VM: 351T vsize, 57G framework vsize, 929(0) swapins, 12588(0) swapouts.
+Networks: packets: 7798415/11G in, 426373/58M out.
+Disks: 2047065/127G read, 538648/30G written.
+
+PID    COMMAND          %CPU MEM   
+34999  BackgroundShortc 62.0 56M+  
+29766  Tadayo           33.7 102M- 
+1001   provjobd34728686 19.8 19M+  
+0      kernel_task      13.3 912K  
+35956  top              8.4  4161K+
+11930  diskimagesiod    7.4  48M+  
+24404  MercuryPosterExt 7.0  19M+  
+5975   duetexpertd      5.8  16M-
+--- 05:56:13 UTC, the pass on iOS 26.5
+Processes: 792 total, 128 running, 2 stuck, 662 sleeping, 2792 threads 
+2026/11/29 05:56:13
+Load Avg: 139.03, 280.71, 203.51 
+CPU usage: 54.45% user, 44.37% sys, 1.16% idle 
+SharedLibs: 226M resident, 37M data, 37M linkedit.
+MemRegions: 37 total, 832K resident, 127M private, 505M shared.
+PhysMem: 7001M used (2032M wired, 2701M compressor), 156M unused.
+VM: 354T vsize, 57G framework vsize, 1153(0) swapins, 12588(0) swapouts.
+Networks: packets: 7801318/11G in, 428542/59M out.
+Disks: 2112415/129G read, 543772/30G written.
+
+PID    COMMAND          %CPU MEM  
+38863  Tadayo           85.0 56M+ 
+23414  diagnosticd      38.2 12M- 
+27394  diagnosticd      21.5 1985K
+23429  apsd             16.7 15M+ 
+1001   provjobd34728686 16.2 19M+ 
+0      kernel_task      14.7 784K-
+23390  backboardd       10.9 60M+ 
+36217  TadayoUITests-Ru 10.3 50M+
+--- 05:57:15 UTC, the pass on iOS 26.5
+Processes: 794 total, 3 running, 81 stuck, 710 sleeping, 2709 threads 
+2026/11/29 05:57:15
+Load Avg: 135.82, 252.52, 198.12 
+CPU usage: 45.58% user, 32.19% sys, 22.22% idle 
+SharedLibs: 121M resident, 27M data, 95M linkedit.
+MemRegions: 0 total, 0B resident, 100M private, 479M shared.
+PhysMem: 7046M used (1977M wired, 2775M compressor), 112M unused.
+VM: 355T vsize, 57G framework vsize, 1253(0) swapins, 12588(0) swapouts.
+Networks: packets: 7824353/11G in, 436696/60M out.
+Disks: 2159334/130G read, 555334/31G written.
+
+PID    COMMAND          %CPU MEM  
+26175  mediaanalysisd   23.7 69M+ 
+23414  diagnosticd      23.6 11M  
+42110  Tadayo           15.8 53M+ 
+0      kernel_task      14.6 768K 
+27394  diagnosticd      14.1 2001K
+11930  diskimagesiod    12.7 48M- 
+23770  assetsd          11.4 24M- 
+23429  apsd             10.5 15M+
+--- 05:58:20 UTC, the pass on iOS 26.5
+Processes: 801 total, 97 running, 704 sleeping, 2639 threads 
+2026/11/29 05:58:20
+Load Avg: 107.29, 218.60, 189.21 
+CPU usage: 34.43% user, 65.56% sys, 0.0% idle 
+SharedLibs: 100M resident, 22M data, 15M linkedit.
+MemRegions: 0 total, 0B resident, 102M private, 498M shared.
+PhysMem: 7075M used (1979M wired, 2886M compressor), 82M unused.
+VM: 358T vsize, 57G framework vsize, 1257(0) swapins, 12636(0) swapouts.
+Networks: packets: 7830292/11G in, 442219/61M out.
+Disks: 2230835/133G read, 560804/32G written.
+
+PID    COMMAND          %CPU MEM   
+0      kernel_task      18.6 1152K+
+262    storagekitd      7.3  6098K 
+23414  diagnosticd      6.5  12M+  
+1001   provjobd34728686 6.3  19M+  
+23429  apsd             4.9  15M+  
+27394  diagnosticd      3.9  1985K 
+1      launchd          3.6  23M   
+126    diskarbitrationd 3.4  3633K
+--- 05:59:22 UTC, the pass on iOS 26.5
+Processes: 812 total, 3 running, 26 stuck, 783 sleeping, 2730 threads 
+2026/11/29 05:59:22
+Load Avg: 67.78, 186.67, 179.46 
+CPU usage: 31.60% user, 28.61% sys, 39.78% idle 
+SharedLibs: 118M resident, 25M data, 21M linkedit.
+MemRegions: 152 total, 3024K resident, 94M private, 963M shared.
+PhysMem: 7001M used (2006M wired, 2930M compressor), 156M unused.
+VM: 362T vsize, 57G framework vsize, 1305(0) swapins, 12744(0) swapouts.
+Networks: packets: 7840672/11G in, 448509/63M out.
+Disks: 2325323/136G read, 572807/33G written.
+
+PID    COMMAND          %CPU MEM   
+11930  diskimagesiod    21.0 48M   
+23414  diagnosticd      19.7 12M-  
+0      kernel_task      12.1 768K  
+27394  diagnosticd      11.7 2017K+
+23429  apsd             11.1 16M-  
+7483   spindump         6.3  31M+  
+48199  top              4.8  3857K-
+2250   homeenergyd      4.3  7458K+
+--- 06:00:24 UTC, the pass on iOS 26.5
+Processes: 811 total, 3 running, 2 stuck, 806 sleeping, 2592 threads 
+2026/11/29 06:00:24
+Load Avg: 35.08, 155.99, 168.49 
+CPU usage: 41.29% user, 44.83% sys, 13.86% idle 
+SharedLibs: 86M resident, 19M data, 247M linkedit.
+MemRegions: 0 total, 0B resident, 72M private, 883M shared.
+PhysMem: 7021M used (1963M wired, 3011M compressor), 136M unused.
+VM: 362T vsize, 57G framework vsize, 1321(0) swapins, 13620(0) swapouts.
+Networks: packets: 7850261/11G in, 455989/64M out.
+Disks: 2391389/138G read, 586320/34G written.
+
+PID    COMMAND          %CPU MEM   
+26183  healthappd       33.4 36M+  
+23414  diagnosticd      23.3 11M-  
+1001   provjobd34728686 21.4 19M-  
+27394  diagnosticd      14.5 2001K-
+23378  axassetsd        13.7 12M+  
+0      kernel_task      10.6 816K  
+23429  apsd             9.2  15M+  
+11930  diskimagesiod    6.7  48M-
+--- 06:01:25 UTC, the pass on iOS 26.5
+Processes: 812 total, 34 running, 778 sleeping, 2574 threads 
+2026/11/29 06:01:25
+Load Avg: 30.34, 132.59, 158.89 
+CPU usage: 30.74% user, 27.64% sys, 41.60% idle 
+SharedLibs: 97M resident, 25M data, 47M linkedit.
+MemRegions: 0 total, 0B resident, 95M private, 939M shared.
+PhysMem: 7069M used (2019M wired, 2953M compressor), 88M unused.
+VM: 362T vsize, 57G framework vsize, 1325(0) swapins, 13620(0) swapouts.
+Networks: packets: 7856285/11G in, 461622/66M out.
+Disks: 2409189/138G read, 587862/34G written.
+
+PID    COMMAND          %CPU MEM   
+55302  Tadayo           34.5 44M+  
+23414  diagnosticd      16.3 12M   
+1001   provjobd34728686 14.2 20M-  
+23429  apsd             10.3 15M-  
+27394  diagnosticd      9.6  2001K 
+55759  top              7.6  4225K+
+36217  TadayoUITests-Ru 4.4  50M   
+25220  xcodebuild       3.6  148M+
+--- 06:02:27 UTC, the pass on iOS 26.5
+Processes: 812 total, 39 running, 773 sleeping, 2605 threads 
+2026/11/29 06:02:27
+Load Avg: 21.41, 111.08, 149.03 
+CPU usage: 56.74% user, 19.55% sys, 23.69% idle 
+SharedLibs: 136M resident, 32M data, 22M linkedit.
+MemRegions: 0 total, 0B resident, 109M private, 945M shared.
+PhysMem: 7052M used (2006M wired, 2938M compressor), 105M unused.
+VM: 362T vsize, 57G framework vsize, 1353(0) swapins, 13620(0) swapouts.
+Networks: packets: 7862542/11G in, 467484/67M out.
+Disks: 2424704/139G read, 588563/34G written.
+
+PID    COMMAND          %CPU  MEM   
+59633  Tadayo           117.1 41M+  
+23414  diagnosticd      17.2  12M   
+27394  diagnosticd      11.2  2001K 
+23429  apsd             10.1  14M-  
+59636  top              5.8   4225K+
+23390  backboardd       4.5   60M-  
+23369  SpringBoard      4.4   104M- 
+23233  SimRenderServer  4.3   202M-
+--- 06:03:28 UTC, the pass on iOS 26.5
+Processes: 816 total, 2 running, 814 sleeping, 2573 threads 
+2026/11/29 06:03:28
+Load Avg: 16.01, 93.67, 139.96 
+CPU usage: 20.46% user, 33.4% sys, 46.49% idle 
+SharedLibs: 157M resident, 44M data, 25M linkedit.
+MemRegions: 0 total, 0B resident, 111M private, 898M shared.
+PhysMem: 7052M used (2004M wired, 2933M compressor), 105M unused.
+VM: 364T vsize, 57G framework vsize, 1381(0) swapins, 13620(0) swapouts.
+Networks: packets: 7868772/11G in, 473323/68M out.
+Disks: 2453143/139G read, 589251/34G written.
+
+PID    COMMAND          %CPU MEM   
+1001   provjobd34728686 20.4 19M-  
+23414  diagnosticd      13.5 11M+  
+23429  apsd             9.0  14M   
+27394  diagnosticd      8.5  1985K 
+63230  top              5.1  4241K+
+63216  Tadayo           4.3  46M+  
+0      kernel_task      3.1  880K  
+23233  SimRenderServer  1.5  200M
+--- 06:04:30 UTC, the pass on iOS 26.5
+Processes: 816 total, 2 running, 814 sleeping, 2563 threads 
+2026/11/29 06:04:30
+Load Avg: 13.35, 77.45, 130.44 
+CPU usage: 17.35% user, 13.82% sys, 68.82% idle 
+SharedLibs: 163M resident, 43M data, 23M linkedit.
+MemRegions: 0 total, 0B resident, 98M private, 853M shared.
+PhysMem: 6918M used (1987M wired, 2959M compressor), 239M unused.
+VM: 364T vsize, 57G framework vsize, 1381(0) swapins, 13952(0) swapouts.
+Networks: packets: 7874939/11G in, 479106/69M out.
+Disks: 2464294/139G read, 590001/34G written.
+
+PID    COMMAND          %CPU MEM   
+23414  diagnosticd      18.6 12M   
+23429  apsd             13.0 14M+  
+27394  diagnosticd      11.9 1985K 
+67580  top              6.1  4241K+
+23233  SimRenderServer  4.6  172M+ 
+23390  backboardd       4.6  62M   
+0      kernel_task      4.0  848K  
+23306  SimMetalHost     3.0  63M-
+--- 06:05:32 UTC, the pass on iOS 26.5
+Processes: 817 total, 36 running, 781 sleeping, 2586 threads 
+2026/11/29 06:05:32
+Load Avg: 12.52, 65.47, 122.34 
+CPU usage: 26.25% user, 35.1% sys, 38.72% idle 
+SharedLibs: 150M resident, 40M data, 23M linkedit.
+MemRegions: 38 total, 1184K resident, 111M private, 888M shared.
+PhysMem: 7040M used (1987M wired, 2912M compressor), 118M unused.
+VM: 365T vsize, 57G framework vsize, 1381(0) swapins, 14416(0) swapouts.
+Networks: packets: 7881050/11G in, 484842/70M out.
+Disks: 2474507/140G read, 590576/35G written.
+
+PID    COMMAND          %CPU MEM   
+23414  diagnosticd      20.0 11M   
+1001   provjobd34728686 20.0 19M-  
+69960  Tadayo           12.4 52M-  
+27394  diagnosticd      11.9 1985K 
+23429  apsd             10.2 15M-  
+71152  top              6.7  4225K+
+25220  xcodebuild       3.8  186M+ 
+0      kernel_task      2.1  1008K
+--- 06:06:34 UTC, the pass on iOS 26.5
+Processes: 816 total, 10 running, 806 sleeping, 2620 threads 
+2026/11/29 06:06:34
+Load Avg: 20.62, 58.01, 115.66 
+CPU usage: 44.30% user, 36.78% sys, 18.91% idle 
+SharedLibs: 140M resident, 35M data, 22M linkedit.
+MemRegions: 0 total, 0B resident, 110M private, 931M shared.
+PhysMem: 7051M used (2109M wired, 2912M compressor), 106M unused.
+VM: 364T vsize, 57G framework vsize, 1385(0) swapins, 14416(0) swapouts.
+Networks: packets: 7886984/11G in, 490406/72M out.
+Disks: 2482410/140G read, 591081/35G written.
+
+PID    COMMAND         %CPU MEM   
+23414  diagnosticd     23.3 12M   
+27394  diagnosticd     13.8 1985K 
+23369  SpringBoard     13.8 104M+ 
+262    storagekitd     11.5 6098K-
+23429  apsd            10.1 15M+  
+23233  SimRenderServer 7.3  244M+ 
+0      kernel_task     6.6  1232K-
+23390  backboardd      6.3  51M-
+--- 06:07:35 UTC, the pass on iOS 26.5
+Processes: 817 total, 32 running, 785 sleeping, 2632 threads 
+2026/11/29 06:07:35
+Load Avg: 17.30, 50.56, 108.97 
+CPU usage: 49.86% user, 39.35% sys, 10.78% idle 
+SharedLibs: 180M resident, 42M data, 33M linkedit.
+MemRegions: 83 total, 3200K resident, 92M private, 896M shared.
+PhysMem: 7061M used (2108M wired, 2937M compressor), 96M unused.
+VM: 365T vsize, 57G framework vsize, 1389(0) swapins, 14416(0) swapouts.
+Networks: packets: 7893498/11G in, 496505/73M out.
+Disks: 2494406/140G read, 592101/35G written.
+
+PID    COMMAND          %CPU MEM  
+23414  diagnosticd      24.0 12M  
+23369  SpringBoard      16.4 119M+
+27394  diagnosticd      15.2 1985K
+1001   provjobd34728686 13.3 19M+ 
+0      kernel_task      11.0 864K-
+23429  apsd             10.9 15M+ 
+23390  backboardd       10.5 63M+ 
+23306  SimMetalHost     7.0  91M+
+--- 06:08:37 UTC, the pass on iOS 26.5
+Processes: 816 total, 18 running, 798 sleeping, 2597 threads 
+2026/11/29 06:08:37
+Load Avg: 19.94, 45.73, 103.21 
+CPU usage: 34.73% user, 18.94% sys, 46.31% idle 
+SharedLibs: 168M resident, 41M data, 32M linkedit.
+MemRegions: 0 total, 0B resident, 117M private, 871M shared.
+PhysMem: 7042M used (2002M wired, 2934M compressor), 115M unused.
+VM: 364T vsize, 57G framework vsize, 1389(0) swapins, 14416(0) swapouts.
+Networks: packets: 7900051/11G in, 502627/74M out.
+Disks: 2505707/140G read, 592716/35G written.
+
+PID    COMMAND          %CPU MEM   
+82241  Tadayo           33.7 50M+  
+23414  diagnosticd      24.0 11M+  
+27394  diagnosticd      15.0 1985K 
+23429  apsd             12.1 15M+  
+83026  top              6.5  4225K+
+23390  backboardd       6.4  61M+  
+36217  TadayoUITests-Ru 5.4  51M   
+23369  SpringBoard      5.4  103M
+--- 06:09:39 UTC, the pass on iOS 26.5
+Processes: 816 total, 43 running, 773 sleeping, 2605 threads 
+2026/11/29 06:09:39
+Load Avg: 15.34, 39.74, 96.75 
+CPU usage: 46.85% user, 31.23% sys, 21.91% idle 
+SharedLibs: 149M resident, 38M data, 31M linkedit.
+MemRegions: 0 total, 0B resident, 115M private, 906M shared.
+PhysMem: 6993M used (2098M wired, 2938M compressor), 164M unused.
+VM: 364T vsize, 57G framework vsize, 1389(0) swapins, 14416(0) swapouts.
+Networks: packets: 7906443/11G in, 508619/76M out.
+Disks: 2515094/141G read, 593552/35G written.
+
+PID    COMMAND          %CPU MEM   
+23414  diagnosticd      27.4 11M+  
+23369  SpringBoard      18.6 104M+ 
+27394  diagnosticd      16.9 2017K 
+36217  TadayoUITests-Ru 16.8 51M-  
+25220  xcodebuild       15.5 223M+ 
+23429  apsd             10.6 15M+  
+86622  top              6.5  4241K+
+29147  testmanagerd     6.4  17M
+--- 06:10:40 UTC, the pass on iOS 26.5
+Processes: 816 total, 38 running, 778 sleeping, 2586 threads 
+2026/11/29 06:10:40
+Load Avg: 15.45, 35.47, 91.28 
+CPU usage: 22.71% user, 24.93% sys, 52.35% idle 
+SharedLibs: 146M resident, 38M data, 31M linkedit.
+MemRegions: 0 total, 0B resident, 116M private, 906M shared.
+PhysMem: 7058M used (2003M wired, 2934M compressor), 99M unused.
+VM: 364T vsize, 57G framework vsize, 1389(0) swapins, 14416(0) swapouts.
+Networks: packets: 7912951/11G in, 514703/77M out.
+Disks: 2525310/141G read, 594332/35G written.
+
+PID    COMMAND          %CPU MEM   
+23414  diagnosticd      20.5 11M+  
+27394  diagnosticd      12.6 2017K 
+1001   provjobd34728686 12.1 20M+  
+23429  apsd             12.1 15M-  
+90168  Tadayo           7.5  49M-  
+90719  top              7.4  4225K+
+25220  xcodebuild       4.5  228M+ 
+36217  TadayoUITests-Ru 3.0  51M
+--- 06:11:16 UTC, the pass on iOS 26.5: end, after 25 min 8 s
+Processes: 822 total, 3 running, 819 sleeping, 2612 threads 
+2026/11/29 06:11:16
+Load Avg: 21.28, 34.73, 88.76 
+CPU usage: 28.8% user, 32.66% sys, 39.25% idle 
+SharedLibs: 133M resident, 29M data, 73M linkedit.
+MemRegions: 165 total, 4000K resident, 56M private, 651M shared.
+PhysMem: 6747M used (1949M wired, 2955M compressor), 410M unused.
+VM: 367T vsize, 57G framework vsize, 1389(0) swapins, 14416(0) swapouts.
+Networks: packets: 7916766/11G in, 518311/78M out.
+Disks: 2561658/142G read, 598333/35G written.
+
+PID    COMMAND          %CPU MEM   
+23414  diagnosticd      21.7 11M   
+262    storagekitd      16.3 6066K 
+23429  apsd             14.2 15M+  
+27394  diagnosticd      11.4 2033K 
+126    diskarbitrationd 7.4  3617K 
+92747  top              7.1  4209K+
+1      launchd          6.6  23M   
+441    mds_stores       4.2  19M-
