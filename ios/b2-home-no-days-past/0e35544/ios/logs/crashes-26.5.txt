@@ -1,53 +1,78 @@
---- 13:27:16 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-29-132716.ips
+--- 14:51:24 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-29-145124.ips
 name: Family
 app_name: Family
 bug_type: 309
-timestamp: 2026-11-29 13:27:16.00 +0000
-pid: 10846
+timestamp: 2026-11-29 14:51:24.00 +0000
+pid: 19255
 procName: Family
 procPath: /Volumes/VOLUME/*/Family.app/Family
 parentProc: launchd_sim
-coalitionName: com.apple.CoreSimulator.SimDevice.7229C23A-5362-4BDE-B663-B942A0D8E8CB
+coalitionName: com.apple.CoreSimulator.SimDevice.CC44E4A2-A3A3-4761-82E0-5D048D7CE03D
 exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
-termination: {"byPid": 10846, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
---- 13:36:29 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-11-29-133242_sjc22-bt143-9138063c-005d-4df0-bdb5-ac2016597c4d-960FBCF765D7.diag
-Date/Time:        2026-11-29 13:23:24.635 +0000
-End time:         2026-11-29 13:25:51.440 +0000
+termination: {"byPid": 19255, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 14:53:59 UTC, /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-29-145359.ips
+bug_type: 298
+timestamp: 2026-11-29 14:53:59.00 +0000
+largestProcess: SimRenderServer
+killed: visualintelligenced, pid 890 (idle-exit)
+killed: XProtectPluginService, pid 810 (idle-exit)
+killed: XProtectPluginService, pid 831 (idle-exit)
+killed: mediaanalysisd, pid 610 (idle-exit)
+killed: fudHelperAgent, pid 1088 (idle-exit)
+killed: assistant_cdmd, pid 473 (idle-exit)
+killed: installcoordinationd, pid 746 (idle-exit)
+killed: mdworker, pid 2607 (idle-exit)
+killed: SetStoreUpdateService, pid 2063 (idle-exit)
+killed: intelligencetasksd, pid 2059 (idle-exit)
+killed: IMDPersistenceAgent, pid 507 (idle-exit)
+killed: frauddefensed, pid 524 (idle-exit)
+killed: SecuritySubscriber, pid 2766 (idle-exit)
+killed: InteractiveLegacyProfilesSubscri, pid 2768 (idle-exit)
+killed: ScreenSharingSubscriber, pid 2769 (idle-exit)
+killed: LegacyProfilesSubscriber, pid 2770 (idle-exit)
+killed: PasscodeSettingsSubscriber, pid 2771 (idle-exit)
+killed: DiskManagementSubscriber, pid 2772 (idle-exit)
+killed: ManagedPreferencesSubscriber, pid 2773 (idle-exit)
+killed: SoftwareUpdateSubscriber, pid 2774 (idle-exit)
+killed: ReportCrashService, pid 19276 (per-process-limit)
+--- 14:59:46 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-11-29-145623_sjc20-bb710-e6d5c7cd-4edf-4839-8cea-608be7f980a7-76E03F2863C5.diag
+Date/Time:        2026-11-29 14:48:15.014 +0000
+End time:         2026-11-29 14:55:07.608 +0000
 OS Version:       macOS 27.0.1 (Build 26A434)
 Architecture:     arm64e
 Report Version:   73
-Incident Identifier: 0E9726C8-B68C-4A30-A1E4-87DA3F39CCB6
+Incident Identifier: B43241B2-2B1E-473B-BEC6-20970B2E57A3
 
 Data Source:      Microstackshots
-Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x193850000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19f89c000
 
 Command:          STExtractionService
-Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Path:             /private/var/run/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
 Identifier:       com.apple.STExtractionService
 Version:          1.0 (1)
-Resource Coalition: "com.apple.CoreSimulator.SimDevice.7229C23A-5362-4BDE-B663-B942A0D8E8CB"(2684)
-On Behalf Of:     64 samples UNKNOWN [10020] (63 samples originated by UNKNOWN [9948, 10092, 10093], 1 sample originated by trustd [10048])
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.CC44E4A2-A3A3-4761-82E0-5D048D7CE03D"(2504)
+On Behalf Of:     32 samples UNKNOWN [18519] (27 samples originated by SpringBoard [18460], 5 samples originated by UNKNOWN [18586])
 Architecture:     arm64
-Parent:           UNKNOWN [9839]
-PID:              10783
+Parent:           UNKNOWN [18398]
+PID:              19250
 
---- 13:40:12 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-11-29-133629_sjc22-bt143-9138063c-005d-4df0-bdb5-ac2016597c4d-960FBCF765D7.diag
-Date/Time:        2026-11-29 12:22:01.514 +0000
-End time:         2026-11-29 13:26:44.667 +0000
+--- 15:02:19 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-11-29-145946_sjc20-bb710-e6d5c7cd-4edf-4839-8cea-608be7f980a7-76E03F2863C5.diag
+Date/Time:        2026-11-29 13:49:48.839 +0000
+End time:         2026-11-29 14:50:59.223 +0000
 OS Version:       macOS 27.0.1 (Build 26A434)
 Architecture:     arm64e
 Report Version:   73
-Incident Identifier: 66A44BBC-B563-47C7-9A36-E6C634108861
+Incident Identifier: 9DA076F5-637B-4573-95C5-2A9554BD060C
 
 Data Source:      Microstackshots
-Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x193850000
-Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x1853d4000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19f89c000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x197fac000
 
 Command:          coresymbolicationd
 Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
 Codesigning ID:   com.apple.coresymbolicationd
-Resource Coalition: "com.apple.coresymbolicationd"(782)
-On Behalf Of:     149 samples UNKNOWN [6896, 9557, 9558, 9560, 10937, 13635, 16380, 43524] (149 samples originated by UNKNOWN [201, 9557, 9558, 9560, 10937, 13635, 43524])
+Resource Coalition: "com.apple.coresymbolicationd"(774)
+On Behalf Of:     149 samples UNKNOWN [8116, 18195, 18196, 19276, 43899, 43925, 46186, 46356] (149 samples originated by UNKNOWN [203, 18195, 18196, 19276, 43899, 43925, 46186, 46356])
 Architecture:     arm64e
 Parent:           launchd [1]
-PID:              650
+PID:              629
