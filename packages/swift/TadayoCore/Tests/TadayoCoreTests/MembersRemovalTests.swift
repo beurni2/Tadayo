@@ -658,6 +658,179 @@ import Testing
         #expect(model.invitation(for: "cand_nina") != nil)
     }
 
+    /// A removal from the page whose answer never came, or was refused, but whose read after it
+    /// no longer lists the person (one whose answer never came may have removed them): Club
+    /// details settles as after a removed answer, wherever the page was left, the person's name
+    /// step forgotten and the details read again, so Invite someone comes back once a place is
+    /// free.
+    @Test func aFailedRemovalFromThePageWhoseReadNoLongerListsThemSettlesClubDetails() async throws
+    {
+        let omar = Candidate(
+            id: "cand_omar", name: "Omar", proposedBy: Approval.ben, invitation: nil)
+        let clubs = ScriptedClubs()
+        clubs.clubAnswers = [
+            .success(detail(canPropose: true)),  // Club details
+            .success(detail(canPropose: true)),  // the name step's first read
+            .success(detail(canPropose: false)),  // read again after the proposal, on Back
+            .success(detail(canPropose: false)),  // the page's read
+            .success(detail(canPropose: true)),  // the page's read after the removal
+            .success(detail(canPropose: true)),  // Club details after the removal's answer
+        ]
+        clubs.memberAnswers = [
+            .success(members()),  // the name step's first read
+            .success(members(adding: [omar])),  // the page's read
+            .success(members()),  // the page's read after the removal: Omar has gone
+        ]
+        clubs.proposeAnswers = [
+            .success(revision(members(adding: [omar]).openRevision!.candidates, version: 3))
+        ]
+        clubs.linkAnswers = [.failure(.network)]
+        clubs.removeAnswers = [.failure(.network)]
+        let model = model(clubs)
+        await model.loadDetails()
+        let naming = try #require(model.makeInvite())
+        naming.name = "Omar"
+        #expect(await naming.createLinkAndShare() == nil)
+        await model.refreshDetails()
+        #expect(!model.canInvite)
+        let page = try #require(model.invitation(for: "cand_omar"))
+        await page.load()
+        await page.remove("cand_omar")
+        #expect(page.ended && page.notice?.kind == .updated)
+        #expect(model.canInvite)
+        let again = try #require(model.makeInvite())
+        #expect(again !== naming)
+    }
+
+    /// The page's removal answering while Members, shown again by Back, waits for a read asked
+    /// before the answer: Members is read again in its place, so that read, which may still
+    /// list the person, can't bring the row back.
+    @Test func aReadAskedBeforeThePagesAnswerCantBringTheRowBack() async throws {
+        let clubs = FakeClubs(
+            club: Array(repeating: .success(detail(canPropose: true)), count: 6),
+            members: [
+                .success(members()),  // Members
+                .success(members()),  // the page
+                .success(members()),  // Members shown again by Back, asked before the answer
+                .success(members(without: ["cand_leila"])),  // Members after the answer
+                .success(members(without: ["cand_leila"])),  // the page after the answer
+            ],
+            schedule: Array(repeating: .success(week), count: 6), remove: [.success(())])
+        let model = model(clubs, book: keepingLeila())
+        await model.loadDetails()
+        await model.loadMembers()
+        let page = try #require(model.invitation(for: "cand_leila"))
+        await page.load()
+        let removeGate = Gate()
+        clubs.duringRemove = { await removeGate.wait() }
+        let removing = Task { await page.remove("cand_leila") }
+        await removeGate.reached()
+        let backGate = Gate()
+        let afterGate = Gate()
+        clubs.duringMembers = { read in
+            if read == 3 { await backGate.wait() } else if read == 4 { await afterGate.wait() }
+        }
+        let back = Task { await model.loadMembers() }
+        await backGate.reached()
+        removeGate.open()
+        await afterGate.reached()
+        backGate.open()
+        await back.value
+        // The read asked before the answer was dropped: Members still loads.
+        #expect(proposed(model) == nil)
+        afterGate.open()
+        await removing.value
+        #expect(proposed(model) == ["Nina"])
+    }
+
+    /// A removal from the page is another removal: Members' line for someone else goes, as when
+    /// another removal starts from Members.
+    @Test func aRemovalFromThePageTakesMembersLineForSomeoneElse() async throws {
+        let omar = Candidate(
+            id: "cand_omar", name: "Omar", proposedBy: Approval.ben, invitation: nil)
+        let clubs = FakeClubs(
+            club: Array(repeating: .success(detail(canPropose: false)), count: 8),
+            members: [
+                .success(members(adding: [omar])),  // Members
+                .success(members(adding: [omar])),  // Members after Omar's refused removal
+                .success(members(adding: [omar])),  // Leila's page
+                .success(members(without: ["cand_leila"], adding: [omar])),  // Members after it
+                .success(members(without: ["cand_leila"], adding: [omar])),  // the page after it
+            ],
+            schedule: Array(repeating: .success(week), count: 6),
+            remove: [.failure(.refused), .success(())])
+        let model = model(clubs, book: keepingLeila())
+        await model.loadDetails()
+        await model.loadMembers()
+        await model.remove("cand_omar")
+        #expect(model.removalFailure?.candidateID == "cand_omar")
+        let page = try #require(model.invitation(for: "cand_leila"))
+        await page.load()
+        await page.remove("cand_leila")
+        #expect(page.ended)
+        #expect(model.removalFailure == nil)
+        #expect(proposed(model) == ["Nina", "Omar"])
+    }
+
+    /// The page's Remove invitation waits for Club details' own changes, each left by Back
+    /// (handoff 11's `busy.concurrency`: one change in flight per club): G03-approve's decision,
+    /// a removal from Members, and the name step's proposal or link.
+    @Test func thePagesRemovalWaitsForClubDetailsOwnChanges() async throws {
+        let clubs = ScriptedClubs()
+        clubs.clubAnswers = Array(repeating: .success(detail(canPropose: true)), count: 10)
+        clubs.memberAnswers = Array(repeating: .success(members(decision: .pending)), count: 10)
+        clubs.approveAnswers = [.failure(.refused)]
+        clubs.removeAnswers = [.failure(.refused)]
+        clubs.proposeAnswers = [
+            .success(
+                revision(
+                    members(adding: [
+                        Candidate(
+                            id: "cand_omar", name: "Omar", proposedBy: Approval.ben,
+                            invitation: nil)
+                    ]).openRevision!.candidates, version: 3))
+        ]
+        let model = model(clubs)
+        await model.loadDetails()
+        await model.loadMembers()
+        let open = try #require(roster(model)?.openRevision)
+        let page = try #require(model.invitation(for: "cand_leila"))
+        await page.load()
+        #expect(page.canRemove("cand_leila"))
+
+        let approval = model.approval(of: open)
+        let decisionGate = Gate()
+        clubs.duringDecision = { await decisionGate.wait() }
+        let deciding = Task { await approval.approve() }
+        await decisionGate.reached()
+        #expect(!page.canRemove("cand_leila"))
+        await page.remove("cand_leila")
+        #expect(!clubs.calls.contains { $0.hasPrefix("removeCandidate") })
+        decisionGate.open()
+        await deciding.value
+        #expect(page.canRemove("cand_leila"))
+
+        let removeGate = Gate()
+        clubs.duringRemove = { await removeGate.wait() }
+        let removing = Task { await model.remove("cand_leila") }
+        await removeGate.reached()
+        #expect(!page.canRemove("cand_leila"))
+        removeGate.open()
+        await removing.value
+        #expect(page.canRemove("cand_leila"))
+
+        let naming = try #require(model.makeInvite())
+        naming.name = "Omar"
+        let linkGate = Gate()
+        clubs.duringLink = { await linkGate.wait() }
+        let creating = Task { _ = await naming.createLinkAndShare() }
+        await linkGate.reached()
+        #expect(!page.canRemove("cand_leila"))
+        linkGate.open()
+        await creating.value
+        #expect(page.canRemove("cand_leila"))
+    }
+
     /// A decision on G03-approve left by Back while it goes on holds every removal.
     @Test func aRemovalWaitsForADecisionLeftByBack() async throws {
         let clubs = ScriptedClubs()

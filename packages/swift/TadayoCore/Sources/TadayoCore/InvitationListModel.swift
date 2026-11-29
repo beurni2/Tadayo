@@ -294,10 +294,26 @@ public struct InvitationList: Sendable, Equatable {
     let current: @MainActor () -> Bool
     let gone: @MainActor () async -> Void
     let signedOut: @MainActor () async -> Void
-    /// Told, with the person's id, when a removal's answer says they've gone (`true`), or a
-    /// removal's not found is followed by a read that no longer lists them (`false`): Club
-    /// details, for the person's invitation page, whose kept steps and screens it settles.
-    let left: @MainActor (_ candidateID: String, _ removed: Bool) async -> Void
+    /// Told, with the person's id, after every answer of a removal but a session ended: Club
+    /// details, for the person's invitation page, which settles what it keeps for them and
+    /// reads again wherever the page was left, as after its own removal.
+    let answered: @MainActor (_ candidateID: String, _ answer: RemovalAnswer) async -> Void
+    /// Whether something changing the club outside this list is on its way: for the person's
+    /// invitation page, Club details' own removal, name step or G03-approve's decision, which
+    /// Remove invitation waits for (handoff 11's `busy.concurrency`: one change in flight per
+    /// club).
+    let held: @MainActor () -> Bool
+
+    /// What a removal answered, as Club details is told it (`answered`).
+    public enum RemovalAnswer: Sendable, Equatable {
+        /// The server removed the person.
+        case removed
+        /// The removal failed or wasn't found, and the read after it no longer lists them: one
+        /// whose answer never came may have removed them.
+        case gone
+        /// The removal failed, and the read after it still lists them, or failed too.
+        case failed
+    }
 
     public init(
         club: ClubRef, accountID: String, service: any ClubService, book: InvitationLinkBook,
@@ -306,9 +322,10 @@ public struct InvitationList: Sendable, Equatable {
         current: @escaping @MainActor () -> Bool,
         gone: @escaping @MainActor () async -> Void = {},
         signedOut: @escaping @MainActor () async -> Void = {},
-        left: @escaping @MainActor (_ candidateID: String, _ removed: Bool) async -> Void = {
-            _, _ in
-        }
+        answered:
+            @escaping @MainActor (_ candidateID: String, _ answer: RemovalAnswer) async ->
+            Void = { _, _ in },
+        held: @escaping @MainActor () -> Bool = { false }
     ) {
         self.club = club
         self.accountID = accountID
@@ -319,7 +336,8 @@ public struct InvitationList: Sendable, Equatable {
         self.current = current
         self.gone = gone
         self.signedOut = signedOut
-        self.left = left
+        self.answered = answered
+        self.held = held
     }
 
     /// When the list shows, and on its Retry: its loading form until both reads answer.
@@ -434,8 +452,9 @@ public struct InvitationList: Sendable, Equatable {
     /// "{name}’s invitation has ended." is said (handoff 12's `endedAcknowledgement`). On the
     /// person's invitation page the answer ends the page at once, whatever the read after it
     /// says, and says the line then, since the page closes on it (handoff 12's
-    /// `invitationPageMore`), and tells Club details (`left`), which settles what it keeps for
-    /// the person wherever the page was left. A failure keeps the row as it was, with its line,
+    /// `invitationPageMore`). After every answer but a session ended it tells Club details
+    /// (`answered`), which settles what it keeps for the person wherever the page was left. A
+    /// failure keeps the row as it was, with its line,
     /// and reads the list again; a not found (the person joined, or isn't the caller's to remove) reads it
     /// again with no line, and says the list was updated once the row has gone. The removal
     /// takes no key: a repeat returns the same answer (`removeCandidate`).
@@ -470,7 +489,7 @@ public struct InvitationList: Sendable, Equatable {
                 ended = true
                 say(.removed(name: candidate.name, position: position))
             }
-            await left(candidateID, true)
+            await answered(candidateID, .removed)
             guard current() else { return }
             await refresh()
             guard current(), !closed, self.candidateID == nil else { return }
@@ -482,9 +501,10 @@ public struct InvitationList: Sendable, Equatable {
             guard current(), !closed else { return }
             if mine(candidateID) == nil {
                 say(.updated)
-                await left(candidateID, false)
+                await answered(candidateID, .gone)
             } else {
                 fail(.removeUnavailable, candidateID, .remove)
+                await answered(candidateID, .failed)
             }
         case .failure(let failure):
             fail(
@@ -495,6 +515,7 @@ public struct InvitationList: Sendable, Equatable {
             guard current(), !closed else { return }
             // The read again settled the line: the person's row no longer offers the removal.
             if actionFailure == nil, mine(candidateID) == nil { say(.updated) }
+            await answered(candidateID, mine(candidateID) == nil ? .gone : .failed)
         }
     }
 
@@ -510,8 +531,9 @@ public struct InvitationList: Sendable, Equatable {
 
     /// Whether nothing of the list is on its way, so a removal could start: `busy` holds every
     /// row whose action is out, a removal's included, and the name step may still be proposing
-    /// someone or making their link after Back.
-    public var removalCanStart: Bool { busy.isEmpty && naming?.isCreating != true }
+    /// someone or making their link after Back; nor, for the person's invitation page, anything
+    /// of Club details' (`held`).
+    public var removalCanStart: Bool { busy.isEmpty && naming?.isCreating != true && !held() }
 
     private func say(_ kind: RemovalNotice.Kind) {
         notices += 1

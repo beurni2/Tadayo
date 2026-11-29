@@ -586,15 +586,14 @@ struct TabsView: View {
     }
 
     /// The page has ended, or its club is no longer the caller's: it comes off, and what's under
-    /// it reads again. After a removal, from the page on top or left by Back, Club details has
-    /// already dropped the row and reads Members and the details again itself, quietly
-    /// (`ClubDetailsModel.pageLeft`), so nothing more is read here.
+    /// it reads again. A page that a removal's answer ended has said so (its `notice`, removed
+    /// or updated), and Club details reads Members and the details again itself after every
+    /// such answer (`ClubDetailsModel.pageAnswered`), so nothing more is read here.
     private func closeMemberInvitation() {
-        var removed = false
-        if case .removed? = memberInvitation?.notice?.kind { removed = true }
+        let settled = memberInvitation?.notice != nil
         for tab in Array(paths.keys) where paths[tab]?.last == .memberInvitation {
             paths[tab]?.removeLast()
-            if !removed { memberInvitationLeft(to: paths[tab]?.last) }
+            if !settled { memberInvitationLeft(to: paths[tab]?.last) }
         }
     }
 

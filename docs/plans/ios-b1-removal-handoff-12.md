@@ -52,12 +52,17 @@ invitation". The row with no route (a club whose invitation page doesn't open, `
   the read after it says) and says the ended line (`notice`), and every link kept for the person goes
   (`dropCandidate`). The tabs close the page, as they do when the person joins, and what's under it (Members, or
   Club details after Invite someone) reads again; the tabs say the ended line once (`TabsView`), as the page comes
-  off. Since the review: the page tells Club details (`InvitationListModel.left`, `ClubDetailsModel.pageLeft`), which
-  forgets the person's kept name step and page, drops their row from Members at once (focus as for Members' own
-  removal) and reads Members, if read, and the details again, quietly, wherever the page was left, so Invite someone
-  comes back once the place is free; the tabs read nothing more after a removal. While the page's removal is out,
-  even after Back, Members shows the row's busy form, every route waits, Invite someone isn't offered and no other
-  person's page opens (`ClubDetailsModel.removalOut`), so the page whose answer is awaited stays the one told.
+  off. Since the review: after every answer but a session ended, the page tells Club details
+  (`InvitationListModel.answered`, `ClubDetailsModel.pageAnswered`), as Members' own removal settles itself: the
+  person's kept name step and page go once they've gone (the answer, or a read after it that no longer lists them),
+  Members' line for anyone goes (another removal ran), a removed answer drops the row at once (focus as for Members'
+  own removal), Members, once read, is read again (in place of a read asked before the answer, so that read can't
+  bring the row back), and the details are read again, so Invite someone comes back once the place is free, wherever
+  the page was left; the tabs read nothing more when a removal's answer ended the page (it said so: its `notice`).
+  While the page's removal is out, even after Back, Members shows the row's busy form, every route waits, Invite
+  someone isn't offered and no other person's page opens (`ClubDetailsModel.removalOut`), so the page whose answer is
+  awaited stays the one told; and the page's Remove invitation waits for Club details' own removal, name step or
+  decision (`ClubDetailsModel.pageHeld`, the page's `held`): one change in flight per club, both ways.
 - **A failure** keeps the page with its line above the controls, said once, in #158's words (no answer or an
   unreadable one: "Couldn’t confirm that…"; a refusal: "Couldn’t remove…"; a not found while the person is still
   listed: "This invitation is no longer available."); a not found whose read no longer lists them ends the page with

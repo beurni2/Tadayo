@@ -426,8 +426,9 @@ import Observation
     /// same model, its line cleared, so a link action's key survives Back (T19). Nil where the
     /// page doesn't open (`opensInvitations`), once the session has ended, and for anyone else
     /// while a removal is out (`removalOut`), so the page whose answer is awaited stays the one
-    /// kept and told (handoff 11's `busy.concurrency`). A removal from the page tells this model
-    /// (`pageLeft`).
+    /// kept and told (handoff 11's `busy.concurrency`). The page's Remove invitation waits for
+    /// this model's own changes (`pageHeld`), and its every answer tells this model
+    /// (`pageAnswered`).
     public func invitation(
         for candidateID: String,
         makeKey: @escaping @Sendable () -> IdempotencyKey = { IdempotencyKey.make() }
@@ -442,32 +443,44 @@ import Observation
             club: club.ref, accountID: links.accountID, service: service, book: links.book,
             candidate: candidateID, makeKey: makeKey, current: current,
             gone: { [weak self] in await self?.loadMembers() }, signedOut: signedOut,
-            left: { [weak self] id, removed in await self?.pageLeft(id, removed: removed) })
+            answered: { [weak self] id, answer in await self?.pageAnswered(id, answer) },
+            held: { [weak self] in self?.pageHeld ?? false })
         keptInvitation = model
         return model
     }
 
-    /// The person's invitation page's removal answered that they've gone (`removed`), or its not
-    /// found was followed by a read that no longer lists them: what Club details keeps for them
-    /// goes (`forgetSteps`), as after a removal from Members, wherever the page was left. On a
-    /// removed answer Members drops the row at once, VoiceOver's focus leaving it as for its own
-    /// removal (`removedRow`), and the row's line, if a removal from Members had failed; then
-    /// Members, if it's been read, and the details are read again, quietly, so the row doesn't
-    /// stay and Invite someone comes back once a place is free (FQ148). The page says the ended
+    /// Whether something changing the club other than the person's invitation page is on its
+    /// way: a removal from Members, the name step's proposal or link, or G03-approve's decision,
+    /// any of them left by Back. The page's Remove invitation waits while it's true (handoff 11's
+    /// `busy.concurrency`), as Members' More waits for the page (`removalCanStart`).
+    var pageHeld: Bool {
+        removing != nil || keptNaming?.isCreating == true || keptApproval?.busy != nil
+    }
+
+    /// A removal from the person's invitation page answered, but a session ended: as after
+    /// Members' own removal, wherever the page was left. What Club details keeps for the person
+    /// goes once they've gone (`forgetSteps`), by the page's answer or by Members' read after
+    /// it. Members' line for anyone goes, since another removal ran. On a removed answer Members
+    /// drops the row at once, VoiceOver's focus leaving it as for its own removal
+    /// (`removedRow`). Then Members, once it's been read, is read again, quietly if it shows,
+    /// else in place of a read asked before the answer, which can't bring the row back; and the
+    /// details are read again, so Invite someone comes back once a place is free (FQ148), after
+    /// any answer, since one that never came may have removed them. The page says the ended
     /// line; Members says nothing.
-    func pageLeft(_ candidateID: String, removed: Bool) async {
-        forgetSteps(of: candidateID)
+    func pageAnswered(_ candidateID: String, _ answer: InvitationListModel.RemovalAnswer) async {
+        if answer != .failed { forgetSteps(of: candidateID) }
         guard current(), !closed else { return }
-        if removed, case .loaded(let shown) = members,
+        removalFailure = nil
+        if answer == .removed, case .loaded(let shown) = members,
             let position = shown.proposed.firstIndex(where: { $0.id == candidateID })
         {
             members = .loaded(shown.without(candidateID))
             removedRows += 1
             removedRow = RemovedRow(position: position, sequence: removedRows)
         }
-        if removed, removalFailure?.candidateID == candidateID { removalFailure = nil }
-        if case .loaded = members { await refreshMembers() }
+        if memberReads > 0 { await refreshMembers() }
         guard current(), !closed else { return }
+        if listing(candidateID) == false { forgetSteps(of: candidateID) }
         await refreshDetails()
     }
 
