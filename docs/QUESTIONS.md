@@ -856,6 +856,7 @@ The ios lane reserved FQ149 at 22:42 UTC on 2026-11-26, the next free number, fr
     - Default (Claude Code's): as built. A button with no hint; the page's title, "Nina’s invitation", says where it went.
     - The other reading: a hint in Claude Design's words, such as one naming the person's invitation, asked in the next invitation handoff.
     - Needed by: B1 PR 7c (`ios/b1-invite-later`), before Gate A. The answer adds one string, nothing in the contract.
+    - Design handoff 12's reading (`handoff12.removal.members.open.hint`, `claude-design/handoff-12/components/proposer-invitation-row.svg`; the check, `docs/design/handoff-12/check/handoff-12-check.md` section 4): the other reading, "Open {name}’s invitation.", on the row that keeps its chevron, with handoff 11's More after it. A design answer to a question of words, so the removal's follow-up PR builds it; until it merges, the default stays built.
 
 ## Raised by the outside audit's B7: failure signals (`api/b2-failure-signals`)
 
