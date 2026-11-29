@@ -12,12 +12,15 @@
         2. the log gained at least one entry per counted commit (the handoff's entry doesn't
            count);
         3. every new entry has a well-formed heading and all six fields, each filled in;
-        4. no commit changed or removed a line of the log that was there before it, and every
-           line of main's log is still there: the log is append-only;
+        4. no commit, counted or not (GitHub's own too), changed or removed a line of the log
+           that was there before it, and every line of main's log is still there: the log is
+           append-only;
         5. every audit-map row is still there;
         6. the "Updated" line changed in the state block of each lane that added entries
            (shared: 1.1, api: 1.2, ios: 1.3).
-      It needs a full checkout (fetch-depth: 0) and gpg. A branch with no counted commits passes.
+      It needs a full checkout (fetch-depth: 0) and gpg. A branch with no counted commits needs
+      no entry and no new "Updated" line, but still keeps docs/JOURNAL.md, main's log and every
+      audit-map row (4 and 5).
 
   GitHub signs every commit made on its website with its web-flow key (the outside audit's B6).
   The key is vendored beside this file, in github-web-flow.asc, and the check imports it into a
@@ -305,21 +308,32 @@ def branch_problems(keyring):
         sha, _, committer = line.partition(" ")
         if not sha:
             continue
+        after, before = journal_at(sha), journal_at(f"{sha}^1")
+        # Every commit keeps the log append-only, a commit written by GitHub too.
+        if before is not None and not is_subsequence(log_history(before), log_history(after)):
+            problems.append(f"commit {sha[:7]} changed or removed an earlier log line: the log is "
+                            "append-only (correct a mistake with a new entry)")
         if committer == WEB_COMMITTER:
             if keyring.signed(sha):
                 continue  # made on GitHub's website
             unsigned_web.append(sha)
-        after, before = journal_at(sha), journal_at(f"{sha}^1")
         added = headings(after, include_handoff=False) - headings(before, include_handoff=False)
         if added and all(on_main[h] >= n for h, n in added.items()):
             continue  # this commit's entries are on main already: a squash merge took it in
         counted.append(sha)
-        if before is not None and not is_subsequence(log_history(before), log_history(after)):
-            problems.append(f"commit {sha[:7]} changed or removed an earlier log line: the log is "
-                            "append-only (correct a mistake with a new entry)")
+    head_text = journal_at("HEAD")
+    # main's log and audit rows are kept on every branch, even one none of whose commits counts
+    # as its own (each written by GitHub): such commits need no entry, but may not rewrite main's.
+    if base_text is not None:
+        if head_text is None:
+            return problems + [f"{JOURNAL} is missing"]
+        if not is_subsequence(log_history(base_text), log_history(head_text)):
+            problems.append("a line of main's log was changed or removed: the log is append-only")
+        missing = collections.Counter(audit_rows(base_text)) - collections.Counter(audit_rows(head_text))
+        if missing:
+            problems.append("audit-map rows were deleted: " + ", ".join(sorted(missing)))
     if not counted:
         return problems
-    head_text = journal_at("HEAD")
     if head_text is None:
         return problems + [f"{JOURNAL} is missing"]
     if base_text == head_text:
@@ -336,12 +350,6 @@ def branch_problems(keyring):
     for heading, body in entries(head_text):
         if new.get(heading, 0) > 0:
             problems.extend(entry_problems(heading, body))
-    if base_text is not None:
-        if not is_subsequence(log_history(base_text), log_history(head_text)):
-            problems.append("a line of main's log was changed or removed: the log is append-only")
-        missing = collections.Counter(audit_rows(base_text)) - collections.Counter(audit_rows(head_text))
-        if missing:
-            problems.append("audit-map rows were deleted: " + ", ".join(sorted(missing)))
     for lane in sorted({lane_of(h) for h in new} - {None, "handoff"}):
         head_line = updated_line(head_text, lane)
         base_line = updated_line(base_text, lane) if base_text is not None else None
