@@ -1,0 +1,53 @@
+--- 05:37:32 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-29-053732.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-11-29 05:37:32.00 +0000
+pid: 48829
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.A5957941-38DD-4C39-A4DB-393ECEECCB02
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 48829, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 05:42:20 UTC, /Library/Logs/DiagnosticReports/CollectionsPoster_2026-11-29-054023_sjc22-bm205-a1089fee-90e5-4ef8-a013-b77326def380-3E496C0F8C6F.diag
+Date/Time:        2026-11-29 05:35:34.316 +0000
+End time:         2026-11-29 05:36:47.325 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: AB6F50A2-549F-4DE1-8960-F5FBCD9F011E
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18cff0000
+
+Command:          CollectionsPoster
+Path:             /private/var/run/*/CollectionsPoster
+Identifier:       com.apple.WallpaperKit.CollectionsPoster
+Version:          2135.5.1 (2135.5.1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.A5957941-38DD-4C39-A4DB-393ECEECCB02"(2391)
+On Behalf Of:     1 sample PosterBoard [47763] (1 sample originated by UNKNOWN [47710])
+Architecture:     arm64
+Parent:           UNKNOWN [47635]
+PID:              48865
+
+--- 05:44:43 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-11-29-054221_sjc22-bm205-a1089fee-90e5-4ef8-a013-b77326def380-3E496C0F8C6F.diag
+Date/Time:        2026-11-29 04:34:55.797 +0000
+End time:         2026-11-29 05:41:42.060 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: F320031B-AB93-4D93-AE26-01F7D16076EF
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18cff0000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18649c000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(806)
+On Behalf Of:     165 samples UNKNOWN [36954, 48919, 63057, 63067] (165 samples originated by UNKNOWN [209, 48919, 63057, 63067])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              676
