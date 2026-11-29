@@ -141,6 +141,90 @@ final class TabsSnapshotTests: XCTestCase {
             named: "global-club-not-in-build-selected")
     }
 
+    // MARK: An active or paused club's Home (B2's `getHome`)
+
+    func testH01Waiting() {
+        snapHome(ClubFixtures.waitingFriday, named: "H01-waiting")
+    }
+
+    func testH01Sunday() {
+        // Ben's own Monday, a day and more away: "Your Monday", "Add to your Monday", "1d 5h 59m".
+        snapHome(ClubFixtures.waitingSunday, named: "H01-sunday")
+    }
+
+    func testH01AfterClose() {
+        snapHome(ClubFixtures.waitingSaturday, named: "H01-after-close")
+    }
+
+    func testH01Travelling() {
+        // Ben in London: the opening at noon there, then the club's own line.
+        snapHome(ClubFixtures.waitingSaturday, device: Zones.london, named: "H01-travelling")
+    }
+
+    func testH01TravellingDateline() {
+        // Ben in Auckland, where Nina's Saturday opens at 1 AM on Sunday 8 November.
+        snapHome(
+            ClubFixtures.waitingSaturday, device: Zones.auckland,
+            named: "H01-travelling-dateline")
+    }
+
+    func testH01PausedOwnDay() {
+        snap(
+            ClubFixtures.listed(ClubFixtures.kitchenPaused, ClubFixtures.sundayActive),
+            selected: ClubFixtures.kitchenPaused, home: ClubFixtures.pausedOwnDay, on: .home,
+            named: "H01-paused-own-day")
+    }
+
+    func testH01PausedOwnDayPast() {
+        // The same Home with Debby's Friday in Memories: the past day card last, under Club
+        // details (handoff 12's `pastDayCard.scope`).
+        snap(
+            ClubFixtures.listed(ClubFixtures.kitchenPaused, ClubFixtures.sundayActive),
+            selected: ClubFixtures.kitchenPaused, home: ClubFixtures.pausedOwnDayWithPast,
+            on: .home, named: "H01-paused-own-day-past")
+    }
+
+    func testH01Quiet() {
+        snapHome(ClubFixtures.quietFriday, named: "H01-quiet")
+    }
+
+    func testH01QuietYourDay() {
+        snapHome(ClubFixtures.quietMonday, named: "H01-quiet-your-day")
+    }
+
+    func testH01QuietYourDayPaused() {
+        snap(
+            ClubFixtures.listed(ClubFixtures.kitchenPaused, ClubFixtures.sundayActive),
+            selected: ClubFixtures.kitchenPaused, home: ClubFixtures.quietOwnDayPaused,
+            on: .home, named: "H01-quiet-your-day-paused")
+    }
+
+    func testH01Paused() {
+        snap(
+            ClubFixtures.listed(ClubFixtures.kitchenPaused, ClubFixtures.sundayActive),
+            selected: ClubFixtures.kitchenPaused, home: .paused, on: .home, named: "H01-paused")
+    }
+
+    func testH01ConfirmDays() {
+        snapHome(.confirmDays(daysPerMember: 1), named: "H01-confirm-days")
+    }
+
+    func testH01NoDays() {
+        snapHome(.noDays, named: "H01-no-days")
+    }
+
+    func testH01AccessLost() {
+        snapLost(on: .home, named: "H01-access-lost")
+    }
+
+    func testF01AccessLost() {
+        snapLost(on: .friends, named: "F01-access-lost")
+    }
+
+    func testM01AccessLost() {
+        snapLost(on: .memories, named: "M01-access-lost")
+    }
+
     // MARK: What VoiceOver finds
 
     func testTheHeadersWordmarkAddAndAccount() {
@@ -379,7 +463,270 @@ final class TabsSnapshotTests: XCTestCase {
         }
     }
 
+    // MARK: What VoiceOver finds on an active or paused club's Home
+
+    func testTheWaitingCardIsOneHeadingWithTheOccasionAndItsExactOpening() {
+        // `handoff12.home.waiting.sameZone.vo`: the title and the card read once, with the
+        // year; "Next up" its own line before it; the countdown, the plaque and the initial not
+        // read at all.
+        let view = home(ClubFixtures.waitingFriday)
+        let elements = AccessibilityElements.of(view)
+        let labels = elements.map(\.label)
+        let card = "Debby’s Friday. Opens Friday, November 6, 2026 at 7\u{202F}AM, New York."
+        heading(card, in: view)
+        XCTAssertEqual(
+            labels.firstIndex(of: card), labels.firstIndex(of: "Next up").map { $0 + 1 },
+            "\(elements)")
+        XCTAssertFalse(
+            elements.contains {
+                $0.label.contains("5h") || $0.label.contains("until opening")
+                    || $0.label == "D" || $0.label.hasPrefix("FRI")
+            }, "\(elements)")
+    }
+
+    func testAddAndSeeCaptionsNameTheExactDayTheyAreFor() {
+        // T4: Add names its occurrence, with the year and the club's zone (`handoff6.home.addFor`
+        // and `.hint`); See captions names the occasion.
+        let elements = AccessibilityElements.of(home(ClubFixtures.waitingFriday))
+        let add = elements.first { $0.label == "Add for Debby" }
+        XCTAssertTrue(add?.traits.contains(.button) ?? false, "\(elements)")
+        XCTAssertEqual(
+            add?.hint,
+            "Add to Debby’s Friday, opening Friday, November 6, 2026 at 7\u{202F}AM in New York.",
+            "\(elements)")
+        let captions = elements.first { $0.label == "See captions" }
+        XCTAssertTrue(captions?.traits.contains(.button) ?? false, "\(elements)")
+        XCTAssertEqual(captions?.hint, "Open captions for Debby’s Friday.", "\(elements)")
+    }
+
+    func testTheViewersOwnDayIsTheirsNeverANameOrAPronoun() {
+        // `handoff12.home.waiting.addOwn` and `.hint`, handoff 6's `selfName`.
+        let view = home(ClubFixtures.waitingSunday)
+        let elements = AccessibilityElements.of(view)
+        heading("Your Monday. Opens Monday, November 9, 2026 at 7\u{202F}AM, New York.", in: view)
+        XCTAssertEqual(
+            elements.first { $0.label == "Add to your Monday" }?.hint,
+            "Add to your Monday, opening Monday, November 9, 2026 at 7\u{202F}AM in New York.",
+            "\(elements)")
+        XCTAssertEqual(
+            elements.first { $0.label == "See captions" }?.hint, "Open captions for your Monday.",
+            "\(elements)")
+        XCTAssertFalse(elements.contains { $0.label.contains("Ben") }, "\(elements)")
+    }
+
+    func testATravellingMembersOpeningIsReadWhereTheyAreThenInTheClubsZone() {
+        // `handoff12.home.waiting.travelling.vo` and handoff 6's `addFor.travelling.hint`.
+        for (zone, local) in [
+            (Zones.london, "Saturday, November 7, 2026 at 12\u{202F}PM, London"),
+            (Zones.auckland, "Sunday, November 8, 2026 at 1\u{202F}AM, Auckland"),
+        ] {
+            let view = home(ClubFixtures.waitingSaturday, device: zone)
+            let club = "Saturday, November 7, 2026 at 7\u{202F}AM"
+            heading("Nina’s Saturday. Opens \(local); \(club), New York.", in: view)
+            let elements = AccessibilityElements.of(view)
+            let place = local.replacingOccurrences(of: "M, ", with: "M in ")
+            XCTAssertEqual(
+                elements.first { $0.label == "Add for Nina" }?.hint,
+                "Add to Nina’s Saturday, opening \(place); \(club) in New York.", "\(elements)")
+        }
+    }
+
+    func testThePastDayIsReadAsOneLineWithItsYearThenRevisit() {
+        // `handoff12.home.pastDayCard`: the title and the date, with its year, then Revisit,
+        // hinted with the day (`handoff12.past.revisit.hint`).
+        let elements = AccessibilityElements.of(home(ClubFixtures.waitingFriday))
+        let labels = elements.map(\.label)
+        let past = "Sam’s Thursday is in Memories. Thursday, November 5, 2026."
+        let card = labels.firstIndex(of: past)
+        XCTAssertNotNil(card, "\(elements)")
+        XCTAssertEqual(labels.firstIndex(of: "Revisit Sam’s Thursday"), card.map { $0 + 1 })
+        let revisit = elements.first { $0.label == "Revisit Sam’s Thursday" }
+        XCTAssertTrue(revisit?.traits.contains(.button) ?? false, "\(elements)")
+        XCTAssertEqual(
+            revisit?.hint, "Open Thursday, November 5, 2026 in Memories.", "\(elements)")
+    }
+
+    func testAPausedClubsOwnDaySaysNewDaysArePausedWithClubDetailsThenAnyPastDay() {
+        let view = home(ClubFixtures.pausedOwnDay, in: ClubFixtures.kitchenPaused)
+        let elements = AccessibilityElements.of(view)
+        heading(
+            "Your Monday. Opens Monday, November 23, 2026 at 7\u{202F}AM, New York.", in: view)
+        let labels = elements.map(\.label)
+        let note = labels.firstIndex(of: "New days are paused.")
+        XCTAssertNotNil(note, "\(elements)")
+        XCTAssertEqual(labels.firstIndex(of: "Club details"), note.map { $0 + 1 })
+        XCTAssertEqual(
+            elements.first { $0.label == "Club details" }?.hint,
+            "Open details for Kitchen table.", "\(elements)")
+        XCTAssertFalse(elements.contains { $0.label.contains("is in Memories") }, "\(elements)")
+        // A past day the server sends comes last, after Club details
+        // (`handoff12.home.pastDayCard.scope`).
+        let withPast = AccessibilityElements.of(
+            home(ClubFixtures.pausedOwnDayWithPast, in: ClubFixtures.kitchenPaused)
+        ).map(\.label)
+        let details = withPast.firstIndex(of: "Club details")
+        let past = withPast.firstIndex(
+            of: "Debby’s Friday is in Memories. Friday, November 13, 2026.")
+        XCTAssertNotNil(details, "\(withPast)")
+        XCTAssertNotNil(past, "\(withPast)")
+        if let details, let past { XCTAssertGreaterThan(past, details, "\(withPast)") }
+    }
+
+    func testAQuietDayReadsItsHeaderItsTitleAndTheNextDayInFull() {
+        let view = home(ClubFixtures.quietFriday)
+        heading(
+            "Friday, November 6, 2026. Debby’s Friday. Until Saturday, November 7, 2026 at "
+                + "1\u{202F}AM, New York. Kept in Memories.", in: view)
+        heading("Nothing added for this day.", in: view)
+        let elements = AccessibilityElements.of(view)
+        XCTAssertTrue(
+            elements.contains { $0.label == "Earlier days are still in Memories." },
+            "\(elements)")
+        XCTAssertTrue(
+            elements.contains { $0.label == "Browse Memories" && $0.traits.contains(.button) },
+            "\(elements)")
+        // FQ44: the spoken date has its year and the club's zone.
+        XCTAssertTrue(
+            elements.contains {
+                $0.label == "Next: Nina, Saturday, November 7, 2026 at 7\u{202F}AM, New York."
+            }, "\(elements)")
+        // Nothing adds to an open day: its cutoff was 7 AM (T5).
+        XCTAssertFalse(elements.contains { $0.label.hasPrefix("Add") }, "\(elements)")
+    }
+
+    func testAPausedClubsOwnOpenDaySaysNewDaysArePausedThenClubDetailsLast() {
+        // Handoff 12's `home.pausedOwn`: below the day's own actions.
+        let view = home(ClubFixtures.quietOwnDayPaused, in: ClubFixtures.kitchenPaused)
+        heading(
+            "Monday, November 16, 2026. Your Monday. Until Tuesday, November 17, 2026 at "
+                + "1\u{202F}AM, New York. Kept in Memories.", in: view)
+        let elements = AccessibilityElements.of(view)
+        let labels = elements.map(\.label)
+        let memories = labels.firstIndex(of: "Browse Memories")
+        let note = labels.firstIndex(of: "New days are paused.")
+        XCTAssertNotNil(memories, "\(elements)")
+        XCTAssertEqual(note, memories.map { $0 + 1 }, "\(elements)")
+        XCTAssertEqual(labels.firstIndex(of: "Club details"), note.map { $0 + 1 }, "\(elements)")
+        XCTAssertEqual(
+            elements.first { $0.label == "Club details" }?.hint,
+            "Open details for Kitchen table.", "\(elements)")
+        // An active club's quiet day has neither.
+        let active = AccessibilityElements.of(home(ClubFixtures.quietMonday)).map(\.label)
+        XCTAssertFalse(active.contains("New days are paused."), "\(active)")
+        XCTAssertFalse(active.contains("Club details"), "\(active)")
+    }
+
+    func testTheViewersOwnQuietDayIsYourMonday() {
+        let view = home(ClubFixtures.quietMonday)
+        heading(
+            "Monday, November 9, 2026. Your Monday. Until Tuesday, November 10, 2026 at "
+                + "1\u{202F}AM, New York. Kept in Memories.", in: view)
+        XCTAssertTrue(
+            AccessibilityElements.of(view).contains {
+                $0.label == "Next: Maya, Tuesday, November 10, 2026 at 7\u{202F}AM, New York."
+            })
+    }
+
+    func testAPausedClubsHomeOffersViewMemoriesAndClubDetails() {
+        let view = home(.paused, in: ClubFixtures.kitchenPaused)
+        heading("This club is paused.", in: view)
+        let elements = AccessibilityElements.of(view)
+        XCTAssertTrue(
+            elements.contains { $0.label == "Kitchen table needs another member for new days." },
+            "\(elements)")
+        XCTAssertEqual(
+            elements.first { $0.label == "View Memories" }?.hint,
+            "Show past days you can view in Kitchen table.", "\(elements)")
+        XCTAssertEqual(
+            elements.first { $0.label == "Club details" }?.hint,
+            "Open details for Kitchen table.", "\(elements)")
+    }
+
+    func testTheClubsDaysOfferChooseYourDayOnlyWhileTheViewerChooses() {
+        for (days, words) in [(1, "Choose your day"), (2, "Choose your days")] {
+            let view = home(.confirmDays(daysPerMember: days))
+            heading("The club’s days", in: view)
+            let elements = AccessibilityElements.of(view)
+            let choose = elements.first { $0.label == words }
+            XCTAssertTrue(choose?.traits.contains(.button) ?? false, "\(elements)")
+            XCTAssertEqual(
+                choose?.hint, "Review your choices in the proposed week.", "\(elements)")
+        }
+        // FQ134: none coming and nothing to choose: no button, date, countdown or person.
+        let view = home(.noDays)
+        heading("The club’s days", in: view)
+        let elements = AccessibilityElements.of(view)
+        XCTAssertTrue(elements.contains { $0.label == "Private drafts" }, "\(elements)")
+        XCTAssertFalse(elements.contains { $0.label.hasPrefix("Choose") }, "\(elements)")
+    }
+
+    func testALostClubShowsNothingOfItOnAnyTab() {
+        for tab in ClubTab.allCases {
+            let view = lost(on: tab)
+            let elements = AccessibilityElements.of(view)
+            heading("This club is no longer available. Choose a club to continue.", in: view)
+            // T9 and `deniedHeader.selectedId`: the wordmark, and no club put in its place.
+            XCTAssertTrue(elements.contains { $0.label == "Tadayo" }, "\(tab): \(elements)")
+            XCTAssertFalse(
+                elements.contains {
+                    $0.label.contains("Kitchen") || $0.hint.contains("Kitchen")
+                        || $0.label.contains("Sunday") || $0.hint.contains("Sunday")
+                }, "\(tab): \(elements)")
+            XCTAssertTrue(
+                elements.contains { $0.label == "Choose a club" && $0.traits.contains(.button) },
+                "\(tab): \(elements)")
+        }
+    }
+
     // MARK: Helpers
+
+    /// The zones a phone can be in for the travelling frames, and New York, the club's.
+    enum Zones {
+        static let newYork = TimeZone(identifier: "America/New_York")!
+        static let london = TimeZone(identifier: "Europe/London")!
+        static let auckland = TimeZone(identifier: "Pacific/Auckland")!
+    }
+
+    /// Home for `selected`, active Sunday people by default, in a list holding it alone, read on
+    /// a phone in `device`'s zone in the US region.
+    private func home(
+        _ home: RootModel.Home, in selected: ClubSummary = ClubFixtures.sundayActive,
+        device: TimeZone = Zones.newYork
+    ) -> some View {
+        TabContent(
+            tab: .home, clubs: ClubFixtures.listed(selected), selected: selected, home: home,
+            name: "Ben", retry: {}, goHome: {}
+        )
+        .environment(\.deviceZone, device)
+        .environment(\.locale, Locale(identifier: "en_US"))
+    }
+
+    /// A tab after the selected club was lost: the list read again holds only Kitchen table, and
+    /// nothing is selected.
+    private func lost(on tab: ClubTab) -> some View {
+        TabContent(
+            tab: tab, clubs: ClubFixtures.listed(ClubFixtures.kitchen), home: .lost, name: "Ben",
+            retry: {}, goHome: {})
+    }
+
+    private func snapHome(
+        _ home: RootModel.Home, device: TimeZone = Zones.newYork, named state: String,
+        testName: String = #function, line: UInt = #line
+    ) {
+        snap(
+            ClubFixtures.listed(ClubFixtures.sundayActive, ClubFixtures.kitchen),
+            selected: ClubFixtures.sundayActive, home: home, on: .home, device: device,
+            named: state, testName: testName, line: line)
+    }
+
+    private func snapLost(
+        on tab: TabsView.Selection, named state: String, testName: String = #function,
+        line: UInt = #line
+    ) {
+        snap(
+            ClubFixtures.listed(ClubFixtures.kitchen), home: .lost, on: tab, named: state,
+            testName: testName, line: line)
+    }
 
     private func content(
         _ clubs: RootModel.Clubs, on tab: ClubTab, invitations: [AcceptedInvitation] = []
@@ -423,13 +770,17 @@ final class TabsSnapshotTests: XCTestCase {
     private func snap(
         _ clubs: RootModel.Clubs, selected: ClubSummary? = nil, home: RootModel.Home = .loading,
         invitations: [AcceptedInvitation] = [], on tab: TabsView.Selection,
-        named state: String, testName: String = #function, line: UInt = #line
+        device: TimeZone = Zones.newYork, named state: String, testName: String = #function,
+        line: UInt = #line
     ) {
         let shown = tab.tab.map { TabShown(clubs, selected: selected, home: home, on: $0) }
         ScreenSnapshot.assert(
             TabsView(
                 clubs: clubs, selected: selected, home: home, accepted: invitations, name: "Ben",
-                selection: tab, showsLab: false, retry: {}, logOut: {}),
+                selection: tab, showsLab: false, retry: {}, logOut: {}
+            )
+            // The simulator's own zone isn't the frames': each frame names the phone's.
+            .environment(\.deviceZone, device),
             named: state, busy: shown == .loading, testName: testName,
             line: line)
     }

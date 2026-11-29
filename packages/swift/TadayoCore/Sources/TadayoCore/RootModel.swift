@@ -68,10 +68,84 @@ import Observation
         case awaiting(review: Bool)
         /// A suspended club: H01-unavailable, with nothing of the club (T9, spec 22).
         case unavailable
-        /// An active or paused club, whose Home is B2's: neither empty nor a failure.
+        /// An open day whose page holds cards: the feed is B5's, so FQ90's words, neither empty
+        /// nor a failure (`docs/plans/ios-b2-home.md` section 1).
         case notInThisBuild
+        /// No day is open and one is announced: the waiting card (H01-waiting, H01-travelling,
+        /// H01-travelling-dateline, H01-sunday, H01-after-close; H01-paused-own-day when the list
+        /// calls the club paused, FQ50).
+        case waiting(WaitingHome)
+        /// A day is open and nothing has been added to it: H01-quiet, or H01-quiet-your-day on
+        /// the viewer's own day.
+        case quiet(QuietHome)
+        /// Fewer than two members and no announced day left: H01-paused (FQ16).
+        case paused
+        /// Active with no confirmed day, and the caller still choosing in the open proposal:
+        /// H01-confirm-days, asking for `daysPerMember` days.
+        case confirmDays(daysPerMember: Int)
+        /// Active with no day coming and nothing for the caller to choose: H01-no-days (FQ134).
+        case noDays
+        /// The selected club answered not found and the list read again no longer holds it:
+        /// H01-access-lost on every tab, with nothing of the club, and no other club put in its
+        /// place (handoffs 5 and 6, `deniedHeader`).
+        case lost
         /// Its reads failed: H01-error, with Retry.
         case failed(Failure)
+    }
+
+    /// A waiting Home (`getHome`'s `waiting`): the next day to open and the clock its countdown
+    /// runs from (T1), the club and its date today (`club_today`, for Sunday's Home), and the
+    /// newest past day the caller can still read something in, for the past day card
+    /// (`handoff12.home.pastDayCard`), if any.
+    public struct WaitingHome: Sendable, Equatable {
+        public let serverClock: ServerClock
+        public let club: ClubRef
+        public let clubToday: LocalDate
+        public let next: Occurrence
+        public let pastDay: Occurrence?
+        /// The list calls the club paused (`ClubSummary.state`): H01-paused-own-day, with "New
+        /// days are paused." and Club details under the card's actions (FQ50).
+        public let paused: Bool
+
+        public init(
+            serverClock: ServerClock, club: ClubRef, clubToday: LocalDate, next: Occurrence,
+            pastDay: Occurrence?, paused: Bool
+        ) {
+            self.serverClock = serverClock
+            self.club = club
+            self.clubToday = clubToday
+            self.next = next
+            self.pastDay = pastDay
+            self.paused = paused
+        }
+
+        /// Whether the next day is the viewer's own, by the membership the club's record names
+        /// as theirs (`ClubRef.myMembershipID`): "Your Monday" and "Add to your Monday" (handoff
+        /// 6's `selfName`, handoff 12's `addOwn`).
+        public var isOwnDay: Bool { next.star.membershipID == club.myMembershipID }
+    }
+
+    /// An open day with nothing added (`getHome`'s `day`, its page empty): which day, whether it
+    /// is the viewer's own, the club's next day, if one is announced, for "Next:", and whether
+    /// the list calls the club paused, for "New days are paused." (handoff 12's `home.pausedOwn`),
+    /// as on a waiting Home.
+    public struct QuietHome: Sendable, Equatable {
+        public let serverClock: ServerClock
+        public let club: ClubRef
+        public let day: ClubHome.OpenDay
+        public let next: Occurrence?
+        public let paused: Bool
+
+        public init(
+            serverClock: ServerClock, club: ClubRef, day: ClubHome.OpenDay, next: Occurrence?,
+            paused: Bool
+        ) {
+            self.serverClock = serverClock
+            self.club = club
+            self.day = day
+            self.next = next
+            self.paused = paused
+        }
     }
 
     public private(set) var route = Route.starting
@@ -119,9 +193,23 @@ import Observation
     /// What a Leave that couldn't forget the session was ending, so its Retry ends it the same
     /// way.
     private var unfinished: Ending?
-    /// Moves each time Home is read: an answer to an earlier read, for a club since left
-    /// behind, say, is dropped.
+    /// Moves each time Home or the list is read: an answer to an earlier read of Home, for a
+    /// club since left behind, say, is dropped.
     private var homeReads = 0
+    /// Moves each time the list is read: an answer to an earlier read is dropped, so the newest
+    /// read decides.
+    private var listReads = 0
+    /// The club Home found no longer the caller's (`H01-access-lost`), until a club is chosen (in
+    /// the switcher, or by making or joining one), the list holds it again or no club at all, or
+    /// the session ends: a list read again meanwhile (Retry after a failed one, an Accept the
+    /// server joined after Back) shows it lost again while the list doesn't hold it, never
+    /// another club in its place (handoff 6's `deniedHeader.selectedId`). Kept in memory only: a
+    /// relaunch selects as B1 does
+    /// (`RootModelClubsTests.aKeptClubTheListNoLongerHoldsGivesWayToTheFirst`).
+    private var lostClubID: String?
+    /// Home read again when the next day opens or the open one closes, by the server's clock
+    /// (`scheduleHomeRead(after:asked:)`); cancelled when Home is read for any other reason.
+    private(set) var homeTimer: Task<Void, Never>?
     /// The proposed rosters made in this session, by club (`proposedRoster(of:)`), forgotten with
     /// the session's clubs.
     private var proposing: (models: [String: ProposedRosterModel], epoch: Int) = ([:], 0)
@@ -159,6 +247,7 @@ import Observation
     let auth: any AuthService
     let accounts: any AccountService
     let clubService: any ClubService
+    let calendar: any CalendarService
     let selection: any ClubSelectionStore
     let makeKey: @Sendable () -> IdempotencyKey
     let now: @Sendable () -> ContinuousClock.Instant
@@ -168,14 +257,15 @@ import Observation
     /// setup lists and Club details made here share them, and Leave sign-in forgets them.
     let links: InvitationLinkBook
 
-    /// `left` runs each time Leave sign-in has ended the session, on the server and here, whether
-    /// or not the device could forget it, and before sign-in shows: the app purges there what the
-    /// account left behind, its connections. `selection` keeps the selected club across
+    /// `calendar` reads an active or paused club's Home and, when it has no day, its schedule
+    /// (B2). `left` runs each time Leave sign-in has ended the session, on the server and here,
+    /// whether or not the device could forget it, and before sign-in shows: the app purges there
+    /// what the account left behind, its connections. `selection` keeps the selected club across
     /// relaunches, and is forgotten before `left` runs. `links` is the app's one book of kept
     /// links, also forgotten before `left` runs (ADR-037, T11).
     public init(
         session: SessionManager, auth: any AuthService, accounts: any AccountService,
-        clubs: any ClubService, selection: any ClubSelectionStore,
+        clubs: any ClubService, calendar: any CalendarService, selection: any ClubSelectionStore,
         links: InvitationLinkBook = InvitationLinkBook(vault: InMemoryInvitationLinkVault()),
         makeKey: @escaping @Sendable () -> IdempotencyKey = { IdempotencyKey.make() },
         now: @escaping @Sendable () -> ContinuousClock.Instant = { .now },
@@ -188,6 +278,7 @@ import Observation
         self.auth = auth
         self.accounts = accounts
         self.clubService = clubs
+        self.calendar = calendar
         self.selection = selection
         self.links = links
         self.makeKey = makeKey
@@ -301,19 +392,29 @@ import Observation
 
     /// Home, Friends and Memories, each time the tabs show or Retry is tapped.
     public func loadClubs() async {
-        await loadClubs(relisting: false)
+        await loadClubs(losing: nil)
     }
 
-    /// The list, read again with `relisting` when Home found the selected club no longer as the
-    /// list had it (`loadHome(relisting:)`), which the selected club's Home is told. A successful
-    /// answer settles the kept links: a club it no longer holds has its links purged (ADR-037). A
-    /// failed read changes none of them.
-    private func loadClubs(relisting: Bool) async {
-        let asked = epoch
+    /// The list, read again `losing` the selected club when Home found it no longer as the list
+    /// had it (`loadHome(relisting:)`), or the club found so earlier and not yet replaced by a
+    /// choice (`lostClubID`). If the list still holds it, its Home is read again, told it's
+    /// relisting; if not, Home shows the club lost (H01-access-lost), with no other club put in
+    /// its place unannounced (handoffs 5 and 6, `deniedHeader`), until one is chosen. Only the
+    /// newest read's answer counts (`listReads`), and a read of Home still out is left behind
+    /// (`homeReads`). A successful answer settles the kept links: a club it no longer holds has
+    /// its links purged (ADR-037). A failed read changes none of them.
+    private func loadClubs(losing lost: String?) async {
+        let lost = lost ?? lostClubID
+        lostClubID = lost
+        listReads += 1
+        homeReads += 1
+        let asked = (epoch, listReads)
         clubs = .loading
         acceptedInvitations = []
         selectedClubID = nil
         home = .loading
+        homeTimer?.cancel()
+        homeTimer = nil
         let stamp = links.beginRead()
         let answer: Result<ClubList, APIFailure>
         do {
@@ -321,7 +422,7 @@ import Observation
         } catch {
             answer = .failure(error)
         }
-        guard epoch == asked else { return }
+        guard asked == (epoch, listReads) else { return }
         if case .success(let list) = answer, let account {
             links.settle(list, stamp: stamp, account: account.id)
             acceptedInvitations = list.invitations.map {
@@ -334,10 +435,16 @@ import Observation
         switch answer {
         case .success(let list) where !list.clubs.isEmpty:
             clubs = .listed(list)
+            if let lost, !list.clubs.contains(where: { $0.id == lost }) {
+                home = .lost
+                return
+            }
+            lostClubID = nil
             let kept = account.flatMap { selection.club(for: $0.id) }
             let chosen = list.clubs.first { $0.id == kept } ?? list.clubs[0]
-            await choose(chosen.id, relisting: relisting)
+            await choose(chosen.id, relisting: lost != nil)
         case .success:
+            lostClubID = nil
             clubs = .noClub
         case .failure(.profileIncomplete):
             // The account changed since it was read. If it still reads as complete, the two
@@ -349,7 +456,7 @@ import Observation
             } catch {
                 reread = .failure(error)
             }
-            guard epoch == asked else { return }
+            guard asked == (epoch, listReads) else { return }
             switch reread {
             case .success(let account) where !Self.isComplete(account):
                 await show(account)
@@ -372,6 +479,7 @@ import Observation
         guard case .listed(let list) = clubs, clubID != selectedClubID,
             list.clubs.contains(where: { $0.id == clubID })
         else { return }
+        lostClubID = nil
         await choose(clubID)
     }
 
@@ -419,6 +527,8 @@ import Observation
             created: { [weak self] detail in
                 guard let self, self.epoch == made else { return }
                 self.selection.keep(detail.club.id, for: account.id)
+                // Making a club is a choice: a club lost before gives way to it.
+                self.lostClubID = nil
                 await self.loadClubs()
             },
             signedOut: { [weak self] in await self?.endedByServer() })
@@ -606,6 +716,8 @@ import Observation
             joined: { [weak self] club in
                 guard let self, self.epoch == made else { return }
                 self.selection.keep(club.id, for: account.id)
+                // Joining a club is a choice: a club lost before gives way to it.
+                self.lostClubID = nil
                 await self.loadClubs()
                 guard self.epoch == made, let created, self.invitation === created else {
                     return
@@ -644,8 +756,8 @@ import Observation
     /// Home for the selected club, each time it's selected and on Home's Retry. A club that
     /// hasn't started is read: its details, then its open revision, if it has one, for the
     /// caller's own decision (never anyone else's: book p30, T33), which asks for a review only
-    /// while that revision is open. A suspended club, an active one and a paused one need no
-    /// call.
+    /// while that revision is open. A suspended club needs no call; an active or a paused one's
+    /// Home is read from the calendar (`loadDays(of:relisting:asked:keeping:)`).
     ///
     /// When the details or the revision answer not found, or the details say the club is no
     /// longer one that hasn't started, the club has changed since the list was read: suspended,
@@ -664,17 +776,36 @@ import Observation
         await loadHome(relisting: false)
     }
 
-    private func loadHome(relisting: Bool) async {
+    /// Home read again for the selected club, keeping what shows until the answer comes: when the
+    /// app returns to the foreground, and when the next day opens or the open one closes
+    /// (`homeTimer`). Only an active or paused club's Home, once shown, is read again so; a read
+    /// already out, a failure and every other Home stay as they are (`docs/plans/ios-b2-home.md`
+    /// section 3). If the read fails for want of an answer, or with a refusal, what shows stays
+    /// while it's still true and the server hasn't just said otherwise (`stillTrue`), and so does
+    /// its own read again; otherwise the failure shows, with Retry.
+    public func refreshHome() async {
+        switch home {
+        case .waiting, .quiet, .paused, .confirmDays, .noDays, .notInThisBuild:
+            await loadHome(relisting: false, refreshing: true)
+        case .loading, .awaiting, .unavailable, .lost, .failed:
+            return
+        }
+    }
+
+    private func loadHome(relisting: Bool, refreshing: Bool = false) async {
         guard let club = selectedClub else { return }
         homeReads += 1
+        homeTimer?.cancel()
+        homeTimer = nil
         let asked = (epoch, homeReads)
         switch club.state {
         case .suspended:
             home = .unavailable
             return
         case .active, .paused:
-            home = .notInThisBuild
-            return
+            let shown = refreshing ? home : nil
+            if !refreshing { home = .loading }
+            return await loadDays(of: club, relisting: relisting, asked: asked, keeping: shown)
         case .proposed:
             break
         }
@@ -706,11 +837,141 @@ import Observation
                 home = .failed(.other)
                 return
             }
-            await loadClubs(relisting: true)
+            await loadClubs(losing: club.id)
         case .failure(.signedOut):
             await endedByServer()
         case .failure(let failure):
             home = .failed(failure == .network ? .network : .other)
+        }
+    }
+
+    /// An active or paused club's Home (`getHome`; `docs/plans/ios-b2-home.md` section 1): the
+    /// mode the server chose from its own clock (T1, T5), shown as it is. With no day, the
+    /// schedule says whether the caller still chooses in the open proposal (H01-confirm-days) or
+    /// not (H01-no-days). A mode for a club that is no longer active or paused (`unavailable`,
+    /// `awaiting_activation`) and a not-found read the list again, as a club that hasn't started
+    /// does above; no date is ever made up where none is sent (T49).
+    private func loadDays(
+        of club: ClubSummary, relisting: Bool, asked: (Int, Int), keeping shown: Home?
+    ) async {
+        // Nil when the club is no longer active or paused.
+        let answer: Result<Home?, APIFailure>
+        // Whether Home answered `no_days`, so that a failure after it is the schedule's.
+        var noDays = false
+        do {
+            let read = try await calendar.home(of: club.id)
+            guard asked == (epoch, homeReads) else { return }
+            switch read.mode {
+            case .unavailable, .awaitingActivation:
+                answer = .success(nil)
+            case .day(let day, let next, _):
+                // An empty page for a member who joined after the day started collecting may
+                // still hold drops added before they joined, which aren't theirs (spec 07, T15):
+                // "Nothing added for this day." could be untrue, so the day keeps FQ90's form
+                // until B4 and B5 build H01-first-drop and R01-joined-later.
+                answer = .success(
+                    day.holdsCards || day.joinedLater
+                        ? .notInThisBuild
+                        : .quiet(
+                            QuietHome(
+                                serverClock: read.serverClock, club: read.club, day: day,
+                                next: next, paused: club.state == .paused)))
+            case .waiting(let next, let recentDays):
+                answer = .success(
+                    .waiting(
+                        WaitingHome(
+                            serverClock: read.serverClock, club: read.club,
+                            clubToday: read.clubToday, next: next, pastDay: recentDays.first,
+                            paused: club.state == .paused)))
+            case .paused:
+                answer = .success(.paused)
+            case .noDays:
+                noDays = true
+                let proposal = try await calendar.clubSchedule(of: club.id).proposal
+                if let proposal, proposal.state == .open, proposal.myState == .choosing {
+                    answer = .success(.confirmDays(daysPerMember: proposal.daysPerMember))
+                } else {
+                    answer = .success(.noDays)
+                }
+            }
+        } catch {
+            answer = .failure(error)
+        }
+        guard asked == (epoch, homeReads) else { return }
+        switch answer {
+        case .success(let shown?):
+            home = shown
+            scheduleHomeRead(after: shown, asked: asked)
+        case .success(nil), .failure(.notFound):
+            guard !relisting else {
+                home = .failed(.other)
+                return
+            }
+            await loadClubs(losing: club.id)
+        case .failure(.signedOut):
+            await endedByServer()
+        case .failure(let failure):
+            if let shown, stillTrue(shown, noDays: noDays) {
+                home = shown
+                scheduleHomeRead(after: shown, asked: asked)
+                return
+            }
+            home = .failed(failure == .network ? .network : .other)
+        }
+    }
+
+    /// Whether a Home shown before a refresh that failed still holds: a waiting Home until its
+    /// day opens, a quiet day until it closes, by the server's clock as its answer set it (T1);
+    /// one with no instant of its own, until an answer says otherwise. When Home answered
+    /// `no_days` and only the schedule read after it failed, that answer says otherwise for any
+    /// Home with a day: only one with no day holds (T49).
+    private func stillTrue(_ shown: Home, noDays: Bool) -> Bool {
+        if noDays {
+            switch shown {
+            case .noDays, .confirmDays: return true
+            default: return false
+            }
+        }
+        switch shown {
+        case .waiting(let waiting):
+            return waiting.serverClock.now(at: now()) < waiting.next.revealAt
+        case .quiet(let quiet):
+            return quiet.serverClock.now(at: now()) < quiet.day.occurrence.closeAt
+        default:
+            return true
+        }
+    }
+
+    /// After a waiting Home, Home is read again when the next day's `reveal_at` arrives; after a
+    /// quiet day's, when its `close_at` does: both by the server's clock, as the response's
+    /// `server_now` set it and the device's continuous clock has run since (T1), never the
+    /// device's wall clock. At least a second on, so an answer that still says the same never
+    /// asks again at once. Any other read of Home cancels it.
+    private func scheduleHomeRead(after shown: Home, asked: (Int, Int)) {
+        let target: Date
+        let clock: ServerClock
+        switch shown {
+        case .waiting(let waiting):
+            (target, clock) = (waiting.next.revealAt, waiting.serverClock)
+        case .quiet(let quiet):
+            (target, clock) = (quiet.day.occurrence.closeAt, quiet.serverClock)
+        default:
+            return
+        }
+        let start = now()
+        let wait = max(target.timeIntervalSince(clock.now(at: start)), 1)
+        let wake = start + .milliseconds(Int64((wait * 1000).rounded(.up)))
+        homeTimer = Task { [weak self, sleep] in
+            do {
+                try await sleep(wake)
+            } catch {
+                return
+            }
+            guard let self, asked == (self.epoch, self.homeReads) else { return }
+            // This task is the timer: the read it starts mustn't cancel it, or that read would
+            // run cancelled, and on a phone a cancelled read fails.
+            self.homeTimer = nil
+            await self.refreshHome()
         }
     }
 
@@ -721,6 +982,9 @@ import Observation
         selectedClubID = nil
         home = .loading
         homeReads += 1
+        homeTimer?.cancel()
+        homeTimer = nil
+        lostClubID = nil
         proposing = ([:], epoch)
         createsClubOnArrival = false
     }

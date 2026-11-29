@@ -202,10 +202,12 @@ enum TabFocus: Hashable {
 /// What a tab shows, from the club list and, while it holds clubs, the selected club and its
 /// Home (`RootModel.home`): the no-club screens; one loading shell, while the list or the
 /// selected club's Home is read; a failure, the list's or Home's, each with its own Retry; a
-/// club this build has no screen for; Home before the club starts; and a suspended club's
-/// denial, on every tab (T9). Friends and Memories have no screen of their own for a club yet:
-/// a suspended club's is the denial, and any other's is this build's (`F01-not-started` and
-/// `M01-not-started` are missing; B2 builds the rest).
+/// club this build has no screen for; Home before the club starts; a suspended club's denial,
+/// on every tab (T9); an active or paused club's Home from `getHome` (waiting, a quiet open day,
+/// paused, the club's days to choose or none coming); and a club the viewer can no longer open,
+/// on every tab (spec 29). Friends and Memories have no screen of their own for a club yet: a
+/// suspended club's is the denial, a lost club's the lost form, and any other's is this build's
+/// (B2's later PRs build them).
 enum TabShown: Equatable {
     case noClub
     case loading
@@ -214,6 +216,12 @@ enum TabShown: Equatable {
     case awaiting(review: Bool)
     case unavailable
     case homeFailed(RootModel.Failure)
+    case waiting(RootModel.WaitingHome)
+    case quiet(RootModel.QuietHome)
+    case paused
+    case confirmDays(daysPerMember: Int)
+    case noDays
+    case lost
 
     init(
         _ clubs: RootModel.Clubs, selected: ClubSummary?, home: RootModel.Home, on tab: ClubTab
@@ -223,6 +231,11 @@ enum TabShown: Equatable {
         case .loading: self = .loading
         case .failed(let failure): self = .failed(failure)
         case .listed:
+            if case .lost = home {
+                // The club is gone from the list, so none is selected: every tab says so.
+                self = .lost
+                return
+            }
             guard let selected else {
                 self = .loading
                 return
@@ -241,6 +254,12 @@ enum TabShown: Equatable {
             case .unavailable: self = .unavailable
             case .notInThisBuild: self = .notInThisBuild
             case .failed(let failure): self = .homeFailed(failure)
+            case .waiting(let waiting): self = .waiting(waiting)
+            case .quiet(let quiet): self = .quiet(quiet)
+            case .paused: self = .paused
+            case .confirmDays(let days): self = .confirmDays(daysPerMember: days)
+            case .noDays: self = .noDays
+            case .lost: self = .lost
             }
         }
     }
@@ -252,12 +271,17 @@ enum TabShown: Equatable {
 /// under the header and read with its line as one group, with Retry pinned at the foot (handoff
 /// 7's brief, item 14); when it holds a club this build has no screen for, its title alone:
 /// neither empty nor a failure (T49); Home before the club starts (`HomeAwaiting`), with Review
-/// members pinned at the foot; and a suspended club's denial (`ClubUnavailable`), with Choose a
-/// club and Get help pinned there. Friends and Memories take Home's form for the shell, a failure
-/// and this build's title, without their page titles, as handoff 6's `M01-access-lost` does.
+/// members pinned at the foot; a suspended club's denial (`ClubUnavailable`), with Choose a
+/// club and Get help pinned there; an active or paused club's Home (`ClubHome.swift`): waiting
+/// (`HomeWaiting`), a quiet open day (`HomeQuiet`), paused (`HomePaused`, with View Memories
+/// and Club details pinned), and the club's days (`HomeClubDays`, with Choose your day pinned
+/// while the viewer still chooses); and a club the viewer can no longer open (`ClubLost`), with
+/// Choose a club pinned, on every tab. Friends and Memories take Home's form for the shell, a
+/// failure, a lost club and this build's title, without their page titles, as handoff 6's
+/// `M01-access-lost` does.
 ///
 /// The header is the selected club's while one is selected and not suspended, and otherwise the
-/// wordmark's (`TabHeader`).
+/// wordmark's (`TabHeader`): a lost club is no longer selected.
 ///
 /// When the list or Home answers while VoiceOver is on the loading label, focus moves to the
 /// heading of what replaces it; anywhere else, it stays (`loadingAndCutoffFocus`: "move to the
@@ -279,6 +303,10 @@ struct TabContent: View {
     let goHome: () -> Void
     /// Review members, under a club that hasn't started: its proposed roster.
     let reviewMembers: () -> Void
+    /// Club details for the selected club, from a paused club's Home.
+    let openDetails: () -> Void
+    /// The Memories tab, from a paused club's View Memories and a quiet day's Browse Memories.
+    let goMemories: () -> Void
     @AccessibilityFocusState private var focus: TabFocus?
     @State private var labelHadFocus = false
 
@@ -290,7 +318,8 @@ struct TabContent: View {
         switchClub: @escaping () -> Void = {}, createClub: @escaping () -> Void = {},
         openInvite: @escaping () -> Void = {},
         openAccepted: @escaping (MyInvitation) -> Void = { _ in }, goHome: @escaping () -> Void,
-        reviewMembers: @escaping () -> Void = {}
+        reviewMembers: @escaping () -> Void = {}, openDetails: @escaping () -> Void = {},
+        goMemories: @escaping () -> Void = {}
     ) {
         self.tab = tab
         self.clubs = clubs
@@ -306,6 +335,8 @@ struct TabContent: View {
         self.openAccepted = openAccepted
         self.goHome = goHome
         self.reviewMembers = reviewMembers
+        self.openDetails = openDetails
+        self.goMemories = goMemories
     }
 
     private var shown: TabShown {
@@ -364,7 +395,23 @@ struct TabContent: View {
             SetupFooter(bottom: TabGap.footer) {
                 ClubUnavailableActions(chooseClub: switchClub)
             }
-        case .noClub, .loading, .notInThisBuild:
+        case .paused:
+            SetupFooter(bottom: TabGap.footer) {
+                HomePausedActions(
+                    club: club ?? "", viewMemories: goMemories, openDetails: openDetails)
+            }
+        case .confirmDays(let days):
+            SetupFooter(bottom: TabGap.footer) {
+                ChooseDaysButton(daysPerMember: days)
+            }
+        case .lost:
+            SetupFooter(bottom: TabGap.footer) {
+                Button(action: switchClub) {
+                    Text("unavailable.choose")
+                }
+                .buttonStyle(.tadayoPrimary)
+            }
+        case .noClub, .loading, .notInThisBuild, .waiting, .quiet, .noDays:
             EmptyView()
         }
     }
@@ -421,6 +468,18 @@ struct TabContent: View {
             HomeAwaiting(club: club ?? "", review: review, heading: $focus)
         case .unavailable:
             ClubUnavailable(heading: $focus)
+        case .waiting(let waiting):
+            HomeWaiting(home: waiting, heading: $focus, openDetails: openDetails)
+        case .quiet(let quiet):
+            HomeQuiet(
+                home: quiet, heading: $focus, browseMemories: goMemories,
+                openDetails: openDetails)
+        case .paused:
+            HomePaused(club: club ?? "", heading: $focus)
+        case .confirmDays, .noDays:
+            HomeClubDays(heading: $focus)
+        case .lost:
+            ClubLost(heading: $focus)
         }
     }
 

@@ -49,6 +49,42 @@
         }
       }
     },
+    "countdown.days" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.home.countdown.long: {dayCount}d {hourCount}h {minuteCount}m, a wait of a day or more, from the server's clock (WaitingCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lldd %2$lldh %3$lldm"
+          }
+        }
+      }
+    },
+    "countdown.hours" : {
+      "comment" : "handoff 5's {durationCompact} under a day: handoff6.home.countdown.long without its days, as 2.1's H01-waiting writes 5h 41m (WaitingCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lldh %2$lldm"
+          }
+        }
+      }
+    },
+    "countdown.minutes" : {
+      "comment" : "handoff 5's {durationCompact} under an hour: handoff6.home.countdown.long's minutes alone; no delivery writes it (WaitingCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldm"
+          }
+        }
+      }
+    },
     "date.inZone" : {
       "comment" : "a spoken opening in its zone, handoff 5's \"{fullDateTime}, {clubZoneName}\" (card.status.vo, friends.row.vo), the date and time from DateLabels.fullDateTime",
       "extractionState" : "manual",
@@ -409,6 +445,42 @@
         }
       }
     },
+    "past.revisit" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.past.revisit: {occasionInSentence}, such as Debby’s Friday or your Friday (PastDayCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisit %@"
+          }
+        }
+      }
+    },
+    "past.revisit.hint" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.past.revisit.hint: {fullDateWithYear} (PastDayCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@ in Memories."
+          }
+        }
+      }
+    },
+    "past.title" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.past.title: {occasionTitle}, such as Debby’s Friday or Your Friday, on the past day card (PastDayCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is in Memories"
+          }
+        }
+      }
+    },
     "person.self" : {
       "comment" : "handoff 5 copy-contracts, handoff5.calendar.person.self (handoff 7's drop.collecting.authorSelf has the same words, D-25); the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19)",
       "extractionState" : "manual",
@@ -573,6 +645,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "waiting.club" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.waiting.clubLine: {clubFullDateWithoutYear} then {clubTime} then {clubZoneName}, the club's line under the phone's on a travelling member's waiting card (WaitingCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "waiting.opens" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.waiting.sameZoneOpens and .localOpens: {clubTime} then {clubZoneName}, or away from the club's zone {localTime} then {deviceZoneName} (WaitingCard); the middle dot bound to the word before it by a no-break space, as friends.date's",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens at %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "waiting.travelling.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.waiting.travelling.vo: {occasionTitle}, {localFullDateTime}, {deviceZoneName}, {clubFullDateTime}, {clubZoneName}: the phone's zone first (WaitingCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Opens %2$@, %3$@; %4$@, %5$@."
+          }
+        }
+      }
+    },
+    "waiting.until" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.countdown.suffix: after the waiting card's countdown, on its baseline (WaitingCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until opening"
+          }
+        }
+      }
+    },
+    "waiting.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.waiting.sameZone.vo: {occasionTitle} then {clubFullDateTime} then {clubZoneName}, the waiting card read as one heading; the countdown isn't read (WaitingCard)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Opens %2$@, %3$@."
           }
         }
       }

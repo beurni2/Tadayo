@@ -44,7 +44,8 @@ import Testing
             session: SessionManager(
                 auth: auth, store: signedIn ? InMemorySessionStore(stored) : InMemorySessionStore(),
                 now: { [start] in start }),
-            auth: auth, accounts: accounts, clubs: clubs, selection: selection, links: links,
+            auth: auth, accounts: accounts, clubs: clubs, calendar: FakeCalendar(),
+            selection: selection, links: links,
             now: { clock.now }, sleep: { clock.sleep(until: $0) })
     }
 

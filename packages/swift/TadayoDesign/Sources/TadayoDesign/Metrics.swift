@@ -191,12 +191,20 @@ public enum Size {
     public static let proposedTagMinHeight: CGFloat = 28
     /// The Proposed tag's corner radius (`proposedMemberTag`).
     public static let proposedTagRadius: CGFloat = 6
+    /// The waiting card's least height at the default text size, which grows with the text
+    /// (handoff 12's `waitingCard.geometry.minimumHeight`).
+    public static let waitingCardMinHeight: CGFloat = 216
 }
 
-/// The avatar's sizes (1.1: 68 on the profile, 36 in rows, 28 on cards, 18 on the rail).
+/// The avatar's sizes (1.1: 68 on the profile, 36 in rows, 28 on cards, 18 on the rail), and the
+/// waiting card's 48 (handoff 12's `waitingCard.geometry.photo`, 2.1's `H01-waiting`).
 public enum AvatarSize: CGFloat, Sendable, CaseIterable {
     case profile = 68
     case row = 36
     case card = 28
     case rail = 18
+    case waitingCard = 48
+
+    /// Revision 1.1's four, as its sheet and the Lab show them.
+    public static var brand: [AvatarSize] { [.profile, .row, .card, .rail] }
 }

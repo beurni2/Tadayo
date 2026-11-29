@@ -103,8 +103,46 @@
             }
             let root = RootModel(
                 session: session, auth: auth, accounts: accounts, clubs: clubs,
-                selection: InMemoryClubSelection())
+                calendar: NoDaysCalendar(), selection: InMemoryClubSelection())
             return AppGraph(root: root, connections: Connections())
+        }
+
+        /// The calendar for every UI test: an active or paused club's Home has no day coming and
+        /// none to choose (`no_days`, FQ134), as on `dev` while its worker is stopped, so Home
+        /// shows `H01-no-days`. It chooses and confirms nothing. The root snapshot tests' roots
+        /// take it too.
+        struct NoDaysCalendar: CalendarService {
+            private static let newYork = TimeZone(identifier: "America/New_York")!
+
+            private func clock() -> ServerClock {
+                ServerClock(serverNow: Date(timeIntervalSince1970: 1_794_840_060), receivedAt: .now)
+            }
+
+            private func club(_ clubID: String) -> ClubRef {
+                ClubRef(id: clubID, name: "", timezone: Self.newYork.identifier, myMembershipID: "")
+            }
+
+            func home(of clubID: String) async throws(APIFailure) -> ClubHome {
+                ClubHome(
+                    serverClock: clock(), club: club(clubID),
+                    clubToday: LocalDate(year: 2026, month: 11, day: 16)!, mode: .noDays)
+            }
+
+            func clubSchedule(of clubID: String) async throws(APIFailure) -> ClubSchedule {
+                ClubSchedule(
+                    week: ClubWeek(serverClock: clock(), club: club(clubID), assignments: []),
+                    proposal: nil)
+            }
+
+            func choose(
+                _ weekdays: [Weekday], in proposalID: String, expectedVersion: Int,
+                key: IdempotencyKey
+            ) async throws(APIFailure) -> ScheduleProposal { throw .network }
+
+            func confirm(
+                _ weekdays: [Weekday], in proposalID: String, expectedVersion: Int,
+                key: IdempotencyKey
+            ) async throws(APIFailure) -> ScheduleProposal { throw .network }
         }
 
         struct FakeAuth: AuthService {

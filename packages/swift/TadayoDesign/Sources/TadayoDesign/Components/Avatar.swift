@@ -81,6 +81,8 @@ public struct Avatar: View {
         case .row: .avatarRow
         case .card: .avatarCard
         case .rail: .avatarRail
+        // The waiting card's initial: `row` 17/22 bold, as handoff 12's frames set it.
+        case .waitingCard: .row
         }
     }
 }

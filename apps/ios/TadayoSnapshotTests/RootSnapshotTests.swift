@@ -24,7 +24,7 @@ final class RootSnapshotTests: XCTestCase {
         return RootModel(
             session: SessionManager(auth: auth, store: store), auth: auth,
             accounts: ScriptedAccounts(updates: [], me: me), clubs: UITestLaunch.NoClubs(),
-            selection: InMemoryClubSelection())
+            calendar: UITestLaunch.NoDaysCalendar(), selection: InMemoryClubSelection())
     }
 
     private func reading() -> RootModel {

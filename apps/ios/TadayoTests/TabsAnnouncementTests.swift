@@ -98,6 +98,40 @@ final class TabsAnnouncementTests: XCTestCase {
         }
     }
 
+    func testHomeUpdatedIsSaidWhenAnActiveOrPausedClubsHomeComesBack() {
+        // handoff 3's `H01.loading.resolvedVO`, for every Home `getHome` gives.
+        let homes: [TabShown] = [
+            TabShown(home: ClubFixtures.waitingFriday), TabShown(home: ClubFixtures.quietFriday),
+            .paused, .confirmDays(daysPerMember: 1), .noDays,
+        ]
+        for shown in homes {
+            XCTAssertEqual(heard(.loading, shown, on: .home), ["Home updated.", "politely"])
+            // Friends and Memories have no such words (FQ90).
+            XCTAssertEqual(heard(.loading, shown, on: .friends), [], "\(shown)")
+        }
+    }
+
+    func testARefreshThatShowsHomeAgainSaysNothing() {
+        // At 7 AM, at 1 AM or on returning to the app, Home is read again without its loading
+        // shell (handoff 3's `loadingHome.cutoffTransitions`): the waiting card becomes the quiet
+        // day, and the quiet day the next waiting card, in silence.
+        let waiting = TabShown(home: ClubFixtures.waitingFriday)
+        let quiet = TabShown(home: ClubFixtures.quietFriday)
+        XCTAssertEqual(heard(waiting, quiet, on: .home), [])
+        XCTAssertEqual(heard(quiet, TabShown(home: ClubFixtures.waitingSaturday), on: .home), [])
+        XCTAssertEqual(heard(waiting, .paused, on: .home), [])
+    }
+
+    func testALostClubIsSaidAtOnceOnEveryTab() {
+        // handoff 6's `denied.group.vo`, as a suspended club's denial is.
+        for tab in ClubTab.allCases {
+            XCTAssertEqual(
+                heard(TabShown(home: ClubFixtures.waitingFriday), .lost, on: tab),
+                ["This club is no longer available. Choose a club to continue.", "at once"],
+                "\(tab)")
+        }
+    }
+
     func testChoosingAnotherClubSaysTheLoadingLabel() {
         XCTAssertEqual(
             heard(.awaiting(review: false), .loading, on: .home), ["Loading Home…", "politely"])
@@ -191,5 +225,14 @@ final class TabsAnnouncementTests: XCTestCase {
     func testTheLabSaysNothingUnderAScreenEither() {
         let lab = { (shown: TabShown) in TabAnnouncer.Seen(tab: nil, shown: shown, covered: false) }
         XCTAssertEqual(told([lab(.loading), lab(.noClub), lab(.failed(.network))]), [[], [], []])
+    }
+}
+
+extension TabShown {
+    /// What Home shows for active Sunday people with `home`.
+    fileprivate init(home: RootModel.Home) {
+        self.init(
+            ClubFixtures.listed(ClubFixtures.sundayActive), selected: ClubFixtures.sundayActive,
+            home: home, on: .home)
     }
 }

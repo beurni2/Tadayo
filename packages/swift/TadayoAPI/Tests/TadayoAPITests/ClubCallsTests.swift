@@ -593,7 +593,10 @@ import Testing
                 .unavailable
             ),
             (.removeCandidate, .failure, .network),
-            (.removeCandidate, .json(409, #"{"code":"VERSION_CONFLICT","current_version":2}"#), .refused),
+            (
+                .removeCandidate, .json(409, #"{"code":"VERSION_CONFLICT","current_version":2}"#),
+                .refused
+            ),
             (.approve, error("ROSTER_CHANGED"), .rosterChanged),
             (.approve, error("CLUB_FULL"), .clubFull),
             (

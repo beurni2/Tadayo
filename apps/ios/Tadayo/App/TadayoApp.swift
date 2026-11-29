@@ -42,6 +42,10 @@ struct RootView: View {
 /// Retry (`RootFailure`). The tabs show the club list for the account.
 struct RoutedView: View {
     let root: RootModel
+    @Environment(\.scenePhase) private var scenePhase
+    /// Whether the app went to the background since Home was last read on coming back: only a
+    /// return from there reads Home again, not Control Center or a system sheet over the app.
+    @State private var leftTheApp = false
 
     var body: some View {
         switch root.route {
@@ -72,7 +76,22 @@ struct RoutedView: View {
                 proposedRoster: { root.proposedRoster(of: $0) },
                 linkEntry: { root.linkEntry() }, invitation: root.invitation,
                 openAccepted: { await root.openAccepted($0) },
-                closeInvitation: { root.closeInvitation() }, logOut: { await root.leave() })
+                closeInvitation: { root.closeInvitation() }, logOut: { await root.leave() }
+            )
+            .onChange(of: scenePhase) { _, new in
+                // Back in the app from the background: Home is read again, keeping what shows
+                // until it answers (`RootModel.refreshHome`; T1). While the app only stays
+                // inactive, its timer still reads Home at the opening and the close.
+                switch new {
+                case .background:
+                    leftTheApp = true
+                case .active where leftTheApp:
+                    leftTheApp = false
+                    Task { await root.refreshHome() }
+                default:
+                    break
+                }
+            }
         case .starting:
             Palette.canvas.ignoresSafeArea()
         case .reading:
