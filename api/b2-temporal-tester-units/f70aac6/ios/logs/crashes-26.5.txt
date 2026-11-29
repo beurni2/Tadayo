@@ -1,0 +1,32 @@
+--- 08:12:01 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-29-081200.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-11-29 08:12:00.00 +0000
+pid: 11645
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.20608EDA-87C5-432B-A487-E53A8210DF5E
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 11645, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 08:22:22 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-11-29-081710_iad20-eo1213-f15b3202-35bc-46d5-b505-ae2ada139f74-2A03A486BFB2.diag
+Date/Time:        2026-11-29 07:06:55.573 +0000
+End time:         2026-11-29 08:11:21.912 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 954A4332-1AF7-4E08-A221-F3D9312EAE9F
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18f238000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19b180000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(784)
+On Behalf Of:     156 samples UNKNOWN [9650, 11773, 41491, 42556, 42584, 42894, 45460] (156 samples originated by UNKNOWN [253, 11773, 41491, 42556, 42584, 42894, 45460])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              646
