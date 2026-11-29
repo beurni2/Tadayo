@@ -305,7 +305,7 @@ export const HomeNoDays = named(
     "confirmed yet, no day has been made yet, or every remaining day is held or cancelled. It never invents a " +
     "date (T49) and never says who hasn't confirmed (T15). The server always sends `recent_days`: the club's " +
     "closed days the caller can still see something in, newest first, as on waiting and paused Home (design " +
-    "handoff 12's past-day card). It is optional in this schema, as the app asked.",
+    "handoff 12's past-day card). The field is optional in this schema; the server always sends it.",
   z.object({ mode: tag("no_days"), ...homeBase, recent_days: z.array(DayLink).max(6).optional() }),
 );
 
