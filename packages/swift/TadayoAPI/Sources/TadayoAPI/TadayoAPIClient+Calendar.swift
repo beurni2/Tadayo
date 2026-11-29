@@ -127,9 +127,8 @@ extension ClubHome {
             (serverNow, club, clubToday) = (home.serverNow, home.club, home.clubToday)
             mode = .paused(recentDays: try Self.days(home.recentDays))
         case .noDays(let home):
-            (serverNow, club, clubToday, mode) = (
-                home.serverNow, home.club, home.clubToday, .noDays
-            )
+            (serverNow, club, clubToday) = (home.serverNow, home.club, home.clubToday)
+            mode = .noDays(recentDays: try Self.days(home.recentDays ?? []))
         }
         guard let today = LocalDate(iso: clubToday) else { throw .unreadable }
         self.init(

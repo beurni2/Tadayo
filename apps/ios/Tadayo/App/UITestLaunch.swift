@@ -125,7 +125,8 @@
             func home(of clubID: String) async throws(APIFailure) -> ClubHome {
                 ClubHome(
                     serverClock: clock(), club: club(clubID),
-                    clubToday: LocalDate(year: 2026, month: 11, day: 16)!, mode: .noDays)
+                    clubToday: LocalDate(year: 2026, month: 11, day: 16)!,
+                    mode: .noDays(recentDays: []))
             }
 
             func clubSchedule(of clubID: String) async throws(APIFailure) -> ClubSchedule {

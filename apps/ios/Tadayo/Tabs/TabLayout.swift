@@ -219,8 +219,8 @@ enum TabShown: Equatable {
     case waiting(RootModel.WaitingHome)
     case quiet(RootModel.QuietHome)
     case paused
-    case confirmDays(daysPerMember: Int)
-    case noDays
+    case confirmDays(RootModel.ClubDaysHome, daysPerMember: Int)
+    case noDays(RootModel.ClubDaysHome)
     case lost
 
     init(
@@ -257,8 +257,8 @@ enum TabShown: Equatable {
             case .waiting(let waiting): self = .waiting(waiting)
             case .quiet(let quiet): self = .quiet(quiet)
             case .paused: self = .paused
-            case .confirmDays(let days): self = .confirmDays(daysPerMember: days)
-            case .noDays: self = .noDays
+            case .confirmDays(let home, let days): self = .confirmDays(home, daysPerMember: days)
+            case .noDays(let home): self = .noDays(home)
             case .lost: self = .lost
             }
         }
@@ -400,7 +400,7 @@ struct TabContent: View {
                 HomePausedActions(
                     club: club ?? "", viewMemories: goMemories, openDetails: openDetails)
             }
-        case .confirmDays(let days):
+        case .confirmDays(_, let days):
             SetupFooter(bottom: TabGap.footer) {
                 ChooseDaysButton(daysPerMember: days)
             }
@@ -476,8 +476,8 @@ struct TabContent: View {
                 openDetails: openDetails)
         case .paused:
             HomePaused(club: club ?? "", heading: $focus)
-        case .confirmDays, .noDays:
-            HomeClubDays(heading: $focus)
+        case .confirmDays(let home, _), .noDays(let home):
+            HomeClubDays(home: home, heading: $focus)
         case .lost:
             ClubLost(heading: $focus)
         }

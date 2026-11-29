@@ -267,6 +267,43 @@ extension ClubFixtures {
             next: nil, paused: true)
     }
 
+    /// `H01-confirm-days` (handoff 6's), asking for `days` days, and `H01-no-days` (handoff 12's
+    /// frame 7): Sunday people with no day coming, at 9:41 AM on Monday 16 November, and no past
+    /// day.
+    static func confirmDaysMonday(_ days: Int = 1) -> RootModel.Home {
+        clubDays(in: sundayActive, at: 1_794_840_060, past: nil, choosing: days)
+    }
+
+    static var noDaysMonday: RootModel.Home {
+        clubDays(in: sundayActive, at: 1_794_840_060, past: nil, choosing: nil)
+    }
+
+    /// The same two Homes with a past day the server sent (#164's `recent_days`), Debby's Friday
+    /// 13 November: frame 7's fixture has none, but handoff 12's `pastDayCard.scope` includes
+    /// no-days Home.
+    static var confirmDaysMondayWithPast: RootModel.Home {
+        clubDays(
+            in: sundayActive, at: 1_794_840_060,
+            past: occurrence(sundayActive, "Debby", november(13)), choosing: 1)
+    }
+
+    static var noDaysMondayWithPast: RootModel.Home {
+        clubDays(
+            in: sundayActive, at: 1_794_840_060,
+            past: occurrence(sundayActive, "Debby", november(13)), choosing: nil)
+    }
+
+    private static func clubDays(
+        in club: ClubSummary, at seconds: TimeInterval, past: Occurrence?, choosing days: Int?
+    ) -> RootModel.Home {
+        let home = RootModel.ClubDaysHome(
+            serverClock: ServerClock(
+                serverNow: Date(timeIntervalSince1970: seconds), receivedAt: .now),
+            club: club.ref, pastDay: past)
+        guard let days else { return .noDays(home) }
+        return .confirmDays(home, daysPerMember: days)
+    }
+
     private static func waiting(
         in club: ClubSummary, at seconds: TimeInterval, next: Occurrence, past: Occurrence?,
         paused: Bool = false

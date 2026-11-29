@@ -39,3 +39,13 @@ Each mode from a scripted `CalendarService`, whose reads fail from a cancelled t
 ## 5. States snapshotted
 
 `H01-waiting`, `H01-travelling`, `H01-travelling-dateline`, `H01-sunday`, `H01-after-close`, `H01-paused`, `H01-paused-own-day` and `-dark`, `H01-paused-own-day-past`, `H01-quiet-your-day-paused`, `H01-confirm-days`, `H01-no-days`, `H01-access-lost`, `F01-access-lost`, `M01-access-lost`, `H01-quiet`, `H01-quiet-your-day`, and a waiting card at the largest text and with a wait of a day or more.
+
+## 6. After #164: no-days Home's past day card (`ios/b2-home-no-days-past`)
+
+*29 November 2026, the ios lane, after #165 merged. #164 (the api lane) gave `HomeNoDays` an optional `recent_days`, always sent, with the same selection as waiting and paused Home (`packages/contracts/openapi.yaml`, `HomeNoDays`).*
+
+- **What changes:** `ClubHome.Mode.noDays` carries `recentDays` (an absent field reads as none, since the contract marks it optional), and `RootModel.Home.confirmDays` and `.noDays` carry a `ClubDaysHome`: the club, the answer's server clock, and the newest past day (`recent_days`' first), if any. `HomeClubDays` shows it last, 24 under Private drafts (`captionsToPast`, as on a waiting Home), as the one outlined `PastDayCard`, its Revisit doing nothing until B5 (FQ85). On `H01-confirm-days`, Choose your day stays pinned at the foot, under the scrolling card.
+- **The reading:** handoff 12's `home.pastDayCard.scope` ("Waiting Home only, including Sunday, after-close, no-days and paused waiting if readable history exists") names no-days Home; both `no_days` Homes are no-days Homes, so `H01-confirm-days` takes the card too. Which day, and whether any, is the server's (`which`, `empty`; T9): the app shows `recent_days`' first and nothing it doesn't send.
+- **Time:** the card's year is decided as on a waiting Home (`VisibleYear.needed`, from the answer's `ServerClock`, T1). No-days Home has no instant of its own, so nothing new is scheduled, and a failed refresh keeps it as before (T49).
+- **Tests first:** `CalendarCallsTests` decodes the contract's `getHome.no_days` example (copied again with `recent_days: []`), one with a recent day, and one without the field; `RootModelHomeTests`: `no_days` with recent days gives each no-days Home the newest only, and none when there are none.
+- **States snapshotted:** `H01-no-days-past` and `H01-confirm-days-past`, each light, dark and at the largest text, both built from spec (frame 7 and handoff 6's `H01-confirm-days` with the card the scope names); `H01-no-days` and `H01-confirm-days` unchanged.

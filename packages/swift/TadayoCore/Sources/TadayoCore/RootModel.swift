@@ -82,9 +82,9 @@ import Observation
         case paused
         /// Active with no confirmed day, and the caller still choosing in the open proposal:
         /// H01-confirm-days, asking for `daysPerMember` days.
-        case confirmDays(daysPerMember: Int)
+        case confirmDays(ClubDaysHome, daysPerMember: Int)
         /// Active with no day coming and nothing for the caller to choose: H01-no-days (FQ134).
-        case noDays
+        case noDays(ClubDaysHome)
         /// The selected club answered not found and the list read again no longer holds it:
         /// H01-access-lost on every tab, with nothing of the club, and no other club put in its
         /// place (handoffs 5 and 6, `deniedHeader`).
@@ -123,6 +123,22 @@ import Observation
         /// as theirs (`ClubRef.myMembershipID`): "Your Monday" and "Add to your Monday" (handoff
         /// 6's `selfName`, handoff 12's `addOwn`).
         public var isOwnDay: Bool { next.star.membershipID == club.myMembershipID }
+    }
+
+    /// A Home with no day open or coming (`getHome`'s `no_days`): the club, the clock its answer
+    /// came with (T1), and the newest past day the caller can still read something in, for the
+    /// past day card (`handoff12.home.pastDayCard.scope`, "no-days"; #164's `recent_days`), if any.
+    /// No date of a day to come is ever made up (T49).
+    public struct ClubDaysHome: Sendable, Equatable {
+        public let serverClock: ServerClock
+        public let club: ClubRef
+        public let pastDay: Occurrence?
+
+        public init(serverClock: ServerClock, club: ClubRef, pastDay: Occurrence?) {
+            self.serverClock = serverClock
+            self.club = club
+            self.pastDay = pastDay
+        }
     }
 
     /// An open day with nothing added (`getHome`'s `day`, its page empty): which day, whether it
@@ -885,13 +901,15 @@ import Observation
                             paused: club.state == .paused)))
             case .paused:
                 answer = .success(.paused)
-            case .noDays:
+            case .noDays(let recentDays):
                 noDays = true
+                let days = ClubDaysHome(
+                    serverClock: read.serverClock, club: read.club, pastDay: recentDays.first)
                 let proposal = try await calendar.clubSchedule(of: club.id).proposal
                 if let proposal, proposal.state == .open, proposal.myState == .choosing {
-                    answer = .success(.confirmDays(daysPerMember: proposal.daysPerMember))
+                    answer = .success(.confirmDays(days, daysPerMember: proposal.daysPerMember))
                 } else {
-                    answer = .success(.noDays)
+                    answer = .success(.noDays(days))
                 }
             }
         } catch {

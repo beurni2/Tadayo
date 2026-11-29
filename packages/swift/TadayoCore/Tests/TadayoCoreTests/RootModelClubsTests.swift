@@ -175,6 +175,8 @@ final class FakeClubs: ClubService, @unchecked Sendable {
             expiresAt: start.addingTimeInterval(3600))
     }
     let ben = account(name: "Ben", age: true, version: 3)
+    /// When the no-days answers below were received, by the device's continuous clock.
+    let received = ContinuousClock.now
 
     func summary(_ id: String, _ name: String, _ state: ClubState) -> ClubSummary {
         ClubSummary(
@@ -201,13 +203,14 @@ final class FakeClubs: ClubService, @unchecked Sendable {
     /// A calendar whose one Home read of `club` answers `no_days` and whose schedule has no
     /// proposal: H01-no-days, the Home `dev` gives an active club while its worker is stopped.
     func noDays(_ club: ClubSummary) -> FakeCalendar {
-        let clock = ServerClock(serverNow: start, receivedAt: .now)
+        let clock = ServerClock(serverNow: start, receivedAt: received)
         return FakeCalendar(
             home: [
                 .success(
                     ClubHome(
                         serverClock: clock, club: club.ref,
-                        clubToday: LocalDate(year: 2026, month: 11, day: 5)!, mode: .noDays))
+                        clubToday: LocalDate(year: 2026, month: 11, day: 5)!,
+                        mode: .noDays(recentDays: [])))
             ],
             schedule: [
                 .success(
@@ -215,6 +218,14 @@ final class FakeClubs: ClubService, @unchecked Sendable {
                         week: ClubWeek(serverClock: clock, club: club.ref, assignments: []),
                         proposal: nil))
             ])
+    }
+
+    /// H01-no-days for `club`, as `noDays(_:)`'s answer gives it, with no past day.
+    func noDaysHome(_ club: ClubSummary) -> RootModel.Home {
+        .noDays(
+            RootModel.ClubDaysHome(
+                serverClock: ServerClock(serverNow: start, receivedAt: received), club: club.ref,
+                pastDay: nil))
     }
 
     func revision(
@@ -303,7 +314,7 @@ final class FakeClubs: ClubService, @unchecked Sendable {
             FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen, sunday))]),
             clubs: clubs, calendar: noDays(kitchen), selection: selection)
         await root.start()
-        #expect(root.home == .noDays)
+        #expect(root.home == noDaysHome(kitchen))
         #expect(clubs.calls.isEmpty)
         await root.select("club_sunday")
         #expect(root.selectedClubID == "club_sunday")
@@ -338,11 +349,11 @@ final class FakeClubs: ClubService, @unchecked Sendable {
         #expect(root.selectedClubID == "club_sunday")
         #expect(root.home == .loading)
         await root.select("club_kitchen")
-        #expect(root.home == .noDays)
+        #expect(root.home == noDaysHome(kitchen))
         gate.open()
         await started.value
         #expect(root.selectedClubID == "club_kitchen")
-        #expect(root.home == .noDays)
+        #expect(root.home == noDaysHome(kitchen))
     }
 
     // MARK: Home before the club starts
@@ -409,7 +420,7 @@ final class FakeClubs: ClubService, @unchecked Sendable {
         clubs = FakeClubs(club: [.success(detail(started, openRevision: nil))])
         root = self.root(accounts, clubs: clubs, calendar: noDays(started))
         await root.start()
-        #expect(root.home == .noDays)
+        #expect(root.home == noDaysHome(started))
         #expect(accounts.calls == ["me", "clubs", "clubs"])
 
         // Still listed as it was, and still not found: Home fails after one more read of the
@@ -625,8 +636,14 @@ final class FakeClubs: ClubService, @unchecked Sendable {
     @Test func aSuspendedClubNeedsNoCallAndAnActiveOrPausedOneReadsItsDays() async {
         for (state, home, read) in [
             (ClubState.suspended, RootModel.Home.unavailable, [String]()),
-            (.active, .noDays, ["home club_x", "schedule club_x"]),
-            (.paused, .noDays, ["home club_x", "schedule club_x"]),
+            (
+                .active, noDaysHome(summary("club_x", "Sunday people", .active)),
+                ["home club_x", "schedule club_x"]
+            ),
+            (
+                .paused, noDaysHome(summary("club_x", "Sunday people", .paused)),
+                ["home club_x", "schedule club_x"]
+            ),
         ] {
             let club = summary("club_x", "Sunday people", state)
             let clubs = FakeClubs()

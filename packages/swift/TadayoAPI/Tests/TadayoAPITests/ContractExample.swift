@@ -99,7 +99,7 @@ enum ContractExample {
         "getHome.awaiting_activation":
             ##"{"mode":"awaiting_activation","server_now":"2026-11-06T14:41:00Z","club":{"id":"club_sunday_people","name":"Sunday people","timezone":"America/New_York","my_membership_id":"mem_sp_ben"},"club_today":"2026-11-06"}"##,
         "getHome.no_days":
-            ##"{"mode":"no_days","server_now":"2026-11-06T14:41:00Z","club":{"id":"club_sunday_people","name":"Sunday people","timezone":"America/New_York","my_membership_id":"mem_sp_ben"},"club_today":"2026-11-06"}"##,
+            ##"{"mode":"no_days","server_now":"2026-11-06T14:41:00Z","club":{"id":"club_sunday_people","name":"Sunday people","timezone":"America/New_York","my_membership_id":"mem_sp_ben"},"club_today":"2026-11-06","recent_days":[]}"##,
         "getHome.paused":
             ##"{"mode":"paused","server_now":"2026-11-06T14:41:00Z","club":{"id":"club_kitchen_table","name":"Kitchen table","timezone":"America/New_York","my_membership_id":"mem_kt_ben"},"club_today":"2026-11-06","recent_days":[{"occurrence":{"id":"occ_kt_ben_2026_11_02","club_id":"club_kitchen_table","star":{"membership_id":"mem_kt_ben","display_name":"Ben","avatar_version":"av_ben_1"},"local_date":"2026-11-02","reveal_at":"2026-11-02T12:00:00Z","close_at":"2026-11-03T06:00:00Z","phase":"past"}}]}"##,
         "getHome.unavailable":

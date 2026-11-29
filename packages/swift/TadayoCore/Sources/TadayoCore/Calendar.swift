@@ -31,8 +31,9 @@ public struct ClubHome: Sendable, Equatable {
         case waiting(next: Occurrence, recentDays: [Occurrence])
         /// Fewer than two members: no new days until someone joins (FQ16).
         case paused(recentDays: [Occurrence])
-        /// Active, with no confirmed day yet; it never invents a date (T49).
-        case noDays
+        /// Active, with no day open or coming; it never invents a date (T49). Its past days, as
+        /// on waiting and paused Home (#164; none when the answer leaves the optional field out).
+        case noDays(recentDays: [Occurrence])
     }
 
     public init(serverClock: ServerClock, club: ClubRef, clubToday: LocalDate, mode: Mode) {
