@@ -51,9 +51,13 @@ invitation". The row with no route (a club whose invitation page doesn't open, `
 - **On the server's answer** the page has ended (`InvitationListModel.ended`, set on the answer for a page, whatever
   the read after it says) and says the ended line (`notice`), and every link kept for the person goes
   (`dropCandidate`). The tabs close the page, as they do when the person joins, and what's under it (Members, or
-  Club details after Invite someone) reads again; the tabs say the ended line once (`TabsView`), after the page has
-  come off, since the page is gone by then. A removal that answers after Back has the tabs read Members, or Club
-  details, again quietly, so the row doesn't stay.
+  Club details after Invite someone) reads again; the tabs say the ended line once (`TabsView`), as the page comes
+  off. Since the review: the page tells Club details (`InvitationListModel.left`, `ClubDetailsModel.pageLeft`), which
+  forgets the person's kept name step and page, drops their row from Members at once (focus as for Members' own
+  removal) and reads Members, if read, and the details again, quietly, wherever the page was left, so Invite someone
+  comes back once the place is free; the tabs read nothing more after a removal. While the page's removal is out,
+  even after Back, Members shows the row's busy form, every route waits, Invite someone isn't offered and no other
+  person's page opens (`ClubDetailsModel.removalOut`), so the page whose answer is awaited stays the one told.
 - **A failure** keeps the page with its line above the controls, said once, in #158's words (no answer or an
   unreadable one: "Couldn’t confirm that…"; a refusal: "Couldn’t remove…"; a not found while the person is still
   listed: "This invitation is no longer available."); a not found whose read no longer lists them ends the page with
@@ -67,7 +71,9 @@ invitation". The row with no route (a club whose invitation page doesn't open, `
   row when no proposed row is left, else the Members heading (`Roster.RemovalFocus.heading`, the club's title). Members
   always lists the viewer, so the heading is a fallback for a roster with no row at all, which #158 left with nowhere.
 - **The busy form**, as built: "Removing…" with the system's indicator in the growing row, the row's route (chevron)
-  and every More unavailable, "Removing {name}’s invitation." said once.
+  and every More unavailable, "Removing {name}’s invitation." said once. Since the review the waiting route keeps its
+  words' tokens (`.unchangedWhenPressed` in place of `.plain`, whose waiting form dimmed the whole row below
+  contrast): `membersBusy` keeps the name, the proposer and the tag, and book p26 uses no global opacity.
 
 ## 3. Tests first, on Linux
 
@@ -101,7 +107,8 @@ said, not drawn. Each moved image is read at full size beside its frame and take
 ## 5. Not in this PR
 
 - A device check of VoiceOver after a removal (the ended line once the page comes off, focus on Members): it goes
-  into the next TestFlight build's steps.
+  into the next TestFlight build's steps, which listen for "{name}’s invitation has ended." as the page closes, since
+  the pop's screen change could cut a polite announcement short.
 - Anything for the other audiences (G02-revoked, G03-declined, G02-changed): unchanged, as handoff 12 says.
 - The chevron's and More's height against handoff 12's specimen, and the proposer's row and its page at the largest
   text, where single words break inside themselves: kept as built and asked (the needs list's items 89 and 90).

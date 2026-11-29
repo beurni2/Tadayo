@@ -294,6 +294,10 @@ public struct InvitationList: Sendable, Equatable {
     let current: @MainActor () -> Bool
     let gone: @MainActor () async -> Void
     let signedOut: @MainActor () async -> Void
+    /// Told, with the person's id, when a removal's answer says they've gone (`true`), or a
+    /// removal's not found is followed by a read that no longer lists them (`false`): Club
+    /// details, for the person's invitation page, whose kept steps and screens it settles.
+    let left: @MainActor (_ candidateID: String, _ removed: Bool) async -> Void
 
     public init(
         club: ClubRef, accountID: String, service: any ClubService, book: InvitationLinkBook,
@@ -301,7 +305,10 @@ public struct InvitationList: Sendable, Equatable {
         makeKey: @escaping @Sendable () -> IdempotencyKey = { IdempotencyKey.make() },
         current: @escaping @MainActor () -> Bool,
         gone: @escaping @MainActor () async -> Void = {},
-        signedOut: @escaping @MainActor () async -> Void = {}
+        signedOut: @escaping @MainActor () async -> Void = {},
+        left: @escaping @MainActor (_ candidateID: String, _ removed: Bool) async -> Void = {
+            _, _ in
+        }
     ) {
         self.club = club
         self.accountID = accountID
@@ -312,6 +319,7 @@ public struct InvitationList: Sendable, Equatable {
         self.current = current
         self.gone = gone
         self.signedOut = signedOut
+        self.left = left
     }
 
     /// When the list shows, and on its Retry: its loading form until both reads answer.
@@ -426,8 +434,9 @@ public struct InvitationList: Sendable, Equatable {
     /// "{name}’s invitation has ended." is said (handoff 12's `endedAcknowledgement`). On the
     /// person's invitation page the answer ends the page at once, whatever the read after it
     /// says, and says the line then, since the page closes on it (handoff 12's
-    /// `invitationPageMore`). A failure keeps the row as it was, with its line, and reads the
-    /// list again; a not found (the person joined, or isn't the caller's to remove) reads it
+    /// `invitationPageMore`), and tells Club details (`left`), which settles what it keeps for
+    /// the person wherever the page was left. A failure keeps the row as it was, with its line,
+    /// and reads the list again; a not found (the person joined, or isn't the caller's to remove) reads it
     /// again with no line, and says the list was updated once the row has gone. The removal
     /// takes no key: a repeat returns the same answer (`removeCandidate`).
     public func remove(_ candidateID: String) async {
@@ -461,6 +470,8 @@ public struct InvitationList: Sendable, Equatable {
                 ended = true
                 say(.removed(name: candidate.name, position: position))
             }
+            await left(candidateID, true)
+            guard current() else { return }
             await refresh()
             guard current(), !closed, self.candidateID == nil else { return }
             say(.removed(name: candidate.name, position: position))
@@ -471,6 +482,7 @@ public struct InvitationList: Sendable, Equatable {
             guard current(), !closed else { return }
             if mine(candidateID) == nil {
                 say(.updated)
+                await left(candidateID, false)
             } else {
                 fail(.removeUnavailable, candidateID, .remove)
             }

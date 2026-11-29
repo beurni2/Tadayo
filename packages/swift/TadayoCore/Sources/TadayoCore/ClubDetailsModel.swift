@@ -316,6 +316,12 @@ import Observation
             && keptNaming?.isCreating != true && keptApproval?.busy == nil
     }
 
+    /// The removal on its way for this club: from Members, or from the person's invitation page,
+    /// which may have been left by Back. Members shows that row's busy form and every proposed
+    /// row's route waits, as Invite someone does (handoff 11's `busy.concurrency`; handoff 12's
+    /// `membersBusy`).
+    public var removalOut: String? { removing ?? keptInvitation?.removing }
+
     /// A person gone: the name step and the invitation page kept for them aren't opened again,
     /// so Invite someone starts a new name step rather than reopening one whose link the server
     /// can no longer make.
@@ -369,10 +375,10 @@ import Observation
     /// and the caller may propose; A01, T6), on a phone that keeps the account's links. A club
     /// that hasn't started keeps its setup list instead (`G01-invite-people`). It's held back
     /// while a removal from Members is out (handoff 11's `busy.concurrency`: one roster change in
-    /// flight per club), and comes back once the details read after the answer says a place is
-    /// free.
+    /// flight per club), or from the person's invitation page (`removalOut`), and comes back once
+    /// the details read after the answer says a place is free.
     public var canInvite: Bool {
-        guard links != nil, removing == nil, case .loaded(let detail) = details else {
+        guard links != nil, removalOut == nil, case .loaded(let detail) = details else {
             return false
         }
         return detail.club.state == .active && detail.canPropose
@@ -418,12 +424,16 @@ import Observation
     /// candidate.proposed_by gets link-management controls"). Its not found reads the members
     /// again, as the approval's does. Opened again for the same person while it goes on, it's the
     /// same model, its line cleared, so a link action's key survives Back (T19). Nil where the
-    /// page doesn't open (`opensInvitations`) and once the session has ended.
+    /// page doesn't open (`opensInvitations`), once the session has ended, and for anyone else
+    /// while a removal is out (`removalOut`), so the page whose answer is awaited stays the one
+    /// kept and told (handoff 11's `busy.concurrency`). A removal from the page tells this model
+    /// (`pageLeft`).
     public func invitation(
         for candidateID: String,
         makeKey: @escaping @Sendable () -> IdempotencyKey = { IdempotencyKey.make() }
     ) -> InvitationListModel? {
         guard opensInvitations, let links, current() else { return nil }
+        if let out = removalOut, out != candidateID { return nil }
         if let kept = keptInvitation, kept.candidateID == candidateID, !kept.ended, !kept.closed {
             kept.reopened()
             return kept
@@ -431,9 +441,34 @@ import Observation
         let model = InvitationListModel(
             club: club.ref, accountID: links.accountID, service: service, book: links.book,
             candidate: candidateID, makeKey: makeKey, current: current,
-            gone: { [weak self] in await self?.loadMembers() }, signedOut: signedOut)
+            gone: { [weak self] in await self?.loadMembers() }, signedOut: signedOut,
+            left: { [weak self] id, removed in await self?.pageLeft(id, removed: removed) })
         keptInvitation = model
         return model
+    }
+
+    /// The person's invitation page's removal answered that they've gone (`removed`), or its not
+    /// found was followed by a read that no longer lists them: what Club details keeps for them
+    /// goes (`forgetSteps`), as after a removal from Members, wherever the page was left. On a
+    /// removed answer Members drops the row at once, VoiceOver's focus leaving it as for its own
+    /// removal (`removedRow`), and the row's line, if a removal from Members had failed; then
+    /// Members, if it's been read, and the details are read again, quietly, so the row doesn't
+    /// stay and Invite someone comes back once a place is free (FQ148). The page says the ended
+    /// line; Members says nothing.
+    func pageLeft(_ candidateID: String, removed: Bool) async {
+        forgetSteps(of: candidateID)
+        guard current(), !closed else { return }
+        if removed, case .loaded(let shown) = members,
+            let position = shown.proposed.firstIndex(where: { $0.id == candidateID })
+        {
+            members = .loaded(shown.without(candidateID))
+            removedRows += 1
+            removedRow = RemovedRow(position: position, sequence: removedRows)
+        }
+        if removed, removalFailure?.candidateID == candidateID { removalFailure = nil }
+        if case .loaded = members { await refreshMembers() }
+        guard current(), !closed else { return }
+        await refreshDetails()
     }
 
     /// What a failed read leads to: the model closed and the list read again for a club no

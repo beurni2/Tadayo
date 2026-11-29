@@ -250,7 +250,9 @@ struct MembersScreen: View {
     /// trailing edge (frame 5: the words end 12 before More's target). Before More, a route's
     /// chevron ends 12 before the row's target does (handoff 12's `proposerRow`: the chevron's
     /// own 4 and 8 more). The route waits while any removal is out, so nothing else changes the
-    /// roster or a link meanwhile.
+    /// roster or a link meanwhile, its words keeping their tokens (handoff 12's `membersBusy`
+    /// keeps the name, the proposer and the tag; book p26: no global opacity), since a plain
+    /// button's waiting form would dim them all.
     @ViewBuilder private func opening(_ proposed: Roster.Proposed, in roster: Roster)
         -> some View
     {
@@ -271,7 +273,7 @@ struct MembersScreen: View {
             } label: {
                 row.contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.unchangedWhenPressed)
             .disabled(removing != nil)
             .accessibilityHint(
                 Text(verbatim: ApproveWords.words("members.proposed.hint", roster.club.name)))
@@ -281,7 +283,7 @@ struct MembersScreen: View {
             } label: {
                 row.contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.unchangedWhenPressed)
             .disabled(removing != nil)
             .accessibilityHint(
                 Text(
