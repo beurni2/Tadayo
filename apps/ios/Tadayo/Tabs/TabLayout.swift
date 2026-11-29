@@ -471,7 +471,9 @@ struct TabContent: View {
         case .waiting(let waiting):
             HomeWaiting(home: waiting, heading: $focus, openDetails: openDetails)
         case .quiet(let quiet):
-            HomeQuiet(home: quiet, heading: $focus, browseMemories: goMemories)
+            HomeQuiet(
+                home: quiet, heading: $focus, browseMemories: goMemories,
+                openDetails: openDetails)
         case .paused:
             HomePaused(club: club ?? "", heading: $focus)
         case .confirmDays, .noDays:

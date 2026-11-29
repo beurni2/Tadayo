@@ -199,7 +199,11 @@ struct ClubDetailsAction: View {
 /// (`homeTitleToBody`, where handoff 12's frame draws 16); Browse Memories, the secondary button,
 /// 24 under that, which opens the Memories tab; and, when the server sends the club's next day,
 /// "Next: Maya · Tuesday 10 November at 7 AM" in `metadata` `secondaryText`, 32 under it
-/// (`handoff12.home.quietOwn`). Nothing adds to the open day: its cutoff was 7 AM (T5).
+/// (`handoff12.home.quietOwn`); on a paused club's own day, "New days are paused." in `metadata`
+/// `secondaryText` 24 down (`sectionGap`) and Club details 8 under it, last, as on the waiting
+/// own day (handoff 12's `home.pausedOwn`: "New days are paused in metadata below normal
+/// actions, then Club details"; built from the contract, with no frame). Nothing adds to the open
+/// day: its cutoff was 7 AM (T5).
 ///
 /// The header's 44-point photo of the star that handoff 12's frame draws isn't built, as
 /// `DayHeader` says. The next day reads in the club's zone; a travelling member's quiet day is
@@ -208,6 +212,7 @@ struct HomeQuiet: View {
     let home: RootModel.QuietHome
     let heading: AccessibilityFocusState<TabFocus?>.Binding
     let browseMemories: () -> Void
+    let openDetails: () -> Void
     @Environment(\.deviceZone) private var device
     @Environment(\.locale) private var locale
 
@@ -251,6 +256,15 @@ struct HomeQuiet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(Text(verbatim: nextSpoken(next, labels: labels)))
                     .padding(.top, Spacing.xxxl)
+            }
+            if home.paused {
+                Text("home.paused.note")
+                    .textRole(.metadata)
+                    .foregroundStyle(Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Spacing.xxl)
+                ClubDetailsAction(club: home.club.name, action: openDetails)
+                    .padding(.top, Spacing.s)
             }
         }
     }

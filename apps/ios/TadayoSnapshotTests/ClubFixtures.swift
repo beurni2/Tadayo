@@ -257,6 +257,16 @@ extension ClubFixtures {
             next: occurrence(sundayActive, "Maya", november(10)))
     }
 
+    /// `H01-quiet-your-day` for a paused club (built from handoff 12's `home.pausedOwn`, with no
+    /// frame): Kitchen table paused, Ben's own Monday 16 November open with nothing added, at
+    /// 9:41 AM, and no day announced after it.
+    static var quietOwnDayPaused: RootModel.Home {
+        quiet(
+            in: kitchenPaused, at: 1_794_840_060,
+            day: occurrence(kitchenPaused, "Ben", november(16), phase: .open), isStar: true,
+            next: nil, paused: true)
+    }
+
     private static func waiting(
         in club: ClubSummary, at seconds: TimeInterval, next: Occurrence, past: Occurrence?,
         paused: Bool = false
@@ -270,7 +280,7 @@ extension ClubFixtures {
 
     private static func quiet(
         in club: ClubSummary, at seconds: TimeInterval, day: Occurrence, isStar: Bool,
-        next: Occurrence?
+        next: Occurrence?, paused: Bool = false
     ) -> RootModel.Home {
         let now = Date(timeIntervalSince1970: seconds)
         return .quiet(
@@ -279,7 +289,7 @@ extension ClubFixtures {
                 day: ClubHome.OpenDay(
                     occurrence: day, isStar: isStar, joinedLater: false, addTarget: nil,
                     holdsCards: false),
-                next: next))
+                next: next, paused: paused))
     }
 
     /// An occurrence of `club`'s on `date`, opening at 7 AM in New York (noon UTC in November)

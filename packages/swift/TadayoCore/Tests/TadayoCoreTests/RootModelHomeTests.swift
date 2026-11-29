@@ -201,10 +201,10 @@ final class Counter: @unchecked Sendable {
     }
 
     func root(
-        _ accounts: FakeAccounts, calendar: FakeCalendar, clubs: FakeClubs = FakeClubs()
+        _ accounts: FakeAccounts, calendar: FakeCalendar, clubs: any ClubService = FakeClubs(),
+        auth: FakeAuth = FakeAuth()
     ) -> RootModel {
-        let auth = FakeAuth()
-        return RootModel(
+        RootModel(
             session: SessionManager(
                 auth: auth, store: InMemorySessionStore(stored), now: { [start] in start }),
             auth: auth, accounts: accounts, clubs: clubs, calendar: calendar,
@@ -260,6 +260,29 @@ final class Counter: @unchecked Sendable {
         #expect(root.home == waiting(nextMonday, past: nil, paused: true))
     }
 
+    @Test func aPausedClubsOwnDayOpenWithNothingAddedIsQuietAndSaysSo() async {
+        // Handoff 12's `home.pausedOwn`: the own day wins over the paused Home until it closes,
+        // with "New days are paused." below its actions. Paused by the list, as the waiting
+        // card's note is.
+        let paused = summary("club_kitchen", "Kitchen table", .paused)
+        let open = ClubHome.OpenDay(
+            occurrence: day("occ_mon16", "Ben", "2026-11-16", .open), isStar: true,
+            joinedLater: false, addTarget: nil, holdsCards: false)
+        let calendar = FakeCalendar(home: [
+            .success(home(.day(open, next: nil, recentDays: [])))
+        ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(paused))]),
+            calendar: calendar)
+        await root.start()
+        #expect(
+            root.home
+                == .quiet(
+                    RootModel.QuietHome(
+                        serverClock: ServerClock(serverNow: serverNow, receivedAt: clock.now),
+                        club: kitchen.ref, day: open, next: nil, paused: true)))
+    }
+
     /// "Your Monday" is the viewer's by the membership the club's record names as theirs, not
     /// by a name: another member called Ben is someone else.
     @Test func theNextDayIsTheViewersOwnByTheirMembershipInTheClub() {
@@ -304,7 +327,7 @@ final class Counter: @unchecked Sendable {
                             RootModel.QuietHome(
                                 serverClock: ServerClock(
                                     serverNow: serverNow, receivedAt: clock.now),
-                                club: kitchen.ref, day: open, next: tomorrow)))
+                                club: kitchen.ref, day: open, next: tomorrow, paused: false)))
             }
         }
     }
@@ -460,6 +483,149 @@ final class Counter: @unchecked Sendable {
         #expect(root.home == .lost)
         await root.select("club_sunday")
         await root.loadClubs()
+        #expect(root.selectedClubID == "club_sunday")
+        #expect(root.home == .noDays)
+    }
+
+    @Test func aClubMadeWhileALostOneShowsIsTheOneTheTabsShow() async {
+        // Making a club is a choice: the list read after it shows the new club, not the lost one
+        // again.
+        let garden = summary("club_garden", "Garden", .proposed)
+        let made = ClubDetail(
+            serverClock: ServerClock(serverNow: serverNow, receivedAt: clock.now), club: garden,
+            rosterVersion: 0, canPropose: true, openRevisionID: nil)
+        let clubs = FakeClubs(club: [.success(made)], create: [.success(made)])
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [
+                .success(list(kitchen, sunday)), .success(list(sunday)),
+                .success(list(sunday, garden)),
+            ])
+        let root = root(
+            accounts, calendar: FakeCalendar(home: [.failure(.notFound)]), clubs: clubs)
+        await root.start()
+        #expect(root.home == .lost)
+        let create = root.createClub()
+        create?.name = "Garden"
+        await create?.create()
+        #expect(root.selectedClubID == "club_garden")
+        #expect(root.home == .awaiting(review: false))
+    }
+
+    @Test func aClubJoinedWhileALostOneShowsIsTheOneHomeOpensOn() async {
+        // Joining a club is a choice too: Home opens on it, and the invitation closes.
+        let garden = summary("club_garden", "Garden", .active)
+        let clubs = ScriptedClubs()
+        clubs.previewAnswers = [.success(.joined(garden.ref))]
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [
+                .success(list(kitchen, sunday)), .success(list(sunday)),
+                .success(list(sunday, garden)),
+            ])
+        let calendar = FakeCalendar(
+            home: [.failure(.notFound), .success(home(.noDays, of: garden))],
+            schedule: [.success(proposal(.confirmed))])
+        let root = root(accounts, calendar: calendar, clubs: clubs)
+        await root.start()
+        #expect(root.home == .lost)
+        await root.open(Kitchen.token(1))
+        #expect(root.invitation == nil)
+        #expect(root.selectedClubID == "club_garden")
+        #expect(root.home == .noDays)
+        #expect(
+            calendar.calls == ["home club_kitchen", "home club_garden", "schedule club_garden"])
+    }
+
+    @Test func aLostClubTheListHoldsAgainIsReadAndNoLongerKeptLost() async {
+        // Retry after the list failed finds Kitchen table listed again: its Home is read. From
+        // then on it isn't the lost club: a later list that doesn't hold it gives way to the
+        // first club, as B1 does, rather than the lost screen.
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [
+                .success(list(kitchen, sunday)), .failure(.network),
+                .success(list(kitchen, sunday)),
+                .success(list(sunday)),
+            ])
+        let calendar = FakeCalendar(
+            home: [
+                .failure(.notFound), .success(home(.noDays)), .success(home(.noDays, of: sunday)),
+            ], schedule: [.success(proposal(.confirmed)), .success(proposal(.confirmed))])
+        let root = root(accounts, calendar: calendar)
+        await root.start()
+        #expect(root.clubs == .failed(.network))
+        await root.retry()
+        #expect(root.selectedClubID == "club_kitchen")
+        #expect(root.home == .noDays)
+        await root.loadClubs()
+        #expect(root.selectedClubID == "club_sunday")
+        #expect(root.home == .noDays)
+    }
+
+    @Test func aClubListedAgainWhoseHomeStillAnswersNotFoundIsLostOnHomesRetry() async {
+        // The list and Home disagree: the list holds Kitchen table again, its Home still answers
+        // not found, and Home fails. Home's Retry reads Home again, then the list, losing it:
+        // lost, never another club in its place.
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [
+                .success(list(kitchen, sunday)), .failure(.network),
+                .success(list(kitchen, sunday)),
+                .success(list(sunday)),
+            ])
+        let calendar = FakeCalendar(home: [
+            .failure(.notFound), .failure(.notFound), .failure(.notFound),
+        ])
+        let root = root(accounts, calendar: calendar)
+        await root.start()
+        await root.retry()
+        #expect(root.home == .failed(.other))
+        await root.loadHome()
+        #expect(root.home == .lost)
+        #expect(root.selectedClubID == nil)
+        #expect(calendar.calls == ["home club_kitchen", "home club_kitchen", "home club_kitchen"])
+    }
+
+    @Test func aLostClubIsForgottenWhenNoClubIsLeft() async {
+        // The list holds no club at all: the no-club root. A club listed later, joined after
+        // Back, say, is shown, never the lost screen for the club before.
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [.success(list(kitchen)), .success(list()), .success(list(sunday))])
+        let calendar = FakeCalendar(
+            home: [.failure(.notFound), .success(home(.noDays, of: sunday))],
+            schedule: [.success(proposal(.confirmed))])
+        let root = root(accounts, calendar: calendar)
+        await root.start()
+        #expect(root.clubs == .noClub)
+        await root.loadClubs()
+        #expect(root.selectedClubID == "club_sunday")
+        #expect(root.home == .noDays)
+    }
+
+    @Test func aLostClubIsForgottenWithTheSession() async throws {
+        // Leave sign-in, then sign in again: a list that doesn't hold Kitchen table selects as B1
+        // does, never the lost screen from the session before (T11).
+        let accounts = FakeAccounts(
+            me: [.success(ben), .success(ben)],
+            clubs: [
+                .success(list(kitchen, sunday)), .success(list(sunday)), .success(list(sunday)),
+            ])
+        let calendar = FakeCalendar(
+            home: [.failure(.notFound), .success(home(.noDays, of: sunday))],
+            schedule: [.success(proposal(.confirmed))])
+        let root = root(
+            accounts, calendar: calendar, auth: FakeAuth(verify: [.success(stored)]))
+        await root.start()
+        #expect(root.home == .lost)
+        await root.leave()
+        let signIn = try #require(root.signIn)
+        signIn.email = "ben@example.com"
+        await signIn.sendCode()
+        signIn.code = "529614"
+        await signIn.verify()
+        #expect(root.route == .tabs)
         #expect(root.selectedClubID == "club_sunday")
         #expect(root.home == .noDays)
     }
@@ -735,6 +901,75 @@ final class Counter: @unchecked Sendable {
         await root.start()
         await root.refreshHome()
         #expect(root.home == .paused)
+        #expect(root.homeTimer == nil)
+    }
+
+    @Test func aRefreshWhoseHomeSaysNoDaysKeepsNoWaitingCardWhenTheScheduleFails() async {
+        // The server has just said there's no day: the waiting card is no longer true, though
+        // its day hasn't opened, so the failure shows, with Retry (T49).
+        let calendar = FakeCalendar(home: [
+            .success(home(.waiting(next: nextMonday, recentDays: []))), .success(home(.noDays)),
+        ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: calendar)
+        await root.start()
+        await parked.reached()
+        await root.refreshHome()
+        #expect(root.home == .failed(.network))
+        #expect(root.homeTimer == nil)
+        #expect(
+            calendar.calls == ["home club_kitchen", "home club_kitchen", "schedule club_kitchen"])
+    }
+
+    @Test func aRefreshWhoseHomeSaysNoDaysAgainKeepsAHomeWithNoDay() async {
+        // Home agrees there's still no day; only whether the caller still chooses went
+        // unanswered: what shows stays, until an answer says otherwise.
+        for (state, shown) in [
+            (ScheduleProposal.MyState.confirmed, RootModel.Home.noDays),
+            (.choosing, .confirmDays(daysPerMember: 2)),
+        ] {
+            let calendar = FakeCalendar(
+                home: [.success(home(.noDays)), .success(home(.noDays))],
+                schedule: [.success(proposal(state)), .failure(.network)])
+            let root = root(
+                FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+                calendar: calendar)
+            await root.start()
+            #expect(root.home == shown)
+            await root.refreshHome()
+            #expect(root.home == shown)
+            #expect(root.homeTimer == nil)
+        }
+    }
+
+    @Test func aRefreshThatFailsKeepsAQuietDayUntilItCloses() async {
+        // Ben's own Monday, open with nothing added: a refresh that fails keeps it, with its read
+        // at the close; after the close, a failed read says so.
+        let today = day("occ_mon16", "Ben", "2026-11-16", .open)
+        let open = ClubHome.OpenDay(
+            occurrence: today, isStar: true, joinedLater: false, addTarget: nil,
+            holdsCards: false)
+        let calendar = FakeCalendar(home: [
+            .success(home(.day(open, next: nil, recentDays: []))), .failure(.network),
+            .failure(.network),
+        ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: calendar)
+        await root.start()
+        guard case .quiet = root.home else {
+            Issue.record("\(root.home)")
+            return
+        }
+        let shown = root.home
+        await root.refreshHome()
+        #expect(root.home == shown)
+        #expect(root.homeTimer != nil)
+        // The close is 1 AM, 06:00 UTC on 17 November: 15 h 19 min after the answer's server time.
+        clock.advance(.seconds(15 * 3600 + 19 * 60 + 1))
+        await root.refreshHome()
+        #expect(root.home == .failed(.network))
         #expect(root.homeTimer == nil)
     }
 

@@ -175,12 +175,28 @@ final class TabsSnapshotTests: XCTestCase {
             named: "H01-paused-own-day")
     }
 
+    func testH01PausedOwnDayPast() {
+        // The same Home with Debby's Friday in Memories: the past day card last, under Club
+        // details (handoff 12's `pastDayCard.scope`).
+        snap(
+            ClubFixtures.listed(ClubFixtures.kitchenPaused, ClubFixtures.sundayActive),
+            selected: ClubFixtures.kitchenPaused, home: ClubFixtures.pausedOwnDayWithPast,
+            on: .home, named: "H01-paused-own-day-past")
+    }
+
     func testH01Quiet() {
         snapHome(ClubFixtures.quietFriday, named: "H01-quiet")
     }
 
     func testH01QuietYourDay() {
         snapHome(ClubFixtures.quietMonday, named: "H01-quiet-your-day")
+    }
+
+    func testH01QuietYourDayPaused() {
+        snap(
+            ClubFixtures.listed(ClubFixtures.kitchenPaused, ClubFixtures.sundayActive),
+            selected: ClubFixtures.kitchenPaused, home: ClubFixtures.quietOwnDayPaused,
+            on: .home, named: "H01-quiet-your-day-paused")
     }
 
     func testH01Paused() {
@@ -576,6 +592,28 @@ final class TabsSnapshotTests: XCTestCase {
             }, "\(elements)")
         // Nothing adds to an open day: its cutoff was 7 AM (T5).
         XCTAssertFalse(elements.contains { $0.label.hasPrefix("Add") }, "\(elements)")
+    }
+
+    func testAPausedClubsOwnOpenDaySaysNewDaysArePausedThenClubDetailsLast() {
+        // Handoff 12's `home.pausedOwn`: below the day's own actions.
+        let view = home(ClubFixtures.quietOwnDayPaused, in: ClubFixtures.kitchenPaused)
+        heading(
+            "Monday, November 16, 2026. Your Monday. Until Tuesday, November 17, 2026 at "
+                + "1\u{202F}AM, New York. Kept in Memories.", in: view)
+        let elements = AccessibilityElements.of(view)
+        let labels = elements.map(\.label)
+        let memories = labels.firstIndex(of: "Browse Memories")
+        let note = labels.firstIndex(of: "New days are paused.")
+        XCTAssertNotNil(memories, "\(elements)")
+        XCTAssertEqual(note, memories.map { $0 + 1 }, "\(elements)")
+        XCTAssertEqual(labels.firstIndex(of: "Club details"), note.map { $0 + 1 }, "\(elements)")
+        XCTAssertEqual(
+            elements.first { $0.label == "Club details" }?.hint,
+            "Open details for Kitchen table.", "\(elements)")
+        // An active club's quiet day has neither.
+        let active = AccessibilityElements.of(home(ClubFixtures.quietMonday)).map(\.label)
+        XCTAssertFalse(active.contains("New days are paused."), "\(active)")
+        XCTAssertFalse(active.contains("Club details"), "\(active)")
     }
 
     func testTheViewersOwnQuietDayIsYourMonday() {

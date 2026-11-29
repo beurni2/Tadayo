@@ -414,6 +414,23 @@ final class TabsLayoutTests: XCTestCase {
             past.frame.minY - pastDetails.frame.maxY, 24 + 16, accuracy: 0.5, "\(past)")
     }
 
+    func testAPausedClubsOwnOpenDayPutsItsNoteAndClubDetailsUnderBrowseMemories() throws {
+        // `sectionGap` 24 to "New days are paused.", and Club details 8 under it, as on the
+        // waiting own day.
+        let elements = try measuredClub(
+            ClubFixtures.kitchenPaused, home: ClubFixtures.quietOwnDayPaused
+        ).layout.elements
+        let found = { (label: String) in
+            try XCTUnwrap(elements.first { $0.label == label }, "\(label): \(elements)")
+        }
+        let memories = try found("Browse Memories")
+        let note = try found("New days are paused.")
+        let details = try found("Club details")
+        XCTAssertEqual(note.frame.minY - memories.frame.maxY, 24, accuracy: 0.5, "\(note)")
+        XCTAssertEqual(details.frame.minY - note.frame.maxY, 8, accuracy: 0.5, "\(details)")
+        XCTAssertGreaterThanOrEqual(details.frame.height, 44 - 0.5, "\(details)")
+    }
+
     func testASuspendedClubsChooseAClubIs8AboveGetHelp() throws {
         // `primaryToSecondaryTargetGap`, target to target, with Get help's target 24 above the
         // foot, as Retry's is.
