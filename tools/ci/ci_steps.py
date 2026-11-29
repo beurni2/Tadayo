@@ -50,7 +50,9 @@ integrity. setup-pnpm packs the two with `npm pack` into a folder of its own, ta
 each one's SHA-512 is the lockfile's, and installs them from the files with `npm install --global
 --offline`, so nothing the registry serves is taken on its own word (the outside audit's B6; PR #154
 makes the Dockerfile do the same). It fails on a lockfile with no such integrity, a tarball that differs, or
-a runner that isn't x86-64 Linux (GitHub's ubuntu-24.04 is).
+a runner that isn't x86-64 Linux (GitHub's ubuntu-24.04 is). After the install, the `pnpm` on PATH
+must be byte for byte the binary in the checked `@pnpm/exe.linux-x64` tarball: an npm that skipped
+the wrapper's install script, or another pnpm earlier on PATH, fails the step.
 
 The package steps run `pnpm -r run <script>` without --if-present, so pnpm itself fails if it
 finds no package with the script that this file found. The database steps (db-tests, privacy)
@@ -87,6 +89,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -171,8 +174,17 @@ AUDIT_SECONDS = 150
 # would make any audit clean (PR #157's review, S1). Installs are held by the lockfile's hashes.
 AUDIT_REGISTRY = "https://registry.npmjs.org/"
 # pnpm's two tarballs (above): the wrapper, and its binary for the one platform setup-pnpm runs on.
-PNPM_PACKAGES = ["pnpm", "@pnpm/exe.linux-x64"]
+PNPM_BINARY = "@pnpm/exe.linux-x64"
+PNPM_PACKAGES = ["pnpm", PNPM_BINARY]
 PNPM_PLATFORM = ("Linux", "x86_64")
+
+
+def file_digest(f):
+    """The SHA-512 digest of what's left to read in the binary file f, read a megabyte at a time."""
+    digest = hashlib.sha512()
+    for chunk in iter(lambda: f.read(1 << 20), b""):
+        digest.update(chunk)
+    return digest.digest()
 
 
 def pnpm_digests(lockfile, version):
@@ -470,7 +482,7 @@ class Steps:
             if code != 0:
                 print("ci: setup-pnpm: npm pack failed")
                 return code
-            files = []
+            files = {}
             for name, digest in digests.items():
                 path = os.path.join(folder, f"{name.lstrip('@').replace('/', '-')}-{version}.tgz")
                 try:
@@ -483,10 +495,49 @@ class Steps:
                     print(f"ci: setup-pnpm: {name}@{version}'s tarball isn't the one pnpm-lock.yaml pins "
                           f"(sha512-{base64.b64encode(actual).decode()})")
                     return 1
-                files.append(path)
-            return self.shell.run(["npm", "install", "--global", "--offline", *files])
+                files[name] = path
+            code = self.shell.run(["npm", "install", "--global", "--offline", *files.values()])
+            if code != 0:
+                return code
+            problem = self.installed_pnpm_problem(files[PNPM_BINARY], f"{PNPM_BINARY}@{version}")
+            if problem:
+                print(f"ci: setup-pnpm: {problem}")
+                return 1
+            return 0
         finally:
             shutil.rmtree(folder, ignore_errors=True)
+
+    def installed_pnpm_problem(self, tarball, package):
+        """None when the `pnpm` on PATH, which every later pnpm step runs, is byte for byte the
+        `package/pnpm` of the binary's checked tarball; else what's wrong. The wrapper's install
+        script hard-links (or copies) that binary over the wrapper's `pnpm`, a placeholder with no
+        shebang, so an npm that skips install scripts (npm 12 blocks them unless allowed) leaves
+        the placeholder, which `Shell.run` can't start; another pnpm earlier on PATH would run
+        unchecked (round 2 of PR #156's review)."""
+        try:
+            with tarfile.open(tarball, "r:gz") as tar:
+                member = tar.extractfile("package/pnpm")
+                if member is None:
+                    raise KeyError("package/pnpm")
+                expected = file_digest(member)
+        except (OSError, KeyError, tarfile.TarError):
+            return f"{package}'s checked tarball holds no package/pnpm"
+        found = shutil.which("pnpm", path=self.environ.get("PATH", ""))
+        if found is None:
+            return "npm's install left no pnpm on PATH"
+        real = os.path.realpath(found)
+        try:
+            with open(real, "rb") as f:
+                actual = file_digest(f)
+        except OSError as error:
+            return f"the pnpm on PATH ({found}) can't be read: {error}"
+        if actual != expected:
+            where = found if real == found else f"{found}, which is {real}"
+            return (f"the pnpm on PATH ({where}) isn't the binary in {package}'s "
+                    "checked tarball: npm may have skipped the wrapper's install script, which "
+                    "puts that binary in place of `pnpm` (npm 12 blocks install scripts unless "
+                    "they're allowed), or another pnpm comes first on PATH")
+        return None
 
     def install(self):
         return self.pnpm("install", ["install", "--frozen-lockfile"])

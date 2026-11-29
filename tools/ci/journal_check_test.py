@@ -255,6 +255,11 @@ class JournalCheckTest(unittest.TestCase):
         self.c.commit("Create ci.yml", web=True)
         self.assertPasses()
 
+    def test_a_branch_of_web_commits_alone_needs_no_entry(self):
+        self.c.write(".github/workflows/ci.yml", "name: ci\n")
+        self.c.commit("Create ci.yml", web=True)
+        self.assertPasses()
+
     def test_a_web_commit_needs_github_s_signature(self):
         # The committer's email is what any client says (the outside audit's B6).
         self.c.work_commit(1)
@@ -447,6 +452,24 @@ class JournalCheckTest(unittest.TestCase):
         self.c.edit_journal(row + "\n", "")
         self.c.work_commit(1)
         self.assertFails("audit-map rows were deleted: T62")
+
+    # A branch none of whose commits counts as its own (each written by GitHub) still keeps main's
+    # log and audit rows (round 2 of PR #156's review, finding 2).
+    def test_web_commits_alone_still_keep_main_s_log(self):
+        self.c.edit_journal("**Why:** To start B0 with the specs", "**Why:** To start B0, with the specs")
+        self.c.commit("Update JOURNAL.md", web=True)
+        self.assertFails("a line of main's log was changed or removed")
+
+    def test_web_commits_alone_still_keep_main_s_audit_rows(self):
+        row = next(l for l in self.c.journal().splitlines() if l.startswith("| T62 "))
+        self.c.edit_journal(row + "\n", "")
+        self.c.commit("Update JOURNAL.md", web=True)
+        self.assertFails("audit-map rows were deleted: T62")
+
+    def test_web_commits_alone_still_keep_the_journal(self):
+        os.remove(self.c.path("docs/JOURNAL.md"))
+        self.c.commit("Delete JOURNAL.md", web=True)
+        self.assertFails("docs/JOURNAL.md is missing")
 
     def test_spec_row_swapped(self):
         c = self.c
