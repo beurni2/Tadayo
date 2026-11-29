@@ -151,7 +151,10 @@ class PackingShell(FakeShell):
             with open(os.path.join(lib, "pnpm"), "wb") as f:
                 f.write(self.installs)
             os.chmod(os.path.join(lib, "pnpm"), 0o755)
-            os.symlink(os.path.join(lib, "pnpm"), os.path.join(self.bin, "pnpm"))
+            link = os.path.join(self.bin, "pnpm")
+            if os.path.lexists(link):  # npm replaces the link on a second install
+                os.remove(link)
+            os.symlink(os.path.join(lib, "pnpm"), link)
         return code
 
     @property
@@ -692,7 +695,8 @@ class RootStepsTest(StepsTest):
         code, out, shell = self.setup_pnpm(PackingShell(installs=PLACEHOLDER))
         self.assertEqual(code, 1, out)
         self.assertIn("isn't the binary in @pnpm/exe.linux-x64@12.16.1's checked tarball", out)
-        self.assertIn(os.path.join(shell.bin, "pnpm"), out)
+        self.assertIn(f"({os.path.join(shell.bin, 'pnpm')}, which is "
+                      f"{os.path.realpath(os.path.join(shell.prefix, 'lib', 'node_modules', 'pnpm', 'pnpm'))})", out)
         self.assertIn("install script", out)
         self.assertEqual(len(shell.commands), 2)
         self.assertFalse(os.path.exists(shell.folder))
@@ -714,6 +718,42 @@ class RootStepsTest(StepsTest):
         code, out, _ = self.setup_pnpm(PackingShell(installs=None))
         self.assertEqual(code, 1, out)
         self.assertIn("no pnpm on PATH", out)
+
+    def test_setup_pnpm_refuses_a_pnpm_that_differs_only_past_its_first_megabytes(self):
+        # The real binary is about 59 MB, read a megabyte at a time (round 1 of PR #168's review, R1-2).
+        big = bytes(range(256)) * (3 * 4096 + 7)  # just over 3 MiB
+        tarballs = dict(TARBALLS, **{"pnpm-exe.linux-x64-12.16.1.tgz": tgz({"package/pnpm": big})})
+        self.repo.write("pnpm-lock.yaml", lockfile(binary=tarballs["pnpm-exe.linux-x64-12.16.1.tgz"]))
+        code, out, _ = self.setup_pnpm(PackingShell(tarballs, installs=big))
+        self.assertEqual(code, 0, out)
+        code, out, _ = self.setup_pnpm(PackingShell(tarballs, installs=big[:-1] + b"\0"))
+        self.assertEqual(code, 1, out)
+        self.assertIn("isn't the binary", out)
+
+    def test_file_digest_is_the_whole_file_s_sha512(self):
+        for size in (0, 1, (1 << 20) - 1, 1 << 20, (1 << 20) + 1, 3 * (1 << 20) + 5):
+            with self.subTest(size=size):
+                data = bytes(range(256)) * (size // 256) + bytes(range(size % 256))
+                self.assertEqual(ci_steps.file_digest(io.BytesIO(data)), hashlib.sha512(data).digest())
+
+    def test_setup_pnpm_says_when_path_is_empty_or_unset(self):
+        for path in ("", None):
+            with self.subTest(path=path):
+                shell = PackingShell()
+                shell.prefix = os.path.join(self.repo.top, "npm-global")
+                environ = {} if path is None else {"PATH": path}
+                with mock.patch("platform.system", return_value="Linux"), \
+                        mock.patch("platform.machine", return_value="x86_64"):
+                    code, out = self.step("setup-pnpm", shell=shell, environ=environ or {"OTHER": "x"})
+                self.assertEqual(code, 1, out)
+                self.assertIn("PATH is empty or unset", out)
+
+    def test_setup_pnpm_says_why_it_couldn_t_read_the_binary_tarball(self):
+        tarballs = dict(TARBALLS, **{"pnpm-exe.linux-x64-12.16.1.tgz": b"not a tarball\n"})
+        self.repo.write("pnpm-lock.yaml", lockfile(binary=tarballs["pnpm-exe.linux-x64-12.16.1.tgz"]))
+        code, out, _ = self.setup_pnpm(PackingShell(tarballs))
+        self.assertEqual(code, 1, out)
+        self.assertIn("@pnpm/exe.linux-x64@12.16.1's checked tarball can't be read", out)
 
     def test_setup_pnpm_refuses_a_binary_tarball_with_no_pnpm_in_it(self):
         tarballs = dict(TARBALLS, **{"pnpm-exe.linux-x64-12.16.1.tgz": tgz({"package/README.md": BINARY})})

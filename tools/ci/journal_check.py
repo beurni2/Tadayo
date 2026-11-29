@@ -12,8 +12,9 @@
         2. the log gained at least one entry per counted commit (the handoff's entry doesn't
            count);
         3. every new entry has a well-formed heading and all six fields, each filled in;
-        4. no commit changed or removed a line of the log that was there before it, and every
-           line of main's log is still there: the log is append-only;
+        4. no commit, counted or not (GitHub's own too), changed or removed a line of the log
+           that was there before it, and every line of main's log is still there: the log is
+           append-only;
         5. every audit-map row is still there;
         6. the "Updated" line changed in the state block of each lane that added entries
            (shared: 1.1, api: 1.2, ios: 1.3).
@@ -307,18 +308,19 @@ def branch_problems(keyring):
         sha, _, committer = line.partition(" ")
         if not sha:
             continue
+        after, before = journal_at(sha), journal_at(f"{sha}^1")
+        # Every commit keeps the log append-only, a commit written by GitHub too.
+        if before is not None and not is_subsequence(log_history(before), log_history(after)):
+            problems.append(f"commit {sha[:7]} changed or removed an earlier log line: the log is "
+                            "append-only (correct a mistake with a new entry)")
         if committer == WEB_COMMITTER:
             if keyring.signed(sha):
                 continue  # made on GitHub's website
             unsigned_web.append(sha)
-        after, before = journal_at(sha), journal_at(f"{sha}^1")
         added = headings(after, include_handoff=False) - headings(before, include_handoff=False)
         if added and all(on_main[h] >= n for h, n in added.items()):
             continue  # this commit's entries are on main already: a squash merge took it in
         counted.append(sha)
-        if before is not None and not is_subsequence(log_history(before), log_history(after)):
-            problems.append(f"commit {sha[:7]} changed or removed an earlier log line: the log is "
-                            "append-only (correct a mistake with a new entry)")
     head_text = journal_at("HEAD")
     # main's log and audit rows are kept on every branch, even one none of whose commits counts
     # as its own (each written by GitHub): such commits need no entry, but may not rewrite main's.

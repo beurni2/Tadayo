@@ -512,17 +512,24 @@ class Steps:
         `package/pnpm` of the binary's checked tarball; else what's wrong. The wrapper's install
         script hard-links (or copies) that binary over the wrapper's `pnpm`, a placeholder with no
         shebang, so an npm that skips install scripts (npm 12 blocks them unless allowed) leaves
-        the placeholder, which `Shell.run` can't start; another pnpm earlier on PATH would run
-        unchecked (round 2 of PR #156's review)."""
+        the placeholder. Nothing then runs the checked binary: `Shell.run` skips the placeholder
+        for any later pnpm on PATH, which would run unchecked, and fails with "Exec format error"
+        only when there is none; a shell runs the placeholder as a script, whose `node
+        bin/pnpm.mjs` may fetch a binary of its own. Another pnpm earlier on PATH would also run
+        unchecked (round 2 of PR #156's review; round 1 of PR #168's)."""
         try:
             with tarfile.open(tarball, "r:gz") as tar:
                 member = tar.extractfile("package/pnpm")
                 if member is None:
                     raise KeyError("package/pnpm")
                 expected = file_digest(member)
-        except (OSError, KeyError, tarfile.TarError):
+        except KeyError:
             return f"{package}'s checked tarball holds no package/pnpm"
-        found = shutil.which("pnpm", path=self.environ.get("PATH", ""))
+        except (OSError, tarfile.TarError) as error:
+            return f"{package}'s checked tarball can't be read: {error}"
+        if not self.environ.get("PATH"):
+            return "PATH is empty or unset, so which pnpm the later steps run can't be checked"
+        found = shutil.which("pnpm", path=self.environ["PATH"])
         if found is None:
             return "npm's install left no pnpm on PATH"
         real = os.path.realpath(found)

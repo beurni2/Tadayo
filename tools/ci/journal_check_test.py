@@ -466,6 +466,14 @@ class JournalCheckTest(unittest.TestCase):
         self.c.commit("Update JOURNAL.md", web=True)
         self.assertFails("audit-map rows were deleted: T62")
 
+    def test_a_web_commit_may_not_rewrite_the_branch_s_own_entry(self):
+        # main's log is held against the merge base; a GitHub-written commit's own change to the log
+        # is held as a counted commit's is (round 1 of PR #168's review, R1-3).
+        self.c.work_commit(1)
+        self.c.edit_journal("**Why:** B0's first slice.", "**Why:** The first slice of B0.")
+        self.c.commit("Update JOURNAL.md", web=True)
+        self.assertFails("changed or removed an earlier log line")
+
     def test_web_commits_alone_still_keep_the_journal(self):
         os.remove(self.c.path("docs/JOURNAL.md"))
         self.c.commit("Delete JOURNAL.md", web=True)
