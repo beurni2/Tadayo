@@ -1,0 +1,37 @@
+--- 23:48:40 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-28-234839.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-11-28 23:48:39.00 +0000
+pid: 5998
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.D5B9C5D8-2B03-42FA-A175-D90A2B521BA2
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 5998, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 23:49:35 UTC, /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-28-234850.ips
+bug_type: 298
+timestamp: 2026-11-28 23:48:50.00 +0000
+largestProcess: SimMetalHost (iPhone 17: default
+killed: ReportCrashService, pid 6128 (per-process-limit)
+--- 23:58:03 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-11-28-235320_sjc22-be108-c403b295-515e-45a7-8189-675526ec0afd-AE7207B7C429.diag
+Date/Time:        2026-11-28 22:40:43.855 +0000
+End time:         2026-11-28 23:48:31.042 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 23035EA1-58FD-4142-A94D-BEE9396FC8A6
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19f480000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19b200000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(776)
+On Behalf Of:     157 samples UNKNOWN [6128, 10439, 14969, 41843, 41856] (157 samples originated by UNKNOWN [237, 6128, 41843, 41856])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              630
