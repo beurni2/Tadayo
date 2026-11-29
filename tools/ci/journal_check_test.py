@@ -474,6 +474,27 @@ class JournalCheckTest(unittest.TestCase):
         self.c.commit("Update JOURNAL.md", web=True)
         self.assertFails("changed or removed an earlier log line")
 
+    def test_a_commit_main_already_took_in_still_keeps_the_log_append_only(self):
+        # Every commit in the branch's range is held to the append-only log, one whose entry a squash
+        # merge already took into main too (round 2 of PR #168's review, R2-3): here a branch made
+        # from another branch carries that branch's commit that added entry 2 and rewrote entry 1.
+        c = self.c
+        c.work_commit(1)
+        c.edit_journal("**Why:** B0's first slice.", "**Why:** The first slice of B0.")
+        c.work_commit(2)
+        c.run("git", "checkout", "-q", "-b", "second")
+        c.work_commit(3)
+        c.squash_merge("feature", "shared: first slice (#1)")
+        c.run("git", "checkout", "-q", "second")
+        merge = c.run("git", "merge", "-q", "--no-edit", "origin/main", check=False)
+        if merge.returncode != 0:
+            conflicted = c.run("git", "diff", "--name-only", "--diff-filter=U").stdout.split()
+            self.assertEqual(conflicted, ["docs/JOURNAL.md"])
+            c.run("git", "checkout", "--ours", "docs/JOURNAL.md")
+            c.run("git", "add", "docs/JOURNAL.md")
+            c.run("git", "commit", "-q", "--no-edit")
+        self.assertFails("changed or removed an earlier log line")
+
     def test_web_commits_alone_still_keep_the_journal(self):
         os.remove(self.c.path("docs/JOURNAL.md"))
         self.c.commit("Delete JOURNAL.md", web=True)

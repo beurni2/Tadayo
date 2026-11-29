@@ -512,11 +512,12 @@ class Steps:
         `package/pnpm` of the binary's checked tarball; else what's wrong. The wrapper's install
         script hard-links (or copies) that binary over the wrapper's `pnpm`, a placeholder with no
         shebang, so an npm that skips install scripts (npm 12 blocks them unless allowed) leaves
-        the placeholder. Nothing then runs the checked binary: `Shell.run` skips the placeholder
-        for any later pnpm on PATH, which would run unchecked, and fails with "Exec format error"
-        only when there is none; a shell runs the placeholder as a script, whose `node
-        bin/pnpm.mjs` may fetch a binary of its own. Another pnpm earlier on PATH would also run
-        unchecked (round 2 of PR #156's review; round 1 of PR #168's)."""
+        the placeholder. `Shell.run` then skips the placeholder for any later pnpm on PATH, which
+        would run unchecked, and fails with "Exec format error" only when there is none; a shell
+        runs the placeholder as a script, whose `node bin/pnpm.mjs` runs the binary of an installed
+        `@pnpm/exe.*` package (here the one npm installed from the checked tarball) or, with none
+        installed, downloads one. Another pnpm earlier on PATH would also run unchecked (round 2
+        of PR #156's review; rounds 1 and 2 of PR #168's)."""
         try:
             with tarfile.open(tarball, "r:gz") as tar:
                 member = tar.extractfile("package/pnpm")
