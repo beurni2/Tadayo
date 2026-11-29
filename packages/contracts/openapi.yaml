@@ -1538,6 +1538,7 @@ paths:
                       timezone: America/New_York
                       my_membership_id: mem_sp_ben
                     club_today: 2026-11-06
+                    recent_days: []
                 paused:
                   summary: "Kitchen table with fewer than two members: paused, Memories still there (H01-paused, FQ16)"
                   value:
@@ -12316,12 +12317,17 @@ components:
           $ref: "#/components/schemas/ClubRef"
         club_today:
           $ref: "#/components/schemas/LocalDate"
+        recent_days:
+          maxItems: 6
+          type: array
+          items:
+            $ref: "#/components/schemas/DayLink"
       required:
         - mode
         - server_now
         - club
         - club_today
-      description: The club is active but has no confirmed day yet (spec 04, 05). It never invents a date (T49) and never says who hasn't confirmed (T15).
+      description: "The club is active but no day is open or coming (spec 04, 05; FQ134): the first days aren't all confirmed yet, no day has been made yet, or every remaining day is held or cancelled. It never invents a date (T49) and never says who hasn't confirmed (T15). The server always sends `recent_days`: the club's closed days the caller can still see something in, newest first, as on waiting and paused Home (design handoff 12's past-day card). The field is optional in this schema; the server always sends it."
     HomePaused:
       type: object
       properties:

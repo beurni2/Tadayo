@@ -127,9 +127,9 @@ function read(value: Body): HomeRead {
   switch (mode) {
     case "unavailable":
     case "awaiting_activation":
-    case "no_days":
       return { ...base, mode };
     case "paused":
+    case "no_days":
       return { ...base, mode, recentDays };
     case "waiting":
       return { ...base, mode, next: day(value["next"], "collecting"), recentDays };
@@ -190,6 +190,15 @@ describe("Home's serializer against the contract's examples (T55)", () => {
 
   it.each(examples)("makes %s field for field", (_name, example) => {
     const value = example.value as Body;
+    const made = homeBody(sample(value["server_now"] as string), read(value));
+    expect(made).toEqual(value);
+    expect(HomeSchema.safeParse(made).success).toBe(true);
+  });
+
+  it("gives no-days Home its recent days, as paused Home (design handoff 12's past-day card)", () => {
+    // The contract's no-days scene lists none, so paused Home's scene, with one closed day, stands in for it.
+    const value: Body = { ...(successExamples("getHome")?.["paused"]?.value as Body), mode: "no_days" };
+    expect(value["recent_days"]).toHaveLength(1);
     const made = homeBody(sample(value["server_now"] as string), read(value));
     expect(made).toEqual(value);
     expect(HomeSchema.safeParse(made).success).toBe(true);

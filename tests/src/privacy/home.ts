@@ -372,7 +372,7 @@ export function homeFor(seen: HomeSeen, club: string): Record<string, unknown> |
   if (days.next !== undefined) return { mode: "waiting", ...base, next: days.next, recent_days: recentFor(seen, club) };
   const active = [...world.members.values()].filter((one) => one.club === club && one.leftAt === null).length;
   if (active < 2) return { mode: "paused", ...base, recent_days: recentFor(seen, club) };
-  return { mode: "no_days", ...base };
+  return { mode: "no_days", ...base, recent_days: recentFor(seen, club) };
 }
 
 function parsed(answer: Answer): unknown {

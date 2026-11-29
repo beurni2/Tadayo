@@ -80,9 +80,9 @@ export function homeBody(now: ServerNow, home: HomeRead): Json {
   switch (home.mode) {
     case "unavailable":
     case "awaiting_activation":
-    case "no_days":
       return { mode: home.mode, ...base };
     case "paused":
+    case "no_days":
       return { mode: home.mode, ...base, recent_days: home.recentDays.map(dayLinkBody) };
     case "waiting":
       return {

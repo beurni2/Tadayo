@@ -17,7 +17,7 @@
      - **B6:** reactions (FQ73), favourites and the reply preview (T65). No route writes their rows before B6, so each card's `reactions` is `[]` and `viewer_favourite` is `false`, truly. The read checks, in the same statement, whether any drop on the page has a reaction or a comment row, whoever wrote it, or the viewer's own favourite, and throws if one does. Someone else's favourite is private to them (spec 18), so it never changes another reader's answer (revised after review round 1): the PR that first writes them must build those fields. This can't happen on `dev` or `prod` before B6, and no world of the matrix has those rows. Like any server error, the leak scanner would fail it wherever the matrix reached it, which is the point: the first matrix state with a reaction, a comment or the viewer's favourite (B6's) fails until those fields are built.
      - **B5:** paging through `getOccurrence` past the 36 drops a page holds, and the worker's manifests and opening events. Six members at once give a day at most 21 drops (T17: six for the star, three for each friend), but the allowances are each membership interval's, so a day passes 36 only when members who leave keep their drops and others join or rejoin while it collects, again and again. The read throws past 36 rather than cut the page short, and never sends `next_cursor`, so such a day's readers get the server's error until B5 builds the cursor (`docs/LIMITATIONS.md`, 2026-11-22). *Corrected after review round 1 (section 6): the first version said T17 kept every day under 36, which is false.*
    - B5 also keeps its own work on the feed: the R01 screens, the opening animation, the worker's manifests, and its tests Q14 to Q18 on the reveal itself. The pieces this PR takes from B3 and B5 are decisions it records (the PR's decisions): the `display` rendition for the frame, and FQ26's default for the rail.
-2. **`recent_days` is built here, whole.** It is `Home`'s secondary links in `waiting`, `day` and `paused`: closed days the caller can read something in (the contract's `DayLink`). Its rules are all written already:
+2. **`recent_days` is built here, whole.** It is `Home`'s secondary links in `waiting`, `day` and `paused`, and in `no_days` since `api/b2-home-no-days-recent`: closed days the caller can read something in (the contract's `DayLink`). Its rules are all written already:
    - the read predicate, through `readableDrops`;
    - D08's cover order: the star's highlighted photo, then the star's earliest photo, then the earliest photo, never a video.
 
@@ -46,7 +46,7 @@ One read-only transaction. The clock's sample comes first, then one statement, s
 | `day` | Home's day choice has an open day (`reveal_at <= now < close_at`; `daysByClub`) | `day` (the frame and its first page, section 0.1); `next` when there is one; `recent_days` |
 | `waiting` | the day choice has a next day | `next`; `recent_days` |
 | `paused` | fewer than two active members (FQ16) | `recent_days` |
-| `no_days` | otherwise (FQ134) | none |
+| `no_days` | otherwise (FQ134) | `recent_days` (since `api/b2-home-no-days-recent`: design handoff 12's frame 7 draws the past-day card on no-days Home too) |
 
 `day` and `waiting` come before `paused`, so a paused club's own announced day shows as usual until it closes (FQ50). The day choice never gives a day whose star left or asked to delete their account before it opened (FQ63, `starKeepsDay`), nor a cancelled or suspended day.
 
