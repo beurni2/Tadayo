@@ -267,6 +267,38 @@ extension ClubFixtures {
             next: nil, paused: true)
     }
 
+    /// `H01-no-days` (handoff 12's frame 7): Sunday people with no day coming, at 9:41 AM on
+    /// Monday 16 November, and no past day.
+    static var noDaysMonday: RootModel.Home {
+        noDays(in: sundayActive, at: 1_794_840_060, past: nil)
+    }
+
+    /// The same Home with a past day the server sent (#164's `recent_days`), Debby's Friday 13
+    /// November: frame 7's fixture has none, but handoff 12's `pastDayCard.scope` includes
+    /// no-days Home.
+    static var noDaysMondayWithPast: RootModel.Home {
+        noDays(
+            in: sundayActive, at: 1_794_840_060,
+            past: occurrence(sundayActive, "Debby", november(13), phase: .past))
+    }
+
+    /// The same Home with the viewer's own last Monday, 9 November, in Memories.
+    static var noDaysMondayWithOwnPast: RootModel.Home {
+        noDays(
+            in: sundayActive, at: 1_794_840_060,
+            past: occurrence(sundayActive, "Ben", november(9), phase: .past))
+    }
+
+    private static func noDays(in club: ClubSummary, at seconds: TimeInterval, past: Occurrence?)
+        -> RootModel.Home
+    {
+        .noDays(
+            RootModel.ClubDaysHome(
+                serverClock: ServerClock(
+                    serverNow: Date(timeIntervalSince1970: seconds), receivedAt: .now),
+                club: club.ref, pastDay: past))
+    }
+
     private static func waiting(
         in club: ClubSummary, at seconds: TimeInterval, next: Occurrence, past: Occurrence?,
         paused: Bool = false

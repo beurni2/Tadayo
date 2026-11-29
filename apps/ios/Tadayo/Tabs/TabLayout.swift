@@ -220,7 +220,7 @@ enum TabShown: Equatable {
     case quiet(RootModel.QuietHome)
     case paused
     case confirmDays(daysPerMember: Int)
-    case noDays
+    case noDays(RootModel.ClubDaysHome)
     case lost
 
     init(
@@ -258,7 +258,7 @@ enum TabShown: Equatable {
             case .quiet(let quiet): self = .quiet(quiet)
             case .paused: self = .paused
             case .confirmDays(let days): self = .confirmDays(daysPerMember: days)
-            case .noDays: self = .noDays
+            case .noDays(let home): self = .noDays(home)
             case .lost: self = .lost
             }
         }
@@ -476,8 +476,10 @@ struct TabContent: View {
                 openDetails: openDetails)
         case .paused:
             HomePaused(club: club ?? "", heading: $focus)
-        case .confirmDays, .noDays:
-            HomeClubDays(heading: $focus)
+        case .confirmDays:
+            HomeClubDays(home: nil, heading: $focus)
+        case .noDays(let home):
+            HomeClubDays(home: home, heading: $focus)
         case .lost:
             ClubLost(heading: $focus)
         }

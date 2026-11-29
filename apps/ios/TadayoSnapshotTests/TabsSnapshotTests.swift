@@ -210,7 +210,13 @@ final class TabsSnapshotTests: XCTestCase {
     }
 
     func testH01NoDays() {
-        snapHome(.noDays, named: "H01-no-days")
+        snapHome(ClubFixtures.noDaysMonday, named: "H01-no-days")
+    }
+
+    func testH01NoDaysPast() {
+        // Debby's Friday in Memories (#164's `recent_days`): the past day card last, under
+        // Private drafts (handoff 12's `pastDayCard.scope`, "no-days").
+        snapHome(ClubFixtures.noDaysMondayWithPast, named: "H01-no-days-past")
     }
 
     func testH01AccessLost() {
@@ -653,11 +659,41 @@ final class TabsSnapshotTests: XCTestCase {
                 choose?.hint, "Review your choices in the proposed week.", "\(elements)")
         }
         // FQ134: none coming and nothing to choose: no button, date, countdown or person.
-        let view = home(.noDays)
+        let view = home(ClubFixtures.noDaysMonday)
         heading("The club’s days", in: view)
         let elements = AccessibilityElements.of(view)
         XCTAssertTrue(elements.contains { $0.label == "Private drafts" }, "\(elements)")
         XCTAssertFalse(elements.contains { $0.label.hasPrefix("Choose") }, "\(elements)")
+        XCTAssertFalse(elements.contains { $0.label.contains("is in Memories") }, "\(elements)")
+    }
+
+    func testNoDaysHomeReadsAnyPastDayAfterPrivateDraftsThenRevisit() {
+        // #164's `recent_days` on no-days Home (`handoff12.home.pastDayCard.scope`): the card
+        // after Private drafts, read as on a waiting Home, then Revisit, hinted with the day;
+        // the viewer's own day by "Your".
+        for (home, past, revisit, hint) in [
+            (
+                ClubFixtures.noDaysMondayWithPast,
+                "Debby’s Friday is in Memories. Friday, November 13, 2026.",
+                "Revisit Debby’s Friday", "Open Friday, November 13, 2026 in Memories."
+            ),
+            (
+                ClubFixtures.noDaysMondayWithOwnPast,
+                "Your Monday is in Memories. Monday, November 9, 2026.", "Revisit your Monday",
+                "Open Monday, November 9, 2026 in Memories."
+            ),
+        ] {
+            let elements = AccessibilityElements.of(self.home(home))
+            let labels = elements.map(\.label)
+            let drafts = labels.firstIndex(of: "Private drafts")
+            let card = labels.firstIndex(of: past)
+            XCTAssertNotNil(drafts, "\(elements)")
+            XCTAssertNotNil(card, "\(elements)")
+            if let drafts, let card { XCTAssertGreaterThan(card, drafts, "\(labels)") }
+            XCTAssertEqual(labels.firstIndex(of: revisit), card.map { $0 + 1 }, "\(labels)")
+            XCTAssertEqual(elements.first { $0.label == revisit }?.hint, hint, "\(elements)")
+            XCTAssertFalse(labels.contains { $0.hasPrefix("Choose") }, "\(labels)")
+        }
     }
 
     func testALostClubShowsNothingOfItOnAnyTab() {
