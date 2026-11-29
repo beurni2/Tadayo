@@ -103,3 +103,5 @@ said, not drawn. Each moved image is read at full size beside its frame and take
 - A device check of VoiceOver after a removal (the ended line once the page comes off, focus on Members): it goes
   into the next TestFlight build's steps.
 - Anything for the other audiences (G02-revoked, G03-declined, G02-changed): unchanged, as handoff 12 says.
+- The chevron's and More's height against handoff 12's specimen, and the proposer's row and its page at the largest
+  text, where single words break inside themselves: kept as built and asked (the needs list's items 89 and 90).

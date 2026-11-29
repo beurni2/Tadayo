@@ -423,15 +423,18 @@ final class ApproveSnapshotTests: XCTestCase {
         XCTAssertEqual(more?.frame.minY ?? 0, row?.frame.minY ?? 1, accuracy: 0.5)
         XCTAssertEqual(more?.frame.height ?? 0, row?.frame.height ?? 1, accuracy: 0.5)
 
-        // With no route, handoff 11's frame 5: More 12 after the words, 4 past the margin.
+        // With no route, handoff 11's frame 5: More 12 after the words' column, which ends at
+        // x321, and 4 past the margin. With no button around it, the words' element reports the
+        // frame of its text, not of the column, so the column's end shows as More's start, less
+        // 12, and the text never reaches past it.
         let alone = AccessibilityElements.layout(of: members(Self.asBen, opens: false))
         let words = alone.elements.first { $0.label == "Leila. Proposed by Ben. Proposed." }
         let more5 = alone.elements.first { $0.label == "More options for Leila’s invitation" }
+        XCTAssertEqual(more5?.frame.minX ?? 0, 333, accuracy: 0.5, "\(alone.elements)")
         XCTAssertEqual(more5?.frame.maxX ?? 0, 377, accuracy: 0.5, "\(alone.elements)")
         XCTAssertEqual(more5?.frame.width ?? 0, 44, accuracy: 0.5, "\(alone.elements)")
-        XCTAssertEqual(
-            (more5?.frame.minX ?? 0) - (words?.frame.maxX ?? 0), 12, accuracy: 0.5,
-            "\(alone.elements)")
+        XCTAssertLessThanOrEqual(
+            words?.frame.maxX ?? .infinity, (more5?.frame.minX ?? 0) - 12, "\(alone.elements)")
     }
 
     func testAnotherMembersCandidateAndTheMembersRowsHaveNoMore() {
