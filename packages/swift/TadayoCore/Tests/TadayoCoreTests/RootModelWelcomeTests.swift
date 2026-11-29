@@ -34,7 +34,8 @@ import Testing
                 store: store
                     ?? (signedIn ? InMemorySessionStore(stored) : InMemorySessionStore()),
                 now: { [start] in start }),
-            auth: auth, accounts: accounts, clubs: clubs, selection: InMemoryClubSelection(),
+            auth: auth, accounts: accounts, clubs: clubs, calendar: FakeCalendar(),
+            selection: InMemoryClubSelection(),
             now: { clock.now }, sleep: { clock.sleep(until: $0) })
     }
 

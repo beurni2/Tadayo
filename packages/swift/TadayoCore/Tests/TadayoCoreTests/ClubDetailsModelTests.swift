@@ -86,7 +86,8 @@ import Testing
         return RootModel(
             session: SessionManager(
                 auth: auth, store: store ?? InMemorySessionStore(stored), now: { [start] in start }),
-            auth: auth, accounts: accounts, clubs: clubs, selection: InMemoryClubSelection(),
+            auth: auth, accounts: accounts, clubs: clubs, calendar: FakeCalendar(),
+            selection: InMemoryClubSelection(),
             now: { clock.now }, sleep: { clock.sleep(until: $0) })
     }
 
@@ -487,7 +488,8 @@ import Testing
         let root = RootModel(
             session: SessionManager(
                 auth: FakeAuth(), store: InMemorySessionStore(stored), now: { [start] in start }),
-            auth: FakeAuth(), accounts: accounts, clubs: clubs, selection: InMemoryClubSelection(),
+            auth: FakeAuth(), accounts: accounts, clubs: clubs, calendar: FakeCalendar(),
+            selection: InMemoryClubSelection(),
             links: book, now: { clock.now }, sleep: { clock.sleep(until: $0) })
         await root.start()
         #expect(samsLink(book) != nil)

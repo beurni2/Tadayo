@@ -198,6 +198,25 @@ final class FakeClubs: ClubService, @unchecked Sendable {
             rosterVersion: 1, canPropose: true, openRevisionID: openRevision)
     }
 
+    /// A calendar whose one Home read of `club` answers `no_days` and whose schedule has no
+    /// proposal: H01-no-days, the Home `dev` gives an active club while its worker is stopped.
+    func noDays(_ club: ClubSummary) -> FakeCalendar {
+        let clock = ServerClock(serverNow: start, receivedAt: .now)
+        return FakeCalendar(
+            home: [
+                .success(
+                    ClubHome(
+                        serverClock: clock, club: club.ref,
+                        clubToday: LocalDate(year: 2026, month: 11, day: 5)!, mode: .noDays))
+            ],
+            schedule: [
+                .success(
+                    ClubSchedule(
+                        week: ClubWeek(serverClock: clock, club: club.ref, assignments: []),
+                        proposal: nil))
+            ])
+    }
+
     func revision(
         _ id: String, of club: ClubSummary, decision: RosterDecision,
         state: RosterRevisionState = .open
@@ -211,6 +230,7 @@ final class FakeClubs: ClubService, @unchecked Sendable {
 
     func root(
         _ accounts: FakeAccounts, clubs: FakeClubs = FakeClubs(),
+        calendar: FakeCalendar = FakeCalendar(),
         selection: any ClubSelectionStore = InMemoryClubSelection(),
         auth: FakeAuth = FakeAuth(), store: (any SessionStore)? = nil,
         links: InvitationLinkBook = InvitationLinkBook(vault: InMemoryInvitationLinkVault()),
@@ -221,7 +241,8 @@ final class FakeClubs: ClubService, @unchecked Sendable {
         return RootModel(
             session: SessionManager(
                 auth: auth, store: store ?? InMemorySessionStore(stored), now: { [start] in start }),
-            auth: auth, accounts: accounts, clubs: clubs, selection: selection, links: links,
+            auth: auth, accounts: accounts, clubs: clubs, calendar: calendar, selection: selection,
+            links: links,
             now: { clock.now }, sleep: { clock.sleep(until: $0) }, left: left)
     }
 
@@ -280,9 +301,9 @@ final class FakeClubs: ClubService, @unchecked Sendable {
         let clubs = FakeClubs(club: [.success(detail(sunday, openRevision: nil))])
         let root = root(
             FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen, sunday))]),
-            clubs: clubs, selection: selection)
+            clubs: clubs, calendar: noDays(kitchen), selection: selection)
         await root.start()
-        #expect(root.home == .notInThisBuild)
+        #expect(root.home == .noDays)
         #expect(clubs.calls.isEmpty)
         await root.select("club_sunday")
         #expect(root.selectedClubID == "club_sunday")
@@ -309,7 +330,7 @@ final class FakeClubs: ClubService, @unchecked Sendable {
         let clubs = FakeClubs(club: [.success(detail(sunday, openRevision: nil))])
         let root = root(
             FakeAccounts(me: [.success(ben)], clubs: [.success(list(sunday, kitchen))]),
-            clubs: clubs)
+            clubs: clubs, calendar: noDays(kitchen))
         let gate = Gate()
         clubs.duringClub = { _ in await gate.wait() }
         let started = Task { await root.start() }
@@ -317,11 +338,11 @@ final class FakeClubs: ClubService, @unchecked Sendable {
         #expect(root.selectedClubID == "club_sunday")
         #expect(root.home == .loading)
         await root.select("club_kitchen")
-        #expect(root.home == .notInThisBuild)
+        #expect(root.home == .noDays)
         gate.open()
         await started.value
         #expect(root.selectedClubID == "club_kitchen")
-        #expect(root.home == .notInThisBuild)
+        #expect(root.home == .noDays)
     }
 
     // MARK: Home before the club starts
@@ -386,9 +407,9 @@ final class FakeClubs: ClubService, @unchecked Sendable {
         accounts = FakeAccounts(
             me: [.success(ben)], clubs: [.success(list(sunday)), .success(list(started))])
         clubs = FakeClubs(club: [.success(detail(started, openRevision: nil))])
-        root = self.root(accounts, clubs: clubs)
+        root = self.root(accounts, clubs: clubs, calendar: noDays(started))
         await root.start()
-        #expect(root.home == .notInThisBuild)
+        #expect(root.home == .noDays)
         #expect(accounts.calls == ["me", "clubs", "clubs"])
 
         // Still listed as it was, and still not found: Home fails after one more read of the
@@ -601,21 +622,24 @@ final class FakeClubs: ClubService, @unchecked Sendable {
         #expect(root.selectedClubID == nil)
     }
 
-    @Test func aSuspendedActiveOrPausedClubNeedsNoCall() async {
-        for (state, home) in [
-            (ClubState.suspended, RootModel.Home.unavailable), (.active, .notInThisBuild),
-            (.paused, .notInThisBuild),
+    @Test func aSuspendedClubNeedsNoCallAndAnActiveOrPausedOneReadsItsDays() async {
+        for (state, home, read) in [
+            (ClubState.suspended, RootModel.Home.unavailable, [String]()),
+            (.active, .noDays, ["home club_x", "schedule club_x"]),
+            (.paused, .noDays, ["home club_x", "schedule club_x"]),
         ] {
             let club = summary("club_x", "Sunday people", state)
             let clubs = FakeClubs()
+            let calendar = noDays(club)
             let root = root(
                 FakeAccounts(me: [.success(ben)], clubs: [.success(list(club, kitchen))]),
-                clubs: clubs)
+                clubs: clubs, calendar: calendar)
             await root.start()
             // A suspended club stays selected: nothing takes its place.
             #expect(root.selectedClubID == "club_x", "\(state)")
             #expect(root.home == home, "\(state)")
             #expect(clubs.calls.isEmpty, "\(state)")
+            #expect(calendar.calls == read, "\(state)")
         }
     }
 

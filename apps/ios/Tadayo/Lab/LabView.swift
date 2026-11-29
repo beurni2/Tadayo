@@ -192,7 +192,7 @@
 
         var body: some View {
             LabGroup(title: "Avatars") {
-                ForEach(AvatarSize.allCases, id: \.self) { size in
+                ForEach(AvatarSize.brand, id: \.self) { size in
                     LazyVGrid(
                         columns: [column(size.rawValue)],
                         alignment: .leading, spacing: Spacing.m
@@ -231,7 +231,7 @@
         /// with nothing typed yet.
         private func withoutAnInitial(on placement: Avatar.Placement) -> some View {
             HStack(spacing: Spacing.xxl) {
-                ForEach(AvatarSize.allCases, id: \.self) { size in
+                ForEach(AvatarSize.brand, id: \.self) { size in
                     Avatar(name: "", size: size, on: placement)
                 }
             }

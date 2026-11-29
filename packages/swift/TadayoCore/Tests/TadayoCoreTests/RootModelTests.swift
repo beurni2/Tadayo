@@ -62,7 +62,8 @@ import Testing
         let clock = ManualContinuousClock()
         return RootModel(
             session: SessionManager(auth: auth, store: store, now: { [start] in start }),
-            auth: auth, accounts: accounts, clubs: clubs, selection: selection,
+            auth: auth, accounts: accounts, clubs: clubs, calendar: FakeCalendar(),
+            selection: selection,
             now: { clock.now }, sleep: { clock.sleep(until: $0) }, left: left)
     }
 

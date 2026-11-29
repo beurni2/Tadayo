@@ -294,6 +294,8 @@ final class TabsLayoutTests: XCTestCase {
         let first = try measuredClub()
         let homes: [RootModel.Home] = [
             .loading, .awaiting(review: true), .failed(.network), .notInThisBuild,
+            ClubFixtures.waitingFriday, ClubFixtures.quietFriday, .paused,
+            .confirmDays(daysPerMember: 1), .noDays,
         ]
         for home in homes {
             let other = try measuredClub(home: home)
@@ -355,6 +357,48 @@ final class TabsLayoutTests: XCTestCase {
             XCTAssertEqual(above, 24, accuracy: 0.5, "\(action)")
             XCTAssertEqual(action.frame.width, 353, accuracy: 0.5, "\(action)")
         }
+    }
+
+    func testTheWaitingHomeStacksAtTheContractsGaps() throws {
+        // `homeContentTopAfterHeader` 32 to "Next up"; the card 8 under it; Add 16 under the
+        // card (`waitingCardToPrimary`), full width; See captions 8 under Add, target to target
+        // (`primaryToCaptions`); and the past day card 24 under that (`captionsToPast`), its
+        // words 16 inside it.
+        let header = try measuredClub(ClubFixtures.sundayActive, home: ClubFixtures.waitingFriday)
+        let elements = header.layout.elements
+        let found = { (label: String) in
+            try XCTUnwrap(elements.first { $0.label == label }, "\(label): \(elements)")
+        }
+        let nextUp = try found("Next up")
+        let card = try XCTUnwrap(elements.first { $0.isHeader }, "\(elements)")
+        let add = try found("Add for Debby")
+        let captions = try found("See captions")
+        let past = try found("Sam’s Thursday is in Memories. Thursday, November 5, 2026.")
+        XCTAssertEqual(nextUp.frame.minY - header.account.frame.maxY, 32, accuracy: 0.5)
+        XCTAssertEqual(card.frame.minY - nextUp.frame.maxY, 8, accuracy: 0.5, "\(card)")
+        XCTAssertEqual(card.frame.minX, 20, accuracy: 0.5, "\(card)")
+        XCTAssertEqual(card.frame.width, 353, accuracy: 0.5, "\(card)")
+        XCTAssertEqual(add.frame.minY - card.frame.maxY, 16, accuracy: 0.5, "\(add)")
+        XCTAssertEqual(add.frame.width, 353, accuracy: 0.5, "\(add)")
+        XCTAssertEqual(captions.frame.minY - add.frame.maxY, 8, accuracy: 0.5, "\(captions)")
+        XCTAssertGreaterThanOrEqual(captions.frame.height, 44 - 0.5, "\(captions)")
+        XCTAssertEqual(past.frame.minY - captions.frame.maxY, 24 + 16, accuracy: 0.5, "\(past)")
+    }
+
+    func testAPausedClubsOwnDayPutsItsNoteAndClubDetailsUnderSeeCaptions() throws {
+        // `sectionGap` 24 to "New days are paused.", and Club details 8 under it (FQ50).
+        let header = try measuredClub(
+            ClubFixtures.kitchenPaused, home: ClubFixtures.pausedOwnDay)
+        let elements = header.layout.elements
+        let found = { (label: String) in
+            try XCTUnwrap(elements.first { $0.label == label }, "\(label): \(elements)")
+        }
+        let captions = try found("See captions")
+        let note = try found("New days are paused.")
+        let details = try found("Club details")
+        XCTAssertEqual(note.frame.minY - captions.frame.maxY, 24, accuracy: 0.5, "\(note)")
+        XCTAssertEqual(details.frame.minY - note.frame.maxY, 8, accuracy: 0.5, "\(details)")
+        XCTAssertGreaterThanOrEqual(details.frame.height, 44 - 0.5, "\(details)")
     }
 
     func testASuspendedClubsChooseAClubIs8AboveGetHelp() throws {

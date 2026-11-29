@@ -1585,6 +1585,78 @@
         }
       }
     },
+    "home.addFor" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.addFor: {personName}, the waiting Home's primary action for another member's day (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add for %@"
+          }
+        }
+      }
+    },
+    "home.addFor.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.home.addFor.hint: {occasionInSentence}, {fullDateTime}, {clubZoneName} (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to %1$@, opening %2$@ in %3$@."
+          }
+        }
+      }
+    },
+    "home.addFor.travelling.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.home.addFor.travelling.hint: {occasionInSentence}, {localFullDateTime}, {deviceZoneName}, {clubFullDateTime}, {clubZoneName} (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to %1$@, opening %2$@ in %3$@; %4$@ in %5$@."
+          }
+        }
+      }
+    },
+    "home.addOwn" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.waiting.addOwn: {weekday}, the waiting Home's primary action on the viewer's own day (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to your %@"
+          }
+        }
+      }
+    },
+    "home.addOwn.hint" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.waiting.addOwn.hint: {weekday}, {clubFullDateTime}, {clubZoneName} (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to your %1$@, opening %2$@ in %3$@."
+          }
+        }
+      }
+    },
+    "home.addOwn.travelling.hint" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.waiting.addOwn.travelling.hint: {weekday}, {localFullDateTime}, {deviceZoneName}, {clubFullDateTime}, {clubZoneName} (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to your %1$@, opening %2$@ in %3$@; %4$@ in %5$@."
+          }
+        }
+      }
+    },
     "home.awaiting.action" : {
       "comment" : "handoff 3 H01.awaiting.action and handoff 8 pending.review.action: Review members, its label too (handoff 5 a11y.reviewMembers)",
       "extractionState" : "manual",
@@ -1645,6 +1717,114 @@
         }
       }
     },
+    "home.captions" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.captions: the waiting Home's text action under Add (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See captions"
+          }
+        }
+      }
+    },
+    "home.captions.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.home.captions.hint: {occasionInSentence} (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open captions for %@."
+          }
+        }
+      }
+    },
+    "home.days.body" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.home.confirm.body, and handoff12.home.noDays.body (HomeClubDays)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your club’s next scheduled day will appear here."
+          }
+        }
+      }
+    },
+    "home.days.choose.hint" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.confirm.action.hint (ChooseDaysButton)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review your choices in the proposed week."
+          }
+        }
+      }
+    },
+    "home.days.choose.many" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.confirm.action.many: more than one day each (ChooseDaysButton)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your days"
+          }
+        }
+      }
+    },
+    "home.days.choose.one" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.confirm.action.one: one day each (ChooseDaysButton)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your day"
+          }
+        }
+      }
+    },
+    "home.days.title" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.confirm.title, and handoff12.home.noDays.title: Home with no day coming (H01-confirm-days, H01-no-days; HomeClubDays)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The club’s days"
+          }
+        }
+      }
+    },
+    "home.details" : {
+      "comment" : "handoff 3 copy-contracts, handoff3.H01.paused.details, spoken as itself (handoff6.paused.details.vo): on a paused club's Home (ClubDetailsAction)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Club details"
+          }
+        }
+      }
+    },
+    "home.details.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.paused.details.hint: {clubName} (ClubDetailsAction)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open details for %@."
+          }
+        }
+      }
+    },
     "home.loading.hint" : {
       "comment" : "handoff 5 loading.hint: the hint of \"Loading Home…\" while the selected club's Home loads; %@ is the club's name",
       "extractionState" : "manual",
@@ -1653,6 +1833,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For %@."
+          }
+        }
+      }
+    },
+    "home.lost.body" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.lost.body (ClubLost)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a club to continue."
+          }
+        }
+      }
+    },
+    "home.lost.title" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.home.lost.title: a club the viewer can no longer open, on every tab (ClubLost)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This club is no longer available."
+          }
+        }
+      }
+    },
+    "home.nextUp" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.home.upNext: over the waiting card's title on Home (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next up"
+          }
+        }
+      }
+    },
+    "home.occasion.self.inSentence" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.occasion.self.inSentence: {weekday}, the viewer's own day inside a sentence (handoff 6's selfName), as in Open captions for your Monday. (HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your %@"
+          }
+        }
+      }
+    },
+    "home.paused.body" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.paused.body: {clubName} (HomePaused)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ needs another member for new days."
+          }
+        }
+      }
+    },
+    "home.paused.history" : {
+      "comment" : "handoff 3 copy-contracts, handoff3.H01.paused.history (HomePaused)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories still shows the days you can access."
+          }
+        }
+      }
+    },
+    "home.paused.memories" : {
+      "comment" : "handoff 3 copy-contracts, handoff3.H01.paused.action, spoken as itself (handoff5.a11y.viewMemories): opens the Memories tab (HomePausedActions)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Memories"
+          }
+        }
+      }
+    },
+    "home.paused.memories.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.a11y.viewMemories.hint: {clubName} (HomePausedActions)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show past days you can view in %@."
+          }
+        }
+      }
+    },
+    "home.paused.note" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.paused.note: under a paused club's own announced day (H01-paused-own-day, HomeWaiting)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New days are paused."
+          }
+        }
+      }
+    },
+    "home.paused.title" : {
+      "comment" : "handoff 3 copy-contracts, handoff3.H01.paused.title (HomePaused)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This club is paused."
+          }
+        }
+      }
+    },
+    "home.quiet.body" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.quiet.body (HomeQuiet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier days are still in Memories."
+          }
+        }
+      }
+    },
+    "home.quiet.empty" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.quiet.empty: an open day with nothing added (HomeQuiet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing added for this day."
+          }
+        }
+      }
+    },
+    "home.quiet.memories" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.quiet.memories: opens the Memories tab (HomeQuiet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse Memories"
+          }
+        }
+      }
+    },
+    "home.quiet.next" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.quiet.next: {personName}, {fullNextDateWithoutYear}, {nextTime}; the middle dot bound to the word before it by a no-break space (HomeQuiet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %1$@ · %2$@ at %3$@"
+          }
+        }
+      }
+    },
+    "home.quiet.next.vo" : {
+      "comment" : "built from spec: home.quiet.next as VoiceOver reads it, {personName}, {fullDateTime} with the year (FQ44), {clubZoneName}; no delivery gives its spoken form (HomeQuiet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %1$@, %2$@, %3$@."
           }
         }
       }

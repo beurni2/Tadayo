@@ -183,3 +183,118 @@ enum ClubFixtures {
         LocalDate(year: 2026, month: 11, day: day)!
     }
 }
+
+/// Home for an active or paused club (`RootModel.Home`), each state its own fixture, as its frame
+/// draws it (book p12): the server's time when Home answered, the club, and the days it sent.
+/// Each is made afresh, its clock received as it's drawn, so a countdown reads the frame's
+/// minutes however late the snapshot runs. Ben is the viewer; nobody has a photograph yet, as
+/// avatars aren't read (a known difference).
+extension ClubFixtures {
+    static let sundayActive = club("club_sunday", "Sunday people", .active, members: 6)
+
+    /// `H01-waiting` (2.1's): Debby's Friday at 1:41 AM on Friday 6 November 2026 in New York,
+    /// 5 hours 19 minutes before it opens; Sam's Thursday the most recent past day.
+    static var waitingFriday: RootModel.Home {
+        waiting(
+            in: sundayActive, at: 1_793_947_260,
+            next: occurrence(sundayActive, "Debby", november(6)),
+            past: occurrence(sundayActive, "Sam", november(5)))
+    }
+
+    /// `H01-sunday` (2.1's): Ben's own Monday at 1:01 AM on Sunday 8 November, 29 hours 59
+    /// minutes away, "1d 5h 59m"; Nina's Saturday the most recent past day.
+    static var waitingSunday: RootModel.Home {
+        waiting(
+            in: sundayActive, at: 1_794_117_660,
+            next: occurrence(sundayActive, "Ben", november(9)),
+            past: occurrence(sundayActive, "Nina", november(7)))
+    }
+
+    /// `H01-after-close` (2.1's), `H01-travelling` (handoff 6's, Ben in London) and
+    /// `H01-travelling-dateline` (handoff 12's, Ben in Auckland): Nina's Saturday at 1:01 AM on
+    /// Saturday 7 November in New York, 5 hours 59 minutes before it opens; Debby's Friday the most
+    /// recent past day.
+    static var waitingSaturday: RootModel.Home {
+        waiting(
+            in: sundayActive, at: 1_794_031_260,
+            next: occurrence(sundayActive, "Nina", november(7)),
+            past: occurrence(sundayActive, "Debby", november(6)))
+    }
+
+    /// `H01-paused-own-day` (handoff 12's frame 8): Kitchen table paused, with Ben's own Monday 23
+    /// November announced, at 9:41 AM on Monday 16 November, 6 days 21 hours 19 minutes away.
+    static var pausedOwnDay: RootModel.Home {
+        waiting(
+            in: kitchenPaused, at: 1_794_840_060,
+            next: occurrence(kitchenPaused, "Ben", november(23)), past: nil, paused: true)
+    }
+
+    /// `H01-quiet` (2.1's): Debby's Friday open with nothing added, at 9:41 AM on Friday 6
+    /// November; Nina's Saturday next.
+    static var quietFriday: RootModel.Home {
+        quiet(
+            in: sundayActive, at: 1_793_976_060,
+            day: occurrence(sundayActive, "Debby", november(6), phase: .open), isStar: false,
+            next: occurrence(sundayActive, "Nina", november(7)))
+    }
+
+    /// `H01-quiet-your-day` (handoff 12's frame 9): Ben's own Monday 9 November open with nothing
+    /// added, at 9:41 AM; Maya's Tuesday 10 November next.
+    static var quietMonday: RootModel.Home {
+        quiet(
+            in: sundayActive, at: 1_794_235_260,
+            day: occurrence(sundayActive, "Ben", november(9), phase: .open), isStar: true,
+            next: occurrence(sundayActive, "Maya", november(10)))
+    }
+
+    private static func waiting(
+        in club: ClubSummary, at seconds: TimeInterval, next: Occurrence, past: Occurrence?,
+        paused: Bool = false
+    ) -> RootModel.Home {
+        let now = Date(timeIntervalSince1970: seconds)
+        return .waiting(
+            RootModel.WaitingHome(
+                serverClock: ServerClock(serverNow: now, receivedAt: .now), club: club.ref,
+                clubToday: today(now), next: next, pastDay: past, paused: paused))
+    }
+
+    private static func quiet(
+        in club: ClubSummary, at seconds: TimeInterval, day: Occurrence, isStar: Bool,
+        next: Occurrence?
+    ) -> RootModel.Home {
+        let now = Date(timeIntervalSince1970: seconds)
+        return .quiet(
+            RootModel.QuietHome(
+                serverClock: ServerClock(serverNow: now, receivedAt: .now), club: club.ref,
+                day: ClubHome.OpenDay(
+                    occurrence: day, isStar: isStar, joinedLater: false, addTarget: nil,
+                    holdsCards: false),
+                next: next))
+    }
+
+    /// An occurrence of `club`'s on `date`, opening at 7 AM in New York (noon UTC in November)
+    /// and closing at 1 AM the next morning; the viewer's own when the star is Ben.
+    private static func occurrence(
+        _ club: ClubSummary, _ star: String, _ date: LocalDate,
+        phase: OccurrencePhase = .collecting
+    ) -> Occurrence {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let noon = calendar.date(
+            from: DateComponents(year: date.year, month: date.month, day: date.day, hour: 12))!
+        let membership = star == "Ben" ? club.ref.myMembershipID : "mem_\(star.lowercased())"
+        return Occurrence(
+            id: "occ_\(club.id)_\(date.iso)", clubID: club.id,
+            star: Person(membershipID: membership, displayName: star, avatarVersion: nil),
+            localDate: date, revealAt: noon, closeAt: noon.addingTimeInterval(18 * 3600),
+            phase: phase)
+    }
+
+    /// The club's date at `now` in New York.
+    private static func today(_ now: Date) -> LocalDate {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/New_York")!
+        let parts = calendar.dateComponents([.year, .month, .day], from: now)
+        return LocalDate(year: parts.year!, month: parts.month!, day: parts.day!)!
+    }
+}

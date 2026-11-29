@@ -323,6 +323,13 @@ struct TabsView: View {
         }
     }
 
+    /// Club details for the selected club, pushed on `tab`: from a paused club's Home.
+    private func openDetails(on tab: ClubTab) {
+        guard let model = details() else { return }
+        shownDetails = model
+        paths[tab] = [.details]
+    }
+
     /// The selected club's pushed screens close; the club being made and I have an invite keep
     /// their own.
     private func closeClubScreens() {
@@ -816,7 +823,8 @@ struct TabsView: View {
                 switchClub: { switching = true }, createClub: { startCreating(on: tab) },
                 openInvite: { openLinkEntry(on: tab) },
                 openAccepted: { open($0, on: tab) }, goHome: { selection = .home },
-                reviewMembers: { openProposedRoster(state.selected?.ref, on: tab) }
+                reviewMembers: { openProposedRoster(state.selected?.ref, on: tab) },
+                openDetails: { openDetails(on: tab) }, goMemories: { selection = .memories }
             )
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ClubRoute.self) { route in
@@ -836,12 +844,14 @@ struct TabsView: View {
     ///   Retry loads it, or Home, again, or another club is chosen (handoff 3's
     ///   `loadingAndCutoffFocus`: "One polite loading announcement after the shell is visible");
     ///   the list's answer, while the selected club's Home is still read, says nothing more;
-    /// - "Home updated.", politely, when Home comes back from loading empty or before its club
-    ///   starts (handoff 3's `H01.loading.resolvedVO`); Friends and Memories have no such words
-    ///   (FQ90);
-    /// - a failure's title and line, the title of a club this build can't show, or a suspended
-    ///   club's denial (handoff 6's `denied.group.vo`), as soon as it shows, as sign-in says its
-    ///   failures.
+    /// - "Home updated.", politely, when Home comes back from loading with no club, before its
+    ///   club starts, or with the club's days (handoff 3's `H01.loading.resolvedVO`); Friends and
+    ///   Memories have no such words (FQ90); a refresh that shows Home again, at 7 AM, at 1 AM or
+    ///   on returning to the app, says nothing: it never shows the loading shell (handoff 3's
+    ///   `loadingHome.cutoffTransitions`);
+    /// - a failure's title and line, the title of a club this build can't show, a suspended
+    ///   club's denial or a lost club's (handoff 6's `denied.group.vo`), as soon as it shows, as
+    ///   sign-in says its failures.
     /// Changing tab says nothing more: each tab's words are on its screen. Nor does a change
     /// while a screen is pushed over the tab, which the person isn't looking at; once the screen
     /// closes, what changed under it is said (`returned(from:to:on:)`).
@@ -852,7 +862,7 @@ struct TabsView: View {
         switch new {
         case .loading:
             return (String(localized: tab.loading), true)
-        case .noClub, .awaiting:
+        case .noClub, .awaiting, .waiting, .quiet, .paused, .confirmDays, .noDays:
             guard tab == .home, old == .loading else { return nil }
             return (String(localized: "tabs.updated.home"), true)
         case .failed(let failure), .homeFailed(let failure):
@@ -861,6 +871,8 @@ struct TabsView: View {
             return (String(localized: "tabs.notInThisBuild"), false)
         case .unavailable:
             return (ClubUnavailable.spoken, false)
+        case .lost:
+            return (ClubLost.spoken, false)
         }
     }
 

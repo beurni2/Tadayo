@@ -42,6 +42,7 @@ struct RootView: View {
 /// Retry (`RootFailure`). The tabs show the club list for the account.
 struct RoutedView: View {
     let root: RootModel
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         switch root.route {
@@ -72,7 +73,14 @@ struct RoutedView: View {
                 proposedRoster: { root.proposedRoster(of: $0) },
                 linkEntry: { root.linkEntry() }, invitation: root.invitation,
                 openAccepted: { await root.openAccepted($0) },
-                closeInvitation: { root.closeInvitation() }, logOut: { await root.leave() })
+                closeInvitation: { root.closeInvitation() }, logOut: { await root.leave() }
+            )
+            .onChange(of: scenePhase) { old, new in
+                // Back in the app: Home is read again, keeping what shows until it answers
+                // (`RootModel.refreshHome`; T1).
+                guard new == .active, old != .active else { return }
+                Task { await root.refreshHome() }
+            }
         case .starting:
             Palette.canvas.ignoresSafeArea()
         case .reading:

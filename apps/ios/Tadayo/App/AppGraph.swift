@@ -111,7 +111,7 @@ enum AppLaunch {
         let accounts = Accounts(serverURL: api, session: session, connections: connections)
         let links = InvitationLinkBook(vault: vault)
         let root = RootModel(
-            session: session, auth: auth, accounts: accounts, clubs: accounts,
+            session: session, auth: auth, accounts: accounts, clubs: accounts, calendar: accounts,
             selection: DefaultsClubSelection(), links: links,
             left: { connections.reset() })
         return AppGraph(root: root, connections: connections, links: links)
@@ -174,8 +174,8 @@ final class Connections: HTTPTransport, @unchecked Sendable {
 }
 
 /// The API, through whichever session `Connections` holds at the time of each call: the
-/// account's calls and the club calls.
-struct Accounts: AccountService, ClubService {
+/// account's calls, the club calls and the calendar's.
+struct Accounts: AccountService, ClubService, CalendarService {
     let serverURL: URL
     let session: SessionManager
     let connections: Connections
@@ -260,5 +260,27 @@ struct Accounts: AccountService, ClubService {
     ) async throws(APIFailure) -> InvitationAcceptance {
         try await client.accept(
             token, revisionID: revisionID, expectedVersion: expectedVersion, key: key)
+    }
+
+    func home(of clubID: String) async throws(APIFailure) -> ClubHome {
+        try await client.home(of: clubID)
+    }
+
+    func clubSchedule(of clubID: String) async throws(APIFailure) -> ClubSchedule {
+        try await client.clubSchedule(of: clubID)
+    }
+
+    func choose(
+        _ weekdays: [Weekday], in proposalID: String, expectedVersion: Int, key: IdempotencyKey
+    ) async throws(APIFailure) -> ScheduleProposal {
+        try await client.choose(
+            weekdays, in: proposalID, expectedVersion: expectedVersion, key: key)
+    }
+
+    func confirm(
+        _ weekdays: [Weekday], in proposalID: String, expectedVersion: Int, key: IdempotencyKey
+    ) async throws(APIFailure) -> ScheduleProposal {
+        try await client.confirm(
+            weekdays, in: proposalID, expectedVersion: expectedVersion, key: key)
     }
 }
