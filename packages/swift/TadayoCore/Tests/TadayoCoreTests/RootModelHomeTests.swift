@@ -217,11 +217,11 @@ final class Counter: @unchecked Sendable {
         .noDays(clubDays(club, past: past))
     }
 
-    /// No-days Home asking the caller to choose `count` days.
-    func confirmDays(_ count: Int, of club: ClubSummary? = nil, past: Occurrence? = nil)
-        -> RootModel.Home
-    {
-        .confirmDays(clubDays(club, past: past), daysPerMember: count)
+    /// No-days Home asking the caller to choose `count` days, with no past day: handoff 12's
+    /// `pastDayCard.scope` names no-days Home, whose frame 7 has no own choice, so this Home waits
+    /// for the next brief (`docs/design/handoff-7/ios-lane-needs.md`, item 88).
+    func confirmDays(_ count: Int) -> RootModel.Home {
+        .confirmDays(daysPerMember: count)
     }
 
     func clubDays(_ club: ClubSummary?, past: Occurrence?) -> RootModel.ClubDaysHome {
@@ -404,12 +404,13 @@ final class Counter: @unchecked Sendable {
         }
     }
 
-    @Test func noDaysHomeShowsTheNewestPastDayOnlyWhetherOrNotTheCallerChooses() async {
-        // #164's `recent_days`, newest first: the card is the first, on both no-days Homes
-        // (handoff 12's `home.pastDayCard.scope`), and none when the server sends none.
+    @Test func noDaysHomeCarriesTheNewestPastDayAndAHomeThatAsksToChooseNone() async {
+        // #164's `recent_days`, newest first: no-days Home carries the first (handoff 12's
+        // `home.pastDayCard.scope`), and none when the server sends none; the Home that asks the
+        // caller to choose carries none until the next brief says where (needs list, item 88).
         for (schedule, recent, shown) in [
             (proposal(.confirmed), [lastFriday, lastThursday], noDays(past: lastFriday)),
-            (proposal(.choosing), [lastFriday, lastThursday], confirmDays(2, past: lastFriday)),
+            (proposal(.choosing), [lastFriday, lastThursday], confirmDays(2)),
             (proposal(.confirmed), [], noDays()),
             (proposal(.choosing), [], confirmDays(2)),
         ] {
@@ -989,6 +990,30 @@ final class Counter: @unchecked Sendable {
             #expect(root.home == shown)
             #expect(root.homeTimer == nil)
         }
+    }
+
+    @Test func aRefreshWhoseHomeSaysNoDaysAgainShowsItsNewPastDayWhenTheScheduleFails() async {
+        // The past day shown is the newest answer's, even when the schedule read after it fails:
+        // a day the server no longer sends (its drops removed, say) never stays on the card (T24,
+        // T49; `handoff12.home.pastDayCard.empty`). Whether the caller chooses went unanswered,
+        // so the Home stays no-days.
+        let calendar = FakeCalendar(
+            home: [
+                .success(home(.noDays(recentDays: [lastFriday, lastThursday]))),
+                .success(home(.noDays(recentDays: [lastThursday]))),
+                .success(home(.noDays(recentDays: []))),
+            ],
+            schedule: [.success(proposal(.confirmed)), .failure(.network), .failure(.network)])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: calendar)
+        await root.start()
+        #expect(root.home == noDays(past: lastFriday))
+        await root.refreshHome()
+        #expect(root.home == noDays(past: lastThursday))
+        await root.refreshHome()
+        #expect(root.home == noDays())
+        #expect(root.homeTimer == nil)
     }
 
     @Test func aRefreshThatFailsKeepsAQuietDayUntilItCloses() async {

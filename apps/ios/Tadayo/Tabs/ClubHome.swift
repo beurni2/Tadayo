@@ -351,14 +351,16 @@ struct HomePausedActions: View {
 /// header, as a heading; "Your club’s next scheduled day will appear here." in `body`
 /// `secondaryText`, 24 under it (`homeTitleToBody`); Private drafts 16 under that
 /// (`homeBodyToSecondary`), which shows and does nothing yet (B3, B4). Then, 24 down
-/// (`captionsToPast`, as on a waiting Home), the most recent past day the viewer can read
-/// something in (`PastDayCard`), when the server sends one (`handoff12.home.pastDayCard.scope`:
-/// "no-days"; `H01-no-days-past`, `H01-confirm-days-past`), its Revisit doing nothing until B5
-/// (FQ85). Choose your day, when the viewer still chooses, is pinned at the foot
-/// (`ChooseDaysButton`), under the scrolling card; with nothing to choose there is no button.
-/// Either way there is no date, countdown or person of a day to come (FQ134, T49).
+/// (`captionsToPast`, as on a waiting Home), on no-days Home (`home`), the most recent past day
+/// the viewer can read something in (`PastDayCard`), when the server sends one
+/// (`handoff12.home.pastDayCard.scope`: "no-days"; `H01-no-days-past`), its Revisit doing nothing
+/// until B5 (FQ85). H01-confirm-days has none (no `home`): frame 7, the scope's no-days Home, has
+/// no own choice, so where that Home would put one waits for the next brief
+/// (`docs/design/handoff-7/ios-lane-needs.md`, item 88); its Choose your day is pinned at the
+/// foot (`ChooseDaysButton`). Either way there is no date, countdown or person of a day to come
+/// (FQ134, T49).
 struct HomeClubDays: View {
-    let home: RootModel.ClubDaysHome
+    let home: RootModel.ClubDaysHome?
     let heading: AccessibilityFocusState<TabFocus?>.Binding
     @Environment(\.deviceZone) private var device
     @Environment(\.locale) private var locale
@@ -381,7 +383,7 @@ struct HomeClubDays: View {
                 title: Text("drafts.title"), subtitle: Text("drafts.subtitle"), action: {}
             )
             .padding(.top, Spacing.l)
-            if let past = home.pastDay {
+            if let home, let past = home.pastDay {
                 PastDayCard(
                     star: past.star.displayName,
                     isViewer: past.star.membershipID == home.club.myMembershipID,

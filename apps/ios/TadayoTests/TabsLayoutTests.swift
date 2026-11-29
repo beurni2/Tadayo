@@ -295,7 +295,7 @@ final class TabsLayoutTests: XCTestCase {
         let homes: [RootModel.Home] = [
             .loading, .awaiting(review: true), .failed(.network), .notInThisBuild,
             ClubFixtures.waitingFriday, ClubFixtures.quietFriday, .paused,
-            ClubFixtures.confirmDaysMonday(), ClubFixtures.noDaysMonday,
+            .confirmDays(daysPerMember: 1), ClubFixtures.noDaysMonday,
             ClubFixtures.noDaysMondayWithPast,
         ]
         for home in homes {
@@ -388,23 +388,16 @@ final class TabsLayoutTests: XCTestCase {
 
     func testNoDaysHomePutsAnyPastDayUnderPrivateDrafts() throws {
         // #164's `recent_days`: the past day card 24 under Private drafts (`captionsToPast`, as
-        // on a waiting Home), its title 16 inside it, on both no-days Homes; on
-        // H01-confirm-days, above Choose your day, which stays pinned at the foot.
-        for home in [ClubFixtures.noDaysMondayWithPast, ClubFixtures.confirmDaysMondayWithPast] {
-            let layout = try measuredClub(ClubFixtures.sundayActive, home: home).layout
-            let elements = layout.elements
-            let drafts = try XCTUnwrap(
-                elements.first { $0.label == "Private drafts" }, "\(elements)")
-            let past = try XCTUnwrap(
-                elements.first {
-                    $0.label == "Debby’s Friday is in Memories. Friday, November 13, 2026."
-                }, "\(elements)")
-            XCTAssertEqual(past.frame.minY - drafts.frame.maxY, 24 + 16, accuracy: 0.5, "\(past)")
-            if let choose = elements.first(where: { $0.label == "Choose your day" }) {
-                let above = layout.size.height - layout.safeArea.bottom - choose.frame.maxY
-                XCTAssertEqual(above, 24, accuracy: 0.5, "\(choose)")
-            }
-        }
+        // on a waiting Home), its title 16 inside it.
+        let elements = try measuredClub(
+            ClubFixtures.sundayActive, home: ClubFixtures.noDaysMondayWithPast
+        ).layout.elements
+        let drafts = try XCTUnwrap(elements.first { $0.label == "Private drafts" }, "\(elements)")
+        let past = try XCTUnwrap(
+            elements.first {
+                $0.label == "Debby’s Friday is in Memories. Friday, November 13, 2026."
+            }, "\(elements)")
+        XCTAssertEqual(past.frame.minY - drafts.frame.maxY, 24 + 16, accuracy: 0.5, "\(past)")
     }
 
     func testAPausedClubsOwnDayPutsItsNoteAndClubDetailsUnderSeeCaptions() throws {

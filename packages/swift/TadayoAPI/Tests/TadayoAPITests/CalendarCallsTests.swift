@@ -220,6 +220,33 @@ import Testing
         #expect(absent.mode == .noDays(recentDays: []))
     }
 
+    @Test func aPastDayOfAnotherClubIsUnreadableOnEveryHomeThatListsThem() async throws {
+        // A past day doesn't answer this club's Home unless it is this club's: each example
+        // whose `recent_days` lists one, with that day's club changed, and no-days Home's.
+        let names = ContractExample.all.keys.sorted().filter {
+            $0.hasPrefix("getHome.") && ContractExample.json($0).contains(#""recent_days":[{"#)
+        }
+        #expect(names.count >= 7, "\(names)")
+        var answers = names.map { name -> (club: String, body: String) in
+            let body = ContractExample.json(name)
+            let club = club(of: name)
+            let recent = body.range(of: #""recent_days":["#)!
+            let day = body.range(
+                of: #""club_id":"\#(club)""#, range: recent.upperBound..<body.endIndex)!
+            return (club, body.replacingCharacters(in: day, with: #""club_id":"club_other""#))
+        }
+        answers.append(
+            (
+                "club_kitchen_table",
+                ##"{"mode":"no_days","server_now":"2026-11-06T14:41:00Z","club":{"id":"club_kitchen_table","name":"Kitchen table","timezone":"America/New_York","my_membership_id":"mem_kt_ben"},"club_today":"2026-11-06","recent_days":[{"occurrence":{"id":"occ_sp_maya_2026_11_03","club_id":"club_sunday_people","star":{"membership_id":"mem_sp_maya","display_name":"Maya"},"local_date":"2026-11-03","reveal_at":"2026-11-03T12:00:00Z","close_at":"2026-11-04T06:00:00Z","phase":"past"}}]}"##
+            ))
+        for (club, answer) in answers {
+            await #expect(throws: APIFailure.unreadable, "\(answer.prefix(80))") {
+                try await api(CannedTransport([.json(200, answer)])).home(of: club)
+            }
+        }
+    }
+
     // MARK: The club's week and its proposal
 
     @Test func aNewMembersWeekCarriesTheClubsDaysAndTheirPick() async throws {

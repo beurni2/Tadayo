@@ -102,8 +102,7 @@ final class TabsAnnouncementTests: XCTestCase {
         // handoff 3's `H01.loading.resolvedVO`, for every Home `getHome` gives.
         let homes: [TabShown] = [
             TabShown(home: ClubFixtures.waitingFriday), TabShown(home: ClubFixtures.quietFriday),
-            .paused, TabShown(home: ClubFixtures.confirmDaysMonday()),
-            TabShown(home: ClubFixtures.noDaysMonday),
+            .paused, .confirmDays(daysPerMember: 1), TabShown(home: ClubFixtures.noDaysMonday),
         ]
         for shown in homes {
             XCTAssertEqual(heard(.loading, shown, on: .home), ["Home updated.", "politely"])

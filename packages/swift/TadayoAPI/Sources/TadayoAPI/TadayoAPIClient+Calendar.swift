@@ -118,17 +118,18 @@ extension ClubHome {
             mode = .day(
                 try ClubHome.OpenDay(home.day),
                 next: try home.next.map { day throws(APIFailure) in try Occurrence(day) },
-                recentDays: try Self.days(home.recentDays))
+                recentDays: try Self.days(home.recentDays, of: home.club))
         case .waiting(let home):
             (serverNow, club, clubToday) = (home.serverNow, home.club, home.clubToday)
             mode = .waiting(
-                next: try Occurrence(home.next), recentDays: try Self.days(home.recentDays))
+                next: try Occurrence(home.next),
+                recentDays: try Self.days(home.recentDays, of: home.club))
         case .paused(let home):
             (serverNow, club, clubToday) = (home.serverNow, home.club, home.clubToday)
-            mode = .paused(recentDays: try Self.days(home.recentDays))
+            mode = .paused(recentDays: try Self.days(home.recentDays, of: home.club))
         case .noDays(let home):
             (serverNow, club, clubToday) = (home.serverNow, home.club, home.clubToday)
-            mode = .noDays(recentDays: try Self.days(home.recentDays ?? []))
+            mode = .noDays(recentDays: try Self.days(home.recentDays ?? [], of: home.club))
         }
         guard let today = LocalDate(iso: clubToday) else { throw .unreadable }
         self.init(
@@ -137,11 +138,16 @@ extension ClubHome {
     }
 
     /// Each past day's occurrence; its cover (`cover_drop_id`) waits for the media route (B3).
-    private static func days(_ links: [Components.Schemas.DayLink]) throws(APIFailure)
-        -> [Occurrence]
-    {
+    private static func days(
+        _ links: [Components.Schemas.DayLink], of club: Components.Schemas.ClubRef
+    ) throws(APIFailure) -> [Occurrence] {
         var days: [Occurrence] = []
-        for link in links { days.append(try Occurrence(link.occurrence)) }
+        for link in links {
+            let day = try Occurrence(link.occurrence)
+            // A past day of another club doesn't answer this club's Home.
+            guard day.clubID == club.id else { throw .unreadable }
+            days.append(day)
+        }
         return days
     }
 }
