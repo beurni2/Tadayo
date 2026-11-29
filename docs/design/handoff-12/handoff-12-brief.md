@@ -35,4 +35,4 @@ Each is marked "built from spec" in `design/reference/INVENTORY.md` until its fr
 
 ## 3. What came back
 
-Nothing yet.
+All 22 frames and every written answer, attached by the founder in the ios thread at 22:06 UTC on 28 November 2026 (`docs/design/handoff-12/check/handoff-12-check.md`). None of section 2's readings had been built yet; B2's PRs build from the frames, and the check's section 6 says which PR builds what.

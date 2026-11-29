@@ -1,0 +1,3532 @@
+{
+  "handoff": 12,
+  "purpose": "Complete repaired H5/H6 copy takeover inventory plus scoped H12 overrides, with historical originals retained; named dual-part lines use arrays. Text-only common-word aliases never override later B1 routes/labels.",
+  "replacementEntries": [
+    {
+      "sourceKey": "handoff11.strings.handoff11.remove.success.announcement",
+      "sourceText": "{name}’s invitation was removed.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.removal.ended"
+      ],
+      "replacementText": [
+        "{name}’s invitation has ended."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.awaiting.review",
+      "sourceText": "Review members",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.reviewMembers"
+      ],
+      "replacementText": [
+        "Review members"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.date.Alex",
+      "sourceText": "Wednesday, November 11 · 7 AM",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.friends.date"
+      ],
+      "replacementText": [
+        "{fullDate} · {openTime}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.date.Ben",
+      "sourceText": "Monday, November 9 · 7 AM",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.friends.date"
+      ],
+      "replacementText": [
+        "{fullDate} · {openTime}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.date.Debby",
+      "sourceText": "Friday, November 13 · 7 AM",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.friends.date"
+      ],
+      "replacementText": [
+        "{fullDate} · {openTime}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.date.Maya",
+      "sourceText": "Tuesday, November 10 · 7 AM",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.friends.date"
+      ],
+      "replacementText": [
+        "{fullDate} · {openTime}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.date.Nina",
+      "sourceText": "Saturday, November 7 · 7 AM",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.friends.date"
+      ],
+      "replacementText": [
+        "{fullDate} · {openTime}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.date.Sam",
+      "sourceText": "Thursday, November 12 · 7 AM",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.friends.date"
+      ],
+      "replacementText": [
+        "{fullDate} · {openTime}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.nextUp",
+      "sourceText": "Next up",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.home.upNext"
+      ],
+      "replacementText": [
+        "Next up"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.row.vo.Alex",
+      "sourceText": "Alex. Wednesday, November 11, 2026, at 7 AM, New York. Open Alex’s upcoming day.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.friends.row.vo"
+      ],
+      "replacementText": [
+        "{personLabel}. {fullDateWithYear}. Opens at {time}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.row.vo.Ben",
+      "sourceText": "Ben, you. Monday, November 9, 2026, at 7 AM, New York. Open Ben’s upcoming day.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.friends.row.vo"
+      ],
+      "replacementText": [
+        "{personLabel}. {fullDateWithYear}. Opens at {time}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.row.vo.Debby",
+      "sourceText": "Debby. Friday, November 13, 2026, at 7 AM, New York. Open Debby’s upcoming day.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.friends.row.vo"
+      ],
+      "replacementText": [
+        "{personLabel}. {fullDateWithYear}. Opens at {time}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.row.vo.Maya",
+      "sourceText": "Maya. Tuesday, November 10, 2026, at 7 AM, New York. Open Maya’s upcoming day.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.friends.row.vo"
+      ],
+      "replacementText": [
+        "{personLabel}. {fullDateWithYear}. Opens at {time}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.row.vo.Nina",
+      "sourceText": "Nina. Next up. Saturday, November 7, 2026, at 7 AM, New York. Open Nina’s upcoming day.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.friends.row.vo"
+      ],
+      "replacementText": [
+        "{personLabel}. {fullDateWithYear}. Opens at {time}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.row.vo.Sam",
+      "sourceText": "Sam. Thursday, November 12, 2026, at 7 AM, New York. Open Sam’s upcoming day.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.friends.row.vo"
+      ],
+      "replacementText": [
+        "{personLabel}. {fullDateWithYear}. Opens at {time}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.schedule",
+      "sourceText": "See schedule",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.friends.schedule"
+      ],
+      "replacementText": [
+        "See schedule"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.schedule.vo",
+      "sourceText": "See schedule for Sunday people.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.friends.schedule",
+        "handoff12.friends.schedule.hint"
+      ],
+      "replacementText": [
+        "See schedule",
+        "Open the club’s week."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.subtitle",
+      "sourceText": "Choose who it’s for.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.friends.subtitle"
+      ],
+      "replacementText": [
+        "Choose who it’s for."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.title",
+      "sourceText": "Friends",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.friends.title"
+      ],
+      "replacementText": [
+        "Friends"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.F01.you",
+      "sourceText": " · You",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.calendar.person.self"
+      ],
+      "replacementText": [
+        "{personName} · You"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.clubZone",
+      "sourceText": "Sunday people · New York",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.calendar.clubZone"
+      ],
+      "replacementText": [
+        "{clubName} · {clubZoneName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.confirm",
+      "sourceText": "Confirm Friday",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.confirm.vo"
+      ],
+      "replacementText": [
+        "Confirm {weekdayList}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.confirm.vo",
+      "sourceText": "Confirm Friday. Unavailable while Friday has a day choice conflict.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.confirm.vo"
+      ],
+      "replacementText": [
+        "Confirm {weekdayList}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.confirmMonday",
+      "sourceText": "Confirm Monday",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.confirm.vo"
+      ],
+      "replacementText": [
+        "Confirm {weekdayList}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.confirmMonday.vo",
+      "sourceText": "Confirm Monday as your day.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.confirm.vo"
+      ],
+      "replacementText": [
+        "Confirm {weekdayList}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.confirmedBody",
+      "sourceText": "Confirmed days will go ahead.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.confirmed.body"
+      ],
+      "replacementText": [
+        "Confirmed days will go ahead."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.confirmedSelf",
+      "sourceText": "Your day is confirmed.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.confirmed.title"
+      ],
+      "replacementText": [
+        "Your day is confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.explanation",
+      "sourceText": "Friday is chosen by Ben and Debby.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.calendar.contested.one",
+        "handoff12.calendar.contested.other"
+      ],
+      "replacementText": [
+        "{weekday} is contested.",
+        "{weekdayList} are contested."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.friday.hint",
+      "sourceText": "Choose another available weekday, or keep this choice and wait.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.row.contested.hint"
+      ],
+      "replacementText": [
+        "Your current choice is contested. Choose another day to change it."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.fridayPeople",
+      "sourceText": "Ben and Debby",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.contested.people"
+      ],
+      "replacementText": [
+        "{chooserNameList}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.help",
+      "sourceText": "Either person can change a choice.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.calendar.contested.ownHelp"
+      ],
+      "replacementText": [
+        "Choose another day to confirm, or keep your choice."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.monday",
+      "sourceText": "Proposed for Ben · Available",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.earlierSelfProposal"
+      ],
+      "replacementText": [
+        "Proposed for you"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.nav",
+      "sourceText": "Your day",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.nav.one"
+      ],
+      "replacementText": [
+        "Your day"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.notNow.vo",
+      "sourceText": "Keep the current choice and return.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.notNow"
+      ],
+      "replacementText": [
+        "Not now"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.otherFriday",
+      "sourceText": "Day choice conflict: Ben and Debby. No reveal scheduled.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.publicContested"
+      ],
+      "replacementText": [
+        "Contested\nNo reveal scheduled"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.otherMonday",
+      "sourceText": "No reveal scheduled",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.sunday.detail"
+      ],
+      "replacementText": [
+        "No reveal scheduled"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.status",
+      "sourceText": "Day conflict",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.state.contested"
+      ],
+      "replacementText": [
+        "Contested"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.title",
+      "sourceText": "Choose your day",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.confirm.action.one"
+      ],
+      "replacementText": [
+        "Choose your day"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.vo.Friday",
+      "sourceText": "Friday. Chosen by Ben and Debby. Day conflict. Your current choice. Confirmation is unavailable.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.calendar.row.contested.vo"
+      ],
+      "replacementText": [
+        "{weekday}. Contested. {chooserSpeech} Your choice."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.vo.Monday",
+      "sourceText": "Monday. Proposed for Ben. Available. Not selected. Choose Monday.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.row.earlierSelf.vo"
+      ],
+      "replacementText": [
+        "{weekday}. Available. Proposed for you."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.vo.Saturday",
+      "sourceText": "Saturday. Nina’s day. Assigned and unavailable.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.row.confirmed.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed. Taken."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.vo.Sunday",
+      "sourceText": "Sunday. Revisit. Not a reveal day.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.sunday.vo"
+      ],
+      "replacementText": [
+        "{weekday}. Revisit. No reveal scheduled."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.vo.Thursday",
+      "sourceText": "Thursday. Sam’s day. Assigned and unavailable.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.row.confirmed.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed. Taken."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.vo.Tuesday",
+      "sourceText": "Tuesday. Maya’s day. Assigned and unavailable.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.row.confirmed.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed. Taken."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.vo.Wednesday",
+      "sourceText": "Wednesday. Alex’s day. Assigned and unavailable.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.row.confirmed.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed. Taken."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.proposed.body",
+      "sourceText": "These names are a proposal, not an active member list.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.proposed.body"
+      ],
+      "replacementText": [
+        "These names are a proposal, not an active member list."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.proposed.manage",
+      "sourceText": "Manage invitations",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.proposed.manage"
+      ],
+      "replacementText": [
+        "Manage invitations"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.proposed.title",
+      "sourceText": "Proposed roster",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.proposed.title"
+      ],
+      "replacementText": [
+        "Proposed roster"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.hours",
+      "sourceText": "7 AM to 1 AM the next morning",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.hours"
+      ],
+      "replacementText": [
+        "{openTime} to {closeTime} the next morning"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.hoursVO",
+      "sourceText": "Each reveal opens at 7 AM and Home closes at 1 AM the next morning, in New York.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff12.calendar.context.vo"
+      ],
+      "replacementText": [
+        "{clubName}. {clubZoneName}. 7 AM to 1 AM the next morning."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.localAction",
+      "sourceText": "View local times",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.localTimes"
+      ],
+      "replacementText": [
+        "View local times"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.localAction.vo",
+      "sourceText": "View scheduled opening and closing times in your time zone.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.localTimes"
+      ],
+      "replacementText": [
+        "View local times"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.localSheet.club",
+      "sourceText": "Club time",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.local.clubZone"
+      ],
+      "replacementText": [
+        "Club time · {clubZoneName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.localSheet.clubValue",
+      "sourceText": "{clubOpenFullDateTime} to {clubCloseFullDateTime} · {clubZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.local.opens",
+        "handoff12.local.closes"
+      ],
+      "replacementText": [
+        "Opens {fullDateWithYear} · {time}",
+        "Closes {fullDateWithYear} · {time}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.localSheet.local",
+      "sourceText": "Your time",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.local.yourZone"
+      ],
+      "replacementText": [
+        "Your time · {deviceZoneName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.localSheet.localValue",
+      "sourceText": "{localOpenFullDateTime} to {localCloseFullDateTime} · {deviceZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.local.opens",
+        "handoff12.local.closes"
+      ],
+      "replacementText": [
+        "Opens {fullDateWithYear} · {time}",
+        "Closes {fullDateWithYear} · {time}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.localSheet.title",
+      "sourceText": "Times in your time zone",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.local.title"
+      ],
+      "replacementText": [
+        "Times in your time zone"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.nav",
+      "sourceText": "Schedule",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.schedule"
+      ],
+      "replacementText": [
+        "Schedule"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.sunday",
+      "sourceText": "Revisit",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.sunday.title"
+      ],
+      "replacementText": [
+        "Revisit"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.sundayDetail",
+      "sourceText": "No reveal scheduled",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.sunday.detail"
+      ],
+      "replacementText": [
+        "No reveal scheduled"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.title",
+      "sourceText": "The club’s week",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.schedule.title"
+      ],
+      "replacementText": [
+        "The club’s week"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.unused",
+      "sourceText": "No reveal scheduled",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.sunday.detail"
+      ],
+      "replacementText": [
+        "No reveal scheduled"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.vo.Friday",
+      "sourceText": "Friday. Debby’s day. Opens at 7 AM and closes at 1 AM on Saturday, New York.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.week.assigned.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.vo.Monday",
+      "sourceText": "Monday. Ben’s day. Opens at 7 AM and closes at 1 AM on Tuesday, New York.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.week.assigned.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.vo.Saturday",
+      "sourceText": "Saturday. Nina’s day. Opens at 7 AM and closes at 1 AM on Sunday, New York.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.week.assigned.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.vo.Sunday",
+      "sourceText": "Sunday. Revisit. No reveal scheduled.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.sunday.vo"
+      ],
+      "replacementText": [
+        "{weekday}. Revisit. No reveal scheduled."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.vo.Thursday",
+      "sourceText": "Thursday. Sam’s day. Opens at 7 AM and closes at 1 AM on Friday, New York.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.week.assigned.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.vo.Tuesday",
+      "sourceText": "Tuesday. Maya’s day. Opens at 7 AM and closes at 1 AM on Wednesday, New York.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.week.assigned.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.vo.Wednesday",
+      "sourceText": "Wednesday. Alex’s day. Opens at 7 AM and closes at 1 AM on Thursday, New York.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.calendar.week.assigned.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.accessLost.action",
+      "sourceText": "Choose a club",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.chooseClub"
+      ],
+      "replacementText": [
+        "Choose a club"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.accessLost.body",
+      "sourceText": "Choose a club to continue.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.lost.body"
+      ],
+      "replacementText": [
+        "Choose a club to continue."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.accessLost.title",
+      "sourceText": "This club is no longer available.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.lost.title"
+      ],
+      "replacementText": [
+        "This club is no longer available."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.awaiting.action",
+      "sourceText": "Review members",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.reviewMembers"
+      ],
+      "replacementText": [
+        "Review members"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.awaiting.action.vo",
+      "sourceText": "Review Sunday people’s proposed members.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.a11y.reviewMembers"
+      ],
+      "replacementText": [
+        "Review members"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.awaiting.addPicker.openDrafts",
+      "sourceText": "Open my drafts",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.paused.openDrafts"
+      ],
+      "replacementText": [
+        "Open my drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.awaiting.addPicker.private",
+      "sourceText": "Private draft",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.paused.private"
+      ],
+      "replacementText": [
+        "Private draft"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.awaiting.body",
+      "sourceText": "The club starts when another person accepts the same roster.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.awaiting.body"
+      ],
+      "replacementText": [
+        "The club starts when another person accepts the same roster."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.awaiting.private",
+      "sourceText": "Drafts stay private when the club starts.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.awaiting.private"
+      ],
+      "replacementText": [
+        "Drafts stay private when the club starts."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.awaiting.title",
+      "sourceText": "Waiting for club confirmation",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.awaiting.title"
+      ],
+      "replacementText": [
+        "Waiting for club confirmation"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.loading.addPicker.openDrafts",
+      "sourceText": "Open my drafts",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.paused.openDrafts"
+      ],
+      "replacementText": [
+        "Open my drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.loading.addPicker.private",
+      "sourceText": "Private draft",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.paused.private"
+      ],
+      "replacementText": [
+        "Private draft"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.loading.sundayVO",
+      "sourceText": "Loading Sunday people.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.loading.label"
+      ],
+      "replacementText": [
+        "Loading Home…"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.loading.visible",
+      "sourceText": "Loading Home…",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.loading.label"
+      ],
+      "replacementText": [
+        "Loading Home…"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.loading.vo",
+      "sourceText": "Loading {clubName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.loading.label"
+      ],
+      "replacementText": [
+        "Loading Home…"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.paused.action",
+      "sourceText": "View Memories",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.viewMemories"
+      ],
+      "replacementText": [
+        "View Memories"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.paused.action.vo",
+      "sourceText": "View accessible Memories in Kitchen table.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.a11y.viewMemories"
+      ],
+      "replacementText": [
+        "View Memories"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.paused.addPicker.openDrafts",
+      "sourceText": "Open my drafts",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.paused.openDrafts"
+      ],
+      "replacementText": [
+        "Open my drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.paused.addPicker.private",
+      "sourceText": "Private draft",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.paused.private"
+      ],
+      "replacementText": [
+        "Private draft"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.paused.body",
+      "sourceText": "Kitchen table needs another member for new days.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.paused.body"
+      ],
+      "replacementText": [
+        "{clubName} needs another member for new days."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.paused.details",
+      "sourceText": "Club details",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.title"
+      ],
+      "replacementText": [
+        "Club details"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.paused.details.vo",
+      "sourceText": "Open Kitchen table’s club details.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff6.paused.details.vo"
+      ],
+      "replacementText": [
+        "Club details"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.suspended.action",
+      "sourceText": "Choose a club",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.chooseClub"
+      ],
+      "replacementText": [
+        "Choose a club"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.suspended.body",
+      "sourceText": "This club isn’t available right now.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.unavailable.body"
+      ],
+      "replacementText": [
+        "This club isn’t available right now."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.suspended.help",
+      "sourceText": "Get help",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.help"
+      ],
+      "replacementText": [
+        "Get help"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.suspended.title",
+      "sourceText": "Club unavailable",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.unavailable.title"
+      ],
+      "replacementText": [
+        "Club unavailable"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.suspended.vo",
+      "sourceText": "This club is unavailable. Friends and Memories can’t be opened for this club.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.denied.group.vo"
+      ],
+      "replacementText": [
+        "{titleText}. {bodyText}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.unavailable.choose.vo",
+      "sourceText": "Choose another club explicitly.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.chooseClub"
+      ],
+      "replacementText": [
+        "Choose a club"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.H01.unavailable.help.vo",
+      "sourceText": "Get help with club access.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.common.getHelp",
+        "handoff12.common.getHelp.hint"
+      ],
+      "replacementText": [
+        "Get help",
+        "Contact Tadayo support."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.common.account",
+      "sourceText": "Account",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.account"
+      ],
+      "replacementText": [
+        "Account"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.common.add",
+      "sourceText": "+ Add",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.add"
+      ],
+      "replacementText": [
+        "+ Add"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.common.back",
+      "sourceText": "Back",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.back"
+      ],
+      "replacementText": [
+        "Back"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.common.done",
+      "sourceText": "Done",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.done"
+      ],
+      "replacementText": [
+        "Done"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.common.notNow",
+      "sourceText": "Not now",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.notNow"
+      ],
+      "replacementText": [
+        "Not now"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.common.switchClub",
+      "sourceText": "Choose a club",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.chooseClub"
+      ],
+      "replacementText": [
+        "Choose a club"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.drafts.subtitle",
+      "sourceText": "Only you can see these.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts.hint"
+      ],
+      "replacementText": [
+        "Only you can see these."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.drafts.title",
+      "sourceText": "Private drafts",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts"
+      ],
+      "replacementText": [
+        "Private drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.drafts.vo",
+      "sourceText": "Open private drafts. Only you can see these.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts"
+      ],
+      "replacementText": [
+        "Private drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.header.account.vo",
+      "sourceText": "Account",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.account"
+      ],
+      "replacementText": [
+        "Account"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.header.add.vo",
+      "sourceText": "Add a drop or save a private draft.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.add"
+      ],
+      "replacementText": [
+        "+ Add"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.header.addPrivate.vo",
+      "sourceText": "Save a private draft or open private drafts.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.add"
+      ],
+      "replacementText": [
+        "+ Add"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.header.clubSelector.vo",
+      "sourceText": "Choose a club. {clubName} is selected.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.header.club.vo"
+      ],
+      "replacementText": [
+        "{clubName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.switcher.awaiting",
+      "sourceText": "Not started",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.switcher.notStarted"
+      ],
+      "replacementText": [
+        "Not started"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.switcher.awaiting.vo",
+      "sourceText": "{clubName}. Not started.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.switcher.row.selected.vo"
+      ],
+      "replacementText": [
+        "{clubName}. {stateLabel}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.switcher.paused",
+      "sourceText": "Paused",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.switcher.paused"
+      ],
+      "replacementText": [
+        "Paused"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.switcher.paused.vo",
+      "sourceText": "{clubName}. Paused.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.switcher.row.selected.vo"
+      ],
+      "replacementText": [
+        "{clubName}. {stateLabel}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.switcher.unavailable.vo",
+      "sourceText": "{clubName}. Unavailable.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.switcher.row.selected.vo"
+      ],
+      "replacementText": [
+        "{clubName}. {stateLabel}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff3.tabs.friends.vo",
+      "sourceText": "Friends",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.friends.title"
+      ],
+      "replacementText": [
+        "Friends"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.approval.decline.vo",
+      "sourceText": "Decline this invitation for Kitchen table. No reason is required.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.a11y.decline"
+      ],
+      "replacementText": [
+        "Decline {candidateName} joining {clubName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.approval.primary.vo",
+      "sourceText": "Approve Leila joining Kitchen table.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.a11y.approve"
+      ],
+      "replacementText": [
+        "Approve {candidateName} joining {clubName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.common.account",
+      "sourceText": "Account",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.account"
+      ],
+      "replacementText": [
+        "Account"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.common.add",
+      "sourceText": "+ Add",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.add"
+      ],
+      "replacementText": [
+        "+ Add"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.common.back",
+      "sourceText": "Back",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.back"
+      ],
+      "replacementText": [
+        "Back"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.common.cancel",
+      "sourceText": "Cancel",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.cancel"
+      ],
+      "replacementText": [
+        "Cancel"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.common.done",
+      "sourceText": "Done for now",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.doneForNow"
+      ],
+      "replacementText": [
+        "Done for now"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.common.friends",
+      "sourceText": "Friends",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.friends.title"
+      ],
+      "replacementText": [
+        "Friends"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.common.notNow",
+      "sourceText": "Not now",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.notNow"
+      ],
+      "replacementText": [
+        "Not now"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.drafts.subtitle",
+      "sourceText": "Only you can see these.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts.hint"
+      ],
+      "replacementText": [
+        "Only you can see these."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.drafts.title",
+      "sourceText": "Private drafts",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts"
+      ],
+      "replacementText": [
+        "Private drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.drafts.vo",
+      "sourceText": "Open private drafts. Only you can see these.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts"
+      ],
+      "replacementText": [
+        "Private drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.invite.done.vo",
+      "sourceText": "Finish managing invitations for now.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.doneForNow"
+      ],
+      "replacementText": [
+        "Done for now"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.invite.nav",
+      "sourceText": "Create a club",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.createClub"
+      ],
+      "replacementText": [
+        "Create a club"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.link.continue",
+      "sourceText": "Continue",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.continue"
+      ],
+      "replacementText": [
+        "Continue"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.link.continue.vo",
+      "sourceText": "Check the invitation link.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.continue"
+      ],
+      "replacementText": [
+        "Continue"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.members.footer.hours",
+      "sourceText": "7 AM to 1 AM the next morning.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.members.footer.hours"
+      ],
+      "replacementText": [
+        "{openTime} to {closeTime} the next morning."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.members.footer.kitchenTable",
+      "sourceText": "5 members · {clubZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.footer",
+        "handoff6.details.memberCount.other"
+      ],
+      "replacementText": [
+        "{memberCountText} · {clubZoneName}",
+        "{memberCount} members"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.members.footer.one",
+      "sourceText": "1 member · {clubZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.footer",
+        "handoff6.details.memberCount.one"
+      ],
+      "replacementText": [
+        "{memberCountText} · {clubZoneName}",
+        "{memberCount} member"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.members.footer.other",
+      "sourceText": "{memberCount} members · {clubZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.footer",
+        "handoff6.details.memberCount.other"
+      ],
+      "replacementText": [
+        "{memberCountText} · {clubZoneName}",
+        "{memberCount} members"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.noClub.add.vo",
+      "sourceText": "Save a private draft or open private drafts.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.add"
+      ],
+      "replacementText": [
+        "+ Add"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.noClub.invite",
+      "sourceText": "I have an invite",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.haveInvite"
+      ],
+      "replacementText": [
+        "I have an invite"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.noClub.invite.vo",
+      "sourceText": "Open an invitation link.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.haveInvite"
+      ],
+      "replacementText": [
+        "I have an invite"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.noClub.primary",
+      "sourceText": "Create a club",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.common.createClub"
+      ],
+      "replacementText": [
+        "Create a club"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.pending.body",
+      "sourceText": "The club starts when another person accepts the same roster.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.awaiting.body"
+      ],
+      "replacementText": [
+        "The club starts when another person accepts the same roster."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.pending.primary",
+      "sourceText": "Review members",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.reviewMembers"
+      ],
+      "replacementText": [
+        "Review members"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.pending.primary.vo",
+      "sourceText": "Review Sunday people’s proposed members.",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.a11y.reviewMembers"
+      ],
+      "replacementText": [
+        "Review members"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.pending.private",
+      "sourceText": "Drafts stay private when the club starts.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.awaiting.private"
+      ],
+      "replacementText": [
+        "Drafts stay private when the club starts."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.pending.review.body",
+      "sourceText": "These names are a proposal, not an active member list.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.proposed.body"
+      ],
+      "replacementText": [
+        "These names are a proposal, not an active member list."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.pending.review.manage",
+      "sourceText": "Manage invitations",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.proposed.manage"
+      ],
+      "replacementText": [
+        "Manage invitations"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.pending.review.title",
+      "sourceText": "Proposed roster",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.proposed.title"
+      ],
+      "replacementText": [
+        "Proposed roster"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.pending.title",
+      "sourceText": "Waiting for club confirmation",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.awaiting.title"
+      ],
+      "replacementText": [
+        "Waiting for club confirmation"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.sheet.card.caption",
+      "sourceText": "Your future living room.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.card.caption.example"
+      ],
+      "replacementText": [
+        "Your future living room."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.sheet.card.status",
+      "sourceText": "Opens Friday, November 13, 2026 at 7 AM",
+      "status": "example-replaced-by-template",
+      "replacementKeys": [
+        "handoff5.card.status"
+      ],
+      "replacementText": [
+        "Opens {fullDate} · {openTime}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.unavailable.primary",
+      "sourceText": "Close invitation",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.closeInvitation"
+      ],
+      "replacementText": [
+        "Close invitation"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff4.unavailable.primary.vo",
+      "sourceText": "Close this invitation and return to Home.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.closeInvitation"
+      ],
+      "replacementText": [
+        "Close invitation"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.a11y.addPrivate",
+      "sourceText": "+ Add",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.add"
+      ],
+      "replacementText": [
+        "+ Add"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.a11y.drafts",
+      "sourceText": "Private drafts",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts"
+      ],
+      "replacementText": [
+        "Private drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.a11y.drafts.hint",
+      "sourceText": "Only you can see these.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts.hint"
+      ],
+      "replacementText": [
+        "Only you can see these."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.a11y.viewMemories.hint",
+      "sourceText": "Show accessible days in {clubName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.a11y.viewMemories.hint"
+      ],
+      "replacementText": [
+        "Show past days you can view in {clubName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.confirm",
+      "sourceText": "Confirm {weekdayList}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.confirm.vo"
+      ],
+      "replacementText": [
+        "Confirm {weekdayList}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.confirm.contested.hint",
+      "sourceText": "{stateLabel}. Confirmation is unavailable.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.calendar.contested.confirmHint",
+        "handoff12.calendar.contested.confirmHint.many"
+      ],
+      "replacementText": [
+        "{weekdayList} is contested. Choose another day to confirm.",
+        "{weekdayList} are contested. Choose different days to confirm."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.contested.explanation",
+      "sourceText": "{chooserSentenceList} chose {weekday}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.calendar.contested.one",
+        "handoff12.calendar.contested.other"
+      ],
+      "replacementText": [
+        "{weekday} is contested.",
+        "{weekdayList} are contested."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.contested.help",
+      "sourceText": "You can choose another day, or keep your choice.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.calendar.contested.ownHelp"
+      ],
+      "replacementText": [
+        "Choose another day to confirm, or keep your choice."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.earlierSelfProposal",
+      "sourceText": "Proposed for you",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.earlierSelfProposal"
+      ],
+      "replacementText": [
+        "Proposed for you"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.hours.vo",
+      "sourceText": "Reveals open at {openTime} and Home closes at {closeTime} the next morning, in {clubZoneName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.calendar.context.vo"
+      ],
+      "replacementText": [
+        "{clubName}. {clubZoneName}. 7 AM to 1 AM the next morning."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.noReveal",
+      "sourceText": "No reveal scheduled",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.sunday.detail"
+      ],
+      "replacementText": [
+        "No reveal scheduled"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.one.body",
+      "sourceText": "Choose an available day, then confirm.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.one.body"
+      ],
+      "replacementText": [
+        "Choose a day that works for you, then confirm."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.person.other",
+      "sourceText": "{personName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.person.other.vo"
+      ],
+      "replacementText": [
+        "{personName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.publicContested",
+      "sourceText": "Contested · No reveal scheduled",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.publicContested"
+      ],
+      "replacementText": [
+        "Contested\nNo reveal scheduled"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.row.available.vo",
+      "sourceText": "{weekday}. Available. Not selected.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.row.available.vo"
+      ],
+      "replacementText": [
+        "{weekday}. Available."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.row.confirmed.vo",
+      "sourceText": "{weekday}. {personSpeech}. Confirmed. Unavailable.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.row.confirmed.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed. Taken."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.row.earlierSelf.vo",
+      "sourceText": "{weekday}. Available. Previously proposed for you. Not selected.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.row.earlierSelf.vo"
+      ],
+      "replacementText": [
+        "{weekday}. Available. Proposed for you."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.title.many",
+      "sourceText": "Choose your days",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.confirm.action.many"
+      ],
+      "replacementText": [
+        "Choose your days"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.title.one",
+      "sourceText": "Choose your day",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.confirm.action.one"
+      ],
+      "replacementText": [
+        "Choose your day"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.week.assigned.vo",
+      "sourceText": "{weekday}. {personSpeech}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.week.assigned.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.card.status.club",
+      "sourceText": "{clubFullDate} · {clubOpenTime} · {clubZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.home.waiting.clubLine"
+      ],
+      "replacementText": [
+        "{clubFullDateWithoutYear} · {clubTime} · {clubZoneName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.card.status.travelling",
+      "sourceText": "Opens {localFullDate} · {localOpenTime} · {deviceZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.home.waiting.localDate",
+        "handoff12.home.waiting.localOpens"
+      ],
+      "replacementText": [
+        "{localFullDateWithoutYear}",
+        "Opens at {localTime} · {deviceZoneName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.common.add",
+      "sourceText": "+ Add",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.add"
+      ],
+      "replacementText": [
+        "+ Add"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.common.clubDetails",
+      "sourceText": "Club details",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.title"
+      ],
+      "replacementText": [
+        "Club details"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.common.notNow",
+      "sourceText": "Not now",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.notNow"
+      ],
+      "replacementText": [
+        "Not now"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.drafts.subtitle",
+      "sourceText": "Only you can see these.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts.hint"
+      ],
+      "replacementText": [
+        "Only you can see these."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.drafts.title",
+      "sourceText": "Private drafts",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.drafts"
+      ],
+      "replacementText": [
+        "Private drafts"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.friends.row.hint",
+      "sourceText": "Open {occasionTitle}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.friends.row.hint"
+      ],
+      "replacementText": [
+        "Open captions for {namedOccasion}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.friends.row.vo",
+      "sourceText": "{personSpeech}. {nextUpText}{fullDateTime}, {clubZoneName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.friends.row.vo"
+      ],
+      "replacementText": [
+        "{personLabel}. {fullDateWithYear}. Opens at {time}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.home.addFor.hint",
+      "sourceText": "Add to {occasionTitle}, opening {fullDateTime} in {clubZoneName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.home.addFor.hint"
+      ],
+      "replacementText": [
+        "Add to {occasionInSentence}, opening {fullDateTime} in {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.home.captions.hint",
+      "sourceText": "Open captions for {occasionTitle}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.home.captions.hint"
+      ],
+      "replacementText": [
+        "Open captions for {occasionInSentence}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.home.confirm.body",
+      "sourceText": "The club’s week will appear here after a day is confirmed.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.home.confirm.body"
+      ],
+      "replacementText": [
+        "Your club’s next scheduled day will appear here."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.home.countdown.vo",
+      "sourceText": "{durationSpoken} until opening.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.home.countdown.vo"
+      ],
+      "replacementText": [
+        "Opens {fullDateTime}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.home.date",
+      "sourceText": "{fullDate}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.pastDate"
+      ],
+      "replacementText": [
+        "{fullDate}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.home.occasion",
+      "sourceText": "{occasionTitle}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.upcoming.title"
+      ],
+      "replacementText": [
+        "{occasionTitle}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.home.revisit",
+      "sourceText": "Revisit {occasionTitle}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.home.revisit"
+      ],
+      "replacementText": [
+        "Revisit {occasionInSentence}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.home.upNext",
+      "sourceText": "Up next",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.home.upNext"
+      ],
+      "replacementText": [
+        "Next up"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.local.group.vo",
+      "sourceText": "{occasionTitle}. {clubZoneName}: opens {clubOpenFullDateTime}; closes {clubCloseFullDateTime}. {deviceZoneName}: opens {localOpenFullDateTime}; closes {localCloseFullDateTime}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.local.travelling.vo"
+      ],
+      "replacementText": [
+        "{openStatus}{occasionTitle}. Your time, {deviceZoneName}. Opens {localOpenFullDateTime}. Closes {localCloseFullDateTime}. Club time, {clubZoneName}. Opens {clubOpenFullDateTime}. Closes {clubCloseFullDateTime}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.local.occasion",
+      "sourceText": "{occasionTitle}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.upcoming.title"
+      ],
+      "replacementText": [
+        "{occasionTitle}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.proposed.club",
+      "sourceText": "{clubName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.header.club.vo"
+      ],
+      "replacementText": [
+        "{clubName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.proposed.nav",
+      "sourceText": "Members",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.members"
+      ],
+      "replacementText": [
+        "Members"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.chooseOwn",
+      "sourceText": "Choose your day",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.confirm.action.one"
+      ],
+      "replacementText": [
+        "Choose your day"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.chooseOwn.many",
+      "sourceText": "Choose your days",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.home.confirm.action.many"
+      ],
+      "replacementText": [
+        "Choose your days"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.localAction",
+      "sourceText": "View local times",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.localTimes"
+      ],
+      "replacementText": [
+        "View local times"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.localAction.hint",
+      "sourceText": "Show dated opening and closing times in {clubZoneName} and {deviceZoneName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.schedule.localAction.hint"
+      ],
+      "replacementText": [
+        "Show dated opening and closing times in {zoneList}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.nav",
+      "sourceText": "Schedule",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.details.schedule"
+      ],
+      "replacementText": [
+        "Schedule"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.row.vo",
+      "sourceText": "{weekday}. {personSpeech}. Opens at {openTime}. Home closes at {closeTime} on {closingWeekday}, {clubZoneName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.calendar.week.assigned.vo"
+      ],
+      "replacementText": [
+        "{weekday}. {personSpeech}. Confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.switcher.row.selected.vo",
+      "sourceText": "{clubName}. {stateLabel}. Selected.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.switcher.row.selected.vo"
+      ],
+      "replacementText": [
+        "{clubName}. {stateLabel}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff5.switcher.row.vo",
+      "sourceText": "{clubName}. {stateLabel}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff6.switcher.row.selected.vo"
+      ],
+      "replacementText": [
+        "{clubName}. {stateLabel}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.calendar.confirm.contested.hint",
+      "sourceText": "This day is contested. Confirmation is not possible yet.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.calendar.contested.confirmHint",
+        "handoff12.calendar.contested.confirmHint.many"
+      ],
+      "replacementText": [
+        "{weekdayList} is contested. Choose another day to confirm.",
+        "{weekdayList} are contested. Choose different days to confirm."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.calendar.confirmed.own.title",
+      "sourceText": "Your days are confirmed.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.calendar.confirmed.title.many"
+      ],
+      "replacementText": [
+        "Your days are confirmed."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.calendar.contested.explanation",
+      "sourceText": "The proposed days overlap on {weekday}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.calendar.contested.one",
+        "handoff12.calendar.contested.other"
+      ],
+      "replacementText": [
+        "{weekday} is contested.",
+        "{weekdayList} are contested."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.friends.row.hint",
+      "sourceText": "Open {occasionInSentence}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.friends.row.hint"
+      ],
+      "replacementText": [
+        "Open captions for {namedOccasion}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.friends.row.noDate.vo",
+      "sourceText": "{personSpeech}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.friends.row.noDate.vo"
+      ],
+      "replacementText": [
+        "{personLabel}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.home.clubOpening.dated",
+      "sourceText": "{clubFullDate} · {clubOpenTime} · {clubZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.home.waiting.clubLine"
+      ],
+      "replacementText": [
+        "{clubFullDateWithoutYear} · {clubTime} · {clubZoneName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.home.localOpening.dated",
+      "sourceText": "Opens {localFullDate} · {localOpenTime} · {deviceZoneName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.home.waiting.localDate",
+        "handoff12.home.waiting.localOpens"
+      ],
+      "replacementText": [
+        "{localFullDateWithoutYear}",
+        "Opens at {localTime} · {deviceZoneName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.home.waiting.group.vo",
+      "sourceText": "{occasionTitle}. Opens {fullDateTime}, {clubZoneName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.home.waiting.sameZone.vo"
+      ],
+      "replacementText": [
+        "{occasionTitle}. Opens {clubFullDateTime}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.home.waiting.travelling.group.vo",
+      "sourceText": "{occasionTitle}. Opens {localFullDateTime}, {deviceZoneName}; {clubFullDateTime}, {clubZoneName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.home.waiting.travelling.vo"
+      ],
+      "replacementText": [
+        "{occasionTitle}. Opens {localFullDateTime}, {deviceZoneName}; {clubFullDateTime}, {clubZoneName}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.local.group.sameZone.vo",
+      "sourceText": "{occasionTitle}. {clubZoneName}. Opens {openFullDateTime}. Closes {closeFullDateTime}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.local.sameZone.vo"
+      ],
+      "replacementText": [
+        "{openStatus}{occasionTitle}. Club and your time, {clubZoneName}. Opens {clubOpenFullDateTime}. Closes {clubCloseFullDateTime}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.switcher.active.row",
+      "sourceText": "{memberCountText} · Next: {personName}",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.switcher.active.next"
+      ],
+      "replacementText": [
+        "{peopleLabel} · Next: {personName}"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "handoff6.switcher.active.row.vo",
+      "sourceText": "{clubName}. {memberCountText}. Next: {personName}.",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff12.switcher.active.vo"
+      ],
+      "replacementText": [
+        "{clubName}. {statusLine}."
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    },
+    {
+      "sourceKey": "linkEntry.continue",
+      "sourceText": "Continue",
+      "status": "replaced",
+      "replacementKeys": [
+        "handoff5.a11y.continue"
+      ],
+      "replacementText": [
+        "Continue"
+      ],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "Canonical current text/template; format parameters from authorized data. Split targets are ordered children, not a single flattened line."
+    }
+  ],
+  "retiredEntries": [
+    {
+      "sourceKey": "handoff3.G04.change.after",
+      "sourceText": "From Monday, November 16",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.before",
+      "sourceText": "Through Sunday, November 15",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.benAfter",
+      "sourceText": "Monday and Thursday · Unchanged",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.benBefore",
+      "sourceText": "Monday, November 9 · Thursday, November 12",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.confirm",
+      "sourceText": "Confirm these days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.confirm.vo",
+      "sourceText": "Confirm these days from Monday, November 16, 2026.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.currentThrough",
+      "sourceText": "Current days through {fullLastDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.debbyAfter",
+      "sourceText": "Tuesday and Friday · Unchanged",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.debbyBefore",
+      "sourceText": "Tuesday, November 10 · Friday, November 13",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.detailsPending",
+      "sourceText": "New days to review",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.maya.boundary",
+      "sourceText": "You’ll see only drops shared after joining.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.maya.subtitle",
+      "sourceText": "Wednesday and Saturday",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.maya.title",
+      "sourceText": "Confirm your days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.mayaAfter",
+      "sourceText": "Wednesday and Saturday",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.nav",
+      "sourceText": "Club days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.newFrom",
+      "sourceText": "New week from {fullStartDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.oneDay.everyone",
+      "sourceText": "The club changes from two days each week to one day each week for everyone.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.oneDay.own",
+      "sourceText": "From {fullStartDate}, your day is {weekday}.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.oneDay.preserved",
+      "sourceText": "Your announced dates stay the same.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.oneDay.subtitle",
+      "sourceText": "One reveal day each week",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.oneDay.title",
+      "sourceText": "Confirm the club’s days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.pending",
+      "sourceText": "Current days continue until the change is confirmed.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.preserved.vo.Friday",
+      "sourceText": "Friday, November 13, 2026. Debby’s announced day. The date stays the same.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.preserved.vo.Monday",
+      "sourceText": "Monday, November 9, 2026. Ben’s announced day. The date stays the same.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.preserved.vo.Thursday",
+      "sourceText": "Thursday, November 12, 2026. Ben’s announced day. The date stays the same.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.preserved.vo.Tuesday",
+      "sourceText": "Tuesday, November 10, 2026. Debby’s announced day. The date stays the same.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.reason",
+      "sourceText": "A future start keeps announced days unchanged.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.reviewDate",
+      "sourceText": "Proposed from {fullStartDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.reviewRow",
+      "sourceText": "Review the club’s days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.saved.body",
+      "sourceText": "The current days continue while this change is being confirmed.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.saved.title",
+      "sourceText": "Your confirmation is saved.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.startDate",
+      "sourceText": "Monday, November 16, 2026",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.startLabel",
+      "sourceText": "Proposed start",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.title",
+      "sourceText": "Confirm the days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.transition.body",
+      "sourceText": "Announced dates stay the same.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.transition.steady",
+      "sourceText": "One day each week from {fullSteadyStartDate}.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.transition.title",
+      "sourceText": "Transition week",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.unchanged",
+      "sourceText": "Your weekdays stay the same.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.vo.Friday",
+      "sourceText": "Friday. Debby’s day in the proposed week from Monday, November 16, 2026.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.vo.Monday",
+      "sourceText": "Monday. Ben’s day in the proposed week from Monday, November 16, 2026.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.vo.Saturday",
+      "sourceText": "Saturday. Maya’s day in the proposed week from Monday, November 16, 2026.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.vo.Sunday",
+      "sourceText": "Sunday. Revisit. No reveal scheduled in the proposed week.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.vo.Thursday",
+      "sourceText": "Thursday. Ben’s day in the proposed week from Monday, November 16, 2026.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.vo.Tuesday",
+      "sourceText": "Tuesday. Debby’s day in the proposed week from Monday, November 16, 2026.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.change.vo.Wednesday",
+      "sourceText": "Wednesday. Maya’s day in the proposed week from Monday, November 16, 2026.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.hoursZone",
+      "sourceText": "{clubZoneName} · {hoursText}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.calendar.peopleZone",
+      "sourceText": "{memberNames} · {clubZoneName}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.after",
+      "sourceText": "From {fullStartDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.before",
+      "sourceText": "Current days through {fullLastDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.confirm",
+      "sourceText": "Confirm these days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.confirm.hint",
+      "sourceText": "Confirm this proposed week from {fullStartDate}.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.keptDates",
+      "sourceText": "{firstFullDate} · {secondFullDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.nav",
+      "sourceText": "Club days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.newDays",
+      "sourceText": "{weekdayList}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.pending",
+      "sourceText": "Current days continue until the change is confirmed.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.preservedRow.vo",
+      "sourceText": "{personSpeech}. {firstFullDate} and {secondFullDate}. Announced dates unchanged.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.proposedRow.new.vo",
+      "sourceText": "{personSpeech}. {weekdayList}. Proposed from {fullStartDate}.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.proposedRow.unchanged.vo",
+      "sourceText": "{personSpeech}. {weekdayList}. Unchanged.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.proposedStart",
+      "sourceText": "Proposed start",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.reason",
+      "sourceText": "A future start keeps announced days unchanged.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.startDate",
+      "sourceText": "{fullStartDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.subtitle",
+      "sourceText": "Your weekdays stay the same.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.title",
+      "sourceText": "Confirm the days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.change.unchangedDays",
+      "sourceText": "{weekdayList} · Unchanged",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.review",
+      "sourceText": "Review the club’s days",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.review.date",
+      "sourceText": "Proposed from {fullStartDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff5.schedule.review.hint",
+      "sourceText": "Review the proposed week from {fullStartDate}.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff6.calendar.assigned",
+      "sourceText": "{personName} · Confirmed",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff6.calendar.context.zoneOnly",
+      "sourceText": "{clubZoneName}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff6.change.before",
+      "sourceText": "Current days through {fullLastDate}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff6.change.keptDates",
+      "sourceText": "{dateList}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff6.change.notNow.hint",
+      "sourceText": "Leave this proposal without confirming it.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff6.change.preservedRow.vo",
+      "sourceText": "{personSpeech}. {spokenDateList}. Announced dates unchanged.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff6.change.review.confirmed",
+      "sourceText": "Your confirmation is saved.",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff6.details.footer.zoneOmitted",
+      "sourceText": "{memberCountText}",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "scope": "Copy only; later H7–H11 non-B2 route/accessibility rules retain precedence. H12 B2 rules replace old membership-change semantics.",
+      "reason": "No current screen/whole-week-change rule uses this line."
+    },
+    {
+      "sourceKey": "handoff3.G04.conflict.assigned",
+      "sourceText": "{name} · Assigned",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "reason": "Never instantiate combined hours/zone or name·Confirmed. Use component child fields instead: club/zone then hours; name then Confirmed.",
+      "scope": "H6 invalid combined-line mapping removed."
+    },
+    {
+      "sourceKey": "handoff3.G05.schedule.revealHoursZone",
+      "sourceText": "New York · 7 AM to 1 AM the next morning",
+      "status": "retired",
+      "replacementKeys": [],
+      "replacementText": [],
+      "reason": "Never instantiate combined hours/zone or name·Confirmed. Use component child fields instead: club/zone then hours; name then Confirmed.",
+      "scope": "H6 invalid combined-line mapping removed."
+    }
+  ],
+  "invalidCombinedMappingsRemoved": [
+    "handoff3.G04.conflict.assigned",
+    "handoff3.G05.schedule.revealHoursZone"
+  ],
+  "counts": {
+    "replacementEntries": 215,
+    "retiredEntries": 77
+  }
+}
