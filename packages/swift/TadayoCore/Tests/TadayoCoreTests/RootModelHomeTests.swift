@@ -5,7 +5,9 @@ import Testing
 
 /// A `CalendarService` whose Home and schedule answers come from a script, recording every call
 /// in order. With no answer left, a read fails as the network would; a choice or a confirmation
-/// is refused, since Home makes neither.
+/// is refused, since Home makes neither. A read made from a cancelled task fails as the network
+/// would too, as the app's transport does (URLSession's `data(for:)` throws, and
+/// `TadayoAPIClient` reads a cancellation as `.network`), and is recorded as cancelled.
 final class FakeCalendar: CalendarService, @unchecked Sendable {
     private let lock = NSLock()
     private var homeAnswers: [Result<ClubHome, APIFailure>]
@@ -34,14 +36,24 @@ final class FakeCalendar: CalendarService, @unchecked Sendable {
             return homeReads
         }
         await duringHome(read)
-        return try lock.withLock {
+        let cancelled = Task.isCancelled
+        return try lock.withLock { () -> Result<ClubHome, APIFailure> in
+            guard !cancelled else {
+                calls.append("home \(clubID) cancelled")
+                return .failure(.network)
+            }
             calls.append("home \(clubID)")
             return next(&homeAnswers)
         }.get()
     }
 
     func clubSchedule(of clubID: String) async throws(APIFailure) -> ClubSchedule {
-        try lock.withLock {
+        let cancelled = Task.isCancelled
+        return try lock.withLock { () -> Result<ClubSchedule, APIFailure> in
+            guard !cancelled else {
+                calls.append("schedule \(clubID) cancelled")
+                return .failure(.network)
+            }
             calls.append("schedule \(clubID)")
             return next(&scheduleAnswers)
         }.get()
@@ -102,6 +114,19 @@ final class ParkedSleep: @unchecked Sendable {
             return parked
         }
         for continuation in waiting { continuation.resume() }
+    }
+}
+
+/// Counts calls from any task, 1 for the first.
+final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+
+    func next() -> Int {
+        lock.withLock {
+            count += 1
+            return count
+        }
     }
 }
 
@@ -284,6 +309,24 @@ final class ParkedSleep: @unchecked Sendable {
         }
     }
 
+    @Test func anEmptyPageForAMemberWhoJoinedLaterIsntCalledQuiet() async {
+        // Drops added before Ben joined aren't his to see (spec 07, T15): "Nothing added for
+        // this day." could be untrue, so the day keeps FQ90's form until B4 and B5 build
+        // H01-first-drop and R01-joined-later.
+        let today = day("occ_mon16", "Debby", "2026-11-16", .open)
+        let open = ClubHome.OpenDay(
+            occurrence: today, isStar: false, joinedLater: true, addTarget: nil,
+            holdsCards: false)
+        let calendar = FakeCalendar(home: [
+            .success(home(.day(open, next: nil, recentDays: [])))
+        ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: calendar)
+        await root.start()
+        #expect(root.home == .notInThisBuild)
+    }
+
     @Test func aPausedHomeIsPaused() async {
         let paused = summary("club_kitchen", "Kitchen table", .paused)
         let calendar = FakeCalendar(home: [.success(home(.paused(recentDays: [lastFriday])))])
@@ -385,6 +428,42 @@ final class ParkedSleep: @unchecked Sendable {
         #expect(root.home == .noDays)
     }
 
+    @Test func aLostClubStaysLostWhenTheListFailsAndRetryReadsIt() async {
+        // Retry after the list failed reads it again, and the club still isn't in it: lost, as
+        // before, never another club put in its place (handoff 6's `deniedHeader.selectedId`).
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [.success(list(kitchen, sunday)), .failure(.network), .success(list(sunday))])
+        let calendar = FakeCalendar(home: [.failure(.notFound)])
+        let root = root(accounts, calendar: calendar)
+        await root.start()
+        #expect(root.clubs == .failed(.network))
+        await root.retry()
+        #expect(root.home == .lost)
+        #expect(root.selectedClubID == nil)
+        #expect(calendar.calls == ["home club_kitchen"])
+    }
+
+    @Test func aClubChosenAfterALostOneIsTheOneTheNextListReadKeeps() async {
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [
+                .success(list(kitchen, sunday)), .success(list(sunday)), .success(list(sunday)),
+            ])
+        let calendar = FakeCalendar(
+            home: [
+                .failure(.notFound), .success(home(.noDays, of: sunday)),
+                .success(home(.noDays, of: sunday)),
+            ], schedule: [.success(proposal(.confirmed)), .success(proposal(.confirmed))])
+        let root = root(accounts, calendar: calendar)
+        await root.start()
+        #expect(root.home == .lost)
+        await root.select("club_sunday")
+        await root.loadClubs()
+        #expect(root.selectedClubID == "club_sunday")
+        #expect(root.home == .noDays)
+    }
+
     @Test func aModeForAClubNoLongerActiveReadsTheListAgain() async {
         for mode in [ClubHome.Mode.unavailable, .awaitingActivation] {
             let suspended = summary("club_kitchen", "Kitchen table", .suspended)
@@ -444,6 +523,66 @@ final class ParkedSleep: @unchecked Sendable {
         #expect(root.homeTimer == nil)
     }
 
+    @Test func aHomeAnswerFromBeforeAListReadIsDropped() async {
+        let today = day("occ_mon16", "Ben", "2026-11-16", .open)
+        let open = ClubHome.OpenDay(
+            occurrence: today, isStar: true, joinedLater: false, addTarget: nil,
+            holdsCards: false)
+        let calendar = FakeCalendar(home: [
+            .success(home(.waiting(next: nextMonday, recentDays: []))),
+            .success(home(.day(open, next: nil, recentDays: []))),
+        ])
+        let gate = Gate()
+        calendar.duringHome = { read in if read == 2 { await gate.wait() } }
+        let root = root(
+            FakeAccounts(
+                me: [.success(ben)], clubs: [.success(list(kitchen)), .failure(.network)]),
+            calendar: calendar)
+        await root.start()
+        let refreshing = Task { await root.refreshHome() }
+        await gate.reached()
+        // Retry, or a club made or joined, reads the list again while the refresh is out.
+        await root.loadClubs()
+        gate.open()
+        await refreshing.value
+        #expect(root.clubs == .failed(.network))
+        #expect(root.home == .loading)
+        #expect(root.homeTimer == nil)
+    }
+
+    @Test func aListAnswerOvertakenByALaterReadIsDropped() async {
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [
+                .success(list(kitchen, sunday)),
+                // The later read's answer, then the earlier one's, held until after it.
+                .success(list(kitchen)), .success(list(sunday)),
+            ])
+        let calendar = FakeCalendar(
+            home: [.success(home(.noDays)), .success(home(.noDays))],
+            schedule: [.success(proposal(.confirmed)), .success(proposal(.confirmed))])
+        let root = root(accounts, calendar: calendar)
+        await root.start()
+        #expect(root.selectedClubID == "club_kitchen")
+        let gate = Gate()
+        let reads = Counter()
+        accounts.duringClubs = { if reads.next() == 1 { await gate.wait() } }
+        let earlier = Task { await root.loadClubs() }
+        await gate.reached()
+        await root.loadClubs()
+        #expect(root.selectedClubID == "club_kitchen")
+        gate.open()
+        await earlier.value
+        // The earlier read's list, without Kitchen table, changes nothing.
+        #expect(root.selectedClubID == "club_kitchen")
+        #expect(root.home == .noDays)
+        #expect(
+            calendar.calls == [
+                "home club_kitchen", "schedule club_kitchen", "home club_kitchen",
+                "schedule club_kitchen",
+            ])
+    }
+
     @Test func anAnswerAfterLeaveSignInIsDropped() async {
         let calendar = FakeCalendar(home: [
             .success(home(.waiting(next: nextMonday, recentDays: [])))
@@ -485,6 +624,8 @@ final class ParkedSleep: @unchecked Sendable {
         let timer = root.homeTimer
         parked.release()
         await timer?.value
+        // The read the timer starts isn't cancelled by it: a cancelled read fails on a phone.
+        #expect(calendar.calls == ["home club_kitchen", "home club_kitchen"])
         guard case .quiet(let quiet) = root.home else {
             Issue.record("\(root.home)")
             return
@@ -552,6 +693,71 @@ final class ParkedSleep: @unchecked Sendable {
         gate.open()
         await refreshing.value
         #expect(root.home == .noDays)
+    }
+
+    @Test func aRefreshThatFailsKeepsAHomeStillTrueAndItsReadAtTheOpening() async {
+        let calendar = FakeCalendar(home: [
+            .success(home(.waiting(next: nextMonday, recentDays: []))),
+            .failure(.network),
+        ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: calendar)
+        let origin = clock.now
+        await root.start()
+        await parked.reached()
+        #expect(root.home == waiting(nextMonday, past: nil))
+        clock.advance(.seconds(60))
+        await root.refreshHome()
+        // The waiting card is true until the day opens: it stays, and Home is still read then.
+        #expect(
+            root.home
+                == .waiting(
+                    RootModel.WaitingHome(
+                        serverClock: ServerClock(
+                            serverNow: serverNow, receivedAt: origin),
+                        club: kitchen.ref, clubToday: LocalDate(year: 2026, month: 11, day: 16)!,
+                        next: nextMonday, pastDay: nil, paused: false)))
+        #expect(root.homeTimer != nil)
+        await parked.reached(2)
+        let opening = origin + .seconds(6 * 86_400 + 21 * 3600 + 19 * 60)
+        #expect(parked.instants == [opening, opening])
+    }
+
+    @Test func aRefreshThatFailsKeepsAHomeWithNoInstantOfItsOwn() async {
+        let paused = summary("club_kitchen", "Kitchen table", .paused)
+        let calendar = FakeCalendar(home: [
+            .success(home(.paused(recentDays: []))), .failure(.refused),
+        ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(paused))]),
+            calendar: calendar)
+        await root.start()
+        await root.refreshHome()
+        #expect(root.home == .paused)
+        #expect(root.homeTimer == nil)
+    }
+
+    @Test func aReadAtTheOpeningThatFailsSaysSoAndAsksNoMore() async {
+        let calendar = FakeCalendar(home: [
+            .success(home(.waiting(next: nextMonday, recentDays: []))),
+            .failure(.network),
+        ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: calendar)
+        await root.start()
+        await parked.reached()
+        let timer = root.homeTimer
+        // The day has opened: the waiting card is no longer true, so the failure shows, with
+        // Retry, and nothing is asked again on its own.
+        clock.advance(.seconds(6 * 86_400 + 21 * 3600 + 19 * 60))
+        parked.release()
+        await timer?.value
+        #expect(root.home == .failed(.network))
+        #expect(root.homeTimer == nil)
+        #expect(parked.instants.count == 1)
+        #expect(calendar.calls == ["home club_kitchen", "home club_kitchen"])
     }
 
     @Test func aRefreshChangesNothingWhereHomeIsntAClubsDays() async {

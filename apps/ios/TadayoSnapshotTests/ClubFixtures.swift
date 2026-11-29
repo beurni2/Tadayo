@@ -229,6 +229,16 @@ extension ClubFixtures {
             next: occurrence(kitchenPaused, "Ben", november(23)), past: nil, paused: true)
     }
 
+    /// `H01-paused-own-day` with a past day the server sent, Debby's Friday 13 November, from
+    /// before Kitchen table paused: frame 8's fixture has none, but handoff 12's
+    /// `pastDayCard.scope` includes a paused waiting Home.
+    static var pausedOwnDayWithPast: RootModel.Home {
+        waiting(
+            in: kitchenPaused, at: 1_794_840_060,
+            next: occurrence(kitchenPaused, "Ben", november(23)),
+            past: occurrence(kitchenPaused, "Debby", november(13)), paused: true)
+    }
+
     /// `H01-quiet` (2.1's): Debby's Friday open with nothing added, at 9:41 AM on Friday 6
     /// November; Nina's Saturday next.
     static var quietFriday: RootModel.Home {

@@ -43,6 +43,9 @@ struct RootView: View {
 struct RoutedView: View {
     let root: RootModel
     @Environment(\.scenePhase) private var scenePhase
+    /// Whether the app went to the background since Home was last read on coming back: only a
+    /// return from there reads Home again, not Control Center or a system sheet over the app.
+    @State private var leftTheApp = false
 
     var body: some View {
         switch root.route {
@@ -75,11 +78,19 @@ struct RoutedView: View {
                 openAccepted: { await root.openAccepted($0) },
                 closeInvitation: { root.closeInvitation() }, logOut: { await root.leave() }
             )
-            .onChange(of: scenePhase) { old, new in
-                // Back in the app: Home is read again, keeping what shows until it answers
-                // (`RootModel.refreshHome`; T1).
-                guard new == .active, old != .active else { return }
-                Task { await root.refreshHome() }
+            .onChange(of: scenePhase) { _, new in
+                // Back in the app from the background: Home is read again, keeping what shows
+                // until it answers (`RootModel.refreshHome`; T1). While the app only stays
+                // inactive, its timer still reads Home at the opening and the close.
+                switch new {
+                case .background:
+                    leftTheApp = true
+                case .active where leftTheApp:
+                    leftTheApp = false
+                    Task { await root.refreshHome() }
+                default:
+                    break
+                }
             }
         case .starting:
             Palette.canvas.ignoresSafeArea()

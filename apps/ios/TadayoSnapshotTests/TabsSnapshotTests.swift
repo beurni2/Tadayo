@@ -530,7 +530,7 @@ final class TabsSnapshotTests: XCTestCase {
             revisit?.hint, "Open Thursday, November 5, 2026 in Memories.", "\(elements)")
     }
 
-    func testAPausedClubsOwnDaySaysNewDaysArePausedWithClubDetailsAndNoPastDay() {
+    func testAPausedClubsOwnDaySaysNewDaysArePausedWithClubDetailsThenAnyPastDay() {
         let view = home(ClubFixtures.pausedOwnDay, in: ClubFixtures.kitchenPaused)
         let elements = AccessibilityElements.of(view)
         heading(
@@ -543,6 +543,17 @@ final class TabsSnapshotTests: XCTestCase {
             elements.first { $0.label == "Club details" }?.hint,
             "Open details for Kitchen table.", "\(elements)")
         XCTAssertFalse(elements.contains { $0.label.contains("is in Memories") }, "\(elements)")
+        // A past day the server sends comes last, after Club details
+        // (`handoff12.home.pastDayCard.scope`).
+        let withPast = AccessibilityElements.of(
+            home(ClubFixtures.pausedOwnDayWithPast, in: ClubFixtures.kitchenPaused)
+        ).map(\.label)
+        let details = withPast.firstIndex(of: "Club details")
+        let past = withPast.firstIndex(
+            of: "Debby’s Friday is in Memories. Friday, November 13, 2026.")
+        XCTAssertNotNil(details, "\(withPast)")
+        XCTAssertNotNil(past, "\(withPast)")
+        if let details, let past { XCTAssertGreaterThan(past, details, "\(withPast)") }
     }
 
     func testAQuietDayReadsItsHeaderItsTitleAndTheNextDayInFull() {

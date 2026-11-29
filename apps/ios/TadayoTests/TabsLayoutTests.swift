@@ -399,6 +399,19 @@ final class TabsLayoutTests: XCTestCase {
         XCTAssertEqual(note.frame.minY - captions.frame.maxY, 24, accuracy: 0.5, "\(note)")
         XCTAssertEqual(details.frame.minY - note.frame.maxY, 8, accuracy: 0.5, "\(details)")
         XCTAssertGreaterThanOrEqual(details.frame.height, 44 - 0.5, "\(details)")
+        // A past day the server sends: its card 24 under Club details (`captionsToPast`), its
+        // title 16 inside it, as on every waiting Home.
+        let withPast = try measuredClub(
+            ClubFixtures.kitchenPaused, home: ClubFixtures.pausedOwnDayWithPast
+        ).layout.elements
+        let pastDetails = try XCTUnwrap(
+            withPast.first { $0.label == "Club details" }, "\(withPast)")
+        let past = try XCTUnwrap(
+            withPast.first {
+                $0.label == "Debby’s Friday is in Memories. Friday, November 13, 2026."
+            }, "\(withPast)")
+        XCTAssertEqual(
+            past.frame.minY - pastDetails.frame.maxY, 24 + 16, accuracy: 0.5, "\(past)")
     }
 
     func testASuspendedClubsChooseAClubIs8AboveGetHelp() throws {

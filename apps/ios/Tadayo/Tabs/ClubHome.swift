@@ -20,10 +20,11 @@ extension ClubRef {
 /// the waiting card with its title (`WaitingCard`); then, 16 under the card
 /// (`waitingCardToPrimary`), "Add for Nina", or "Add to your Monday" on the viewer's own day
 /// (`handoff12.home.waiting.addOwn`), and See captions 8 under it (`primaryToCaptions`). Under
-/// them, 24 down (`captionsToPast`), the most recent past day the viewer can read something in
-/// (`PastDayCard`), when the server sends one; and on a paused club's own day "New days are
-/// paused." in `metadata` `secondaryText` 24 down (`sectionGap`) and Club details 8 under it
-/// (`H01-paused-own-day`; FQ50). Handoff 12 draws no past day card there, so none shows.
+/// them, on a paused club's own day, "New days are paused." in `metadata` `secondaryText` 24 down
+/// (`sectionGap`) and Club details 8 under it (`H01-paused-own-day`; FQ50); then, 24 down
+/// (`captionsToPast`), the most recent past day the viewer can read something in
+/// (`PastDayCard`), when the server sends one, last on every waiting Home, a paused club's
+/// included (`handoff12.home.pastDayCard.scope`; frame 8's fixture has none).
 ///
 /// Add, See captions and Revisit show and do nothing yet: Add's composer is B4's, the captions
 /// PR 6's and the past day B5's (FQ85). Each names its exact occurrence in its hint (T4).
@@ -91,7 +92,8 @@ struct HomeWaiting: View {
                     .padding(.top, Spacing.xxl)
                 ClubDetailsAction(club: home.club.name, action: openDetails)
                     .padding(.top, Spacing.s)
-            } else if let past = home.pastDay {
+            }
+            if let past = home.pastDay {
                 PastDayCard(
                     star: past.star.displayName,
                     isViewer: past.star.membershipID == home.club.myMembershipID,
