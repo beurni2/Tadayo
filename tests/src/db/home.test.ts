@@ -108,6 +108,7 @@ describe("Home's mode at each edge of a day, with no worker running (T5, Q18, sp
         mode: "no_days",
         club: expect.objectContaining({ id: w.club }) as unknown,
         clubToday: "2026-11-08",
+        recentDays: [],
       });
     });
   });
@@ -812,6 +813,27 @@ describe("the recent days, with their covers (spec 08, 18; D08; T9, T15)", () =>
         ["2026-11-19", ana19],
         ["2026-11-14", ana14],
       ]);
+    });
+  });
+
+  it("lists them on no-days Home too, once the club has no day to wait for (design handoff 12's past-day card)", async () => {
+    await rolledBack(db, async (tx) => {
+      const s = await sixWeeks(tx);
+      await tx`UPDATE app.occurrences SET status = 'cancelled' WHERE id = ${s.friday27}`;
+      const read = await home(tx, s.w.ana.user, s.w.club, SUNDAY_22);
+      expect(read).toMatchObject({ mode: "no_days" });
+      expect(ids(read)).toEqual([
+        ["2026-11-21", s.ana21],
+        ["2026-11-20", s.ben20],
+        ["2026-11-19", s.ben19],
+        ["2026-11-14", null],
+        ["2026-11-12", s.ana12],
+        ["2026-11-07", s.ben7],
+      ]);
+      // A member who joins now can read none of them, so their no-days Home lists none (T9, T15).
+      const dee = await newUser(plain(tx), "Dee");
+      await joinByRoster(plain(tx), s.w.club, s.w.ana, [{ user: dee, label: "Dee" }], date(SUNDAY_22));
+      expect(await home(tx, dee, s.w.club, µs(SUNDAY_22, 1))).toMatchObject({ mode: "no_days", recentDays: [] });
     });
   });
 

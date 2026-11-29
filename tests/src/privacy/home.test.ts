@@ -391,7 +391,12 @@ describe("Home's modes (homeFor)", () => {
   it("waits for the next day before it opens, and pauses or has no days once none is coming", () => {
     expect(homeFor(seen(world(), "usr_cleo", REVEAL.subtract({ hours: 1 })), CLUB)).toMatchObject({ mode: "waiting" });
     // After the day has closed, no next day: with three active members, no days; with Ana and Ben gone, paused.
-    expect(homeFor(seen(world(), "usr_cleo", CLOSE), CLUB)).toMatchObject({ mode: "no_days" });
+    const after = homeFor(seen(world(), "usr_cleo", CLOSE), CLUB);
+    expect(after).toMatchObject({ mode: "no_days" });
+    // The closed day is still listed, as on waiting and paused Home (design handoff 12's past-day card).
+    expect(
+      (after as { recent_days: { occurrence: { id: string } }[] }).recent_days.map((one) => one.occurrence.id),
+    ).toEqual(["occ_sat"]);
     const alone = changed((w) => {
       w.members.set("itv_ana", member("usr_ana", "Ana", { leftAt: CLOSE }));
       w.members.set("itv_ben", member("usr_ben", "Ben", { leftAt: CLOSE }));

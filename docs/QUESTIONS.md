@@ -794,6 +794,7 @@ The api lane took FQ151, the next free number, on 2026-11-28, from PR #159's fir
     - Default (Claude Code's): accept both for the trial, as built, and recorded in `docs/LIMITATIONS.md`.
     - The other readings: a shorter expiry, such as an hour, so a stored push lapses sooner, at the cost of a phone that is off for longer missing the day's push altogether; or the app clearing its delivered Tadayo notifications at logout and at each sign-in (`removeAllDeliveredNotifications`), which the ios lane would build, and which covers a phone that changed hands but not one that is off when the access ends.
     - Needed by: spike S4's run on `dev`, which turns the push on (`docs/plans/api-b2-spike-push.md` section 3). The answer changes the push's expiry or the app, nothing in the contract.
+    - Answered by the founder at 22:06 UTC on 28 November 2026, on PR #159's card in the api thread ("Approve, accept FQ151"): the default. Both cases are accepted for the trial, as built, and stay recorded in `docs/LIMITATIONS.md`; the push's expiry stays the day's close or 23:00 in the phone's zone, whichever comes first. PR #159 merged as built (`6e2de15`). Recorded here by `api/b2-home-no-days-recent`, the api lane's next PR.
 
 ## Raised by the outside audit's A3: leaving with "Withdraw my contributions" (`api/b2-leave-withdraw`)
 

@@ -231,7 +231,7 @@ export const CLUB_EXAMPLES: { home: Examples; operations: Record<string, Example
     },
     no_days: {
       summary: "The club has started, and nobody's day is confirmed yet",
-      value: { mode: "no_days", server_now: at.friday6Morning, club: sp, club_today: "2026-11-06" },
+      value: { mode: "no_days", server_now: at.friday6Morning, club: sp, club_today: "2026-11-06", recent_days: [] },
     },
     paused: {
       summary: "Kitchen table with fewer than two members: paused, Memories still there (H01-paused, FQ16)",
