@@ -1,0 +1,87 @@
+--- 08:12:09 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-29-081209.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-11-29 08:12:09.00 +0000
+pid: 44915
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.FC60F3C1-501C-4F63-B3E2-B1CE32A7653B
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 44915, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 08:13:29 UTC, /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-29-081327.ips
+bug_type: 298
+timestamp: 2026-11-29 08:13:27.00 +0000
+largestProcess: SimMetalHost (iPhone 17: default
+killed: com.apple.audio.SandboxHelper, pid 588 (idle-exit)
+killed: AudioConverterHardenedService, pid 580 (idle-exit)
+killed: AudioConverterService, pid 579 (idle-exit)
+killed: kernelmanager_helper, pid 503 (idle-exit)
+killed: GSSCred, pid 286 (idle-exit)
+killed: SetStoreUpdateService, pid 611 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 614 (idle-exit)
+killed: assessmentagent, pid 633 (idle-exit)
+killed: AssetCacheTetheratorService, pid 650 (idle-exit)
+killed: corerepaird, pid 145 (idle-exit)
+killed: com.apple.Virtualization.AppleVi, pid 645 (idle-exit)
+killed: localspeechrecognition, pid 585 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 702 (idle-exit)
+killed: com.apple.MobileInstallationHelp, pid 721 (idle-exit)
+killed: com.apple.AppStoreDaemon.StorePr, pid 723 (idle-exit)
+killed: contactsdonationagent, pid 558 (idle-exit)
+killed: UARPUpdaterServiceAFU, pid 715 (idle-exit)
+killed: UARPUpdaterServiceHID, pid 717 (idle-exit)
+killed: mobiletimerd, pid 427 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 751 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 747 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 749 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 748 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 750 (idle-exit)
+killed: intelligentroutingd, pid 484 (idle-exit)
+killed: communicationtrustd, pid 518 (idle-exit)
+killed: maild, pid 771 (idle-exit)
+killed: wifip2pd, pid 504 (idle-exit)
+killed: WiFiCloudAssetsXPCService, pid 775 (idle-exit)
+killed: com.apple.hiservices-xpcservice, pid 776 (idle-exit)
+--- 08:15:04 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-11-29-081406_iad20-fj922-6c9868b6-027c-4ac0-a8fb-3e0f2427b759-76F6C946CAB0.diag
+Date/Time:        2026-11-29 08:09:58.708 +0000
+End time:         2026-11-29 08:11:21.722 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: E4397ED2-2359-4EA0-8201-DF60F29F81B9
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19d6ec000
+
+Command:          STExtractionService
+Path:             /private/var/run/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.FC60F3C1-501C-4F63-B3E2-B1CE32A7653B"(2391)
+On Behalf Of:     72 samples UNKNOWN [44165] (72 samples originated by UNKNOWN [44119, 44236, 44237])
+Architecture:     arm64
+Parent:           launchd_sim [44113] [unique pid 143366]
+PID:              44863
+
+--- 08:17:41 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-11-29-081504_iad20-fj922-6c9868b6-027c-4ac0-a8fb-3e0f2427b759-76F6C946CAB0.diag
+Date/Time:        2026-11-29 07:16:30.670 +0000
+End time:         2026-11-29 08:12:05.121 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 8DDA77A2-4CBA-45CC-AC78-BFDD918C63A9
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19d6ec000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x198c14000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(844)
+On Behalf Of:     83 samples UNKNOWN [28402, 50706, 63712] (83 samples originated by UNKNOWN [201, 50706, 63712]), 66 samples swift-frontend [45284] (66 samples originated by swift-frontend [45284]), 7 samples ReportCrashService [43967] (7 samples originated by ReportCrashService [43967]), 2 samples…
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              731
