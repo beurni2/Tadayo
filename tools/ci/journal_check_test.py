@@ -255,6 +255,11 @@ class JournalCheckTest(unittest.TestCase):
         self.c.commit("Create ci.yml", web=True)
         self.assertPasses()
 
+    def test_a_branch_of_web_commits_alone_needs_no_entry(self):
+        self.c.write(".github/workflows/ci.yml", "name: ci\n")
+        self.c.commit("Create ci.yml", web=True)
+        self.assertPasses()
+
     def test_a_web_commit_needs_github_s_signature(self):
         # The committer's email is what any client says (the outside audit's B6).
         self.c.work_commit(1)
@@ -447,6 +452,53 @@ class JournalCheckTest(unittest.TestCase):
         self.c.edit_journal(row + "\n", "")
         self.c.work_commit(1)
         self.assertFails("audit-map rows were deleted: T62")
+
+    # A branch none of whose commits counts as its own (each written by GitHub) still keeps main's
+    # log and audit rows (round 2 of PR #156's review, finding 2).
+    def test_web_commits_alone_still_keep_main_s_log(self):
+        self.c.edit_journal("**Why:** To start B0 with the specs", "**Why:** To start B0, with the specs")
+        self.c.commit("Update JOURNAL.md", web=True)
+        self.assertFails("a line of main's log was changed or removed")
+
+    def test_web_commits_alone_still_keep_main_s_audit_rows(self):
+        row = next(l for l in self.c.journal().splitlines() if l.startswith("| T62 "))
+        self.c.edit_journal(row + "\n", "")
+        self.c.commit("Update JOURNAL.md", web=True)
+        self.assertFails("audit-map rows were deleted: T62")
+
+    def test_a_web_commit_may_not_rewrite_the_branch_s_own_entry(self):
+        # main's log is held against the merge base; a GitHub-written commit's own change to the log
+        # is held as a counted commit's is (round 1 of PR #168's review, R1-3).
+        self.c.work_commit(1)
+        self.c.edit_journal("**Why:** B0's first slice.", "**Why:** The first slice of B0.")
+        self.c.commit("Update JOURNAL.md", web=True)
+        self.assertFails("changed or removed an earlier log line")
+
+    def test_a_commit_main_already_took_in_still_keeps_the_log_append_only(self):
+        # Every commit in the branch's range is held to the append-only log, one whose entry a squash
+        # merge already took into main too (round 2 of PR #168's review, R2-3): here a branch made
+        # from another branch carries that branch's commit that added entry 2 and rewrote entry 1.
+        c = self.c
+        c.work_commit(1)
+        c.edit_journal("**Why:** B0's first slice.", "**Why:** The first slice of B0.")
+        c.work_commit(2)
+        c.run("git", "checkout", "-q", "-b", "second")
+        c.work_commit(3)
+        c.squash_merge("feature", "shared: first slice (#1)")
+        c.run("git", "checkout", "-q", "second")
+        merge = c.run("git", "merge", "-q", "--no-edit", "origin/main", check=False)
+        if merge.returncode != 0:
+            conflicted = c.run("git", "diff", "--name-only", "--diff-filter=U").stdout.split()
+            self.assertEqual(conflicted, ["docs/JOURNAL.md"])
+            c.run("git", "checkout", "--ours", "docs/JOURNAL.md")
+            c.run("git", "add", "docs/JOURNAL.md")
+            c.run("git", "commit", "-q", "--no-edit")
+        self.assertFails("changed or removed an earlier log line")
+
+    def test_web_commits_alone_still_keep_the_journal(self):
+        os.remove(self.c.path("docs/JOURNAL.md"))
+        self.c.commit("Delete JOURNAL.md", web=True)
+        self.assertFails("docs/JOURNAL.md is missing")
 
     def test_spec_row_swapped(self):
         c = self.c
