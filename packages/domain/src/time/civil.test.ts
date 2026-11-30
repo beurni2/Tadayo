@@ -1,6 +1,7 @@
 /// <reference lib="esnext.temporal" />
-// Spec 05's two civil times (T2, ADR-008; spec 05, 06; Q03). The zone table below is the one
-// Spike S5's report quotes (docs/plans/B0.md section 4).
+// Spec 05's two civil times (T2, ADR-008; spec 05, 06; Q03). The zone table is the one Spike S5's
+// report quotes (docs/plans/B0.md section 4), at `@tadayo/domain/testing` since Gate A's report, so the
+// days the calendar makes on Postgres are held to the same rows (tests/src/db/zone-days.test.ts).
 //
 // Four wrong ways to get a day's instants, and which tests tell each from the rule:
 //   - Temporal's `earlier` for a missing time (a whole gap early): London's missing 1 AM.
@@ -15,6 +16,7 @@
 
 import { describe, expect, it } from "vitest";
 import { clubTimeZone, dayInstants, resolveCivilTime } from "./civil.ts";
+import { ZONE_TABLE } from "./testing.ts";
 
 const date = (text: string) => Temporal.PlainDate.from(text);
 const time = (text: string) => Temporal.PlainTime.from(text);
@@ -24,49 +26,6 @@ const minutes = (from: Temporal.Instant, to: Temporal.Instant) => from.until(to)
 /** Temporal's own default for a missing or doubled wall time: what the written-out rule replaces. */
 const compatible = (day: string, wall: string, zone: string) =>
   date(day).toPlainDateTime(time(wall)).toZonedDateTime(zone).toInstant();
-
-// ADR-008's six zones, the days each side of their 2026 transitions (all past, so a later tzdata
-// release can't move them), each 7 AM and 1 AM in the zone, and how long the day lasts.
-const ZONE_TABLE: readonly (readonly [
-  zone: string,
-  localDate: string,
-  revealAt: string,
-  closeAt: string,
-  hours: number,
-])[] = [
-  // London: the clocks go forward at 01:00 on 29 March (01:00 is missing) and back at 02:00 on 25
-  // October (01:00 happens twice), each the night of a Saturday's day.
-  ["Europe/London", "2026-03-27", "2026-03-27T07:00:00Z", "2026-03-28T01:00:00Z", 18],
-  ["Europe/London", "2026-03-28", "2026-03-28T07:00:00Z", "2026-03-29T01:00:00Z", 18],
-  ["Europe/London", "2026-03-30", "2026-03-30T06:00:00Z", "2026-03-31T00:00:00Z", 18],
-  ["Europe/London", "2026-10-24", "2026-10-24T06:00:00Z", "2026-10-25T00:00:00Z", 18],
-  ["Europe/London", "2026-10-26", "2026-10-26T07:00:00Z", "2026-10-27T01:00:00Z", 18],
-  // New York changes at 02:00: 01:00 happens twice on 1 November.
-  ["America/New_York", "2026-03-07", "2026-03-07T12:00:00Z", "2026-03-08T06:00:00Z", 18],
-  ["America/New_York", "2026-03-09", "2026-03-09T11:00:00Z", "2026-03-10T05:00:00Z", 18],
-  ["America/New_York", "2026-10-31", "2026-10-31T11:00:00Z", "2026-11-01T05:00:00Z", 18],
-  ["America/New_York", "2026-11-02", "2026-11-02T12:00:00Z", "2026-11-03T06:00:00Z", 18],
-  // Lord Howe moves by 30 minutes, at 02:00, so its instants fall on the half hour.
-  ["Australia/Lord_Howe", "2026-04-04", "2026-04-03T20:00:00Z", "2026-04-04T14:00:00Z", 18],
-  ["Australia/Lord_Howe", "2026-04-06", "2026-04-05T20:30:00Z", "2026-04-06T14:30:00Z", 18],
-  ["Australia/Lord_Howe", "2026-10-03", "2026-10-02T20:30:00Z", "2026-10-03T14:30:00Z", 18],
-  ["Australia/Lord_Howe", "2026-10-05", "2026-10-04T20:00:00Z", "2026-10-05T14:00:00Z", 18],
-  // Troll moves by two hours at 01:00 UTC: 01:00 and 02:00 are missing on 29 March and happen
-  // twice on 25 October.
-  ["Antarctica/Troll", "2026-03-28", "2026-03-28T07:00:00Z", "2026-03-29T01:00:00Z", 18],
-  ["Antarctica/Troll", "2026-03-30", "2026-03-30T05:00:00Z", "2026-03-30T23:00:00Z", 18],
-  ["Antarctica/Troll", "2026-10-24", "2026-10-24T05:00:00Z", "2026-10-24T23:00:00Z", 18],
-  ["Antarctica/Troll", "2026-10-26", "2026-10-26T07:00:00Z", "2026-10-27T01:00:00Z", 18],
-  // Santiago changes at midnight, between a Saturday's 7 AM and 1 AM: that day lasts 19 hours in
-  // April and 17 in September, so no fixed duration gives close_at.
-  ["America/Santiago", "2026-04-04", "2026-04-04T10:00:00Z", "2026-04-05T05:00:00Z", 19],
-  ["America/Santiago", "2026-04-06", "2026-04-06T11:00:00Z", "2026-04-07T05:00:00Z", 18],
-  ["America/Santiago", "2026-09-05", "2026-09-05T11:00:00Z", "2026-09-06T04:00:00Z", 17],
-  ["America/Santiago", "2026-09-07", "2026-09-07T10:00:00Z", "2026-09-08T04:00:00Z", 18],
-  // Ouagadougou keeps UTC all year.
-  ["Africa/Ouagadougou", "2026-03-28", "2026-03-28T07:00:00Z", "2026-03-29T01:00:00Z", 18],
-  ["Africa/Ouagadougou", "2026-10-24", "2026-10-24T07:00:00Z", "2026-10-25T01:00:00Z", 18],
-];
 
 describe("a day's two instants (T2, ADR-008)", () => {
   it.each(ZONE_TABLE)(

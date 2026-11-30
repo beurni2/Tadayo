@@ -39,8 +39,18 @@ export interface ConfirmedWeek extends WeekClub {
   days: readonly (readonly Weekday[])[];
 }
 
-/** An activated club of `count`, each member joined a minute after the one before, with no schedule yet. */
-export async function clubOf(tx: WorldTx, count: number, timezone = "America/New_York"): Promise<WeekClub> {
+/**
+ * An activated club of `count`, each member joined a minute after the one before, with no schedule yet: made at
+ * world.ts' `AT.created`, or at `since` for a club whose days come before it (zone-days.test.ts), its members
+ * joining two hours after and the club activated an hour later, as at `AT`.
+ */
+export async function clubOf(
+  tx: WorldTx,
+  count: number,
+  timezone = "America/New_York",
+  since: Date = AT.created,
+): Promise<WeekClub> {
+  const joinedAt = new Date(since.getTime() + (AT.joined.getTime() - AT.created.getTime()));
   const users: string[] = [];
   for (let index = 0; index < count; index += 1) users.push(await newUser(plain(tx), NAMES[index] ?? "Zed"));
   const [creator, ...others] = users;
@@ -49,10 +59,10 @@ export async function clubOf(tx: WorldTx, count: number, timezone = "America/New
   const first = newId("mem");
   await tx`
     INSERT INTO app.clubs (id, name, timezone, creator_interval_id, created_at)
-    VALUES (${club}, 'Sunday people', ${timezone}, ${first}, ${AT.created})`;
+    VALUES (${club}, 'Sunday people', ${timezone}, ${first}, ${since})`;
   await tx`
     INSERT INTO app.memberships (interval_id, club_id, user_id, origin, joined_at)
-    VALUES (${first}, ${club}, ${creator}, 'creator', ${AT.created})`;
+    VALUES (${first}, ${club}, ${creator}, 'creator', ${since})`;
   const members = [first];
   for (const [index, user] of others.entries()) {
     const [joined] = await joinByRoster(
@@ -60,12 +70,12 @@ export async function clubOf(tx: WorldTx, count: number, timezone = "America/New
       club,
       { user: creator, interval: first },
       [{ user, label: NAMES[index + 1] ?? "Zed" }],
-      new Date(AT.joined.getTime() + index * 60_000),
+      new Date(joinedAt.getTime() + index * 60_000),
     );
     if (joined === undefined) throw new Error("clubOf: nobody joined");
     members.push(joined);
   }
-  await tx`UPDATE app.clubs SET activated_at = ${new Date(AT.joined.getTime() + 3_600_000)} WHERE id = ${club}`;
+  await tx`UPDATE app.clubs SET activated_at = ${new Date(joinedAt.getTime() + 3_600_000)} WHERE id = ${club}`;
   return { club, users, members };
 }
 
@@ -115,15 +125,16 @@ export function confirmOwn(
 
 /**
  * A club of `count` whose first days were opened at `opened` and confirmed at `confirmed` by the members
- * `who` names (everyone by default, which applies the first days), each taking the days proposed.
+ * `who` names (everyone by default, which applies the first days), each taking the days proposed; made at `since`
+ * when given (clubOf).
  */
 export async function confirmedWeek(
   tx: WorldTx,
   count: number,
   at: { readonly opened: string; readonly confirmed: string },
-  options: { readonly timezone?: string; readonly who?: readonly number[] } = {},
+  options: { readonly timezone?: string; readonly who?: readonly number[]; readonly since?: Date } = {},
 ): Promise<ConfirmedWeek> {
-  const made = await clubOf(tx, count, options.timezone);
+  const made = await clubOf(tx, count, options.timezone, options.since);
   const opened = await openFirstDays(tx, fakeClock(at.opened), made.club);
   await checkAsAtCommit(plain(tx));
   const w = { ...made, proposal: opened.proposalId, version: opened.scheduleVersionId, days: proposedWeek(count) };
