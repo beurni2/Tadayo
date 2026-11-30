@@ -42,18 +42,20 @@ the product's own path end to end in every zone: the week opened and confirmed b
 weekday is somebody's, created and joined early in 2026; its first days opened and confirmed by `openFirstDays` and
 `confirmScheduleDays` at the tests' fake clock; `makeDays` run at samples before each transition; then, for every
 `ZONE_TABLE` row:
-- the day on that date, read back from `app.occurrences`, holds exactly the row's `reveal_at` and `close_at`, and is the
-  confirmed star's;
+- the day on that date, read back from `app.occurrences`, holds exactly the row's `reveal_at` and `close_at`;
 - `readHome` (what `GET /v1/clubs/{club_id}/home` answers) at the four edges, a microsecond before the reveal, the
   reveal, a microsecond before the close and the close: `waiting` for that day, then `day` with that day, then `day`,
-  then the next day's `waiting`.
+  then `waiting` for the day of the next Monday-to-Saturday date.
+
+And every day the worker made in the zone, the table's or not, is its weekday's one confirmed star's, one a date, and
+none on a Sunday (Q02).
 
 It runs on `main`'s code first. It is expected to pass: it adds coverage of a path, and changes no product file. Three
 planted mistakes show it can fail, each run against it and the last also against every other suite: the generator
 closing a day 18 hours after its reveal (wrong on a day a clock change makes 17 or 19 hours long); the generator
 taking the later of the two 1 AMs on a night the clocks go back; and `makeDays` making every club's days in New York's
-zone, whatever the club's own. The last is the gap of 1.1: the database and domain suites pass with it, and only the
-new test fails.
+zone, whatever the club's own. The last is the gap of 1.1: every other suite `ci` runs on the backend passes with it
+(the other database tests, the privacy suite and every package's unit tests), and only the new test fails.
 
 1.3. **One table.** `ZONE_TABLE` moves from `civil.test.ts` to `@tadayo/domain/testing` (`packages/domain/src/time/
 testing.ts`), which only tests import (its header; the one-clock scan), so the time module's test and the new
@@ -63,7 +65,11 @@ Postgres test are held to the same 23 rows.
 passed: the time module (`civil.test.ts`), the made day on Postgres and Home at its edges (`zone-days.test.ts`), and,
 where the row is one of its dates, the day choice's two paths (`home-days.test.ts`). Printed from the test files and
 the passing tests of `ci`'s run at the branch's head, by a script kept on `evidence` beside its output (as S5's
-`zone_table.py` was).
+`zone_table.py` was). The script also works out each row's 7 AM and 1 AM again from its date and zone alone, with
+Python's zone data rather than the time module's Temporal (the first instant at or after 07:00 on the date, and at or
+after 01:00 on the next date), and says whether every row agrees. The script that assembles the report refuses to
+write it if a print shows a failed or missing result, if the run's 5xx answers aren't the ones section 3 explains, or
+if the planted mistakes' log doesn't show what section 2 says.
 
 ## 2. The privacy-matrix report for club routes
 
@@ -123,6 +129,13 @@ as a PDF the founder can open on the phone. The PR links them.
 ## 6. Records and review
 
 The journal (block 1.2, and block 1.1's lines about the api lane's work: PR #168's merge and the `dev` worker's start
-on the founder's yes at 20:12 UTC on 2026-11-29, neither recorded yet; the audit map's Q01 to Q04, T2 and T6 rows; a
-section 3.2 entry; table 4.1's row), and `docs/PROGRESS.md`'s api section, which guard 1 kept out of PR #168. Tests
-and records only, no product file: a lower-risk PR, at most two review rounds, then the founder's card.
+on the founder's yes at 20:12 UTC on 2026-11-29, neither recorded yet; the audit map's Q01 to Q04, Q18, T2 and T5 rows
+and spec 05's row for generating the days; a section 3.2 entry for each commit; table 4.1's row), and
+`docs/PROGRESS.md`'s api section, which guard 1 kept out of PR #168. Tests and records only, no product file: a
+lower-risk PR, at most two review rounds, then the founder's card.
+
+Round 1 (PR #170, one fresh subagent on `ef8038d`): no blocker. Its three important findings and nine nits were all
+fixed in the second commit (section 3.2's entry): the report's zone check now works out the 1 AM too and stops on a
+missing row; the test holds every made day, not only the table's, to its weekday's star and one day a date, and the day
+Home waits for at the close to the next Monday-to-Saturday date's; the report refuses to be written over results its
+logs don't show; the New York mistake was run against every suite; and the wording and records it named.

@@ -2,12 +2,15 @@
 // ADR-008's six zones through B2's calendar, on Postgres as `tadayo_app` (spec 05, 06; T1, T2, T5; ADR-008; Q03,
 // Q18), for Gate A's zone and DST table (docs/plans/api-b2-gate-a-half.md section 1). In each zone a club of six, so
 // that every weekday is somebody's, its first days opened and confirmed by the product's own commands
-// (week-world.ts); its days made by the worker's `makeDays` at the tests' fake clock, a few days before each of the
-// zone's 2026 transitions; and, for every row of `ZONE_TABLE`, the table the time module is held to:
+// (week-world.ts); its days made by the worker's `makeDays` at the tests' fake clock, at five dates from March to
+// October 2026, each before some of the table's days; and, for every row of `ZONE_TABLE`, the table the time module
+// is held to:
 // - the day on that date, read back from the rows, with exactly the row's 7 AM and 1 AM, for the star whose weekday
 //   it is;
 // - Home (`readHome`, what getHome answers) at the day's four edges, a microsecond before the reveal, the reveal, a
-//   microsecond before the close and the close, to the star and to another member.
+//   microsecond before the close and the close, to the star and to another member; at the close, Home waits for the
+//   next Monday-to-Saturday date's day.
+// Every day the worker made, the table's or not, is its weekday's one star's, one a date, never on a Sunday (Q02).
 // home-days.test.ts holds the day choice in these zones on rows it writes itself with `dayInstants`; here the
 // generator writes them, which no other Postgres test runs outside New York (make-days.test.ts).
 
@@ -32,7 +35,7 @@ const SINCE = new Date("2026-01-05T10:00:00Z");
 const WEEK = { opened: "2026-02-02T15:00:00Z", confirmed: "2026-02-04T15:00:00Z" };
 
 /**
- * The worker's runs, each a few days before some of the table's days: each makes every day owed from its date to four
+ * The worker's runs, each before some of the table's days: each makes every day owed from its date to four
  * whole weeks past its week (FQ115), so between them they make every date of the table in every zone, and never a
  * day at or after its own 7 AM.
  */
@@ -57,7 +60,7 @@ interface Day {
 }
 
 /** A club of six in `zone` whose days the worker has made at each of RUNS, and those days by their dates. */
-async function zoneClub(tx: WorldTx, zone: string): Promise<{ w: ConfirmedWeek; days: Map<string, Day> }> {
+async function zoneClub(tx: WorldTx, zone: string): Promise<{ w: ConfirmedWeek; rows: Day[]; days: Map<string, Day> }> {
   const w = await confirmedWeek(tx, 6, WEEK, { timezone: zone, since: SINCE });
   for (const run of RUNS) {
     await tx.savepoint((sp) => makeDays(sp, fakeClock(run), w.club));
@@ -66,7 +69,7 @@ async function zoneClub(tx: WorldTx, zone: string): Promise<{ w: ConfirmedWeek; 
   const rows = await tx<Day[]>`
     SELECT id, local_date::text, star_interval_id, reveal_at, close_at, status
       FROM app.occurrences WHERE club_id = ${w.club} ORDER BY local_date`;
-  return { w, days: new Map(rows.map((row) => [row.local_date, row])) };
+  return { w, rows, days: new Map(rows.map((row) => [row.local_date, row])) };
 }
 
 /** The member whose weekday `date` is in `w`'s week: the club of six's one star of it (Q02). */
@@ -77,6 +80,12 @@ function starOf(w: ConfirmedWeek, date: string): string {
   const member = w.members[index];
   if (member === undefined) throw new Error(`nobody's weekday is ${weekday}`);
   return member;
+}
+
+/** The Monday-to-Saturday date after `date`: the date of the next day in a club where every weekday is somebody's. */
+function nextDayDate(date: string): string {
+  const after = Temporal.PlainDate.from(date).add({ days: 1 });
+  return (after.dayOfWeek === 7 ? after.add({ days: 1 }) : after).toString();
 }
 
 /** What Home says at `instant` for `viewer`: its mode, and the id of the day it opens or waits for. */
@@ -106,8 +115,15 @@ describe("ADR-008's six zones, made by the calendar and opened by Home (T2, T5; 
     const rows = ZONE_TABLE.filter(([rowZone]) => rowZone === zone);
     it(`in ${zone}, makes each of the table's ${String(rows.length)} days at its 7 AM and 1 AM, and Home opens and closes it there`, async () => {
       await rolledBack(db, async (tx) => {
-        const { w, days } = await zoneClub(tx, zone);
-        const dates = [...days.keys()];
+        const { w, rows: made, days } = await zoneClub(tx, zone);
+        // One day a date, each its weekday's one star's, and none on a Sunday (Q02), for every day the worker made.
+        expect(made.length, `${zone}: one day a date`).toBe(days.size);
+        for (const day of made) {
+          const weekday = Temporal.PlainDate.from(day.local_date).dayOfWeek;
+          expect(weekday, `${zone} ${day.local_date}: not a Sunday`).not.toBe(7);
+          expect(day.star_interval_id, `${zone} ${day.local_date}: its weekday's star`).toBe(starOf(w, day.local_date));
+          expect(day.status, `${zone} ${day.local_date}: scheduled`).toBe("scheduled");
+        }
         for (const [, date, reveal, close, hours] of rows) {
           const day = days.get(date);
           expect(day, `${zone} ${date}: a day was made`).toBeDefined();
@@ -115,12 +131,10 @@ describe("ADR-008's six zones, made by the calendar and opened by Home (T2, T5; 
           expect(day.reveal_at.toString(), `${zone} ${date}: reveal_at`).toBe(reveal);
           expect(day.close_at.toString(), `${zone} ${date}: close_at`).toBe(close);
           expect(day.reveal_at.until(day.close_at).total("hours"), `${zone} ${date}: hours`).toBe(hours);
-          expect(day.status).toBe("scheduled");
-          expect(day.star_interval_id, `${zone} ${date}: its weekday's star`).toBe(starOf(w, date));
 
-          // The next day Home waits for once this one closes: the next date the worker made.
-          const following = days.get(dates[dates.indexOf(date) + 1] ?? "");
-          expect(following, `${zone} ${date}: a day after it`).toBeDefined();
+          // The next day Home waits for once this one closes: the next Monday-to-Saturday date's.
+          const following = days.get(nextDayDate(date));
+          expect(following, `${zone} ${date}: a day on ${nextDayDate(date)}`).toBeDefined();
           const star = w.users[w.members.indexOf(day.star_interval_id)] ?? "";
           const other = w.users.find((user) => user !== star) ?? "";
           for (const viewer of [star, other]) {
@@ -143,8 +157,6 @@ describe("ADR-008's six zones, made by the calendar and opened by Home (T2, T5; 
             });
           }
         }
-        // One day a date, and none on a Sunday (Q02).
-        for (const date of dates) expect(Temporal.PlainDate.from(date).dayOfWeek, date).not.toBe(7);
       });
     });
   }

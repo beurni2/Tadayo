@@ -41,8 +41,8 @@ export interface ConfirmedWeek extends WeekClub {
 
 /**
  * An activated club of `count`, each member joined a minute after the one before, with no schedule yet: made at
- * world.ts' `AT.created`, or at `since` for a club whose days come before it (zone-days.test.ts), its members
- * joining two hours after and the club activated an hour later, as at `AT`.
+ * world.ts' `AT.created`, or at `since` for a club whose days come before it (zone-days.test.ts), with its members'
+ * accounts made then too, its members joining two hours after and the club activated an hour later, as at `AT`.
  */
 export async function clubOf(
   tx: WorldTx,
@@ -52,7 +52,7 @@ export async function clubOf(
 ): Promise<WeekClub> {
   const joinedAt = new Date(since.getTime() + (AT.joined.getTime() - AT.created.getTime()));
   const users: string[] = [];
-  for (let index = 0; index < count; index += 1) users.push(await newUser(plain(tx), NAMES[index] ?? "Zed"));
+  for (let index = 0; index < count; index += 1) users.push(await newUser(plain(tx), NAMES[index] ?? "Zed", since));
   const [creator, ...others] = users;
   if (creator === undefined) throw new Error("clubOf: no creator");
   const club = newId("club");
