@@ -249,12 +249,13 @@ import Observation
     /// The proposed rosters made in this session, by club (`proposedRoster(of:)`), forgotten with
     /// the session's clubs.
     private var proposing: (models: [String: ProposedRosterModel], epoch: Int) = ([:], 0)
-    /// The day picker last made (`dayPicker()`), which opens again while it has something to
-    /// settle or knows more than Home.
-    private var lastPicker: DayPickerModel?
-    /// The last picker and how many answers had changed it when the read that gave the Home
-    /// shown started: a picker that has changed since knows more than Home, whose proposal's
-    /// `version` doesn't move on a choice or a confirmation (T33).
+    /// The day picker last made for each club in this session (`dayPicker()`), which opens again
+    /// while it has something to settle or knows more than Home: by club, as the proposed rosters
+    /// are, so opening another club's picker never loses a command still to settle (T19).
+    private var pickers: (models: [String: DayPickerModel], epoch: Int) = ([:], 0)
+    /// The selected club's last picker and how many answers had changed it when the read that
+    /// gave the Home shown started: a picker that has changed since knows more than Home, whose
+    /// proposal's `version` doesn't move on a choice or a confirmation (T33).
     private var homeSawPicker: (picker: DayPickerModel, changes: Int)?
     /// A link held in memory until the tabs show, never written anywhere (book p9,
     /// `linkEntry.retention`; FQ135's default): one opened before any account showed, for the
@@ -628,9 +629,7 @@ import Observation
         guard route == .tabs, let account, case .confirmDays(let choosing) = home,
             selectedClubID == choosing.club.id
         else { return nil }
-        if let last = lastPicker, last.current(), last.club.id == choosing.club.id,
-            last.phase != .closed
-        {
+        if let last = lastPicker(of: choosing.club.id), last.current(), last.phase != .closed {
             let seen = homeSawPicker?.picker === last ? homeSawPicker?.changes : nil
             if last.changes > (seen ?? 0)
                 || (!last.isSettled && last.proposal.id == choosing.proposal.id)
@@ -648,8 +647,14 @@ import Observation
                 return epoch == made && selectedClubID == club.id
             },
             signedOut: { [weak self] in await self?.endedByServer() })
-        lastPicker = picker
+        if pickers.epoch != epoch { pickers = ([:], epoch) }
+        pickers.models[club.id] = picker
         return picker
+    }
+
+    /// The day picker last made for the club in this session, if any.
+    private func lastPicker(of clubID: String) -> DayPickerModel? {
+        pickers.epoch == epoch ? pickers.models[clubID] : nil
     }
 
     /// An invitation link, from the link handler. While the tabs show an account it's presented at
@@ -935,7 +940,7 @@ import Observation
         of club: ClubSummary, relisting: Bool, asked: (Int, Int), keeping shown: Home?
     ) async {
         // What the day picker had answered as this read started (`homeSawPicker`).
-        let saw = lastPicker.map { (picker: $0, changes: $0.changes) }
+        let saw = lastPicker(of: club.id).map { (picker: $0, changes: $0.changes) }
         // Nil when the club is no longer active or paused.
         let answer: Result<Home?, APIFailure>
         // Whether Home answered `no_days`, so that a failure after it is the schedule's.
@@ -1078,7 +1083,7 @@ import Observation
         homeTimer = nil
         lostClubID = nil
         proposing = ([:], epoch)
-        lastPicker = nil
+        pickers = ([:], epoch)
         homeSawPicker = nil
         createsClubOnArrival = false
     }

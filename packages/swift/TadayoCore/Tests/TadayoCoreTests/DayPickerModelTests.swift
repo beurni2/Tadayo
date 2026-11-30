@@ -708,6 +708,19 @@ enum Days {
         #expect(picker.isSettled)
         #expect(
             other.calls == ["confirm monday spr_sp_1 v1 \(key(1))", "schedule club_sunday_people"])
+        // New first days meanwhile (FQ123): another proposal, opened at version 1 as the first
+        // was, so only its id says it's another week. The tap sends nothing on it.
+        let restarted = Days.proposal(Days.firstDays.slots, id: "spr_sp_2")
+        let third = ScriptedDays()
+        third.confirmAnswers = [.failure(.network)]
+        third.scheduleAnswers = [.success(Days.schedule(restarted, of: Days.sunday(as: "ben")))]
+        let reopened = model(Days.firstDays, service: third)
+        await reopened.confirm()
+        await reopened.choose(.friday)
+        #expect(reopened.proposal == restarted)
+        #expect(reopened.isSettled)
+        #expect(
+            third.calls == ["confirm monday spr_sp_1 v1 \(key(1))", "schedule club_sunday_people"])
     }
 
     @Test func aReadThatFailsAfterALostConfirmationKeepsItsKeyForConfirmAgain() async {
