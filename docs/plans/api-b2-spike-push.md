@@ -427,7 +427,10 @@ Once both PRs are merged and the ios lane's build registers and opens the payloa
    With `apns`, the worker pushes every account registered on `dev` that reads a day that opens, and the dev clock
    moves every club's days at once, so the spike's PR first limits the sender to the founder's own registrations on
    `dev`, or lists `dev`'s registrations for the founder to clear, whichever it shows the founder (PR #159's first
-   review, P7). No test alert is sent and no device is pushed without the founder's yes.
+   review, P7). No test alert is sent and no device is pushed without the founder's yes. The limit is
+   `api/b2-push-accounts` (`docs/plans/api-b2-push-accounts.md`): with `apns` the worker reaches only the accounts the
+   Fly secret `TADAYO_PUSH_ACCOUNTS` lists, by their Supabase Auth ids, which the founder sets before the PR that
+   turns the push on.
 3. The report, `docs/spikes/S4-push.md`, records what the founder saw, the rows' times and codes, and the worker's
    lines, with no token and no name but the founder's own word for their phone.
 
