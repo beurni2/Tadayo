@@ -1,0 +1,268 @@
+--- 08:56:31 UTC, /Library/Logs/DiagnosticReports/swift-frontend_2026-11-30-084640_iad20-eo1205-5c8b97eb-cf61-43a3-90f2-1f9e6d353826-AA71AD84EC94.diag
+Date/Time:        2026-11-30 08:30:50.385 +0000
+End time:         2026-11-30 08:44:21.113 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 9472757E-DFC1-4762-B189-2B48ADB51599
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x190c40000
+
+Command:          swift-frontend
+Path:             /Library/Developer/CommandLineTools/usr/bin/swift-frontend
+Codesigning ID:   com.apple.swift-frontend
+Team ID:          59GAB85EFG
+Resource Coalition: "runner-provisioner"(924)
+Architecture:     arm64
+PID:              24280
+
+Event:            disk writes
+Action taken:     none
+--- 08:57:34 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-11-30-085631_iad20-eo1205-5c8b97eb-cf61-43a3-90f2-1f9e6d353826-AA71AD84EC94.diag
+Date/Time:        2026-11-30 08:47:09.321 +0000
+End time:         2026-11-30 08:51:19.487 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: D4CDC16F-8D1B-407A-AAA5-2348AEFC274C
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x190c40000
+
+Command:          STExtractionService
+Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F"(2830)
+On Behalf Of:     57 samples nsurlsessiond [31123] (57 samples originated by UNKNOWN [31030, 31380])
+Architecture:     arm64
+Parent:           UNKNOWN [30859]
+PID:              31574
+
+--- 09:03:53 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090332.0002.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:03:32.00 +0000
+pid: 48123
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 48123, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:03:53 UTC, /Users/runner/Library/Logs/DiagnosticReports/AppIntentsLiveEntityService-2026-11-30-0903322.ips
+name: AppIntentsLiveEntityService
+app_name: AppIntentsLiveEntityService
+bug_type: 309
+timestamp: 2026-11-30 09:03:32.00 +0000
+pid: 39442
+procName: AppIntentsLiveEntityService
+procPath: /Volumes/VOLUME/*/AppIntentsLiveEntitySupport.framework/XPCServices/AppIntentsLiveEntityService.xpc/AppIntentsLiveEntityService
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 39442, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:03:55 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090335.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:03:35.00 +0000
+pid: 48190
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 48190, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:03:56 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090339.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:03:39.00 +0000
+pid: 48208
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 48208, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:03:56 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090356.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:03:56.00 +0000
+pid: 48382
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 48382, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:04:21 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090421.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:04:21.00 +0000
+pid: 48459
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 48459, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:04:21 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090421.000.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:04:21.00 +0000
+pid: 48472
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 48472, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:04:25 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090425.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:04:25.00 +0000
+pid: 48511
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 48511, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:04:55 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090455.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:04:55.00 +0000
+pid: 48642
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 48642, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:05:05 UTC, /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-30-090503.ips
+bug_type: 298
+timestamp: 2026-11-30 09:05:03.00 +0000
+largestProcess: SimRenderServer
+killed: installcoordinationd, pid 829 (idle-exit)
+killed: assistant_cdmd, pid 495 (idle-exit)
+killed: IMDPersistenceAgent, pid 535 (idle-exit)
+killed: frauddefensed, pid 538 (idle-exit)
+killed: XProtectBridgeService, pid 1051 (idle-exit)
+killed: fudHelperAgent, pid 2057 (idle-exit)
+killed: audioanalyticsd, pid 2399 (idle-exit)
+killed: SecuritySubscriber, pid 2645 (idle-exit)
+killed: InteractiveLegacyProfilesSubscri, pid 2657 (idle-exit)
+killed: ScreenSharingSubscriber, pid 2662 (idle-exit)
+killed: dataaccessd, pid 2401 (idle-exit)
+killed: LegacyProfilesSubscriber, pid 2712 (idle-exit)
+killed: PasscodeSettingsSubscriber, pid 2747 (idle-exit)
+killed: DiskManagementSubscriber, pid 2899 (idle-exit)
+killed: ManagedPreferencesSubscriber, pid 2900 (idle-exit)
+killed: SoftwareUpdateSubscriber, pid 2905 (idle-exit)
+killed: ValidUpdater, pid 2908 (idle-exit)
+killed: MigrationSubscriber, pid 2910 (idle-exit)
+killed: deviceconfigurationd, pid 325 (idle-exit)
+killed: DeviceConfigurationSubscriber, pid 2936 (idle-exit)
+killed: ManagedAppsSubscriber, pid 2948 (idle-exit)
+killed: NetworkExtensionSubscriber, pid 2951 (idle-exit)
+killed: ManagementTestSubscriber, pid 2967 (idle-exit)
+killed: ManagedConfigurationFilesSubscri, pid 2969 (idle-exit)
+killed: AssetCacheManagerService, pid 3122 (idle-exit)
+killed: AssetCacheSubscriber, pid 2972 (idle-exit)
+killed: AppSSODaemon, pid 519 (idle-exit)
+killed: ExtensibleSSOSubscriber, pid 3170 (idle-exit)
+killed: iconservicesagent, pid 2934 (idle-exit)
+killed: SetStoreUpdateService, pid 2061 (idle-exit)
+--- 09:05:24 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090524.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:05:24.00 +0000
+pid: 49332
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 49332, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:06:46 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090646.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:06:46.00 +0000
+pid: 51558
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 51558, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:09:29 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-090929.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:09:29.00 +0000
+pid: 57139
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 57139, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:09:29 UTC, /Users/runner/Library/Logs/DiagnosticReports/SettingsSearchReindexService-2026-11-30-090929.000.ips
+name: SettingsSearchReindexService
+app_name: SettingsSearchReindexService
+bug_type: 309
+timestamp: 2026-11-30 09:09:29.00 +0000
+pid: 57275
+procName: SettingsSearchReindexService
+procPath: /Volumes/VOLUME/*/SettingsServices.framework/XPCServices/SettingsSearchReindexService.xpc/SettingsSearchReindexService
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 57275, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:12:06 UTC, /Users/runner/Library/Logs/DiagnosticReports/AppIntentsLiveEntityService-2026-11-30-091206.ips
+name: AppIntentsLiveEntityService
+app_name: AppIntentsLiveEntityService
+bug_type: 309
+timestamp: 2026-11-30 09:12:06.00 +0000
+pid: 59166
+procName: AppIntentsLiveEntityService
+procPath: /Volumes/VOLUME/*/AppIntentsLiveEntitySupport.framework/XPCServices/AppIntentsLiveEntityService.xpc/AppIntentsLiveEntityService
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 59166, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:14:46 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-091446.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:14:46.00 +0000
+pid: 68971
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 68971, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 09:25:28 UTC, /Users/runner/Library/Logs/DiagnosticReports/intelligencetasksd-2026-11-30-092528.ips
+name: intelligencetasksd
+app_name: intelligencetasksd
+bug_type: 309
+timestamp: 2026-11-30 09:25:28.00 +0000
+pid: 99079
+procName: intelligencetasksd
+procPath: /Volumes/VOLUME/*/IntelligenceTasksEngine.framework/Support/intelligencetasksd
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 99079, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
