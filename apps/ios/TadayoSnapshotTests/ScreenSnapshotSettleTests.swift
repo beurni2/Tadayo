@@ -20,7 +20,7 @@ import XCTest
 /// by 27, or by 1 a pixel outside it, odd as before. Then `glassMatched`, which compares such an
 /// image as its reference; `referenceURL`, where that reference is; and, drawing real bars,
 /// where `glassButtons` finds the glass: a pushed screen's back button, and not the bar's own
-/// blur or the tab bar.
+/// blur or the tab bar. And an `-end-xl` image's column drawn at its end.
 @MainActor
 final class ScreenSnapshotSettleTests: XCTestCase {
     private struct Settled {
@@ -143,16 +143,18 @@ final class ScreenSnapshotSettleTests: XCTestCase {
         return ScreenSnapshot.Drawn(image: image, host: UIViewController(), png: png, glass: glass)
     }
 
-    /// What `settled` gives for `view` drawn for real in `variant`, as `assert` draws a screen.
+    /// What `settled` gives for `view` drawn for real in `variant`, as `assert` draws a screen,
+    /// with its column at its end for `atEnd`.
     private func hosted(
-        _ view: some View, in variant: ScreenSnapshot.Variant = .light, name: String
+        _ view: some View, in variant: ScreenSnapshot.Variant = .light, name: String,
+        atEnd: Bool = false
     ) -> Settled {
         var hosts: [UIViewController] = []
         var logged: [String] = []
         let screen = ScreenSnapshot.shown(view, in: variant)
         let (drawn, problem) = ScreenSnapshot.settled(
             {
-                let host = FramedHost(rootView: screen)
+                let host = FramedHost(rootView: screen, atEnd: atEnd)
                 hosts.append(host)
                 return host
             }, variant: variant, width: 393, name: name, log: { logged.append($0) })
@@ -532,6 +534,34 @@ final class ScreenSnapshotSettleTests: XCTestCase {
             ScreenSnapshot.referenceURL(file: signIn, testName: "test (a) b()", name: ".x y.")
                 .lastPathComponent,
             "test-a-b.x-y.png")
+    }
+
+    /// `FramedHost` with `atEnd`, as an `-end-xl` image is drawn: the column at its end, which
+    /// `scrolledToEnd` sees, and the same column drawn at its top, which it doesn't.
+    func testAnEndImageHasItsColumnAtItsEndAndTheCheckTellsItFromTheTop() throws {
+        // A column 3,200 points tall, over a pinned footer, in the 2,200-point `-xl` window.
+        let tall = ScrollView {
+            VStack(spacing: 0) {
+                ForEach(0..<80) { row in
+                    Text(verbatim: "Row \(row)").frame(
+                        maxWidth: .infinity, minHeight: 40, maxHeight: 40)
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { Color.gray.frame(height: 120) }
+        let top = hosted(tall, in: .xl, name: "column-top")
+        let end = hosted(tall, in: .xl, name: "column-end", atEnd: true)
+        XCTAssertNil(top.problem)
+        XCTAssertNil(end.problem)
+        let topView = try XCTUnwrap(top.drawn?.host.view)
+        let endView = try XCTUnwrap(end.drawn?.host.view)
+        let column = try XCTUnwrap(ScreenSnapshot.column(in: endView), "no column")
+        XCTAssertGreaterThan(column.contentSize.height, column.bounds.height, "the column fits")
+        XCTAssertGreaterThan(
+            column.contentOffset.y, -column.adjustedContentInset.top + 1, "it didn't scroll")
+        XCTAssertTrue(ScreenSnapshot.scrolledToEnd(endView), "\(column.contentOffset)")
+        XCTAssertFalse(ScreenSnapshot.scrolledToEnd(topView), "the top passed for the end")
+        XCTAssertNotEqual(top.drawn?.png, end.drawn?.png, "the end was drawn as the top")
     }
 
     /// A pushed screen's back button is where the probe found its glass on iOS 27.2, at 16, 62

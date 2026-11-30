@@ -462,16 +462,15 @@ final class DayPickerSnapshotTests: XCTestCase {
         }
     }
 
-    /// The `-xl` frame's height: at the largest text the picker's week, its header and its
-    /// pinned Confirm or Done are taller than `ScreenSnapshot.Variant.xlHeight`, which left the
-    /// last rows under Confirm, so the whole column shows here, as it does for the other screens.
-    private static let xlHeight: CGFloat = 3400
-
+    /// Each state in light, dark and at the largest text, and once more at the largest text with
+    /// the column at its end (`-end-xl`): there the picker's header, week and pinned Confirm or
+    /// Done are taller than the `-xl` image, which can't be drawn taller (`docs/LIMITATIONS.md`,
+    /// 2026-11-30), so the last rows show only there.
     private func snap(
         _ view: some View, named state: String, busy: Bool = false, testName: String = #function,
         line: UInt = #line
     ) {
         ScreenSnapshot.assert(
-            view, named: state, busy: busy, xlHeight: Self.xlHeight, testName: testName, line: line)
+            view, named: state, busy: busy, endXL: true, testName: testName, line: line)
     }
 }
