@@ -1,0 +1,87 @@
+--- 22:01:04 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-30-220104.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-11-30 22:01:04.00 +0000
+pid: 29344
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.E0D9ECB6-B52A-4BC1-B009-94112111F45D
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 29344, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 22:02:03 UTC, /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-30-220159.ips
+bug_type: 298
+timestamp: 2026-11-30 22:01:59.00 +0000
+largestProcess: SimMetalHost (iPhone 17: default
+killed: AudioComponentRegistrar, pid 342 (idle-exit)
+killed: sysextd, pid 313 (idle-exit)
+killed: wallpaperexportd, pid 365 (idle-exit)
+killed: SetStoreUpdateService, pid 384 (idle-exit)
+killed: spindump_agent, pid 402 (idle-exit)
+killed: WirelessRadioManagerd, pid 260 (idle-exit)
+killed: PowerUIAgent, pid 182 (idle-exit)
+killed: powerexperienced, pid 164 (idle-exit)
+killed: SetStoreUpdateService, pid 482 (idle-exit)
+killed: SetStoreUpdateService, pid 479 (idle-exit)
+killed: GSSCred, pid 283 (idle-exit)
+killed: secinitd, pid 210 (idle-exit)
+killed: SetStoreUpdateService, pid 500 (idle-exit)
+killed: FindMyMacd, pid 438 (idle-exit)
+killed: colorsync.displayservices, pid 213 (idle-exit)
+killed: SetStoreUpdateService, pid 440 (idle-exit)
+killed: SetStoreUpdateService, pid 519 (idle-exit)
+killed: LoginUserService, pid 520 (idle-exit)
+killed: AppIntentsLiveEntityService, pid 521 (idle-exit)
+killed: csnameddatad, pid 420 (idle-exit)
+killed: uarpd, pid 101 (idle-exit)
+killed: com.apple.ColorSyncXPCAgent, pid 539 (idle-exit)
+killed: colorsyncd, pid 216 (idle-exit)
+killed: AirPlayXPCHelper, pid 424 (idle-exit)
+killed: localspeechrecognition, pid 509 (idle-exit)
+killed: uarpassetmanagerd, pid 106 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 556 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 557 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 558 (idle-exit)
+killed: filederivatived, pid 488 (idle-exit)
+--- 22:05:09 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-11-30-220249_iad20-gt1019-b4347553-4440-4c51-80fb-9479328a6d10-DE21CB02BB47.diag
+Date/Time:        2026-11-30 21:59:05.945 +0000
+End time:         2026-11-30 22:00:13.240 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 6A3F32C7-08C4-4F35-B292-31196EE5842D
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18906c000
+
+Command:          STExtractionService
+Path:             /private/var/run/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.E0D9ECB6-B52A-4BC1-B009-94112111F45D"(2904)
+On Behalf Of:     74 samples nsurlsessiond [28311] (73 samples originated by UNKNOWN [28253, 28398], 1 sample originated by trustd [28354])
+Architecture:     arm64
+Parent:           UNKNOWN [28248]
+PID:              29274
+
+--- 22:06:48 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-11-30-220509_iad20-gt1019-b4347553-4440-4c51-80fb-9479328a6d10-DE21CB02BB47.diag
+Date/Time:        2026-11-30 21:18:35.339 +0000
+End time:         2026-11-30 22:00:52.890 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 334A9A8A-364E-4EFA-8B18-3FC1F7B94505
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18906c000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18a498000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(777)
+On Behalf Of:     153 samples UNKNOWN [24076, 29454, 35872, 86756] (153 samples originated by UNKNOWN [24076, 29454, 35872, 86756]), 17 samples spindump [2577] (17 samples originated by UNKNOWN [220])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              625
