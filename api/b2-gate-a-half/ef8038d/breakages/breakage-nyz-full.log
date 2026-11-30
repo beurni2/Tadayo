@@ -1,0 +1,14 @@
+new-york-zone | zone-days | exit 1 |  Test Files  1 failed (1) /       Tests  5 failed | 2 passed (7) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+    × in Europe/London, makes each of the table's 5 days at its 7 AM and 1 AM, and Home opens and closes it there 278ms
+    × in Australia/Lord_Howe, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 146ms
+    × in Antarctica/Troll, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 109ms
+    × in America/Santiago, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 115ms
+    × in Africa/Ouagadougou, makes each of the table's 2 days at its 7 AM and 1 AM, and Home opens and closes it there 140ms
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Europe/London, makes each of the table's 5 days at its 7 AM and 1 AM, and Home ope
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Australia/Lord_Howe, makes each of the table's 4 days at its 7 AM and 1 AM, and Ho
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Antarctica/Troll, makes each of the table's 4 days at its 7 AM and 1 AM, and Home 
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in America/Santiago, makes each of the table's 4 days at its 7 AM and 1 AM, and Home 
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Africa/Ouagadougou, makes each of the table's 2 days at its 7 AM and 1 AM, and Hom
+new-york-zone | db (all but zone-days) | exit 0 |  Test Files  56 passed (56) /       Tests  1051 passed (1051)
+new-york-zone | domain unit | exit 0 |  Test Files  38 passed (38) /       Tests  569 passed (569)
+restored: clean

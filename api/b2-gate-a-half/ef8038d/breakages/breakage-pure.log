@@ -1,0 +1,20 @@
+close-plus-18 | zone-days | exit 1 |  Test Files  1 failed (1) /       Tests  1 failed | 6 passed (7) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × in America/Santiago, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 120ms
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in America/Santiago, makes each of the table's 4 days at its 7 AM and 1 AM, and Home 
+close-plus-18 | domain unit | exit 1 |  Test Files  1 failed | 37 passed (38) /       Tests  1 failed | 568 passed (569) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × Santiago's changes: a day of 19 hours and one of 17, so a close is never the reveal plus 18 hours 18ms
+    FAIL  src/schedule/generate.test.ts > a made day's instants across a clock change (T2; ADR-008) > Santiago's changes: a day of 19 hours and one of 17, so a close is never the reveal plus 18 hours
+restored: clean
+later-1am | zone-days | exit 1 |  Test Files  1 failed (1) /       Tests  3 failed | 4 passed (7) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+    × in Europe/London, makes each of the table's 5 days at its 7 AM and 1 AM, and Home opens and closes it there 659ms
+    × in America/New_York, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 199ms
+    × in Antarctica/Troll, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 166ms
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Europe/London, makes each of the table's 5 days at its 7 AM and 1 AM, and Home ope
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in America/New_York, makes each of the table's 4 days at its 7 AM and 1 AM, and Home 
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Antarctica/Troll, makes each of the table's 4 days at its 7 AM and 1 AM, and Home 
+later-1am | domain unit | exit 1 |  Test Files  1 failed | 37 passed (38) /       Tests  2 failed | 567 passed (569) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    × New York's autumn change: Saturday 31 October 2026 closes at the first 01:00 of 1 November, still in EDT 13ms
+    × London's autumn change: Saturday 24 October 2026 closes at the first 01:00 of the 25th, still in BST 7ms
+    FAIL  src/schedule/generate.test.ts > a made day's instants across a clock change (T2; ADR-008) > New York's autumn change: Saturday 31 October 2026 closes at the first 01:00 of 1 November, still in E
+    FAIL  src/schedule/generate.test.ts > a made day's instants across a clock change (T2; ADR-008) > London's autumn change: Saturday 24 October 2026 closes at the first 01:00 of the 25th, still in BST
+restored: clean

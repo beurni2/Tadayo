@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Gate A: the api lane’s half</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5pt; line-height: 1.4; color: #1a1a1a; max-width: none; margin: 0; padding: 0; }
+h1.title { font-size: 18pt; margin: 0 0 6pt; }
+h1 { font-size: 13pt; margin: 16pt 0 6pt; border-bottom: 1px solid #bbb; padding-bottom: 2pt; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 8pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #c8c8c8; padding: 2pt 4pt; vertical-align: top; text-align: left; }
+th { background: #f0f0f0; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 0.92em; }
+li { margin: 2pt 0; }
+a { color: #1a4fa0; }
+header#title-block-header { margin-bottom: 8pt; }
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Gate A: the api lane’s half</h1>
+</header>
+<p>Branch <code>api/b2-gate-a-half</code> at <code>ef8038d</code>,
+<code>ci</code> run <a href="https://github.com/beurni2/tadayo/actions/runs/46446699057">46446699057</a>.
+Gate A is a joint gate: this is the api lane’s half, and the lane that
+finishes second puts both halves in one PDF under <code>gates/</code> on
+<code>evidence</code> (<code>docs/MILESTONES.md</code>, “Lanes”, “Joint
+gates”). The plan is <code>docs/plans/api-b2-gate-a-half.md</code>.</p>
+<h1 id="what-gate-a-asks-of-the-api-lane">1. What Gate A asks of the api
+lane</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Whose</th>
+<th>Where it stands</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Two accounts form a club through an invitation link, approve the
+same roster, confirm their days, and see the same next dates</td>
+<td>Both: the routes are the api lane’s (B1, B2, merged); the screens
+and the run on your phone are the ios lane’s</td>
+<td>Your run on <code>dev</code> with the ios lane’s build</td>
+</tr>
+<tr class="even">
+<td>A third person needs everyone’s approval</td>
+<td>Both, as above</td>
+<td>The same run</td>
+</tr>
+<tr class="odd">
+<td>Home counts down to the next person’s exact date</td>
+<td>Both: <code>getHome</code>’s <code>server_now</code> and
+<code>next</code> (api), the countdown (ios)</td>
+<td>The same run</td>
+</tr>
+<tr class="even">
+<td>The dev clock moves a day open and shut with workers stopped</td>
+<td>api</td>
+<td>Spike S5 did it for B0’s day choice (run 43861061798, 2026-11-16).
+For Gate A it runs again just before the gate, with B2’s Home, once
+spikes S1 and S2 no longer need the worker (section 5)</td>
+</tr>
+<tr class="odd">
+<td>The report holds the zone and DST table, and the privacy-matrix
+report for club routes</td>
+<td>api</td>
+<td>This half: sections 2 and 3</td>
+</tr>
+<tr class="even">
+<td>The reports of spikes S1, S2 and S4, with the measured times</td>
+<td>Both</td>
+<td>After your phone runs; not in this half</td>
+</tr>
+</tbody>
+</table>
+<h1 id="the-zone-and-dst-table">2. The zone and DST table</h1>
+<p>A club’s day opens at 7 AM and closes at 1 AM the next morning, in
+the club’s own time zone, even on the nights the clocks change (spec 05,
+T2, ADR-008). Each instant is worked out on its own from the date and
+the zone, never as “7 AM plus 18 hours”: a day can last 17 or 19 hours.
+When 1 AM doesn’t exist (the clocks jump over it), the day closes at the
+jump; when 1 AM happens twice, it closes at the first.</p>
+<p>The 23 rows are ADR-008’s six zones, on the days each side of their
+2026 clock changes. Each row passed three ways in the run above:</p>
+<ul>
+<li><strong>The time module</strong>
+(<code>packages/domain/src/time/civil.test.ts</code>): the two instants
+for the date and zone.</li>
+<li><strong>The made day and Home</strong>
+(<code>tests/src/db/zone-days.test.ts</code>, new in this half): in each
+zone, a club of six whose first days were opened and confirmed through
+the product’s own commands; the worker’s <code>makeDays</code> wrote the
+days into Postgres; each day was read back with exactly the row’s two
+instants and its weekday’s star; and Home, what the app asks for, was
+read a microsecond before 7 AM (waiting for that day), at 7 AM (the
+day), a microsecond before 1 AM (still the day) and at 1 AM (waiting for
+the next day), for the star and for another member.</li>
+<li><strong>The day choice</strong>
+(<code>tests/src/db/home-days.test.ts</code>): Home’s choice of the open
+and next day on rows that test writes itself, for every row but New
+York’s, which it checks on November dates.</li>
+</ul>
+<p>The table’s local times are read back from the instants with Python’s
+own zone data, independently of the time module.</p>
+<p>23 rows, in 6 zones.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Zone</th>
+<th>Day</th>
+<th>7 AM there</th>
+<th>as UTC</th>
+<th>1 AM there</th>
+<th>as UTC</th>
+<th>Hours</th>
+<th>Time module</th>
+<th>Made on Postgres, Home at its edges</th>
+<th>Day choice on Postgres</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Europe/London</td>
+<td>Fri 27 Mar 2026</td>
+<td>Fri 27 Mar, 07:00 (UTC)</td>
+<td>2026-03-27T07:00:00Z</td>
+<td>Sat 28 Mar, 01:00 (UTC)</td>
+<td>2026-03-28T01:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>Europe/London</td>
+<td>Sat 28 Mar 2026</td>
+<td>Sat 28 Mar, 07:00 (UTC)</td>
+<td>2026-03-28T07:00:00Z</td>
+<td>Sun 29 Mar, 02:00 (UTC+01:00) (1 AM doesn’t exist that night: it
+closes when the clocks jump)</td>
+<td>2026-03-29T01:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>Europe/London</td>
+<td>Mon 30 Mar 2026</td>
+<td>Mon 30 Mar, 07:00 (UTC+01:00)</td>
+<td>2026-03-30T06:00:00Z</td>
+<td>Tue 31 Mar, 01:00 (UTC+01:00)</td>
+<td>2026-03-31T00:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>Europe/London</td>
+<td>Sat 24 Oct 2026</td>
+<td>Sat 24 Oct, 07:00 (UTC+01:00)</td>
+<td>2026-10-24T06:00:00Z</td>
+<td>Sun 25 Oct, 01:00 (UTC+01:00) (1 AM happens twice that night: it
+closes at the first)</td>
+<td>2026-10-25T00:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>Europe/London</td>
+<td>Mon 26 Oct 2026</td>
+<td>Mon 26 Oct, 07:00 (UTC)</td>
+<td>2026-10-26T07:00:00Z</td>
+<td>Tue 27 Oct, 01:00 (UTC)</td>
+<td>2026-10-27T01:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>America/New_York</td>
+<td>Sat 07 Mar 2026</td>
+<td>Sat 07 Mar, 07:00 (UTC-05:00)</td>
+<td>2026-03-07T12:00:00Z</td>
+<td>Sun 08 Mar, 01:00 (UTC-05:00)</td>
+<td>2026-03-08T06:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>not one of its dates</td>
+</tr>
+<tr class="odd">
+<td>America/New_York</td>
+<td>Mon 09 Mar 2026</td>
+<td>Mon 09 Mar, 07:00 (UTC-04:00)</td>
+<td>2026-03-09T11:00:00Z</td>
+<td>Tue 10 Mar, 01:00 (UTC-04:00)</td>
+<td>2026-03-10T05:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>not one of its dates</td>
+</tr>
+<tr class="even">
+<td>America/New_York</td>
+<td>Sat 31 Oct 2026</td>
+<td>Sat 31 Oct, 07:00 (UTC-04:00)</td>
+<td>2026-10-31T11:00:00Z</td>
+<td>Sun 01 Nov, 01:00 (UTC-04:00) (1 AM happens twice that night: it
+closes at the first)</td>
+<td>2026-11-01T05:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>not one of its dates</td>
+</tr>
+<tr class="odd">
+<td>America/New_York</td>
+<td>Mon 02 Nov 2026</td>
+<td>Mon 02 Nov, 07:00 (UTC-05:00)</td>
+<td>2026-11-02T12:00:00Z</td>
+<td>Tue 03 Nov, 01:00 (UTC-05:00)</td>
+<td>2026-11-03T06:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>not one of its dates</td>
+</tr>
+<tr class="even">
+<td>Australia/Lord_Howe</td>
+<td>Sat 04 Apr 2026</td>
+<td>Sat 04 Apr, 07:00 (UTC+11:00)</td>
+<td>2026-04-03T20:00:00Z</td>
+<td>Sun 05 Apr, 01:00 (UTC+11:00)</td>
+<td>2026-04-04T14:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>Australia/Lord_Howe</td>
+<td>Mon 06 Apr 2026</td>
+<td>Mon 06 Apr, 07:00 (UTC+10:30)</td>
+<td>2026-04-05T20:30:00Z</td>
+<td>Tue 07 Apr, 01:00 (UTC+10:30)</td>
+<td>2026-04-06T14:30:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>Australia/Lord_Howe</td>
+<td>Sat 03 Oct 2026</td>
+<td>Sat 03 Oct, 07:00 (UTC+10:30)</td>
+<td>2026-10-02T20:30:00Z</td>
+<td>Sun 04 Oct, 01:00 (UTC+10:30)</td>
+<td>2026-10-03T14:30:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>Australia/Lord_Howe</td>
+<td>Mon 05 Oct 2026</td>
+<td>Mon 05 Oct, 07:00 (UTC+11:00)</td>
+<td>2026-10-04T20:00:00Z</td>
+<td>Tue 06 Oct, 01:00 (UTC+11:00)</td>
+<td>2026-10-05T14:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>Antarctica/Troll</td>
+<td>Sat 28 Mar 2026</td>
+<td>Sat 28 Mar, 07:00 (UTC)</td>
+<td>2026-03-28T07:00:00Z</td>
+<td>Sun 29 Mar, 03:00 (UTC+02:00) (1 AM doesn’t exist that night: it
+closes when the clocks jump)</td>
+<td>2026-03-29T01:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>Antarctica/Troll</td>
+<td>Mon 30 Mar 2026</td>
+<td>Mon 30 Mar, 07:00 (UTC+02:00)</td>
+<td>2026-03-30T05:00:00Z</td>
+<td>Tue 31 Mar, 01:00 (UTC+02:00)</td>
+<td>2026-03-30T23:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>Antarctica/Troll</td>
+<td>Sat 24 Oct 2026</td>
+<td>Sat 24 Oct, 07:00 (UTC+02:00)</td>
+<td>2026-10-24T05:00:00Z</td>
+<td>Sun 25 Oct, 01:00 (UTC+02:00) (1 AM happens twice that night: it
+closes at the first)</td>
+<td>2026-10-24T23:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>Antarctica/Troll</td>
+<td>Mon 26 Oct 2026</td>
+<td>Mon 26 Oct, 07:00 (UTC)</td>
+<td>2026-10-26T07:00:00Z</td>
+<td>Tue 27 Oct, 01:00 (UTC)</td>
+<td>2026-10-27T01:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>America/Santiago</td>
+<td>Sat 04 Apr 2026</td>
+<td>Sat 04 Apr, 07:00 (UTC-03:00)</td>
+<td>2026-04-04T10:00:00Z</td>
+<td>Sun 05 Apr, 01:00 (UTC-04:00)</td>
+<td>2026-04-05T05:00:00Z</td>
+<td>19</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>America/Santiago</td>
+<td>Mon 06 Apr 2026</td>
+<td>Mon 06 Apr, 07:00 (UTC-04:00)</td>
+<td>2026-04-06T11:00:00Z</td>
+<td>Tue 07 Apr, 01:00 (UTC-04:00)</td>
+<td>2026-04-07T05:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>America/Santiago</td>
+<td>Sat 05 Sep 2026</td>
+<td>Sat 05 Sep, 07:00 (UTC-04:00)</td>
+<td>2026-09-05T11:00:00Z</td>
+<td>Sun 06 Sep, 01:00 (UTC-03:00)</td>
+<td>2026-09-06T04:00:00Z</td>
+<td>17</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>America/Santiago</td>
+<td>Mon 07 Sep 2026</td>
+<td>Mon 07 Sep, 07:00 (UTC-03:00)</td>
+<td>2026-09-07T10:00:00Z</td>
+<td>Tue 08 Sep, 01:00 (UTC-03:00)</td>
+<td>2026-09-08T04:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>Africa/Ouagadougou</td>
+<td>Sat 28 Mar 2026</td>
+<td>Sat 28 Mar, 07:00 (UTC)</td>
+<td>2026-03-28T07:00:00Z</td>
+<td>Sun 29 Mar, 01:00 (UTC)</td>
+<td>2026-03-29T01:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>Africa/Ouagadougou</td>
+<td>Sat 24 Oct 2026</td>
+<td>Sat 24 Oct, 07:00 (UTC)</td>
+<td>2026-10-24T07:00:00Z</td>
+<td>Sun 25 Oct, 01:00 (UTC)</td>
+<td>2026-10-25T01:00:00Z</td>
+<td>18</td>
+<td>passed</td>
+<td>passed</td>
+<td>passed</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The time module, <code>packages/domain/src/time/civil.test.ts</code>
+(every row): passed, all 61 tests.</li>
+<li>The day made by <code>makeDays</code> and Home at its edges,
+<code>tests/src/db/zone-days.test.ts</code> (every row): passed, all 7
+tests.</li>
+<li>The day choice on rows it writes,
+<code>tests/src/db/home-days.test.ts</code> (the rows not marked
+otherwise): passed, all 20 tests.</li>
+<li>Python’s zone data agrees with every row’s 7 AM and length:
+yes.</li>
+</ul>
+<p><strong>Three planted mistakes</strong>, each run against the new
+test and then removed: a day closed at its 7 AM plus 18 hours
+(Santiago’s test fails: 4 April lasts 19 hours, 5 September 17); the
+later of the two 1 AMs on a night the clocks go back (London’s, New
+York’s and Troll’s fail); and the worker making every club’s days in New
+York’s time zone, whatever the club’s own (the five other zones fail).
+With that last mistake every other database test and the domain’s unit
+tests still pass: the new test is what holds the calendar to the club’s
+own zone. The script and its log are beside this report.</p>
+<h1 id="the-privacy-matrix-report-for-the-club-routes">3. The
+privacy-matrix report for the club routes</h1>
+<p>The privacy matrix (<code>tests/src/privacy/matrix.test.ts</code>)
+asks every built route as each of 13 roles, in each of 10 states of a
+drop (active, withdrawn, removed by moderation, held, its day suspended,
+its club suspended, its day cancelled, its author’s account being
+deleted, its star gone before the reveal, its star’s account deletion
+asked before the reveal) and each of four phases of the day (collecting,
+a microsecond before 7 AM; open, at 7 AM; past, at 1 AM; and a year on).
+Every cell runs the same steps: the request as the role, held to the
+route’s row in <code>tests/src/privacy/rows.ts</code>; the same request
+with guessed and malformed ids; in the collecting phase, the same
+request with a manipulated clock (<code>now</code>, <code>at</code>,
+<code>server_now</code>, <code>reveal</code>, <code>preview</code> and
+the like in the query, a <code>Date</code> and an
+<code>X-Client-Time</code> a day later), which must answer exactly as
+the plain request; and the leak scanner over every answer. Callers
+without a session are asked every route too. The API’s log is held to
+one line per request, with no content, kept-back value or token in
+it.</p>
+<p>The counts below are what the matrix’s run asked of each route, read
+from the request lines of the API’s log in the same run.</p>
+<p>getHome’s six 500s are the matrix’s test “Home while a drop of the
+open day has a comment”: each role that may see the commented drop, once
+with the comment on a photo and once on a video link, gets the server’s
+empty 500 that getHome’s row holds it to until B6 builds the replies on
+Home’s page (the outside audit’s A4). Every other role gets its own page
+or the neutral not-found, so the refusal tells nobody a drop they can’t
+see has a comment. They are the run’s only 5xx answers, on any
+route.</p>
+<h3 id="the-club-routes-in-the-matrixs-run">The club routes in the
+matrix’s run</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>Stage</th>
+<th>Asked</th>
+<th>Answered (status: times)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>listClubs</code></td>
+<td>B1</td>
+<td>3,625</td>
+<td>200: 2,425, 401: 1,000, 403: 200</td>
+</tr>
+<tr class="even">
+<td><code>createClub</code></td>
+<td>B1</td>
+<td>8,800</td>
+<td>201: 864, 400: 5,446, 401: 1,528, 403: 530, 409: 432</td>
+</tr>
+<tr class="odd">
+<td><code>getClub</code></td>
+<td>B1</td>
+<td>9,445</td>
+<td>200: 2,160, 401: 2,820, 403: 440, 404: 4,025</td>
+</tr>
+<tr class="even">
+<td><code>getRosterRevision</code></td>
+<td>B1</td>
+<td>11,315</td>
+<td>200: 2,635, 401: 2,820, 403: 440, 404: 5,420</td>
+</tr>
+<tr class="odd">
+<td><code>proposeRoster</code></td>
+<td>B1</td>
+<td>11,852</td>
+<td>201: 464, 400: 1,728, 401: 3,192, 403: 680, 404: 4,279, 409:
+1,509</td>
+</tr>
+<tr class="even">
+<td><code>createInvitation</code></td>
+<td>B1</td>
+<td>8,921</td>
+<td>201: 695, 401: 2,808, 403: 440, 404: 4,978</td>
+</tr>
+<tr class="odd">
+<td><code>revokeInvitation</code></td>
+<td>B1</td>
+<td>8,688</td>
+<td>200: 462, 401: 2,808, 403: 580, 404: 4,838</td>
+</tr>
+<tr class="even">
+<td><code>removeCandidate</code></td>
+<td>B1</td>
+<td>9,186</td>
+<td>200: 478, 401: 2,856, 403: 480, 404: 5,372</td>
+</tr>
+<tr class="odd">
+<td><code>approveRoster</code></td>
+<td>B1</td>
+<td>8,674</td>
+<td>200: 679, 401: 2,808, 403: 440, 404: 4,382, 409: 365</td>
+</tr>
+<tr class="even">
+<td><code>declineRoster</code></td>
+<td>B1</td>
+<td>8,220</td>
+<td>200: 450, 401: 2,808, 403: 440, 404: 4,382, 409: 140</td>
+</tr>
+<tr class="odd">
+<td><code>previewInvitationWeb</code></td>
+<td>B1</td>
+<td>5,112</td>
+<td>200: 450, 404: 4,662; its browser preflight: 204: 1,530</td>
+</tr>
+<tr class="even">
+<td><code>previewInvitation</code></td>
+<td>B1</td>
+<td>5,058</td>
+<td>200: 1,815, 401: 1,000, 403: 200, 404: 2,043</td>
+</tr>
+<tr class="odd">
+<td><code>acceptInvitation</code></td>
+<td>B1</td>
+<td>4,771</td>
+<td>200: 681, 401: 1,000, 403: 200, 404: 2,440, 409: 450</td>
+</tr>
+<tr class="even">
+<td><code>leaveClub</code></td>
+<td>B1</td>
+<td>8,092</td>
+<td>200: 122, 400: 1,990, 401: 2,832, 403: 440, 404: 2,708</td>
+</tr>
+<tr class="odd">
+<td><code>getSchedule</code></td>
+<td>B2</td>
+<td>8,434</td>
+<td>200: 1,295, 401: 2,870, 403: 470, 404: 3,799</td>
+</tr>
+<tr class="even">
+<td><code>chooseScheduleDays</code></td>
+<td>B2</td>
+<td>12,495</td>
+<td>200: 291, 400: 1,296, 401: 3,252, 403: 1,629, 404: 5,868, 409:
+159</td>
+</tr>
+<tr class="odd">
+<td><code>confirmScheduleDays</code></td>
+<td>B2</td>
+<td>10,596</td>
+<td>200: 19, 400: 1,296, 401: 3,074, 403: 1,505, 404: 4,698, 409: 4</td>
+</tr>
+<tr class="even">
+<td><code>listMembers</code></td>
+<td>B2</td>
+<td>8,862</td>
+<td>200: 1,730, 401: 2,868, 403: 470, 404: 3,794</td>
+</tr>
+<tr class="odd">
+<td><code>getHome</code></td>
+<td>B2</td>
+<td>7,922</td>
+<td>200: 1,185, 401: 2,820, 403: 440, 404: 3,471, 500: 6</td>
+</tr>
+</tbody>
+</table>
+<p>The 19 club routes were asked 160,068 times in the run.</p>
+<h3 id="what-each-club-route-is-held-to-testssrcprivacyrows.ts">What
+each club route is held to (<code>tests/src/privacy/rows.ts</code>)</h3>
+<ul>
+<li><strong><code>listClubs</code></strong>: 200 with the viewer’s
+active clubs and accepted invitations, in every state and phase (the
+gate’s one 401 to an account whose deletion has begun (T27) and to every
+caller without a session, the 403 PROFILE_INCOMPLETE to an account that
+hasn’t finished its profile unless the route is beforeProfile)</li>
+<li><strong><code>createClub</code></strong>: each body of club.ts’s
+table answered as it says: INVALID_REQUEST to what the contract refuses,
+201 with the new club as its creator reads it, the same bytes to its
+retry under the same key, and IDEMPOTENCY_CONFLICT to another body under
+that key, to any account the gate lets through (the gate’s one 401 to an
+account whose deletion has begun (T27) and to every caller without a
+session, the 403 PROFILE_INCOMPLETE to an account that hasn’t finished
+its profile unless the route is beforeProfile)</li>
+<li><strong><code>getClub</code></strong>: 200 with the club’s
+ClubDetail as club.ts’s clubFor makes it from the world’s rows, to an
+account with an active interval in a club that isn’t suspended: its
+state, its active members counted, its two days, the roster’s version,
+whether another person can be proposed and the open revision’s id, and
+no other field; the neutral NOT_FOUND to every other role the gate lets
+through (the gate’s one 401 to an account whose deletion has begun (T27)
+and to every caller without a session, the 403 PROFILE_INCOMPLETE to an
+account that hasn’t finished its profile unless the route is
+beforeProfile)</li>
+<li><strong><code>getRosterRevision</code></strong>: 200 with the
+RosterRevision as roster.ts’s revisionFor makes it from the world’s
+rows, to an account with an active interval in a club that isn’t
+suspended whose interval the revision lists (FQ119): its members, its
+candidates by their labels, the viewer’s own decision, and a candidate’s
+link only for the member who proposed that candidate, and no other
+field; the neutral NOT_FOUND to every other role the gate lets through
+(the gate’s one 401 to an account whose deletion has begun (T27) and to
+every caller without a session, the 403 PROFILE_INCOMPLETE to an account
+that hasn’t finished its profile unless the route is beforeProfile)</li>
+<li><strong><code>proposeRoster</code></strong>: each body of
+roster.ts’s table answered as its proposalOutcome says from the world’s
+rows: INVALID_REQUEST to what the contract refuses, then the neutral
+NOT_FOUND to anyone who isn’t a member, VERSION_CONFLICT with the club’s
+version, CLUB_FULL, or 201 with the new revision as its proposer reads
+it, the same bytes to its retry and IDEMPOTENCY_CONFLICT to another body
+under its key (the gate’s one 401 to an account whose deletion has begun
+(T27) and to every caller without a session, the 403 PROFILE_INCOMPLETE
+to an account that hasn’t finished its profile unless the route is
+beforeProfile)</li>
+<li><strong><code>createInvitation</code></strong>: INVALID_REQUEST to
+what the contract refuses; 201 with the link, its token once in the
+url’s fragment, to the member who proposed the candidate, and the same
+answer without the url to its retry; NOT_ALLOWED to that member once an
+account accepted with the latest link; the neutral NOT_FOUND to everyone
+else (the gate’s one 401 to an account whose deletion has begun (T27)
+and to every caller without a session, the 403 PROFILE_INCOMPLETE to an
+account that hasn’t finished its profile unless the route is
+beforeProfile)</li>
+<li><strong><code>revokeInvitation</code></strong>: 200 with the
+RevokedInvitation to the member who proposed the link’s candidate, each
+time; NOT_ALLOWED to that member once an account accepted with the link;
+the neutral NOT_FOUND to everyone else (the gate’s one 401 to an account
+whose deletion has begun (T27) and to every caller without a session,
+the 403 PROFILE_INCOMPLETE to an account that hasn’t finished its
+profile unless the route is beforeProfile)</li>
+<li><strong><code>removeCandidate</code></strong>: 200 with the
+RemovedCandidate to the member who proposed the candidate while the
+candidate hasn’t joined, each time, ended already or not; the neutral
+NOT_FOUND to everyone else, for a candidate who has joined and for an id
+nobody has (the gate’s one 401 to an account whose deletion has begun
+(T27) and to every caller without a session, the 403 PROFILE_INCOMPLETE
+to an account that hasn’t finished its profile unless the route is
+beforeProfile)</li>
+<li><strong><code>approveRoster</code></strong>: INVALID_REQUEST to what
+the contract refuses; the neutral NOT_FOUND to anyone who can’t read the
+revision (FQ119); ROSTER_CHANGED with the newest revision’s id once a
+newer one replaced it; VERSION_CONFLICT with the revision’s version;
+then 200 with the RosterRevision as the caller reads it after their own
+decision, taken once on an open revision, or as it stands when there is
+nothing to decide; the same bytes to a retry (the gate’s one 401 to an
+account whose deletion has begun (T27) and to every caller without a
+session, the 403 PROFILE_INCOMPLETE to an account that hasn’t finished
+its profile unless the route is beforeProfile)</li>
+<li><strong><code>declineRoster</code></strong>: INVALID_REQUEST to what
+the contract refuses; the neutral NOT_FOUND to anyone who can’t read the
+revision (FQ119); ROSTER_CHANGED with the newest revision’s id once a
+newer one replaced it; VERSION_CONFLICT with the revision’s version;
+then 200 with the RosterRevision as the caller reads it after their own
+decision, taken once on an open revision, or as it stands when there is
+nothing to decide; the same bytes to a retry (the gate’s one 401 to an
+account whose deletion has begun (T27) and to every caller without a
+session, the 403 PROFILE_INCOMPLETE to an account that hasn’t finished
+its profile unless the route is beforeProfile)</li>
+<li><strong><code>previewInvitationWeb</code></strong>: INVALID_REQUEST
+to what the contract refuses; 200 with the inviter’s name, and nothing
+else, for the token of a link nobody has used, not revoked, replaced or
+expired, whose candidate is still open in a club that isn’t suspended;
+the neutral NOT_FOUND for every other token, to every caller: the route
+is public, so the gate reads no session for it</li>
+<li><strong><code>previewInvitation</code></strong>: INVALID_REQUEST to
+what the contract refuses; 200 with the InvitationPreview as
+invitation.ts’s previewFor makes it from the world’s rows for the
+token’s link and the caller: joined to a member of its club,
+did_not_go_ahead to the account that accepted with it, expired, full, or
+the open revision’s exact roster by names as open, changed or waiting;
+the neutral NOT_FOUND for a token that names nothing to the caller: no
+link, one revoked, replaced or used by another account, or a suspended
+club’s (the gate’s one 401 to an account whose deletion has begun (T27)
+and to every caller without a session, the 403 PROFILE_INCOMPLETE to an
+account that hasn’t finished its profile unless the route is
+beforeProfile)</li>
+<li><strong><code>acceptInvitation</code></strong>: INVALID_REQUEST to
+what the contract refuses; then as invitation.ts’s acceptOutcome says
+from the world’s rows: the neutral NOT_FOUND for a token that names
+nothing to the caller, to a member holding a link they didn’t join with
+and for a revision that doesn’t list the link’s candidate,
+INVITATION_EXPIRED, ROSTER_CHANGED with the newest revision’s id,
+VERSION_CONFLICT with the revision’s version, CLUB_FULL, or 200 with the
+InvitationAcceptance, changed, waiting or joined; the same bytes to a
+retry under its key (the gate’s one 401 to an account whose deletion has
+begun (T27) and to every caller without a session, the 403
+PROFILE_INCOMPLETE to an account that hasn’t finished its profile unless
+the route is beforeProfile)</li>
+<li><strong><code>leaveClub</code></strong>: INVALID_REQUEST to what the
+contract refuses; 200 with the LeftClub, the club’s id, the server’s
+instant in whole seconds and the caller’s own choice and no other field,
+to an account with an active interval in a club that isn’t suspended,
+whose interval ends at that instant with the rows leave.ts’s
+leaveProblems asks for; the same bytes to its retry under the same key,
+though the caller is no longer a member; the neutral NOT_FOUND to every
+other role the gate lets through, and to the person who left under any
+other key (the gate’s one 401 to an account whose deletion has begun
+(T27) and to every caller without a session, the 403 PROFILE_INCOMPLETE
+to an account that hasn’t finished its profile unless the route is
+beforeProfile)</li>
+<li><strong><code>getSchedule</code></strong>: 200 with the club’s
+Schedule as schedule.ts’s weekFor makes it from the world’s rows, to an
+account with an active interval in a club that isn’t suspended:
+<code>current</code>, and the open proposal only when it includes that
+interval (FQ100), each slot naming only whom the contract gives that
+viewer, and in a new member’s pick each day of the club’s latest week
+whose member is still in the club as that member’s confirmed day, dated
+only on the viewer’s own (FQ125 to FQ127, FQ129 to FQ131); the neutral
+NOT_FOUND to every other role the gate lets through (the gate’s one 401
+to an account whose deletion has begun (T27) and to every caller without
+a session, the 403 PROFILE_INCOMPLETE to an account that hasn’t finished
+its profile unless the route is beforeProfile)</li>
+<li><strong><code>chooseScheduleDays</code></strong>: each body of
+schedule.ts’s table answered as its outcomeOf says from the world’s
+rows: INVALID_REQUEST to what the contract refuses, then the neutral
+NOT_FOUND to anyone the proposal doesn’t include, MEMBERSHIP_CHANGED,
+VERSION_CONFLICT, NOT_ALLOWED, or 200 with the proposal as the viewer
+sees it after the change; a new member’s pick takes choices and
+confirmations of free days, and moves its version only with its state:
+its last confirmation applies it at the next version (T33) (the gate’s
+one 401 to an account whose deletion has begun (T27) and to every caller
+without a session, the 403 PROFILE_INCOMPLETE to an account that hasn’t
+finished its profile unless the route is beforeProfile)</li>
+<li><strong><code>confirmScheduleDays</code></strong>: each body of
+schedule.ts’s table answered as its outcomeOf says from the world’s
+rows: INVALID_REQUEST to what the contract refuses, then the neutral
+NOT_FOUND to anyone the proposal doesn’t include, MEMBERSHIP_CHANGED,
+VERSION_CONFLICT, NOT_ALLOWED, or 200 with the proposal as the viewer
+sees it after the change; a new member’s pick takes choices and
+confirmations of free days, and moves its version only with its state:
+its last confirmation applies it at the next version (T33) (the gate’s
+one 401 to an account whose deletion has begun (T27) and to every caller
+without a session, the 403 PROFILE_INCOMPLETE to an account that hasn’t
+finished its profile unless the route is beforeProfile)</li>
+<li><strong><code>listMembers</code></strong>: 200 with the club’s
+Members as members.ts’s membersFor makes it from the world’s rows, to an
+account with an active interval in a club that isn’t suspended: every
+active member with a name, the same list for each of them, in the
+roster’s order (FQ98), each with their own next day and whether they are
+next, and no other field; the neutral NOT_FOUND to every other role the
+gate lets through (the gate’s one 401 to an account whose deletion has
+begun (T27) and to every caller without a session, the 403
+PROFILE_INCOMPLETE to an account that hasn’t finished its profile unless
+the route is beforeProfile)</li>
+<li><strong><code>getHome</code></strong>: 200 with Home, whole, judged
+from the world’s rows by home.ts: the mode in the contract’s order, its
+base, <code>next</code> and the open day by account.ts’s daysOf, the
+viewer’s place in the day, the star’s next day as
+<code>add_target</code>, the open day’s page (each drop the viewer may
+see the media of by home.ts’s own statement of T9, star first, each in
+commit order, in its revealed form) and its highlight rail in FQ26’s
+order, and the recent days with D08’s covers, to an account with an
+active interval in the club, suspended or not; the server’s empty 500
+where a drop of the page has a reaction or a comment, or the viewer’s
+own favourite, which B6’s page shows, or the page passes 36 drops, whose
+cursor is B5’s (docs/plans/api-b2-home.md section 0.1); the neutral
+NOT_FOUND to every other role the gate lets through (the gate’s one 401
+to an account whose deletion has begun (T27) and to every caller without
+a session, the 403 PROFILE_INCOMPLETE to an account that hasn’t finished
+its profile unless the route is beforeProfile)</li>
+</ul>
+<h3 id="the-other-routes-the-same-run-asked">The other routes the same
+run asked</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Route</th>
+<th>Asked</th>
+<th>Answered (status: times)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>blockMember</code></td>
+<td>3,190</td>
+<td>401: 1,000, 403: 200, 404: 1,990</td>
+</tr>
+<tr class="even">
+<td><code>clearReaction</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="odd">
+<td><code>completeUpload</code></td>
+<td>8,080</td>
+<td>202: 145, 401: 2,808, 404: 4,884, 409: 243</td>
+</tr>
+<tr class="even">
+<td><code>createComment</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="odd">
+<td><code>createDrop</code></td>
+<td>11,763</td>
+<td>201: 145, 400: 1,990, 401: 3,144, 403: 650, 404: 4,543, 409:
+1,291</td>
+</tr>
+<tr class="even">
+<td><code>createReport</code></td>
+<td>3,190</td>
+<td>401: 1,000, 403: 200, 404: 1,990</td>
+</tr>
+<tr class="odd">
+<td><code>createReservation</code></td>
+<td>13,230</td>
+<td>201: 162, 400: 1,990, 401: 3,324, 403: 770, 404: 5,259, 409:
+1,725</td>
+</tr>
+<tr class="even">
+<td><code>createUpload</code></td>
+<td>6,237</td>
+<td>201: 336, 400: 2,190, 401: 1,240, 403: 150, 404: 2,176, 409:
+145</td>
+</tr>
+<tr class="odd">
+<td><code>deleteAccount</code></td>
+<td>3,190</td>
+<td>401: 1,000, 404: 2,190</td>
+</tr>
+<tr class="even">
+<td><code>deleteComment</code></td>
+<td>7,770</td>
+<td>401: 2,808, 403: 440, 404: 4,522</td>
+</tr>
+<tr class="odd">
+<td><code>deleteMyAvatar</code></td>
+<td>3,190</td>
+<td>401: 1,000, 404: 2,190</td>
+</tr>
+<tr class="even">
+<td><code>getAuthorPreview</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="odd">
+<td><code>getClubNotificationPreferences</code></td>
+<td>7,770</td>
+<td>401: 2,808, 403: 440, 404: 4,522</td>
+</tr>
+<tr class="even">
+<td><code>getCommentMedia</code></td>
+<td>23,310</td>
+<td>401: 8,424, 403: 1,320, 404: 13,566</td>
+</tr>
+<tr class="odd">
+<td><code>getConfig</code></td>
+<td>3,190</td>
+<td>401: 1,000, 404: 2,190</td>
+</tr>
+<tr class="even">
+<td><code>getDrop</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="odd">
+<td><code>getDropMedia</code></td>
+<td>31,080</td>
+<td>401: 11,232, 403: 1,760, 404: 18,088</td>
+</tr>
+<tr class="even">
+<td><code>getEmbed</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="odd">
+<td><code>getHealth</code></td>
+<td>3,190</td>
+<td>204: 3,190</td>
+</tr>
+<tr class="even">
+<td><code>getMe</code></td>
+<td>3,190</td>
+<td>200: 2,190, 401: 1,000</td>
+</tr>
+<tr class="odd">
+<td><code>getMemberAvatar</code></td>
+<td>18,990</td>
+<td>401: 3,864, 403: 1,320, 404: 13,806</td>
+</tr>
+<tr class="even">
+<td><code>getMyAvatar</code></td>
+<td>3,190</td>
+<td>401: 1,000, 404: 2,190</td>
+</tr>
+<tr class="odd">
+<td><code>getNotificationPreferences</code></td>
+<td>3,190</td>
+<td>401: 1,000, 403: 200, 404: 1,990</td>
+</tr>
+<tr class="even">
+<td><code>getOccurrence</code></td>
+<td>26,880</td>
+<td>401: 6,672, 403: 1,760, 404: 18,448</td>
+</tr>
+<tr class="odd">
+<td><code>getOwnDay</code></td>
+<td>7,770</td>
+<td>401: 2,808, 403: 440, 404: 4,522</td>
+</tr>
+<tr class="even">
+<td><code>getUpload</code></td>
+<td>8,080</td>
+<td>200: 359, 401: 2,808, 404: 4,913</td>
+</tr>
+<tr class="odd">
+<td><code>hideDrop</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="even">
+<td><code>listBlocks</code></td>
+<td>3,190</td>
+<td>401: 1,000, 403: 200, 404: 1,990</td>
+</tr>
+<tr class="odd">
+<td><code>listComments</code></td>
+<td>53,760</td>
+<td>401: 13,344, 403: 3,520, 404: 36,896</td>
+</tr>
+<tr class="even">
+<td><code>listFavourites</code></td>
+<td>29,940</td>
+<td>401: 6,960, 403: 2,000, 404: 20,980</td>
+</tr>
+<tr class="odd">
+<td><code>listMemories</code></td>
+<td>86,400</td>
+<td>401: 16,416, 403: 6,080, 404: 63,904</td>
+</tr>
+<tr class="even">
+<td><code>listMyDrops</code></td>
+<td>9,560</td>
+<td>401: 2,288, 403: 640, 404: 6,632</td>
+</tr>
+<tr class="odd">
+<td>a request no route answered (the not-found handler)</td>
+<td>223,380</td>
+<td>404: 223,380</td>
+</tr>
+<tr class="even">
+<td><code>previewBlock</code></td>
+<td>18,990</td>
+<td>401: 3,864, 403: 1,320, 404: 13,806</td>
+</tr>
+<tr class="odd">
+<td><code>registerDevice</code></td>
+<td>7,271</td>
+<td>200: 2,239, 400: 1,990, 401: 1,336, 403: 410, 404: 1,296</td>
+</tr>
+<tr class="even">
+<td><code>releaseReservation</code></td>
+<td>8,442</td>
+<td>200: 359, 401: 2,856, 403: 470, 404: 4,757</td>
+</tr>
+<tr class="odd">
+<td><code>removeDevice</code></td>
+<td>4,210</td>
+<td>204: 432, 404: 3,778</td>
+</tr>
+<tr class="even">
+<td><code>removeDrop</code></td>
+<td>31,080</td>
+<td>401: 11,232, 403: 1,760, 404: 18,088</td>
+</tr>
+<tr class="odd">
+<td><code>removeFavourite</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="even">
+<td><code>resolveSource</code></td>
+<td>3,190</td>
+<td>401: 1,000, 403: 200, 404: 1,990</td>
+</tr>
+<tr class="odd">
+<td><code>saveFavourite</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="even">
+<td><code>searchMemories</code></td>
+<td>3,190</td>
+<td>401: 1,000, 403: 200, 404: 1,990</td>
+</tr>
+<tr class="odd">
+<td><code>sendEvents</code></td>
+<td>3,190</td>
+<td>401: 1,000, 403: 200, 404: 1,990</td>
+</tr>
+<tr class="even">
+<td><code>setClubNotificationPreferences</code></td>
+<td>7,770</td>
+<td>401: 2,808, 403: 440, 404: 4,522</td>
+</tr>
+<tr class="odd">
+<td><code>setHighlight</code></td>
+<td>7,770</td>
+<td>401: 2,808, 403: 440, 404: 4,522</td>
+</tr>
+<tr class="even">
+<td><code>setNotificationPreferences</code></td>
+<td>3,190</td>
+<td>401: 1,000, 403: 200, 404: 1,990</td>
+</tr>
+<tr class="odd">
+<td><code>setReaction</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="even">
+<td><code>setThreadNotifications</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="odd">
+<td><code>updateComment</code></td>
+<td>7,770</td>
+<td>401: 2,808, 403: 440, 404: 4,522</td>
+</tr>
+<tr class="even">
+<td><code>updateDrop</code></td>
+<td>15,540</td>
+<td>401: 5,616, 403: 880, 404: 9,044</td>
+</tr>
+<tr class="odd">
+<td><code>updateMe</code></td>
+<td>11,050</td>
+<td>200: 854, 400: 4,238, 401: 3,808, 404: 1,266, 409: 884</td>
+</tr>
+</tbody>
+</table>
+<p>Every request of the run: 1,055,551.</p>
+<h3 id="the-roles">The roles</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Cells run</th>
+<th>Answers scanned by the leak scanner</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>author</td>
+<td>3,600</td>
+<td>69,561</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>star</td>
+<td>3,600</td>
+<td>69,482</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>member in the audience</td>
+<td>3,600</td>
+<td>69,893</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>member who joined after the commit (T8)</td>
+<td>3,600</td>
+<td>69,908</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>rejoined member, a new interval (T8)</td>
+<td>3,600</td>
+<td>69,908</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>former member</td>
+<td>3,600</td>
+<td>67,650</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>invited, not yet a member (T7)</td>
+<td>3,600</td>
+<td>67,650</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>stranger from another club</td>
+<td>3,600</td>
+<td>67,650</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>blocked: Cleo blocked the author, leaving by the block</td>
+<td>3,600</td>
+<td>67,650</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>blocked: the author blocked Cleo as the day opened, leaving by the
+block and keeping the drop (FQ88)</td>
+<td>2,700</td>
+<td>41,173</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>blocked: Cleo blocked the author, both still members</td>
+<td>3,600</td>
+<td>69,893</td>
+<td>passed</td>
+</tr>
+<tr class="even">
+<td>deletion pending, the membership not yet ended (T27)</td>
+<td>3,600</td>
+<td>67,530</td>
+<td>passed</td>
+</tr>
+<tr class="odd">
+<td>signed in, profile not finished (FQ13, FQ69)</td>
+<td>3,600</td>
+<td>67,530</td>
+<td>passed</td>
+</tr>
+</tbody>
+</table>
+<p>13 roles.</p>
+<p>The same job log’s own lines, as printed:</p>
+<ul>
+<li>callers without a session: 185440 answers scanned</li>
+<li>the API’s log: 1055557 lines read twice, for 1055551 requests,
+against 13245 texts, 10585 kept-back values and 5957 tokens</li>
+<li>✓ src/privacy/matrix.test.ts (30 tests)</li>
+<li>Test Files 18 passed (18)</li>
+<li>Tests 555 passed (555)</li>
+</ul>
+<h1 id="b2s-acceptance-tests">4. B2’s acceptance tests</h1>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Status</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Q01: two and three members get two days each, four to six one</td>
+<td>Built, with one departure</td>
+<td>Spec 05’s table in <code>propose.ts</code>; the week proposed again
+at three to four and four to three while the first days are open; the
+days made for clubs of two and three. <strong>Departure:</strong> after
+the first days have applied, a leave leaves everyone their days (FQ125’s
+answer; FQ131’s default), so four becoming three keep one day each,
+where spec 05 says two</td>
+</tr>
+<tr class="even">
+<td>Q02: one star a day; no Sunday</td>
+<td>Built</td>
+<td>The proposed week has six weekdays, never Sunday; the generator owes
+no Sunday; the database refuses a Sunday day and a second day on a date;
+the new test finds each made day its weekday’s one star’s, and none on a
+Sunday</td>
+</tr>
+<tr class="odd">
+<td>Q03: the club’s zone opens 7 AM and closes 1 AM, through clock
+changes</td>
+<td>Built</td>
+<td>Section 2</td>
+</tr>
+<tr class="even">
+<td>Q04: a roster threshold change keeps submitted days</td>
+<td>Built as you chose (ADR-036, “Free a day now”), a departure</td>
+<td>From three to four, this week’s announced days stay as announced,
+and each of the three’s second days from the next Monday on is
+cancelled, anything added to it staying hidden with its authors. Spec
+05’s “a future boundary with no submitted occurrence affected” isn’t
+what was built for those days</td>
+</tr>
+<tr class="odd">
+<td>Q09: a changed device clock reveals nothing</td>
+<td>The step is built; the row stays planned until B3</td>
+<td>The manipulated-clock step runs on every built route, the club
+routes among them, in every cell’s collecting phase, and passed (section
+3). The routes that answer a drop’s photos and videos come in B3 and go
+through it then</td>
+</tr>
+<tr class="even">
+<td>Q10: two last-slot adds at once make at most six and two links</td>
+<td>Built</td>
+<td>The reservations’ race tests on Postgres</td>
+</tr>
+<tr class="odd">
+<td>Q12: a retry after the cutoff returns the first drop</td>
+<td>Built</td>
+<td>The idempotent commit’s tests</td>
+</tr>
+<tr class="even">
+<td>Q18: Home is the day until 1 AM, then the next countdown, with no
+worker</td>
+<td>Built</td>
+<td>Home and the day choice read only the rows and the server’s clock
+(<code>home.test.ts</code>, <code>days-without-workers.test.ts</code>,
+and section 2’s edges); the live check with the worker stopped is
+section 5’s</td>
+</tr>
+<tr class="odd">
+<td>ND01, ND02: the star’s six, a friend’s two photos and one link</td>
+<td>Built (the API’s half)</td>
+<td>The allowance by role, in one transaction, under concurrent
+requests</td>
+</tr>
+<tr class="even">
+<td>ND04: each allowance belongs to one club, interval and day</td>
+<td>Tested</td>
+<td>The allowance’s database tests</td>
+</tr>
+</tbody>
+</table>
+<h1 id="not-in-this-half">5. Not in this half</h1>
+<ul>
+<li><strong>The dev clock moving a day open and shut with workers
+stopped</strong>, on <code>dev</code> with B2’s Home. It needs the
+worker stopped, which spikes S1 and S2 need running, so it runs once
+they are done, just before the gate: <code>dev</code> claimed, the
+worker stopped (<code>ops</code>
+<code>worker-scale --to stopped</code>), the dev clock moved to a minute
+before a made day’s 7 AM, then Home read at the reveal and at the close,
+by your account in the app (your own check), and the worker started
+again if anything still needs it.</li>
+<li><strong>Spikes S1, S2 and S4</strong>: their reports follow your
+phone runs.</li>
+<li><strong>The PDF of both halves</strong>: the lane that finishes
+second makes it.</li>
+</ul>
+<h1 id="how-to-check-this-half">6. How to check this half</h1>
+<p>Beside this report on <code>evidence</code>:
+<code>zone_table.py</code> and <code>club_routes.py</code> (with
+<code>club_rows.ts</code>), which printed sections 2 and 3 from the
+commit and the run’s logs; the two job logs they read; and
+<code>breakages.py</code> with its logs, the three planted mistakes.
+Each script says at its top how to run it.</p>
+</body>
+</html>
