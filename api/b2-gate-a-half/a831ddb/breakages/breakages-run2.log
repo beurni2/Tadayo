@@ -1,0 +1,17 @@
+the working tree that becomes the second commit, fresh Postgres 16 made like ci's, nothing else running, started 16:29 UTC
+new-york-zone | zone-days | exit 1 |  Test Files  1 failed (1) /       Tests  5 failed | 2 passed (7) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+    × in Europe/London, makes each of the table's 5 days at its 7 AM and 1 AM, and Home opens and closes it there 265ms
+    × in Australia/Lord_Howe, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 155ms
+    × in Antarctica/Troll, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 153ms
+    × in America/Santiago, makes each of the table's 4 days at its 7 AM and 1 AM, and Home opens and closes it there 101ms
+    × in Africa/Ouagadougou, makes each of the table's 2 days at its 7 AM and 1 AM, and Home opens and closes it there 131ms
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Europe/London, makes each of the table's 5 days at its 7 AM and 1 AM, and Home ope
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Australia/Lord_Howe, makes each of the table's 4 days at its 7 AM and 1 AM, and Ho
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Antarctica/Troll, makes each of the table's 4 days at its 7 AM and 1 AM, and Home 
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in America/Santiago, makes each of the table's 4 days at its 7 AM and 1 AM, and Home 
+    FAIL  src/db/zone-days.test.ts > ADR-008's six zones, made by the calendar and opened by Home (T2, T5; Q03, Q18) > in Africa/Ouagadougou, makes each of the table's 2 days at its 7 AM and 1 AM, and Hom
+new-york-zone | db (all but zone-days) | exit 0 |  Test Files  56 passed (56) /       Tests  1051 passed (1051)
+new-york-zone | privacy | exit 0 |  Test Files  18 passed (18) /       Tests  555 passed (555)
+new-york-zone | unit (every package) | exit 0 | apps/web test:  Test Files  2 passed (2) / apps/web test:       Tests  47 passed (47) / packages/contracts test:  Test Files  3 passed (3) / packages/contracts test:       Tests  254 passed (254) / packages/domain test:  Test Files  38 passed (38) / packages/domain test:       Tests  569 passed (569) / tools/ops test:  Test Files  26 passed (26) / tools/ops test:       Tests  513 passed (513) / services/api test:  Test Files  26 passed (26) / services/api test:       Tests  450 passed (450) / services/worker test:  Test Files  14 passed (14) / services/worker test:       Tests  198 passed (198)
+restored: clean
+finished 16:59 UTC

@@ -1,0 +1,675 @@
+﻿2026-11-30T17:03:25.8601123Z Current runner version: '2.338.2'
+2026-11-30T17:03:25.8624633Z ##[group]Runner Image Provisioner
+2026-11-30T17:03:25.8625367Z Hosted Compute Agent
+2026-11-30T17:03:25.8625778Z Version: 20261111.635
+2026-11-30T17:03:25.8626232Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-30T17:03:25.8626747Z Build Date: 2026-11-11T01:49:01Z
+2026-11-30T17:03:25.8627229Z Worker ID: {9b67076e-1114-44e8-a8a7-16a24635d8d9}
+2026-11-30T17:03:25.8628033Z Region: us-east-1
+2026-11-30T17:03:25.8628497Z Cloud: AWS
+2026-11-30T17:03:25.8628871Z ##[endgroup]
+2026-11-30T17:03:25.8630138Z ##[group]Operating System
+2026-11-30T17:03:25.8630586Z Ubuntu
+2026-11-30T17:03:25.8630990Z 24.04.5
+2026-11-30T17:03:25.8631337Z LTS
+2026-11-30T17:03:25.8631688Z ##[endgroup]
+2026-11-30T17:03:25.8632067Z ##[group]Runner Image
+2026-11-30T17:03:25.8632509Z Image: ubuntu-24.04
+2026-11-30T17:03:25.8632913Z Version: 20261122.23.1
+2026-11-30T17:03:25.8633842Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-30T17:03:25.8635123Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-30T17:03:25.8635822Z ##[endgroup]
+2026-11-30T17:03:25.8636640Z ##[group]GITHUB_TOKEN Permissions
+2026-11-30T17:03:25.8638702Z Contents: read
+2026-11-30T17:03:25.8639195Z Metadata: read
+2026-11-30T17:03:25.8639614Z ##[endgroup]
+2026-11-30T17:03:25.8641310Z Secret source: Actions
+2026-11-30T17:03:25.8641963Z Cache mode: write
+2026-11-30T17:03:25.8642582Z Prepare workflow directory
+2026-11-30T17:03:25.8920404Z Prepare all required actions
+2026-11-30T17:03:25.8957317Z Getting action download info
+2026-11-30T17:03:26.0939978Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-30T17:03:27.8645317Z Download action repository 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-11-30T17:03:28.1375821Z Complete job name: node
+2026-11-30T17:03:28.2071215Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-30T17:03:28.2072065Z with:
+2026-11-30T17:03:28.2072474Z   persist-credentials: false
+2026-11-30T17:03:28.2072960Z   repository: beurni2/Tadayo
+2026-11-30T17:03:28.2076190Z   token: ***
+2026-11-30T17:03:28.2076584Z   ssh-strict: true
+2026-11-30T17:03:28.2077001Z   ssh-user: git
+2026-11-30T17:03:28.2077397Z   clean: true
+2026-11-30T17:03:28.2078050Z   sparse-checkout-cone-mode: true
+2026-11-30T17:03:28.2078545Z   fetch-depth: 1
+2026-11-30T17:03:28.2078955Z   fetch-tags: false
+2026-11-30T17:03:28.2079394Z   show-progress: true
+2026-11-30T17:03:28.2079814Z   lfs: false
+2026-11-30T17:03:28.2080245Z   submodules: false
+2026-11-30T17:03:28.2080677Z   set-safe-directory: true
+2026-11-30T17:03:28.2081122Z   allow-unsafe-pr-checkout: false
+2026-11-30T17:03:28.2081771Z ##[endgroup]
+2026-11-30T17:03:31.9864864Z Syncing repository: beurni2/Tadayo
+2026-11-30T17:03:31.9866243Z ##[group]Getting Git version info
+2026-11-30T17:03:31.9866773Z Working directory is '/home/runner/work/Tadayo/Tadayo'
+2026-11-30T17:03:31.9867424Z [command]/usr/bin/git version
+2026-11-30T17:03:32.3140829Z git version 2.56.1
+2026-11-30T17:03:32.3155824Z ##[endgroup]
+2026-11-30T17:03:32.3165125Z Temporarily overriding HOME='/home/runner/work/_temp/09f0ad3c-edb6-4037-85d7-1ec819f5f53e' before making global git config changes
+2026-11-30T17:03:32.3166048Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T17:03:32.3169626Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Tadayo/Tadayo
+2026-11-30T17:03:32.3511699Z Deleting the contents of '/home/runner/work/Tadayo/Tadayo'
+2026-11-30T17:03:32.3516501Z ##[group]Determining repository object format
+2026-11-30T17:03:32.3517464Z ##[endgroup]
+2026-11-30T17:03:32.3518472Z ##[group]Initializing the repository
+2026-11-30T17:03:32.3522062Z [command]/usr/bin/git init /home/runner/work/Tadayo/Tadayo
+2026-11-30T17:03:32.3660981Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-30T17:03:32.3661988Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-30T17:03:32.3662563Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-30T17:03:32.3663016Z hint: call:
+2026-11-30T17:03:32.3663266Z hint:
+2026-11-30T17:03:32.3663622Z hint: 	git config --global init.defaultBranch <name>
+2026-11-30T17:03:32.3663938Z hint:
+2026-11-30T17:03:32.3664301Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-30T17:03:32.3664770Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-30T17:03:32.3665126Z hint:
+2026-11-30T17:03:32.3665401Z hint: 	git branch -m <name>
+2026-11-30T17:03:32.3665694Z hint:
+2026-11-30T17:03:32.3666188Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-30T17:03:32.3666976Z Initialized empty Git repository in /home/runner/work/Tadayo/Tadayo/.git/
+2026-11-30T17:03:32.3674852Z [command]/usr/bin/git remote add origin https://github.com/beurni2/Tadayo
+2026-11-30T17:03:32.3719904Z ##[endgroup]
+2026-11-30T17:03:32.3720586Z ##[group]Disabling automatic garbage collection
+2026-11-30T17:03:32.3722446Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-30T17:03:32.3746873Z ##[endgroup]
+2026-11-30T17:03:32.3747431Z ##[group]Setting up auth
+2026-11-30T17:03:32.3748116Z Removing SSH command configuration
+2026-11-30T17:03:32.3751881Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T17:03:32.3779940Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T17:03:32.8100965Z Removing HTTP extra header
+2026-11-30T17:03:32.8105365Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T17:03:32.8133517Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T17:03:32.8287254Z Removing includeIf entries pointing to credentials config files
+2026-11-30T17:03:32.8309194Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T17:03:32.8334505Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T17:03:32.8476847Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-30T17:03:32.8509585Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Tadayo/Tadayo/.git.path /home/runner/work/_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config
+2026-11-30T17:03:32.8534069Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/Tadayo/Tadayo/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config
+2026-11-30T17:03:32.8561554Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config
+2026-11-30T17:03:32.8579783Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config
+2026-11-30T17:03:32.8601563Z ##[endgroup]
+2026-11-30T17:03:32.8602099Z ##[group]Fetching the repository
+2026-11-30T17:03:32.8606849Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a831ddb2434e1c02bf51d8955e97f178fe39003f:refs/remotes/origin/api/b2-gate-a-half
+2026-11-30T17:03:40.4602708Z From https://github.com/beurni2/Tadayo
+2026-11-30T17:03:40.4603313Z  * [new ref]         a831ddb2434e1c02bf51d8955e97f178fe39003f -> origin/api/b2-gate-a-half
+2026-11-30T17:03:40.4611431Z [command]/usr/bin/git branch --list --remote origin/api/b2-gate-a-half
+2026-11-30T17:03:40.4649745Z   origin/api/b2-gate-a-half
+2026-11-30T17:03:40.4671478Z [command]/usr/bin/git rev-parse refs/remotes/origin/api/b2-gate-a-half
+2026-11-30T17:03:40.4676468Z a831ddb2434e1c02bf51d8955e97f178fe39003f
+2026-11-30T17:03:40.4679450Z ##[endgroup]
+2026-11-30T17:03:40.4679946Z ##[group]Determining the checkout info
+2026-11-30T17:03:40.4680690Z ##[endgroup]
+2026-11-30T17:03:40.4683467Z [command]/usr/bin/git sparse-checkout disable
+2026-11-30T17:03:40.4739396Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-30T17:03:40.4763210Z ##[group]Checking out the ref
+2026-11-30T17:03:40.4766289Z [command]/usr/bin/git checkout --progress --force -B api/b2-gate-a-half refs/remotes/origin/api/b2-gate-a-half
+2026-11-30T17:03:41.4880242Z Updating files:  52% (1249/2378)
+2026-11-30T17:03:41.4992019Z Updating files:  53% (1261/2378)
+2026-11-30T17:03:41.5079602Z Updating files:  54% (1285/2378)
+2026-11-30T17:03:41.5357376Z Updating files:  55% (1308/2378)
+2026-11-30T17:03:41.5392130Z Updating files:  56% (1332/2378)
+2026-11-30T17:03:41.5444305Z Updating files:  57% (1356/2378)
+2026-11-30T17:03:41.6049272Z Updating files:  58% (1380/2378)
+2026-11-30T17:03:41.6238867Z Updating files:  59% (1404/2378)
+2026-11-30T17:03:41.6326777Z Updating files:  60% (1427/2378)
+2026-11-30T17:03:41.6483301Z Updating files:  61% (1451/2378)
+2026-11-30T17:03:41.6587737Z Updating files:  62% (1475/2378)
+2026-11-30T17:03:41.6634647Z Updating files:  63% (1499/2378)
+2026-11-30T17:03:41.6709471Z Updating files:  64% (1522/2378)
+2026-11-30T17:03:41.6818843Z Updating files:  65% (1546/2378)
+2026-11-30T17:03:41.6912884Z Updating files:  66% (1570/2378)
+2026-11-30T17:03:41.6987053Z Updating files:  67% (1594/2378)
+2026-11-30T17:03:41.7126623Z Updating files:  68% (1618/2378)
+2026-11-30T17:03:41.7226572Z Updating files:  69% (1641/2378)
+2026-11-30T17:03:41.7320202Z Updating files:  70% (1665/2378)
+2026-11-30T17:03:41.7570843Z Updating files:  71% (1689/2378)
+2026-11-30T17:03:41.7627018Z Updating files:  72% (1713/2378)
+2026-11-30T17:03:41.7660306Z Updating files:  73% (1736/2378)
+2026-11-30T17:03:41.7683759Z Updating files:  74% (1760/2378)
+2026-11-30T17:03:41.7721759Z Updating files:  75% (1784/2378)
+2026-11-30T17:03:41.7745765Z Updating files:  76% (1808/2378)
+2026-11-30T17:03:41.7779358Z Updating files:  77% (1832/2378)
+2026-11-30T17:03:41.7791671Z Updating files:  78% (1855/2378)
+2026-11-30T17:03:41.7800783Z Updating files:  79% (1879/2378)
+2026-11-30T17:03:41.7810206Z Updating files:  80% (1903/2378)
+2026-11-30T17:03:41.7819857Z Updating files:  81% (1927/2378)
+2026-11-30T17:03:41.7831891Z Updating files:  82% (1950/2378)
+2026-11-30T17:03:41.7845574Z Updating files:  83% (1974/2378)
+2026-11-30T17:03:41.7858843Z Updating files:  84% (1998/2378)
+2026-11-30T17:03:41.7873749Z Updating files:  85% (2022/2378)
+2026-11-30T17:03:41.7886415Z Updating files:  86% (2046/2378)
+2026-11-30T17:03:41.7902091Z Updating files:  87% (2069/2378)
+2026-11-30T17:03:41.7913752Z Updating files:  88% (2093/2378)
+2026-11-30T17:03:41.7926189Z Updating files:  89% (2117/2378)
+2026-11-30T17:03:41.7935834Z Updating files:  90% (2141/2378)
+2026-11-30T17:03:41.7952948Z Updating files:  91% (2164/2378)
+2026-11-30T17:03:41.7968539Z Updating files:  92% (2188/2378)
+2026-11-30T17:03:41.7987483Z Updating files:  93% (2212/2378)
+2026-11-30T17:03:41.8009419Z Updating files:  94% (2236/2378)
+2026-11-30T17:03:41.8033434Z Updating files:  95% (2260/2378)
+2026-11-30T17:03:41.8061864Z Updating files:  96% (2283/2378)
+2026-11-30T17:03:41.8089867Z Updating files:  97% (2307/2378)
+2026-11-30T17:03:41.8104007Z Updating files:  98% (2331/2378)
+2026-11-30T17:03:41.8118974Z Updating files:  99% (2355/2378)
+2026-11-30T17:03:41.8119343Z Updating files: 100% (2378/2378)
+2026-11-30T17:03:41.8119673Z Updating files: 100% (2378/2378), done.
+2026-11-30T17:03:41.8171883Z Switched to a new branch 'api/b2-gate-a-half'
+2026-11-30T17:03:41.8179967Z branch 'api/b2-gate-a-half' set up to track 'origin/api/b2-gate-a-half'.
+2026-11-30T17:03:41.8219265Z ##[endgroup]
+2026-11-30T17:03:41.8263983Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T17:03:41.8283728Z a831ddb2434e1c02bf51d8955e97f178fe39003f
+2026-11-30T17:03:41.8293450Z ##[group]Removing auth
+2026-11-30T17:03:41.8293715Z Removing SSH command configuration
+2026-11-30T17:03:41.8300625Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T17:03:41.8319476Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T17:03:41.8473533Z Removing HTTP extra header
+2026-11-30T17:03:41.8476457Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T17:03:41.8500920Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T17:03:41.8651807Z Removing includeIf entries pointing to credentials config files
+2026-11-30T17:03:41.8654178Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T17:03:41.8677192Z includeif.gitdir:/home/runner/work/Tadayo/Tadayo/.git.path
+2026-11-30T17:03:41.8678022Z includeif.gitdir:/home/runner/work/Tadayo/Tadayo/.git/worktrees/*.path
+2026-11-30T17:03:41.8678525Z includeif.gitdir:/github/workspace/.git.path
+2026-11-30T17:03:41.8678852Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T17:03:41.8682928Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Tadayo/Tadayo/.git.path
+2026-11-30T17:03:41.8700676Z /home/runner/work/_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config
+2026-11-30T17:03:41.8712903Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Tadayo/Tadayo/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-89533c94\-b31f\-42e7\-9d31\-72f0f3518f7d\.config
+2026-11-30T17:03:41.8737353Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/Tadayo/Tadayo/.git/worktrees/*.path
+2026-11-30T17:03:41.8754909Z /home/runner/work/_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config
+2026-11-30T17:03:41.8760854Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/Tadayo/Tadayo/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-89533c94\-b31f\-42e7\-9d31\-72f0f3518f7d\.config
+2026-11-30T17:03:41.8785955Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-30T17:03:41.8803111Z /github/runner_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config
+2026-11-30T17:03:41.8808152Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-89533c94\-b31f\-42e7\-9d31\-72f0f3518f7d\.config
+2026-11-30T17:03:41.8858539Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-30T17:03:41.8910194Z /github/runner_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config
+2026-11-30T17:03:41.8915905Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-89533c94\-b31f\-42e7\-9d31\-72f0f3518f7d\.config
+2026-11-30T17:03:41.8940205Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T17:03:41.9088201Z Removing credentials config '/home/runner/work/_temp/git-credentials-89533c94-b31f-42e7-9d31-72f0f3518f7d.config'
+2026-11-30T17:03:41.9094466Z ##[endgroup]
+2026-11-30T17:03:41.9286124Z ##[group]Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+2026-11-30T17:03:41.9286496Z with:
+2026-11-30T17:03:41.9286833Z   node-version-file: .nvmrc
+2026-11-30T17:03:41.9287071Z   package-manager-cache: false
+2026-11-30T17:03:41.9287340Z   check-latest: false
+2026-11-30T17:03:41.9289439Z   token: ***
+2026-11-30T17:03:41.9289720Z ##[endgroup]
+2026-11-30T17:03:42.0263743Z Node version file is not JSON file
+2026-11-30T17:03:42.0266933Z Node version file is not TOML file
+2026-11-30T17:03:42.0268341Z Resolved .nvmrc as 26.13.1
+2026-11-30T17:03:42.1818990Z Found in cache @ /opt/hostedtoolcache/node/26.13.1/x64
+2026-11-30T17:03:43.4786442Z ##[group]Environment details
+2026-11-30T17:03:46.1953126Z node: v26.13.1
+2026-11-30T17:03:46.1953510Z npm: 11.20.0
+2026-11-30T17:03:46.1953732Z yarn: 1.22.22
+2026-11-30T17:03:46.1954270Z ##[endgroup]
+2026-11-30T17:03:46.2042590Z ##[group]Run python3 tools/ci/ci_steps.py setup-pnpm
+2026-11-30T17:03:46.2043038Z [36;1mpython3 tools/ci/ci_steps.py setup-pnpm[0m
+2026-11-30T17:03:46.7640417Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:03:46.7640823Z ##[endgroup]
+2026-11-30T17:03:46.8025248Z + npm pack --loglevel=error --pack-destination /tmp/pnpm-tarballs-bokb4zly pnpm@12.16.1 @pnpm/exe.linux-x64@12.16.1
+2026-11-30T17:03:48.9215994Z pnpm-12.16.1.tgz
+2026-11-30T17:03:48.9217873Z pnpm-exe.linux-x64-12.16.1.tgz
+2026-11-30T17:03:48.9839014Z + npm install --global --offline /tmp/pnpm-tarballs-bokb4zly/pnpm-12.16.1.tgz /tmp/pnpm-tarballs-bokb4zly/pnpm-exe.linux-x64-12.16.1.tgz
+2026-11-30T17:03:50.6024094Z 
+2026-11-30T17:03:50.6025082Z added 2 packages in 2s
+2026-11-30T17:03:50.6034997Z npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+2026-11-30T17:03:50.6035780Z npm warn install-scripts   pnpm@12.16.1 (preinstall: node install.js; postinstall: node install.js)
+2026-11-30T17:03:50.6036219Z npm warn install-scripts
+2026-11-30T17:03:50.6036973Z npm warn install-scripts Run `npm install -g --allow-scripts=pnpm` to allow these scripts once, or `npm config set allow-scripts=pnpm --location=user` to allow them for all global installs.
+2026-11-30T17:03:51.2872487Z ##[group]Run python3 tools/ci/ci_steps.py install
+2026-11-30T17:03:51.2872858Z [36;1mpython3 tools/ci/ci_steps.py install[0m
+2026-11-30T17:03:51.2896578Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:03:51.2896998Z ##[endgroup]
+2026-11-30T17:03:51.3469299Z + pnpm install --frozen-lockfile
+2026-11-30T17:03:51.3649133Z Scope: all 8 workspace projects
+2026-11-30T17:03:51.3813650Z ? Verifying lockfile against supply-chain policies (428 entries)...
+2026-11-30T17:03:51.4607742Z Packages are hard linked from the content-addressable store to the virtual store.
+2026-11-30T17:03:51.4608864Z   Content-addressable store is at: /home/runner/.local/share/pnpm/store/v11
+2026-11-30T17:03:51.4609489Z   Virtual store is at:             node_modules/.pnpm
+2026-11-30T17:03:51.5520490Z Downloading @img/sharp-libvips-linux-x64@1.3.4: 0.00 B/8.21 MB
+2026-11-30T17:03:51.6151639Z Downloading @rolldown/binding-linux-x64-gnu@1.2.16: 0.00 B/8.82 MB
+2026-11-30T17:03:51.8092883Z ✓ Lockfile passes supply-chain policies (428 entries in 427ms)
+2026-11-30T17:03:51.8129270Z Lockfile is up to date, resolution step is skipped
+2026-11-30T17:03:52.2360513Z Packages: +378
+2026-11-30T17:03:52.2361150Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-11-30T17:03:52.2462302Z Progress: resolved 378, reused 0, downloaded 378, added 378, done
+2026-11-30T17:03:52.2733561Z 
+2026-11-30T17:03:52.2734602Z devDependencies:
+2026-11-30T17:03:52.2735069Z + @eslint/js 10.0.1
+2026-11-30T17:03:52.2735487Z + @types/node 26.6.6
+2026-11-30T17:03:52.2735810Z + eslint 10.14.0
+2026-11-30T17:03:52.2736293Z + prettier 3.9.10
+2026-11-30T17:03:52.2736628Z + typescript 6.0.3
+2026-11-30T17:03:52.2736972Z + typescript-eslint 8.72.1
+2026-11-30T17:03:52.2737380Z + vitest 5.0.5
+2026-11-30T17:03:52.2737777Z 
+2026-11-30T17:03:52.2780642Z Done in 921ms using pnpm v12.16.1
+2026-11-30T17:03:52.3000467Z ##[group]Run python3 tools/ci/ci_steps.py lint
+2026-11-30T17:03:52.3000837Z [36;1mpython3 tools/ci/ci_steps.py lint[0m
+2026-11-30T17:03:52.3025486Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:03:52.3025809Z ##[endgroup]
+2026-11-30T17:03:52.3616778Z + pnpm run lint
+2026-11-30T17:03:52.3736740Z $ eslint .
+2026-11-30T17:04:27.4284909Z ##[group]Run python3 tools/ci/ci_steps.py typecheck
+2026-11-30T17:04:27.4285285Z [36;1mpython3 tools/ci/ci_steps.py typecheck[0m
+2026-11-30T17:04:27.4310117Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:04:27.4310453Z ##[endgroup]
+2026-11-30T17:04:27.4856445Z + pnpm run typecheck
+2026-11-30T17:04:27.4984998Z $ pnpm -r --if-present typecheck
+2026-11-30T17:04:27.5165858Z packages/contracts typecheck$ tsc -p tsconfig.json
+2026-11-30T17:04:27.5167172Z packages/domain typecheck$ tsc -p tsconfig.json
+2026-11-30T17:04:27.5170210Z apps/web typecheck$ tsc -p tsconfig.json
+2026-11-30T17:04:29.6694327Z apps/web typecheck: Done
+2026-11-30T17:04:30.5913185Z packages/domain typecheck: Done
+2026-11-30T17:04:30.5919180Z tools/ops typecheck$ tsc -p tsconfig.json
+2026-11-30T17:04:30.5945953Z services/worker typecheck$ tsc -p tsconfig.json
+2026-11-30T17:04:30.8559181Z packages/contracts typecheck: Done
+2026-11-30T17:04:30.8560249Z services/api typecheck$ tsc -p tsconfig.json
+2026-11-30T17:04:34.4890597Z services/worker typecheck: Done
+2026-11-30T17:04:34.7892923Z tools/ops typecheck: Done
+2026-11-30T17:04:36.0360466Z services/api typecheck: Done
+2026-11-30T17:04:36.0361800Z tests typecheck$ tsc -p tsconfig.json
+2026-11-30T17:04:43.9465124Z tests typecheck: Done
+2026-11-30T17:04:43.9594949Z ##[group]Run python3 tools/ci/ci_steps.py format
+2026-11-30T17:04:43.9595338Z [36;1mpython3 tools/ci/ci_steps.py format[0m
+2026-11-30T17:04:43.9618344Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:04:43.9618668Z ##[endgroup]
+2026-11-30T17:04:44.0158691Z + pnpm run format:check
+2026-11-30T17:04:44.0265891Z $ prettier --check .
+2026-11-30T17:04:44.0933485Z Checking formatting...
+2026-11-30T17:04:52.9668074Z All matched files use Prettier code style!
+2026-11-30T17:04:53.0132499Z ##[group]Run python3 tools/ci/ci_steps.py copy-lint
+2026-11-30T17:04:53.0132881Z [36;1mpython3 tools/ci/ci_steps.py copy-lint[0m
+2026-11-30T17:04:53.0155789Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:04:53.0156116Z ##[endgroup]
+2026-11-30T17:04:53.0702415Z + pnpm run copy-lint
+2026-11-30T17:04:53.0811814Z $ node packages/domain/src/copy/cli.ts
+2026-11-30T17:04:53.1608734Z copy lint: exception: "Sent" allowed in "Sent to %@", the value of auth.code.sentTo in apps/ios/Tadayo/Localizable.xcstrings [banned-word], by FQ68 (ADR-029): T41's ban on Sent covers a drop's states, and the sign-in code screen (A02-code) says where the code went; found 1 time(s)
+2026-11-30T17:04:53.1610096Z copy lint: 6 string file(s), 0 finding(s)
+2026-11-30T17:04:53.1787901Z ##[group]Run python3 tools/ci/ci_steps.py openapi
+2026-11-30T17:04:53.1788356Z [36;1mpython3 tools/ci/ci_steps.py openapi[0m
+2026-11-30T17:04:53.1812574Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:04:53.1812911Z ##[endgroup]
+2026-11-30T17:04:53.2380457Z ci: openapi: `openapi:check` in packages/contracts
+2026-11-30T17:04:53.2408854Z + pnpm -r run openapi:check
+2026-11-30T17:04:53.2500451Z Scope: 7 of 8 workspace projects
+2026-11-30T17:04:53.2586223Z $ node scripts/openapi.ts check
+2026-11-30T17:04:53.5335888Z openapi.yaml is up to date
+2026-11-30T17:04:53.5523427Z ##[group]Run python3 tools/ci/ci_steps.py unit
+2026-11-30T17:04:53.5523786Z [36;1mpython3 tools/ci/ci_steps.py unit[0m
+2026-11-30T17:04:53.5548238Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:04:53.5548551Z ##[endgroup]
+2026-11-30T17:04:53.6115931Z ci: unit: `test` in apps/web, packages/contracts, packages/domain, services/api, services/worker, tools/ops
+2026-11-30T17:04:53.6117347Z + pnpm -r run test
+2026-11-30T17:04:53.6239055Z Scope: 7 of 8 workspace projects
+2026-11-30T17:04:53.6265881Z apps/web test$ vitest run
+2026-11-30T17:04:53.6271233Z packages/contracts test$ vitest run
+2026-11-30T17:04:53.6284769Z packages/domain test$ vitest run
+2026-11-30T17:04:53.8929283Z packages/domain test: 
+2026-11-30T17:04:53.8946483Z packages/domain test:  RUN  v5.0.5 /home/runner/work/Tadayo/Tadayo/packages/domain
+2026-11-30T17:04:53.8958168Z packages/domain test: 
+2026-11-30T17:04:53.9320213Z apps/web test: 
+2026-11-30T17:04:53.9361811Z apps/web test:  RUN  v5.0.5 /home/runner/work/Tadayo/Tadayo/apps/web
+2026-11-30T17:04:53.9404232Z apps/web test: 
+2026-11-30T17:04:54.0306091Z packages/contracts test: 
+2026-11-30T17:04:54.0318743Z packages/contracts test:  RUN  v5.0.5 /home/runner/work/Tadayo/Tadayo/packages/contracts
+2026-11-30T17:04:54.0361606Z packages/contracts test: 
+2026-11-30T17:04:54.3749158Z apps/web test:  ✓ src/build.test.ts (18 tests) 36ms
+2026-11-30T17:04:54.5106142Z apps/web test:  ✓ src/page.test.ts (29 tests) 179ms
+2026-11-30T17:04:54.5168427Z apps/web test: 
+2026-11-30T17:04:54.5212821Z apps/web test:  Test Files  2 passed (2)
+2026-11-30T17:04:54.5238509Z apps/web test:       Tests  47 passed (47)
+2026-11-30T17:04:54.5239202Z apps/web test:    Start at  17:04:53
+2026-11-30T17:04:54.5268717Z apps/web test:    Duration  578ms (transform 45%, tests 37%, import 16%, worker 2%)
+2026-11-30T17:04:54.5298435Z apps/web test: 
+2026-11-30T17:04:54.5618883Z packages/contracts test:  ✓ src/temporal-equality.test.ts (1 test) 14ms
+2026-11-30T17:04:54.5755094Z packages/domain test:  ✓ src/schedule/change.test.ts (26 tests) 38ms
+2026-11-30T17:04:54.5755757Z apps/web test: Done
+2026-11-30T17:04:54.8539913Z packages/domain test:  ✓ src/schedule/generate.test.ts (26 tests) 47ms
+2026-11-30T17:04:55.8822097Z packages/domain test:  ✓ src/time/civil.test.ts (61 tests) 861ms
+2026-11-30T17:04:56.2521409Z packages/domain test:  ✓ src/schedule/roster-change.test.ts (23 tests) 28ms
+2026-11-30T17:04:56.3199897Z packages/contracts test:  ✓ src/contract.test.ts (223 tests) 1239ms
+2026-11-30T17:04:56.3225733Z packages/contracts test:    ✓ openapi.yaml (2)
+2026-11-30T17:04:56.3279056Z packages/contracts test:      ✓ parses back to the same document, with no YAML anchors 609ms
+2026-11-30T17:04:56.3414448Z packages/domain test:  ✓ src/schedule/view.test.ts (19 tests) 1912ms
+2026-11-30T17:04:56.3440807Z packages/domain test:    ✓ what no view of the first days ever carries (T55, T33; FQ46, FQ48) (2)
+2026-11-30T17:04:56.3470976Z packages/domain test:      ✓ holds in every world, for every viewer 1886ms
+2026-11-30T17:04:56.5962186Z packages/domain test:  ✓ src/push/reveal.test.ts (24 tests) 20ms
+2026-11-30T17:04:56.8100085Z packages/domain test:  ✓ src/authorization/days.test.ts (17 tests) 19ms
+2026-11-30T17:04:57.0170063Z packages/domain test:  ✓ src/authorization/add-target.test.ts (15 tests) 17ms
+2026-11-30T17:04:57.2521635Z packages/domain test:  ✓ src/db/ssl.test.ts (10 tests) 42ms
+2026-11-30T17:04:57.4859455Z packages/domain test:  ✓ src/fault.test.ts (8 tests) 11ms
+2026-11-30T17:04:57.7007985Z packages/domain test:  ✓ src/schedule/decide.test.ts (21 tests) 22ms
+2026-11-30T17:04:57.9332693Z packages/domain test:  ✓ src/time/clock.test.ts (18 tests) 23ms
+2026-11-30T17:04:57.9460399Z packages/domain test:  ✓ src/authorization/one-module.test.ts (4 tests) 91ms
+2026-11-30T17:04:58.1618805Z packages/domain test:  ✓ src/authorization/read.test.ts (34 tests) 53ms
+2026-11-30T17:04:58.3070038Z packages/contracts test:  ✓ src/mock.test.ts (30 tests) 3267ms
+2026-11-30T17:04:58.3119393Z packages/contracts test: 
+2026-11-30T17:04:58.3161873Z packages/contracts test:  Test Files  3 passed (3)
+2026-11-30T17:04:58.3170470Z packages/contracts test:       Tests  254 passed (254)
+2026-11-30T17:04:58.3244115Z packages/contracts test:    Start at  17:04:54
+2026-11-30T17:04:58.3245011Z packages/contracts test:    Duration  4.25s (tests 73%, transform 15%, import 10%, setup 1%)
+2026-11-30T17:04:58.3245672Z packages/contracts test: 
+2026-11-30T17:04:58.3494554Z packages/contracts test: Done
+2026-11-30T17:04:58.3879394Z packages/domain test:  ✓ src/clubs/home-page.test.ts (6 tests) 16ms
+2026-11-30T17:04:58.8911081Z packages/domain test:  ✓ src/schedule/first-date.test.ts (13 tests) 745ms
+2026-11-30T17:04:58.8916416Z packages/domain test:    ✓ a confirmed day's first date (FQ79) (10)
+2026-11-30T17:04:58.8929728Z packages/domain test:      ✓ is always the first such weekday with its 24 hours, for every hour of two weeks in four zones 736ms
+2026-11-30T17:04:59.0629904Z packages/domain test:  ✓ src/drops/allowance.test.ts (11 tests) 13ms
+2026-11-30T17:04:59.2278247Z packages/domain test:  ✓ src/media/storage-http.test.ts (9 tests) 9ms
+2026-11-30T17:04:59.4651068Z packages/domain test:  ✓ src/copy/extract.test.ts (10 tests) 15ms
+2026-11-30T17:04:59.6169303Z packages/domain test:  ✓ src/schedule/order.test.ts (8 tests) 7ms
+2026-11-30T17:04:59.7805391Z packages/domain test:  ✓ src/idempotency/request.test.ts (10 tests) 10ms
+2026-11-30T17:04:59.9540102Z packages/domain test:  ✓ src/failure-count.test.ts (7 tests) 11ms
+2026-11-30T17:05:00.1504876Z packages/domain test:  ✓ src/drops/commit.test.ts (12 tests) 11ms
+2026-11-30T17:05:00.2961373Z packages/domain test:  ✓ src/schedule/propose.test.ts (16 tests) 20ms
+2026-11-30T17:05:00.4629646Z packages/domain test:  ✓ src/clubs/home-mode.test.ts (51 tests) 7ms
+2026-11-30T17:05:00.6281073Z packages/domain test:  ✓ src/copy/rules.test.ts (37 tests) 19ms
+2026-11-30T17:05:00.8491958Z packages/domain test:  ✓ src/identity/devices.test.ts (5 tests) 12ms
+2026-11-30T17:05:01.0121159Z packages/domain test:  ✓ src/drops/reserve.test.ts (2 tests) 5ms
+2026-11-30T17:05:01.1660071Z packages/domain test:  ✓ src/clubs/club-state.test.ts (22 tests) 7ms
+2026-11-30T17:05:01.3079382Z packages/domain test:  ✓ src/authorization/upload.test.ts (2 tests) 4ms
+2026-11-30T17:05:01.3813495Z packages/domain test:  ✓ src/copy/cli.test.ts (8 tests) 2858ms
+2026-11-30T17:05:01.3880608Z packages/domain test:    ✓ refuses Sent in any other value of FQ68's key, however close 965ms
+2026-11-30T17:05:01.3919435Z packages/domain test:    ✓ refuses FQ68's value under any other key, however close 532ms
+2026-11-30T17:05:01.3969225Z packages/domain test:    ✓ refuses FQ68's line in any other file, and as a catalog's key 701ms
+2026-11-30T17:05:01.4571399Z packages/domain test:  ✓ src/copy/exceptions.test.ts (2 tests) 5ms
+2026-11-30T17:05:01.5156010Z packages/domain test:  ✓ src/ids.test.ts (3 tests) 12ms
+2026-11-30T17:05:01.6378679Z packages/domain test:  ✓ src/clubs/invitation-state.test.ts (5 tests) 5ms
+2026-11-30T17:05:01.6389320Z packages/domain test:  ✓ src/media/object.test.ts (2 tests) 27ms
+2026-11-30T17:05:01.7782496Z packages/domain test:  ✓ src/temporal-equality.test.ts (1 test) 5ms
+2026-11-30T17:05:01.8165234Z packages/domain test:  ✓ src/time/stopwatch.test.ts (2 tests) 54ms
+2026-11-30T17:05:02.2609922Z packages/domain test:  ✓ src/time/one-clock.test.ts (19 tests) 7456ms
+2026-11-30T17:05:02.2619056Z packages/domain test:    ✓ only the time module reads a clock (T1) (12)
+2026-11-30T17:05:02.2639834Z packages/domain test:      ✓ compiles the server's TypeScript without an error, so the check below follows every type to its end 6904ms
+2026-11-30T17:05:02.2699369Z packages/domain test: 
+2026-11-30T17:05:02.2700236Z packages/domain test:  Test Files  38 passed (38)
+2026-11-30T17:05:02.2702684Z packages/domain test:       Tests  569 passed (569)
+2026-11-30T17:05:02.2703395Z packages/domain test:    Start at  17:04:53
+2026-11-30T17:05:02.2707108Z packages/domain test:    Duration  8.37s (tests 77%, import 11%, transform 9%, setup 2%, worker 1%)
+2026-11-30T17:05:02.2716373Z packages/domain test: 
+2026-11-30T17:05:02.2717424Z packages/domain test:     Isolate  38 workers spawned · ~130ms startup each (spawn + environment, per file)
+2026-11-30T17:05:02.2720397Z packages/domain test:              at least ~1.52s faster with isolate: false — reuses workers across files instead of one per file
+2026-11-30T17:05:02.2721148Z packages/domain test: 
+2026-11-30T17:05:02.3095734Z packages/domain test: Done
+2026-11-30T17:05:02.3096935Z services/worker test$ vitest run
+2026-11-30T17:05:02.3097372Z tools/ops test$ vitest run
+2026-11-30T17:05:02.3098195Z services/api test$ vitest run
+2026-11-30T17:05:02.5784582Z services/api test: 
+2026-11-30T17:05:02.5815531Z services/api test:  RUN  v5.0.5 /home/runner/work/Tadayo/Tadayo/services/api
+2026-11-30T17:05:02.5816615Z services/api test: 
+2026-11-30T17:05:02.6342739Z tools/ops test: 
+2026-11-30T17:05:02.6389366Z tools/ops test:  RUN  v5.0.5 /home/runner/work/Tadayo/Tadayo/tools/ops
+2026-11-30T17:05:02.6414607Z tools/ops test: 
+2026-11-30T17:05:02.6468715Z services/worker test: 
+2026-11-30T17:05:02.6498792Z services/worker test:  RUN  v5.0.5 /home/runner/work/Tadayo/Tadayo/services/worker
+2026-11-30T17:05:02.6541970Z services/worker test: 
+2026-11-30T17:05:04.2198515Z tools/ops test:  ✓ src/on-machine.test.ts (40 tests) 229ms
+2026-11-30T17:05:04.6522909Z tools/ops test:  ✓ src/run-remote.test.ts (38 tests) 272ms
+2026-11-30T17:05:05.4890053Z services/api test:  ✓ src/media/uploads.test.ts (27 tests) 881ms
+2026-11-30T17:05:05.5479869Z tools/ops test:  ✓ src/spike-links.test.ts (56 tests) 342ms
+2026-11-30T17:05:05.6240760Z services/api test:  ✓ src/app.test.ts (21 tests) 1026ms
+2026-11-30T17:05:05.7412459Z services/api test:  ✓ src/logging.test.ts (21 tests) 938ms
+2026-11-30T17:05:05.8046318Z tools/ops test:  ✓ src/supabase-probe.test.ts (71 tests) 1680ms
+2026-11-30T17:05:06.3601812Z tools/ops test:  ✓ src/deploy-branch.test.ts (28 tests) 111ms
+2026-11-30T17:05:06.7759468Z tools/ops test:  ✓ src/deploy-files.test.ts (21 tests) 744ms
+2026-11-30T17:05:06.8455404Z tools/ops test:  ✓ src/fly.test.ts (29 tests) 79ms
+2026-11-30T17:05:06.9754931Z services/api test:  ✓ src/schedule/routes.test.ts (30 tests) 782ms
+2026-11-30T17:05:07.2915256Z tools/ops test:  ✓ src/worker-scale.test.ts (20 tests) 43ms
+2026-11-30T17:05:07.3259182Z tools/ops test:  ✓ src/failure-alert.test.ts (15 tests) 122ms
+2026-11-30T17:05:07.4839352Z services/api test:  ✓ src/clubs/invitation.test.ts (25 tests) 890ms
+2026-11-30T17:05:07.4891318Z services/api test:    ✓ what the five routes refuse before any transaction (4)
+2026-11-30T17:05:07.4919682Z services/api test:      ✓ names the Idempotency-Key of an acceptance or a decision when it is missing or isn't a UUID, whatever else is wrong 311ms
+2026-11-30T17:05:07.5659377Z services/api test:  ✓ src/identity/token.test.ts (50 tests) 1298ms
+2026-11-30T17:05:07.8229591Z tools/ops test:  ✓ src/environment.test.ts (23 tests) 84ms
+2026-11-30T17:05:07.9159381Z tools/ops test:  ✓ src/run.test.ts (17 tests) 52ms
+2026-11-30T17:05:08.2618463Z tools/ops test:  ✓ src/spike-time.test.ts (24 tests) 3514ms
+2026-11-30T17:05:08.2759457Z tools/ops test:    ✓ spike-time against an API that doesn't (5)
+2026-11-30T17:05:08.2838444Z tools/ops test:      ✓ fails an answer with another cache header, another status, no server_now, or anything more than the club list 391ms
+2026-11-30T17:05:08.2869228Z tools/ops test:    ✓ spike-time when something fails or hangs (9)
+2026-11-30T17:05:08.2939161Z tools/ops test:      ✓ stops at an API that doesn't answer, and deletes the user 2006ms
+2026-11-30T17:05:08.3008969Z tools/ops test:  ✓ src/supabase.test.ts (18 tests) 187ms
+2026-11-30T17:05:08.3964139Z services/api test:  ✓ src/clubs/roster.test.ts (23 tests) 501ms
+2026-11-30T17:05:08.5929775Z tools/ops test:  ✓ src/fly-app-create.test.ts (15 tests) 62ms
+2026-11-30T17:05:08.6509715Z services/api test:  ✓ src/drops/reservations.test.ts (24 tests) 424ms
+2026-11-30T17:05:08.7530179Z tools/ops test:  ✓ src/output.test.ts (18 tests) 50ms
+2026-11-30T17:05:08.8769916Z tools/ops test:  ✓ src/storage-setup.test.ts (13 tests) 216ms
+2026-11-30T17:05:09.2245405Z tools/ops test:  ✓ src/database.test.ts (8 tests) 27ms
+2026-11-30T17:05:09.6320292Z services/api test:  ✓ src/identity/devices.test.ts (16 tests) 894ms
+2026-11-30T17:05:09.7699614Z tools/ops test:  ✓ src/bootstrap.test.ts (8 tests) 72ms
+2026-11-30T17:05:10.1124564Z services/api test:  ✓ src/session.test.ts (34 tests) 772ms
+2026-11-30T17:05:10.1746178Z tools/ops test:  ✓ src/migrate.test.ts (9 tests) 39ms
+2026-11-30T17:05:10.5295575Z tools/ops test:  ✓ src/scram.test.ts (6 tests) 37ms
+2026-11-30T17:05:10.5368924Z services/api test:  ✓ src/drops/drops.test.ts (20 tests) 754ms
+2026-11-30T17:05:10.5393456Z services/api test:    ✓ what createDrop refuses before any transaction (5)
+2026-11-30T17:05:10.5479059Z services/api test:      ✓ names the Idempotency-Key when it is missing or isn't a UUID, whatever else is wrong 326ms
+2026-11-30T17:05:11.1394859Z tools/ops test:  ✓ src/spawn.test.ts (14 tests) 1947ms
+2026-11-30T17:05:11.1449140Z tools/ops test:    ✓ spawnProcess (14)
+2026-11-30T17:05:11.1610913Z tools/ops test:      ✓ waits for the streams to close, and not only for the child to exit: what the child's own children write is kept 316ms
+2026-11-30T17:05:11.1638025Z tools/ops test:      ✓ doesn't hold the process that ran it open once the child is done, whatever time it was given 321ms
+2026-11-30T17:05:11.2250111Z tools/ops test:  ✓ src/dev-clock.test.ts (7 tests) 16ms
+2026-11-30T17:05:11.4479450Z tools/ops test:  ✓ src/seed.test.ts (5 tests) 42ms
+2026-11-30T17:05:11.6129960Z services/api test:  ✓ src/identity/me.test.ts (20 tests) 923ms
+2026-11-30T17:05:11.6219080Z services/api test:    ✓ GET /v1/me (spec 23, T55) (4)
+2026-11-30T17:05:11.6309518Z services/api test:      ✓ answers the contract's Me for the caller, for the caller alone, and nothing else 381ms
+2026-11-30T17:05:11.6384663Z services/api test:  ✓ src/clubs/home.test.ts (19 tests) 474ms
+2026-11-30T17:05:11.7960186Z tools/ops test:  ✓ src/temporal-equality.test.ts (1 test) 14ms
+2026-11-30T17:05:11.8492094Z services/api test:  ✓ src/clubs/club.test.ts (14 tests) 525ms
+2026-11-30T17:05:12.7874585Z services/api test:  ✓ src/shutdown.test.ts (17 tests) 486ms
+2026-11-30T17:05:12.7909612Z services/api test:    ✓ stopOnSignal, with a real server (3)
+2026-11-30T17:05:12.7939209Z services/api test:      ✓ lets a request in flight finish, and then ends its connection instead of waiting out the keep-alive time 307ms
+2026-11-30T17:05:12.9729752Z services/api test:  ✓ src/failure-count.test.ts (9 tests) 411ms
+2026-11-30T17:05:13.4079552Z services/api test:  ✓ src/media/storage.test.ts (12 tests) 89ms
+2026-11-30T17:05:13.4903131Z services/api test:  ✓ src/health.test.ts (11 tests) 690ms
+2026-11-30T17:05:13.4989609Z services/api test:    ✓ the health check when the database answers (the outside audit's A7) (4)
+2026-11-30T17:05:13.5020493Z services/api test:      ✓ answers 204 with nothing in it and nothing for a cache to keep, with no session 341ms
+2026-11-30T17:05:13.8124258Z tools/ops test:  ✓ src/migrate-cli.test.ts (2 tests) 2287ms
+2026-11-30T17:05:13.8199116Z tools/ops test:    ✓ migrate-cli (2)
+2026-11-30T17:05:13.8250804Z tools/ops test:      ✓ asks for DATABASE_URL, and exits 2 without it 447ms
+2026-11-30T17:05:13.8329871Z tools/ops test:      ✓ refuses a host that isn't local, and points to ops migrate, before it connects, saying nothing of the string 1838ms
+2026-11-30T17:05:13.8368883Z tools/ops test:  ✓ src/main.test.ts (7 tests) 4798ms
+2026-11-30T17:05:13.8425961Z tools/ops test:    ✓ the ops entry (7)
+2026-11-30T17:05:13.8463902Z tools/ops test:      ✓ names the scripts and fails, with nothing on standard output, when no script is named 801ms
+2026-11-30T17:05:13.8512578Z tools/ops test:      ✓ names the scripts and fails when the one named isn't one 669ms
+2026-11-30T17:05:13.8533964Z tools/ops test:      ✓ holds back the environment's token from a failure's message, and prints no stack 910ms
+2026-11-30T17:05:13.8569471Z tools/ops test:      ✓ holds back the environment's token from a line a script says, and exits 0 when the script worked 969ms
+2026-11-30T17:05:13.8588876Z tools/ops test:      ✓ gives the scripts the repository's root: bootstrap names db/bootstrap.sql by its whole path 722ms
+2026-11-30T17:05:13.8618652Z tools/ops test:      ✓ prints a script's refusal as its own words, with no stack, and exits 1 715ms
+2026-11-30T17:05:13.8645094Z tools/ops test: 
+2026-11-30T17:05:13.8668371Z tools/ops test:  Test Files  26 passed (26)
+2026-11-30T17:05:13.8702728Z tools/ops test:       Tests  513 passed (513)
+2026-11-30T17:05:13.8745566Z tools/ops test:    Start at  17:05:02
+2026-11-30T17:05:13.8761897Z tools/ops test:    Duration  11.20s (tests 71%, transform 16%, import 10%, setup 2%, worker 1%)
+2026-11-30T17:05:13.8788118Z tools/ops test: 
+2026-11-30T17:05:13.8789090Z tools/ops test:     Isolate  26 workers spawned · ~259ms startup each (spawn + environment, per file)
+2026-11-30T17:05:13.8829305Z tools/ops test:              at least ~1.99s faster with isolate: false — reuses workers across files instead of one per file
+2026-11-30T17:05:13.8848259Z tools/ops test: 
+2026-11-30T17:05:13.9423001Z tools/ops test: Done
+2026-11-30T17:05:14.4589749Z services/api test: (node:4903) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+2026-11-30T17:05:14.4679013Z services/api test: (Use `node --trace-warnings ...` to show where the warning was created)
+2026-11-30T17:05:14.5670068Z services/api test:  ✓ src/connection-tls.test.ts (6 tests) 524ms
+2026-11-30T17:05:14.5960133Z services/api test:  ✓ src/web-origin.test.ts (8 tests) 558ms
+2026-11-30T17:05:15.4779377Z services/api test:  ✓ src/clubs/list.test.ts (7 tests) 285ms
+2026-11-30T17:05:15.7480843Z services/api test:  ✓ src/clubs/leave.test.ts (10 tests) 284ms
+2026-11-30T17:05:15.9041196Z services/api test:  ✓ src/connection.test.ts (8 tests) 36ms
+2026-11-30T17:05:16.1422810Z services/api test:  ✓ src/temporal-equality.test.ts (1 test) 5ms
+2026-11-30T17:05:16.2079975Z services/api test:  ✓ src/clubs/members.test.ts (7 tests) 49ms
+2026-11-30T17:05:21.9541054Z services/worker test:  ✓ src/privileges.test.ts (44 tests) 18691ms
+2026-11-30T17:05:21.9550812Z services/worker test:    ✓ the worker's own user, taken as it starts (turnToWorkerUser) (10)
+2026-11-30T17:05:21.9552511Z services/worker test:      ✓ and as main.ts runs, no code of the worker's or of its packages' but privileges.ts's and turn.ts's runs before the turn has ended 349ms
+2026-11-30T17:05:21.9553971Z services/worker test:    ✓ as fly.toml starts the worker: root, turned to its own user (./privileges-harness.ts, as root) (21)
+2026-11-30T17:05:21.9555433Z services/worker test:      ✓ the real child prepares a real photo as the photo's user, reading a read-only view of the checkout, and leaves nothing 8746ms
+2026-11-30T17:05:21.9556997Z services/worker test:      ✓ a sweep that doesn't finish in time stops the worker: a process of the photo's user may be alive 521ms
+2026-11-30T17:05:21.9558765Z services/worker test:      ✓ a sweep that ends every process but can't remove what the photo's user left stops the worker, saying so 684ms
+2026-11-30T17:05:23.1296077Z services/worker test: (node:5313) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+2026-11-30T17:05:23.1300949Z services/worker test: (Use `node --trace-warnings ...` to show where the warning was created)
+2026-11-30T17:05:23.9303557Z services/worker test:  ✓ src/apns.test.ts (21 tests) 1793ms
+2026-11-30T17:05:23.9339974Z services/worker test:    ✓ Apple's answers, sorted as its documentation says (11)
+2026-11-30T17:05:23.9341309Z services/worker test:      ✓ gives up at its deadline however the answer trickles, and opens a new connection for the next push 303ms
+2026-11-30T17:05:23.9385184Z services/worker test:      ✓ closes a connection idle for its time, and opens a new one for the next push 402ms
+2026-11-30T17:05:26.8774420Z services/worker test:  ✓ src/image-process.test.ts (28 tests) 22859ms
+2026-11-30T17:05:26.8799589Z services/worker test:    ✓ a photo's own process (11)
+2026-11-30T17:05:26.8838023Z services/worker test:      ✓ answers as prepareImage does in this process, rendition for rendition, byte for byte 3857ms
+2026-11-30T17:05:26.8866912Z services/worker test:      ✓ in the image (NODE_ENV=production), never starts a photo's process without the photo's user (the audit's A6) 523ms
+2026-11-30T17:05:26.8878913Z services/worker test:      ✓ passes a rejection on as it is 558ms
+2026-11-30T17:05:26.8880715Z services/worker test:      ✓ goes first to the kernel's out-of-memory killer, and starts with an empty environment 607ms
+2026-11-30T17:05:26.8882110Z services/worker test:      ✓ is killed past its peak memory, before it can answer, and the photo refused as too_many_pixels 2245ms
+2026-11-30T17:05:26.8888302Z services/worker test:      ✓ refuses a PNG whose compressed text would take the worker past its Machine, the worker holding none of it (R3-1) 4329ms
+2026-11-30T17:05:26.8928942Z services/worker test:      ✓ is killed past its deadline, whatever it is doing, and the decode is tried again (ImageTimeout) 1326ms
+2026-11-30T17:05:26.8958841Z services/worker test:      ✓ passes a decode's own timeout on as ImageTimeout 2392ms
+2026-11-30T17:05:26.8988962Z services/worker test:      ✓ fails, to be tried again, when its code throws, never refusing the photo 307ms
+2026-11-30T17:05:26.9029143Z services/worker test:      ✓ ends with the worker: a worker killed while its photo is decoded leaves no process behind 1501ms
+2026-11-30T17:05:26.9038784Z services/worker test:    ✓ a photo's process that misbehaves (R4-3, C5-1) (8)
+2026-11-30T17:05:26.9059177Z services/worker test:      ✓ settles when the child ends though a process it started holds its pipes, and ends that process 350ms
+2026-11-30T17:05:26.9060537Z services/worker test:      ✓ closes its ends of the child's pipes as it settles, though a process the child started outside its group holds them mid-message 2341ms
+2026-11-30T17:05:26.9061926Z services/worker test:      ✓ refuses the photo as unreadable when the child crashes once it holds it 1074ms
+2026-11-30T17:05:26.9063098Z services/worker test:    ✓ a rendition as prepareImage writes it, whatever the child sent (baselineJpeg; PR #118's review) (2)
+2026-11-30T17:05:26.9064386Z services/worker test:      ✓ takes prepareImage's own renditions, and the baseline JPEG they are laid out as, restarts and stuffed bytes in its scan 888ms
+2026-11-30T17:05:35.8560126Z services/api test:  ✓ src/start.test.ts (10 tests) 21289ms
+2026-11-30T17:05:35.8590289Z services/api test:    ✓ the API's entry (ADR-013) (10)
+2026-11-30T17:05:35.8660392Z services/api test:      ✓ stops before it listens when TADAYO_ENVIRONMENT is missing, empty or neither dev nor prod 3380ms
+2026-11-30T17:05:35.8676972Z services/api test:      ✓ stops before it connects when PORT is set but isn't a port: empty, a word, too big, or not whole 3756ms
+2026-11-30T17:05:35.8711299Z services/api test:      ✓ stops before it listens when DATABASE_URL is missing 490ms
+2026-11-30T17:05:35.8719002Z services/api test:      ✓ stops before it connects when SUPABASE_URL is missing or empty, so it never runs believing no token 650ms
+2026-11-30T17:05:35.8733112Z services/api test:      ✓ stops when SUPABASE_URL isn't exactly a project's URL, and never repeats what it was given 4068ms
+2026-11-30T17:05:35.8734485Z services/api test:      ✓ stops before it connects when SUPABASE_SERVICE_KEY is missing, empty or not a key, and never repeats it (T56) 2689ms
+2026-11-30T17:05:35.8735841Z services/api test:      ✓ stops before it connects when LOG_LEVEL is set but isn't one of pino's levels, so a typo never silences the logs 3054ms
+2026-11-30T17:05:35.8737135Z services/api test:      ✓ in the image (NODE_ENV=production), stops before it reads anything when started as root 608ms
+2026-11-30T17:05:35.8738893Z services/api test:      ✓ writes the failure's message alone, never the database URL's password (T52, T56) 2584ms
+2026-11-30T17:05:35.8739832Z services/api test: 
+2026-11-30T17:05:35.8740343Z services/api test:  Test Files  26 passed (26)
+2026-11-30T17:05:35.8740919Z services/api test:       Tests  450 passed (450)
+2026-11-30T17:05:35.8741541Z services/api test:    Start at  17:05:02
+2026-11-30T17:05:35.8742217Z services/api test:    Duration  33.27s (tests 67%, import 24%, transform 8%, setup 1%, worker 1%)
+2026-11-30T17:05:35.8742840Z services/api test: 
+2026-11-30T17:05:35.8743690Z services/api test:     Isolate  26 workers spawned · ~259ms startup each (spawn + environment, per file)
+2026-11-30T17:05:35.8744986Z services/api test:              at least ~1.98s faster with isolate: false — reuses workers across files instead of one per file
+2026-11-30T17:05:35.8745813Z services/api test: 
+2026-11-30T17:05:35.9079662Z services/api test: Done
+2026-11-30T17:05:36.6945634Z services/worker test:  ✓ src/start.test.ts (9 tests) 12643ms
+2026-11-30T17:05:36.6946867Z services/worker test:    ✓ the worker's entry (ADR-013) (9)
+2026-11-30T17:05:36.6959343Z services/worker test:      ✓ stops when TADAYO_ENVIRONMENT is missing, empty or neither dev nor prod 1725ms
+2026-11-30T17:05:36.6965807Z services/worker test:      ✓ stops when DATABASE_URL is missing 433ms
+2026-11-30T17:05:36.6967211Z services/worker test:      ✓ stops before it connects when a Supabase setting is missing or isn't one, naming neither value 1381ms
+2026-11-30T17:05:36.6969282Z services/worker test:      ✓ stops before it connects when TADAYO_SAFETY_PROVIDER is missing, empty or names no provider it knows, echoing none 2195ms
+2026-11-30T17:05:36.6971248Z services/worker test:      ✓ stops before it connects when TADAYO_PUSH is missing, empty or neither none nor apns, echoing none 1781ms
+2026-11-30T17:05:36.6973066Z services/worker test:      ✓ with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none 2858ms
+2026-11-30T17:05:36.6974579Z services/worker test:      ✓ stops before it connects when TADAYO_PHOTO_USER is set but it wasn't started as root with its own user effective 345ms
+2026-11-30T17:05:36.6976019Z services/worker test:      ✓ in the image (NODE_ENV=production), stops before it reads anything when started as root alone 723ms
+2026-11-30T17:05:36.6977307Z services/worker test:      ✓ writes the failure's message alone, never the database URL's password (T52, T56) 1196ms
+2026-11-30T17:05:36.9446777Z services/worker test:  ✓ src/storage.test.ts (15 tests) 106ms
+2026-11-30T17:05:37.1203043Z services/worker test:  ✓ src/outbox.test.ts (13 tests) 7ms
+2026-11-30T17:05:37.2519202Z services/worker test:  ✓ src/image-frames.test.ts (7 tests) 12ms
+2026-11-30T17:05:37.7201646Z services/worker test:  ✓ src/loop.test.ts (8 tests) 350ms
+2026-11-30T17:05:37.9062817Z services/worker test:  ✓ src/generation.test.ts (7 tests) 8ms
+2026-11-30T17:05:38.1063725Z services/worker test:  ✓ src/connection.test.ts (4 tests) 12ms
+2026-11-30T17:05:38.3415487Z services/worker test:  ✓ src/prepare.test.ts (4 tests) 18ms
+2026-11-30T17:05:38.5168268Z services/worker test:  ✓ src/temporal-equality.test.ts (1 test) 5ms
+2026-11-30T17:06:16.1993099Z services/worker test:  ✓ src/image.test.ts (34 tests) 72186ms
+2026-11-30T17:06:16.1996390Z services/worker test:    ✓ what is refused, and with which code (D09, spec 33) (8)
+2026-11-30T17:06:16.1998772Z services/worker test:      ✓ refuses more than 64 megapixels by the header as too_many_pixels, and takes exactly 64,000,000 11498ms
+2026-11-30T17:06:16.2000550Z services/worker test:    ✓ a decode that can't stream (FQ138) (6)
+2026-11-30T17:06:16.2002240Z services/worker test:      ✓ refuses a progressive JPEG whose coefficients pass 128 MiB as too_many_pixels, subsampled or not, and takes one within it 18413ms
+2026-11-30T17:06:16.2004508Z services/worker test:      ✓ refuses an interlaced PNG whose pixels pass 128 MiB as too_many_pixels, by its channels and its depth, and takes one within it 5766ms
+2026-11-30T17:06:16.2006982Z services/worker test:      ✓ refuses a WebP that holds the whole image past 128 MiB as too_many_pixels, lossless, lossy with alpha or animated, and takes one within it 27100ms
+2026-11-30T17:06:16.2049429Z services/worker test:      ✓ takes the same sizes when their decode streams: a baseline JPEG, a PNG that isn't interlaced, a lossy WebP with no alpha 4310ms
+2026-11-30T17:06:16.2078698Z services/worker test:    ✓ the renditions (TECH-DESIGN section 1, Images) (8)
+2026-11-30T17:06:16.2080197Z services/worker test:      ✓ makes full inside 2560 and display inside 1290 wide and 2560 tall, JPEG, for a landscape photo 2086ms
+2026-11-30T17:06:16.2089174Z services/worker test:      ✓ gives the same renditions for the same bytes, so a second try writes the same objects 462ms
+2026-11-30T17:06:16.2089929Z services/worker test:    ✓ a slow decode (2)
+2026-11-30T17:06:16.2090762Z services/worker test:      ✓ is the worker's limit, a failure to try again, never a rejection of the photo 1646ms
+2026-11-30T17:06:41.8833797Z services/worker test: stdout | src/image-memory.test.ts > a photo's process's peak memory (FQ138) > keeps each named photo's process under 352 MiB, of each kind the largest at the budget or at 64 megapixels, and refuses those past the budget as too_many_pixels, holding nothing
+2026-11-30T17:06:41.8834862Z services/worker test: a progressive JPEG at the budget: 286 MiB at the peak
+2026-11-30T17:06:41.8835424Z services/worker test: a progressive CMYK JPEG at the budget: 296 MiB at the peak
+2026-11-30T17:06:41.8836085Z services/worker test: an interlaced PNG at the budget: 329 MiB at the peak
+2026-11-30T17:06:41.8836773Z services/worker test: an interlaced 16-bit PNG at the budget: 316 MiB at the peak
+2026-11-30T17:06:41.8837460Z services/worker test: a greyscale progressive JPEG of 64 megapixels: 268 MiB at the peak
+2026-11-30T17:06:41.8838301Z services/worker test: an interlaced 16-bit greyscale PNG of 64 megapixels: 281 MiB at the peak
+2026-11-30T17:06:41.8839062Z services/worker test: an interlaced greyscale PNG with alpha of 64 megapixels: 303 MiB at the peak
+2026-11-30T17:06:41.8839658Z services/worker test: a lossless WebP at the budget: 257 MiB at the peak
+2026-11-30T17:06:41.8840222Z services/worker test: a lossy WebP with a lossless alpha at the budget: 258 MiB at the peak
+2026-11-30T17:06:41.8840803Z services/worker test: an animated WebP at the budget: 275 MiB at the peak
+2026-11-30T17:06:41.8841327Z services/worker test: a 16-bit PNG of 64 megapixels: 309 MiB at the peak
+2026-11-30T17:06:41.8841952Z services/worker test: a baseline JPEG of 64 megapixels to turn upright: 177 MiB at the peak
+2026-11-30T17:06:41.8842459Z services/worker test: a lossy WebP of 64 megapixels: 188 MiB at the peak
+2026-11-30T17:06:41.8842917Z services/worker test: a progressive JPEG of 64 megapixels: 105 MiB at the peak
+2026-11-30T17:06:41.8843431Z services/worker test: an interlaced 16-bit PNG of 64 megapixels: 123 MiB at the peak
+2026-11-30T17:06:41.8843899Z services/worker test: a lossless WebP of 64 megapixels: 97 MiB at the peak
+2026-11-30T17:06:41.8844452Z services/worker test: a lossy WebP with a lossless alpha of 64 megapixels: 97 MiB at the peak
+2026-11-30T17:06:41.8845000Z services/worker test: an animated WebP of 64 megapixels, its frames small: 97 MiB at the peak
+2026-11-30T17:06:41.8845368Z services/worker test: 
+2026-11-30T17:06:57.5580990Z services/worker test: stdout | src/image-memory.test.ts > a photo's process's peak memory (FQ138) > refuses every file built to hold what no header shows, by its structure or by the cap
+2026-11-30T17:06:57.5583276Z services/worker test: a 50 KB PNG whose compressed text inflates to 49 MiB (R3-1): too_many_pixels, 361 MiB at the peak
+2026-11-30T17:06:57.5585153Z services/worker test: a 164 KB PNG of four compressed texts of 40 MiB (R3-1): too_many_pixels, 356 MiB at the peak
+2026-11-30T17:06:57.5586298Z services/worker test: a lossless WebP of 1 megapixel and 65,536 Huffman groups (R3-4): too_many_pixels, 353 MiB at the peak
+2026-11-30T17:06:57.5587998Z services/worker test: a lossless WebP at the budget with 30,000 Huffman groups (R3-4): too_many_pixels, 354 MiB at the peak
+2026-11-30T17:06:57.5589163Z services/worker test: one lossless frame on 64 megapixels, with a trailer past its RIFF (R3-2): unreadable, 96 MiB at the peak
+2026-11-30T17:06:57.5590206Z services/worker test: one small frame on 64 megapixels, no trailer (R3-2): too_many_pixels, 97 MiB at the peak
+2026-11-30T17:06:57.5591134Z services/worker test: a 20 MiB WebP of 2.6 million empty chunks: unsupported_type, 135 MiB at the peak
+2026-11-30T17:06:57.5592206Z services/worker test: a progressive JPEG at the budget of 2,688 scans (R3-6): unsupported_type, 98 MiB at the peak
+2026-11-30T17:06:57.5592976Z services/worker test: 
+2026-11-30T17:07:55.6003691Z services/worker test: stdout | src/image-memory.test.ts > a photo's process's peak memory (FQ138) > leaves the worker's own memory within 128 MiB of where it started, the largest photos sent back to back, twice
+2026-11-30T17:07:55.6005242Z services/worker test: the worker: 80 MiB at the start, 131 MiB at its peak after 26 photos, each process's peak at most 329 MiB
+2026-11-30T17:07:55.6005905Z services/worker test: 
+2026-11-30T17:07:55.6044579Z services/worker test:  ✓ src/image-memory.test.ts (3 tests) 148365ms
+2026-11-30T17:07:55.6045394Z services/worker test:    ✓ a photo's process's peak memory (FQ138) (3)
+2026-11-30T17:07:55.6076437Z services/worker test:      ✓ keeps each named photo's process under 352 MiB, of each kind the largest at the budget or at 64 megapixels, and refuses those past the budget as too_many_pixels, holding nothing 74642ms
+2026-11-30T17:07:55.6078113Z services/worker test:      ✓ refuses every file built to hold what no header shows, by its structure or by the cap 15673ms
+2026-11-30T17:07:55.6079350Z services/worker test:      ✓ leaves the worker's own memory within 128 MiB of where it started, the largest photos sent back to back, twice 58043ms
+2026-11-30T17:07:55.6080187Z services/worker test: 
+2026-11-30T17:07:55.6088976Z services/worker test:  Test Files  14 passed (14)
+2026-11-30T17:07:55.6089488Z services/worker test:       Tests  198 passed (198)
+2026-11-30T17:07:55.6090060Z services/worker test:    Start at  17:05:02
+2026-11-30T17:07:55.6090542Z services/worker test:    Duration  172.96s (tests 99%, transform 1%)
+2026-11-30T17:07:55.6092564Z services/worker test: 
+2026-11-30T17:07:55.6387977Z services/worker test: Done
+2026-11-30T17:07:55.6513586Z ##[group]Run python3 tools/ci/ci_steps.py web
+2026-11-30T17:07:55.6513924Z [36;1mpython3 tools/ci/ci_steps.py web[0m
+2026-11-30T17:07:55.6537429Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:07:55.6537901Z ##[endgroup]
+2026-11-30T17:07:55.7120047Z ci: web: `build` in apps/web
+2026-11-30T17:07:55.7120836Z + pnpm -r run build
+2026-11-30T17:07:55.7256761Z Scope: 7 of 8 workspace projects
+2026-11-30T17:07:55.7284555Z $ node src/build.ts
+2026-11-30T17:07:55.7969435Z web: 9 files copied
+2026-11-30T17:07:55.8212540Z ##[group]Run python3 tools/ci/ci_steps.py audit
+2026-11-30T17:07:55.8212898Z [36;1mpython3 tools/ci/ci_steps.py audit[0m
+2026-11-30T17:07:55.8237056Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-30T17:07:55.8237909Z ##[endgroup]
+2026-11-30T17:07:55.8838097Z + pnpm audit --prod --registry=https://registry.npmjs.org/ --json
+2026-11-30T17:07:56.0834194Z + pnpm audit --registry=https://registry.npmjs.org/ --json
+2026-11-30T17:07:56.2974288Z ci: audit: the whole tree, dev tools' included, printed and not failed on: 0 critical, 2 high, 3 moderate, 1 low, 0 info
+2026-11-30T17:07:56.2976123Z   high GHSA-r5fr-rjxr-66jc lodash: lodash vulnerable to Code Injection via `_.template` imports key names
+2026-11-30T17:07:56.2977091Z   high GHSA-qxc2-j82w-r537 @faker-js/faker: Faker: helpers.fake exploitable into arbritary code execution
+2026-11-30T17:07:56.2978332Z   moderate GHSA-w5hq-g745-h8pq uuid: uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided
+2026-11-30T17:07:56.2979428Z   moderate GHSA-xxjr-mmjv-4gpg lodash: Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions
+2026-11-30T17:07:56.2980395Z   moderate GHSA-g3hv-75wg-m249 minimatch: minimatch has potential denial of service via globparts amplification
+2026-11-30T17:07:56.2981370Z   low GHSA-474x-hrwr-fgx4 fast-xml-parser: fast-xml-parser: Quadratic CPU consumption scanning unterminated stop-node tags
+2026-11-30T17:07:56.2982351Z ci: audit: the production dependencies: 0 critical, 0 high, 0 moderate, 0 low, 0 info
+2026-11-30T17:07:56.2983077Z ci: audit: passed: no high or critical advisory in a production dependency
+2026-11-30T17:07:56.3110400Z Post job cleanup.
+2026-11-30T17:07:56.4100393Z Post job cleanup.
+2026-11-30T17:07:56.4816788Z [command]/usr/bin/git version
+2026-11-30T17:07:56.4850196Z git version 2.56.1
+2026-11-30T17:07:56.4875784Z Temporarily overriding HOME='/home/runner/work/_temp/9f8f1bde-59dd-4f85-8ed2-c93b3dfb4c3b' before making global git config changes
+2026-11-30T17:07:56.4876984Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-30T17:07:56.4880963Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Tadayo/Tadayo
+2026-11-30T17:07:56.4904190Z Removing SSH command configuration
+2026-11-30T17:07:56.4908725Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-30T17:07:56.4939051Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-30T17:07:56.5119926Z Removing HTTP extra header
+2026-11-30T17:07:56.5124591Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-30T17:07:56.5162429Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-30T17:07:56.5347503Z Removing includeIf entries pointing to credentials config files
+2026-11-30T17:07:56.5353037Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-30T17:07:56.5382936Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-30T17:07:56.5778768Z Cleaning up orphan processes
