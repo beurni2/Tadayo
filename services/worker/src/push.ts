@@ -4,9 +4,16 @@
 // who is told, when, in what words, until when Apple may deliver it, and whether a delivery still goes. Here are the
 // transactions, their locks, the clock's samples and the rows they write, and the sender's answer.
 //
+// With `apns` the push reaches only the accounts TADAYO_PUSH_ACCOUNTS lists, by their Supabase Auth ids
+// (`app.users.auth_subject`): on `dev`, the founder's own (docs/plans/api-b2-push-accounts.md; spike S4's plan, section
+// 3). The plan leaves out every reader it doesn't list, and the decision ends as `limited` any delivery whose recipient
+// it no longer lists, so the list only ever narrows what the read predicate allows, never widens it. The list is
+// compared in the worker, never sent to Postgres, so no Postgres log can hold it.
+//
 // Each minute, after generation's pass (main.ts), `pushMinute`: the purge, whatever TADAYO_PUSH says, so a day's rows
 // go even once the push is turned off; then, with `apns`, the pass. Each in a try of its own, so neither stops the
 // other or the days.
+//
 // 1. The purge: each day closed more than KEEP_AFTER_CLOSE_HOURS ago loses its `push_days` row, and its deliveries
 //    with it.
 // 2. The plan: each day open at the clock's sample (its reveal passed, its close not) with no `push_days` row, in a
@@ -14,7 +21,8 @@
 //    Q17), then the day's readers by the read predicate (`dayReaders`, T9, T36), then their registrations, locked in
 //    0017's order (`lockDevicesOf`: the sign-ins' locks, the accounts' rows, the registrations, so a registration, a
 //    removal or a move waits for the plan or the plan for it, and none deadlocks it), and a delivery for each, due at
-//    the reveal or the end of that device's quiet hours (`plannedDueAt`, T37). A registration whose zone the server no
+//    the reveal or the end of that device's quiet hours (`plannedDueAt`, T37). A reader TADAYO_PUSH_ACCOUNTS doesn't
+//    list is left out before the locks, and counted in a line of the pass's. A registration whose zone the server no
 //    longer resolves is left out, reported and counted as `push.zone`; the rest are planned. A day planned once is
 //    never planned again: its readers only shrink after the reveal, which closes every add (T3), and the dispatch
 //    rechecks each (docs/LIMITATIONS.md says what could add one).
@@ -26,7 +34,8 @@
 //    - the decision: the recipient's `app.users` row `FOR NO KEY UPDATE`, then the delivery's row, still under this
 //      claim's lease, then the clock's sample (T1); a day closed by then ends the delivery as `closed` before anything
 //      else is read, so one whose decision keeps failing ends at its day's close; else the facts (`loadReveal`) and the
-//      domain's `decideReveal`. A skip ends the row, a hold puts it back to `pending` at the end of the device's quiet
+//      domain's `decideReveal`. A recipient TADAYO_PUSH_ACCOUNTS no longer lists ends the row as `limited`, unless the
+//      domain skips it first. A skip ends the row, a hold puts it back to `pending` at the end of the device's quiet
 //      hours, and a send makes it `sending`, leased for SEND_LEASE_SECONDS, with `sent_at` the sample, or kept when an
 //      earlier decision set it inside the same budget day, so a push counts once there;
 //    - the send: the delivery's row `FOR UPDATE`, still under the decision's lease and still naming its sign-in. A
@@ -117,9 +126,49 @@ export function pushSettingFor(value: string | undefined): PushSetting {
   return value;
 }
 
+/** How many Supabase Auth ids TADAYO_PUSH_ACCOUNTS may list: as many people as a club holds. */
+export const PUSH_ACCOUNTS_MAX = 6;
+/** A Supabase Auth user id, in lower case, as Postgres prints a `uuid`. */
+const AUTH_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * The accounts the reveal push may reach, by their Supabase Auth ids (`app.users.auth_subject`), in lower case: with
+ * `apns`, TADAYO_PUSH_ACCOUNTS's, a Fly secret the founder sets on `dev` (docs/plans/api-b2-push-accounts.md).
+ */
+export type PushAccounts = ReadonlySet<string>;
+
+/**
+ * TADAYO_PUSH_ACCOUNTS's ids, or a fault: unset or only spaces, or anything but one to PUSH_ACCOUNTS_MAX UUIDs
+ * separated by commas, with spaces around each. No message holds the value: it names the founder's accounts.
+ */
+export function pushAccountsFor(value: string | undefined): PushAccounts {
+  if (value === undefined || value.trim() === "") {
+    throw new Fault(
+      "worker_push_6",
+      "worker: TADAYO_PUSH_ACCOUNTS isn't set: with apns, the reveal push reaches only the Supabase Auth user ids it lists",
+    );
+  }
+  const ids = value.split(",").map((id) => id.trim().toLowerCase());
+  if (ids.length > PUSH_ACCOUNTS_MAX || !ids.every((id) => AUTH_ID.test(id))) {
+    throw new Fault(
+      "worker_push_7",
+      "worker: TADAYO_PUSH_ACCOUNTS lists one to six Supabase Auth user ids, separated by commas",
+    );
+  }
+  return new Set(ids);
+}
+
+/** The push when TADAYO_PUSH is `apns`: Apple's sender, and the accounts it may reach. */
+export interface Push {
+  readonly sender: ApnsSender;
+  readonly accounts: PushAccounts;
+}
+
 export interface PushPassResult {
   /** Deliveries planned. */
   readonly planned: number;
+  /** Readers the plan left out because TADAYO_PUSH_ACCOUNTS doesn't list them. */
+  readonly limited: number;
   readonly sent: number;
   readonly skipped: number;
   /** Put back for quiet hours or a retry. */
@@ -162,14 +211,41 @@ async function unplannedDays(sql: WorkerSql, clock: Clock): Promise<string[]> {
   });
 }
 
-/** A day's plan: the deliveries planned, and the registrations left out for a zone the server doesn't resolve. */
+/**
+ * A day's plan: the deliveries planned, the readers left out because `accounts` doesn't list them, and the
+ * registrations left out for a zone the server doesn't resolve.
+ */
 export interface PlannedDay {
   readonly planned: number;
+  readonly limited: number;
   readonly unresolved: number;
 }
 
-/** Plans the day `dayId`'s deliveries in one transaction, or null when another plan has it or it isn't open. */
-export async function planDay(sql: WorkerSql, clock: Clock, dayId: string): Promise<PlannedDay | null> {
+/**
+ * The readers `accounts` lists, in the readers' order: the list narrows the read predicate's answer, never widens it.
+ * Only the readers' rows are read, and their subjects are compared here, so the list never reaches Postgres.
+ */
+async function listedReaders(tx: WorkerTx, readers: readonly string[], accounts: PushAccounts): Promise<string[]> {
+  const rows = await tx<{ id: string; subject: string | null }[]>`
+    SELECT id, auth_subject::pg_catalog.text AS subject FROM app.users
+     WHERE id = ANY(${tx.array([...readers])}::pg_catalog.text[])`;
+  const subjects = new Map(rows.map((row) => [row.id, row.subject]));
+  return readers.filter((id) => {
+    const subject = subjects.get(id);
+    return subject != null && accounts.has(subject);
+  });
+}
+
+/**
+ * Plans the day `dayId`'s deliveries to the readers `accounts` lists, in one transaction, or null when another plan has
+ * it or it isn't open.
+ */
+export async function planDay(
+  sql: WorkerSql,
+  clock: Clock,
+  dayId: string,
+  accounts: PushAccounts,
+): Promise<PlannedDay | null> {
   return limited(sql, async (tx) => {
     const at = await clock.sample(tx);
     const [day] = await tx<{ reveal_at: Temporal.Instant; close_at: Temporal.Instant }[]>`
@@ -182,7 +258,9 @@ export async function planDay(sql: WorkerSql, clock: Clock, dayId: string): Prom
     if (claimed.length === 0) return null;
     let planned = 0;
     let unresolved = 0;
-    for (const device of await lockDevicesOf(tx, await dayReaders(tx, dayId, at))) {
+    const readers = await dayReaders(tx, dayId, at);
+    const listed = await listedReaders(tx, readers, accounts);
+    for (const device of await lockDevicesOf(tx, listed)) {
       let due: Temporal.Instant;
       try {
         due = plannedDueAt(day.reveal_at, device.timezone);
@@ -199,7 +277,7 @@ export async function planDay(sql: WorkerSql, clock: Clock, dayId: string): Prom
       planned += 1;
     }
     if (unresolved > 0) await countFailures(tx, "worker", new Map([["push.zone", unresolved]]));
-    return { planned, unresolved };
+    return { planned, limited: readers.length - listed.length, unresolved };
   });
 }
 
@@ -263,12 +341,21 @@ interface DeliveryRow {
   readonly close_at: Temporal.Instant;
 }
 
-/** Decides the claimed delivery, in its own transaction (the header's decision). */
-export async function decideDelivery(sql: WorkerSql, clock: Clock, claimed: Claimed): Promise<Decision> {
+/**
+ * Decides the claimed delivery, in its own transaction (the header's decision), ending it as `limited` when `accounts`
+ * no longer lists its recipient.
+ */
+export async function decideDelivery(
+  sql: WorkerSql,
+  clock: Clock,
+  claimed: Claimed,
+  accounts: PushAccounts,
+): Promise<Decision> {
   return limited(sql, async (tx) => {
     const [owner] = await tx<{ user_id: string }[]>`SELECT user_id FROM app.push_deliveries WHERE id = ${claimed.id}`;
     if (owner === undefined) return { kind: "lost" } as const;
-    await tx`SELECT 1 FROM app.users WHERE id = ${owner.user_id} FOR NO KEY UPDATE`;
+    const [account] = await tx<{ subject: string | null }[]>`
+      SELECT auth_subject::pg_catalog.text AS subject FROM app.users WHERE id = ${owner.user_id} FOR NO KEY UPDATE`;
     const [row] = await tx<DeliveryRow[]>`
       SELECT d.user_id, d.occurrence_id, d.sign_in, d.state, d.lease_until, d.attempts, d.sent_at, o.close_at
         FROM app.push_deliveries d JOIN app.occurrences o ON o.id = d.occurrence_id
@@ -294,6 +381,9 @@ export async function decideDelivery(sql: WorkerSql, clock: Clock, claimed: Clai
     if (loaded === null) return { kind: "lost" } as const;
     const decision = decideReveal(loaded.facts, now);
     if (decision.kind === "skip") return skip(decision.code);
+    // A delivery planned under another list (the setting changes with a restart; the rows outlive it) goes, or waits
+    // for quiet hours, only to an account this one lists. A deleted account's subject is null, so it is never listed.
+    if (account?.subject == null || !accounts.has(account.subject)) return skip("limited");
     if (decision.kind === "hold") {
       await tx`
         UPDATE app.push_deliveries SET state = 'pending', due_at = ${decision.until}, lease_until = NULL
@@ -507,11 +597,13 @@ export async function sendDelivery(
 export async function pushPass(
   sql: WorkerSql,
   clock: Clock,
-  sender: ApnsSender,
+  push: Push,
   stopping: () => boolean = () => false,
 ): Promise<PushPassResult> {
+  const { sender, accounts } = push;
   const failures: string[] = [];
   let planned = 0;
+  let left = 0;
   let sent = 0;
   let skipped = 0;
   let later = 0;
@@ -520,8 +612,9 @@ export async function pushPass(
     if (stopping()) break;
     const name = ID.test(dayId) ? dayId : "a day with no id";
     try {
-      const day = await planDay(sql, clock, dayId);
+      const day = await planDay(sql, clock, dayId, accounts);
       planned += day?.planned ?? 0;
+      left += day?.limited ?? 0;
       if (day !== null && day.unresolved > 0)
         failures.push(`${name}: plan: ${String(day.unresolved)} left out for a zone the server doesn't resolve`);
     } catch (error) {
@@ -535,7 +628,7 @@ export async function pushPass(
     if (claimed === null) break;
     visited.push(claimed.id);
     try {
-      const decision = await decideDelivery(sql, clock, claimed);
+      const decision = await decideDelivery(sql, clock, claimed, accounts);
       if (decision.kind === "skipped") skipped += 1;
       else if (decision.kind === "later") later += 1;
       if (decision.kind !== "send") continue;
@@ -553,7 +646,7 @@ export async function pushPass(
       await countOnce(sql, "push.failed");
     }
   }
-  return { planned, sent, skipped, later, failed, failures };
+  return { planned, limited: left, sent, skipped, later, failed, failures };
 }
 
 /** The lines a pass writes, by where each goes: nothing when nothing happened. */
@@ -561,6 +654,10 @@ export function pushLines(result: PushPassResult): { readonly out: string[]; rea
   const out: string[] = [];
   if (result.planned > 0)
     out.push(`worker: planned ${String(result.planned)} reveal ${result.planned === 1 ? "push" : "pushes"}`);
+  if (result.limited > 0) {
+    const readers = result.limited === 1 ? "reader" : "readers";
+    out.push(`worker: left out ${String(result.limited)} ${readers} TADAYO_PUSH_ACCOUNTS doesn't list`);
+  }
   if (result.sent + result.skipped + result.failed > 0) {
     out.push(
       `worker: reveal pushes: ${String(result.sent)} sent, ${String(result.skipped)} skipped, ${String(result.failed)} failed`,
@@ -570,13 +667,14 @@ export function pushLines(result: PushPassResult): { readonly out: string[]; rea
 }
 
 /**
- * The push's part of the worker's minute (main.ts; the header): the purge whatever the setting, then, with a sender,
- * the pass; each in a try of its own, so neither stops the other, and this never throws. Its lines, by where each goes.
+ * The push's part of the worker's minute (main.ts; the header): the purge whatever the setting, then, with the push
+ * (TADAYO_PUSH `apns`), the pass; each in a try of its own, so neither stops the other, and this never throws. Its
+ * lines, by where each goes.
  */
 export async function pushMinute(
   sql: WorkerSql,
   clock: Clock,
-  sender: ApnsSender | undefined,
+  push: Push | undefined,
   stopping: () => boolean = () => false,
 ): Promise<{ readonly out: string[]; readonly err: string[] }> {
   const out: string[] = [];
@@ -586,9 +684,9 @@ export async function pushMinute(
   } catch (error) {
     err.push(`worker: the push's purge failed: ${describeFailure(error)}`);
   }
-  if (sender === undefined || stopping()) return { out, err };
+  if (push === undefined || stopping()) return { out, err };
   try {
-    const lines = pushLines(await pushPass(sql, clock, sender, stopping));
+    const lines = pushLines(await pushPass(sql, clock, push, stopping));
     out.push(...lines.out);
     err.push(...lines.err);
   } catch (error) {

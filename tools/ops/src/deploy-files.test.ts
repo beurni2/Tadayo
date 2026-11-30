@@ -488,6 +488,10 @@ describe("fly.toml", () => {
     // its own (services/worker/src/push.ts; docs/plans/api-b2-spike-push.md, section 3); the image names neither.
     expect(env["TADAYO_PUSH"]).toBe("none");
     expect(read("Dockerfile")).not.toContain("TADAYO_PUSH");
+    // The accounts the push may reach with `apns` are the founder's, a Fly secret the founder sets: `[env]` holds only
+    // ENV_NAMES (above), and no other part of the file sets it either, though its comment names it
+    // (docs/plans/api-b2-push-accounts.md; T56).
+    expect(read("fly.toml")).not.toMatch(/TADAYO_PUSH_ACCOUNTS["']?\s*=/);
     // The same project the app signs in to (apps/ios/project.yml, Dev), by the verifier's own rule for its URL.
     const dev = /^ {4}Dev:\n(?: {6}.*\n)+/m.exec(read("apps/ios/project.yml"))?.[0] ?? "";
     expect(projectUrl(String(env["SUPABASE_URL"]))).toBe(String(env["SUPABASE_URL"]));

@@ -23,6 +23,7 @@ import {
   claimDelivery,
   decideDelivery,
   KEEP_AFTER_CLOSE_HOURS,
+  pushAccountsFor,
   pushLines,
   pushMinute,
   pushPass,
@@ -33,6 +34,7 @@ import {
   type ApnsPush,
   type ApnsSender,
   type DecidedPush,
+  type PushAccounts,
   type WorkerSql,
 } from "@tadayo/worker";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -152,10 +154,28 @@ async function failureCount(tx: WorldTx, code: string): Promise<number> {
   return row === undefined ? 0 : Number(row.total);
 }
 
-/** A pass at `instant`. */
-async function passAt(tx: WorldTx, sender: ApnsSender, instant: Temporal.Instant) {
+/**
+ * Every account's Supabase Auth id in `tx`, as TADAYO_PUSH_ACCOUNTS would list them (services/worker/src/push.ts), so a
+ * test that isn't about the list tests the push as if it reached every reader.
+ */
+async function everyone(tx: WorldTx): Promise<PushAccounts> {
+  const rows = await tx<{ subject: string }[]>`
+    SELECT auth_subject::pg_catalog.text AS subject FROM app.users WHERE auth_subject IS NOT NULL`;
+  return new Set(rows.map((row) => row.subject));
+}
+
+/** `who`'s Supabase Auth id, as Postgres prints it. */
+async function subjectOf(tx: WorldTx, who: { user: string }): Promise<string> {
+  const [row] = await tx<{ subject: string | null }[]>`
+    SELECT auth_subject::pg_catalog.text AS subject FROM app.users WHERE id = ${who.user}`;
+  if (row?.subject == null) throw new Error("that account has no Supabase Auth id");
+  return row.subject;
+}
+
+/** A pass at `instant`, reaching `accounts`, or every account. */
+async function passAt(tx: WorldTx, sender: ApnsSender, instant: Temporal.Instant, accounts?: PushAccounts) {
   clock.set(instant);
-  return pushPass(inside(tx), clock, sender);
+  return pushPass(inside(tx), clock, { sender, accounts: accounts ?? (await everyone(tx)) });
 }
 
 /** A world with a drop of Ben's, set apart from every other day. */
@@ -187,6 +207,7 @@ describe("the plan, at the reveal (the plan's section 2.1 and 2.2)", () => {
       // At the reveal: three deliveries, and Cleo's goes at once.
       expect(await passAt(tx, sender, OPEN)).toEqual({
         planned: 3,
+        limited: 0,
         sent: 1,
         skipped: 0,
         later: 0,
@@ -304,6 +325,177 @@ describe("the plan, at the reveal (the plan's section 2.1 and 2.2)", () => {
   });
 });
 
+describe("the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md)", () => {
+  it("plans only the readers it lists, sends only to them, and counts the readers it left out", async () => {
+    await rolledBack(db, async (tx) => {
+      const w = await world(tx);
+      // Every phone in Tokyo, 16:00 there at the reveal, so each planned push goes at once. Dan has a phone and no club.
+      const ana = await register(tx, w.ana, "Asia/Tokyo");
+      await register(tx, w.ben, "Asia/Tokyo");
+      await register(tx, w.cleo, "Asia/Tokyo");
+      const dan = await register(tx, w.dan, "Asia/Tokyo");
+      await aside(tx, [w.day]);
+      const sender = new FakeSender();
+      // Ana's id as the dashboard might show it, in capitals, and Dan's, who reads nothing of the day.
+      const accounts = pushAccountsFor(`${(await subjectOf(tx, w.ana)).toUpperCase()}, ${await subjectOf(tx, w.dan)}`);
+
+      const result = await passAt(tx, sender, OPEN, accounts);
+      expect(result).toEqual({ planned: 1, limited: 2, sent: 1, skipped: 0, later: 0, failed: 0, failures: [] });
+      // Ben and Cleo read the day and aren't listed: no delivery, and nothing of theirs was sent. Dan is listed and
+      // reads nothing: the list never adds a reader.
+      expect((await deliveries(tx, w.day)).map((row) => [row.user_id, row.sign_in, row.state])).toEqual([
+        [w.ana.user, ana.signIn, "sent"],
+      ]);
+      expect(sender.pushes.map((push) => push.token)).toEqual([ana.token]);
+      expect(sender.pushes.map((push) => push.token)).not.toContain(dan.token);
+      // The line counts the readers left out, and names nobody (T52).
+      expect(pushLines(result)).toEqual({
+        out: [
+          "worker: planned 1 reveal push",
+          "worker: left out 2 readers TADAYO_PUSH_ACCOUNTS doesn't list",
+          "worker: reveal pushes: 1 sent, 0 skipped, 0 failed",
+        ],
+        err: [],
+      });
+
+      // The day is planned once: a later pass, even with everyone listed, plans nothing more (the plan's section 4).
+      expect(await passAt(tx, sender, OPEN.add({ seconds: 30 }))).toMatchObject({ planned: 0, limited: 0, sent: 0 });
+      expect(sender.pushes).toHaveLength(1);
+    });
+  });
+
+  it("plans nothing for a day none of whose readers it lists, and says so", async () => {
+    await rolledBack(db, async (tx) => {
+      const w = await world(tx);
+      await register(tx, w.ana, "Asia/Tokyo");
+      await register(tx, w.ben, "Asia/Tokyo");
+      await register(tx, w.dan, "Asia/Tokyo");
+      await aside(tx, [w.day]);
+      const sender = new FakeSender();
+      const result = await passAt(tx, sender, OPEN, pushAccountsFor(await subjectOf(tx, w.dan)));
+      expect(result).toEqual({ planned: 0, limited: 3, sent: 0, skipped: 0, later: 0, failed: 0, failures: [] });
+      expect(await deliveries(tx, w.day)).toEqual([]);
+      expect(sender.pushes).toEqual([]);
+      expect(pushLines(result).out).toEqual(["worker: left out 3 readers TADAYO_PUSH_ACCOUNTS doesn't list"]);
+    });
+  });
+
+  it("skips, as limited, a delivery planned for an account the list no longer names, and sends nothing for it", async () => {
+    await rolledBack(db, async (tx) => {
+      const w = await world(tx);
+      const ana = await register(tx, w.ana, "Asia/Tokyo");
+      const ben = await register(tx, w.ben, "Asia/Tokyo");
+      await aside(tx, [w.day]);
+      // As a plan made under a list that named both (before a restart with another): a delivery to each, due now.
+      await tx`INSERT INTO app.push_days (occurrence_id, planned_at) VALUES (${w.day}, ${REVEAL})`;
+      for (const [who, device] of [
+        [w.ana, ana],
+        [w.ben, ben],
+      ] as const) {
+        await tx`
+          INSERT INTO app.push_deliveries (id, occurrence_id, user_id, sign_in, due_at, planned_at)
+          VALUES (${`psh_${randomBytes(12).toString("base64url")}`}, ${w.day}, ${who.user},
+                  pg_catalog.decode(${device.signIn}, 'hex'), ${REVEAL}, ${REVEAL})`;
+      }
+      const sender = new FakeSender();
+      const result = await passAt(tx, sender, OPEN, pushAccountsFor(await subjectOf(tx, w.ana)));
+      expect(result).toEqual({ planned: 0, limited: 0, sent: 1, skipped: 1, later: 0, failed: 0, failures: [] });
+      expect(sender.pushes.map((push) => push.token)).toEqual([ana.token]);
+      const skipped = await deliveryTo(tx, w.day, ben);
+      expect([skipped.state, skipped.outcome, skipped.sent_at, skipped.attempts, skipped.lease_until]).toEqual([
+        "skipped",
+        "limited",
+        null,
+        0,
+        null,
+      ]);
+      // A skip, not a failure: nothing counted for the founder's alert (B7).
+      expect(await failureCount(tx, "limited")).toBe(0);
+      expect(await failureCount(tx, "push.limited")).toBe(0);
+    });
+  });
+
+  it("skips, as limited, a delivery the list no longer names that would have been held for quiet hours", async () => {
+    await rolledBack(db, async (tx) => {
+      const w = await world(tx);
+      // Ben's phone in New York: 02:00 there at the reveal, so a listed Ben's push would be held until 08:00.
+      const ben = await register(tx, w.ben, "America/New_York");
+      await aside(tx, [w.day]);
+      await tx`INSERT INTO app.push_days (occurrence_id, planned_at) VALUES (${w.day}, ${REVEAL})`;
+      await tx`
+        INSERT INTO app.push_deliveries (id, occurrence_id, user_id, sign_in, due_at, planned_at)
+        VALUES (${`psh_${randomBytes(12).toString("base64url")}`}, ${w.day}, ${w.ben.user},
+                pg_catalog.decode(${ben.signIn}, 'hex'), ${REVEAL}, ${REVEAL})`;
+      const sender = new FakeSender();
+      const result = await passAt(tx, sender, OPEN, pushAccountsFor(await subjectOf(tx, w.ana)));
+      expect(result).toMatchObject({ sent: 0, skipped: 1, later: 0 });
+      const row = await deliveryTo(tx, w.day, ben);
+      expect([row.state, row.outcome, row.due_at.toString()]).toEqual(["skipped", "limited", REVEAL.toString()]);
+      expect(sender.pushes).toEqual([]);
+    });
+  });
+
+  it("leaves the domain's own codes to a delivery the list no longer names: account, unregistered, unreadable, closed", async () => {
+    const AT_NY_8 = at("2026-11-07T13:00:00Z");
+    /** Ana's, Ben's and Cleo's phones in New York, planned under a list of all three, each held until 13:00Z. */
+    async function planned(tx: WorldTx) {
+      const w = await world(tx);
+      const devices = {
+        ana: await register(tx, w.ana, "America/New_York"),
+        ben: await register(tx, w.ben, "America/New_York"),
+        cleo: await register(tx, w.cleo, "America/New_York"),
+      };
+      await aside(tx, [w.day]);
+      const sender = new FakeSender();
+      expect(await passAt(tx, sender, OPEN)).toMatchObject({ planned: 3, sent: 0 });
+      return { w, devices, sender, onlyAna: pushAccountsFor(await subjectOf(tx, w.ana)) };
+    }
+    const outcomes = async (tx: WorldTx, day: string) =>
+      Object.fromEntries((await deliveries(tx, day)).map((row) => [row.user_id, [row.state, row.outcome]]));
+
+    // Cleo asks to delete their account and Ben's phone is removed; then the list names Ana alone. Each keeps the
+    // domain's code: the list's check comes after the domain's skips.
+    await rolledBack(db, async (tx) => {
+      const { w, devices, sender, onlyAna } = await planned(tx);
+      await tx`UPDATE app.users SET state = 'deleting', deletion_requested_at = ${AT_NY_8.subtract({ hours: 1 })}
+                WHERE id = ${w.cleo.user}`;
+      clock.set(AT_NY_8.subtract({ minutes: 30 }));
+      await tx.savepoint((sp) => removeDevice(sp, clock, devices.ben.secret));
+      expect(await passAt(tx, sender, AT_NY_8, onlyAna)).toMatchObject({ sent: 1, skipped: 2 });
+      expect(await outcomes(tx, w.day)).toEqual({
+        [w.ana.user]: ["sent", null],
+        [w.ben.user]: ["skipped", "unregistered"],
+        [w.cleo.user]: ["skipped", "account"],
+      });
+      expect(sender.pushes.map((push) => push.token)).toEqual([devices.ana.token]);
+    });
+    // The day's drop removed: every reader's delivery is unreadable, listed or not.
+    await rolledBack(db, async (tx) => {
+      const { w, sender, onlyAna } = await planned(tx);
+      await tx`UPDATE app.drops SET state = 'removed', ended_at = ${AT_NY_8}, updated_at = ${AT_NY_8}
+                WHERE occurrence_id = ${w.day}`;
+      expect(await passAt(tx, sender, AT_NY_8.add({ seconds: 1 }), onlyAna)).toMatchObject({ sent: 0, skipped: 3 });
+      expect(Object.values(await outcomes(tx, w.day))).toEqual([
+        ["skipped", "unreadable"],
+        ["skipped", "unreadable"],
+        ["skipped", "unreadable"],
+      ]);
+      expect(sender.pushes).toEqual([]);
+    });
+    // No pass until the day has closed: every delivery ends as closed, listed or not.
+    await rolledBack(db, async (tx) => {
+      const { w, sender, onlyAna } = await planned(tx);
+      expect(await passAt(tx, sender, CLOSE, onlyAna)).toMatchObject({ sent: 0, skipped: 3 });
+      expect(Object.values(await outcomes(tx, w.day))).toEqual([
+        ["skipped", "closed"],
+        ["skipped", "closed"],
+        ["skipped", "closed"],
+      ]);
+      expect(sender.pushes).toEqual([]);
+    });
+  });
+});
+
 describe("the decision at dispatch (the plan's section 2.3)", () => {
   /** A world whose four phones are in New York, so all four deliveries are due at 13:00Z. */
   async function heldWorld(tx: WorldTx) {
@@ -358,7 +550,7 @@ describe("the decision at dispatch (the plan's section 2.3)", () => {
       clock.set(AT_NY_8);
       const claimed = await claimDelivery(inside(tx), clock);
       if (claimed === null) throw new Error("nothing claimed");
-      const decided = await decideDelivery(inside(tx), clock, claimed);
+      const decided = await decideDelivery(inside(tx), clock, claimed, await everyone(tx));
       if (decided.kind !== "send") throw new Error("not decided to send");
       const row = (await deliveries(tx, w.day)).find((one) => one.id === claimed.id);
       const device = Object.values(devices).find((one) => one.signIn === row?.sign_in);
@@ -386,7 +578,7 @@ describe("the decision at dispatch (the plan's section 2.3)", () => {
       clock.set(AT_NY_8);
       const claimed = await claimDelivery(inside(tx), clock);
       if (claimed === null) throw new Error("nothing claimed");
-      const decided = await decideDelivery(inside(tx), clock, claimed);
+      const decided = await decideDelivery(inside(tx), clock, claimed, await everyone(tx));
       if (decided.kind !== "send") throw new Error("not decided to send");
       const row = (await deliveries(tx, w.day)).find((one) => one.id === claimed.id);
       const device = Object.values(devices).find((one) => one.signIn === row?.sign_in);
@@ -704,7 +896,7 @@ describe("Apple's answer (the plan's section 2.3, item 3)", () => {
       clock.set(OPEN.add({ seconds: 30 }));
       const claimed = await claimDelivery(inside(tx), clock);
       if (claimed === null) throw new Error("nothing claimed");
-      const decided = await decideDelivery(inside(tx), clock, claimed);
+      const decided = await decideDelivery(inside(tx), clock, claimed, await everyone(tx));
       if (decided.kind !== "send") throw new Error("not decided to send");
       expect(decided.ownSentAt).toBe(false);
       // Ben signs the phone out between the retry's decision and its send.
@@ -792,7 +984,7 @@ describe("Apple's answer (the plan's section 2.3, item 3)", () => {
       // The plan, with no dispatch: a pass told to stop after it planned.
       clock.set(OPEN);
       let planned = false;
-      await pushPass(inside(tx), clock, sender, () => {
+      await pushPass(inside(tx), clock, { sender, accounts: await everyone(tx) }, () => {
         const was = planned;
         planned = true;
         return was;
@@ -801,7 +993,7 @@ describe("Apple's answer (the plan's section 2.3, item 3)", () => {
       // A decision whose send never reports back (the worker stopped).
       const claimed = await claimDelivery(inside(tx), clock);
       if (claimed === null) throw new Error("nothing claimed");
-      const decided = await decideDelivery(inside(tx), clock, claimed);
+      const decided = await decideDelivery(inside(tx), clock, claimed, await everyone(tx));
       if (decided.kind !== "send") throw new Error("not decided to send");
       expect(await deliveryTo(tx, w.day, ben)).toMatchObject({ state: "sending", attempts: 1 });
       // Within its lease, nobody claims it.
@@ -811,7 +1003,7 @@ describe("Apple's answer (the plan's section 2.3, item 3)", () => {
       clock.set(OPEN.add({ seconds: SEND_LEASE_SECONDS }));
       const again = await claimDelivery(inside(tx), clock);
       if (again === null) throw new Error("not claimed again");
-      const redecided = await decideDelivery(inside(tx), clock, again);
+      const redecided = await decideDelivery(inside(tx), clock, again, await everyone(tx));
       if (redecided.kind !== "send") throw new Error("not decided to send again");
       expect(redecided.ownSentAt).toBe(false);
       // The first decision's send, late, while the second is decided: it is the first decision's, so it sends nothing.
@@ -850,7 +1042,7 @@ describe("Apple's answer (the plan's section 2.3, item 3)", () => {
       await aside(tx, [w.day]);
       clock.set(OPEN);
       let planned = false;
-      await pushPass(inside(tx), clock, new FakeSender(), () => {
+      await pushPass(inside(tx), clock, { sender: new FakeSender(), accounts: await everyone(tx) }, () => {
         const was = planned;
         planned = true;
         return was;
@@ -893,7 +1085,7 @@ describe("the push's minute (main.ts)", () => {
       // With no sender (TADAYO_PUSH none), nothing is planned.
       expect(await pushMinute(inside(tx), clock, undefined)).toEqual({ out: [], err: [] });
       expect(await tx`SELECT 1 FROM app.push_days WHERE occurrence_id = ${w.day}`).toHaveLength(0);
-      expect(await pushMinute(inside(tx), clock, sender)).toEqual({
+      expect(await pushMinute(inside(tx), clock, { sender, accounts: await everyone(tx) })).toEqual({
         out: ["worker: planned 1 reveal push", "worker: reveal pushes: 1 sent, 0 skipped, 0 failed"],
         err: [],
       });
@@ -916,10 +1108,10 @@ describe("the purge (the plan's section 2.1)", () => {
       await passAt(tx, sender, OPEN);
       const keptUntil = CLOSE.add({ hours: KEEP_AFTER_CLOSE_HOURS });
       clock.set(keptUntil.subtract({ microseconds: 1 }));
-      await pushMinute(inside(tx), clock, sender);
+      await pushMinute(inside(tx), clock, { sender, accounts: await everyone(tx) });
       expect(await deliveries(tx, w.day)).toHaveLength(1);
       clock.set(keptUntil);
-      await pushMinute(inside(tx), clock, sender);
+      await pushMinute(inside(tx), clock, { sender, accounts: await everyone(tx) });
       expect(await deliveries(tx, w.day)).toEqual([]);
       expect(await tx`SELECT 1 FROM app.push_days WHERE occurrence_id = ${w.day}`).toHaveLength(0);
     });

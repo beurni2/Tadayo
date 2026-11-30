@@ -148,7 +148,11 @@ describe("the reveal push: every role of the privacy matrix, in each state, befo
                 }
                 const sender = new FakeSender();
                 clock.set(instant);
-                await pushPass(inside(sp), clock, sender);
+                // Every account listed (TADAYO_PUSH_ACCOUNTS; services/worker/src/push.ts), so the read predicate alone
+                // decides who is told.
+                const everyone = await sp<{ subject: string }[]>`
+                  SELECT auth_subject::pg_catalog.text AS subject FROM app.users WHERE auth_subject IS NOT NULL`;
+                await pushPass(inside(sp), clock, { sender, accounts: new Set(everyone.map((row) => row.subject)) });
                 const expected = role.reads && !state.denies && phase === "open" ? 1 : 0;
                 const mine = sender.pushes.filter((push) => push.token === token);
                 checked += 1;

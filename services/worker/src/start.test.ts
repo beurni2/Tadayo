@@ -4,7 +4,7 @@
 // database URL's password or Storage's key.
 
 import { spawn } from "node:child_process";
-import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -61,6 +61,8 @@ const SUPABASE = {
 const SAFETY = { TADAYO_SAFETY_PROVIDER: "none" };
 /** Whether the worker sends the reveal push, as fly.toml says for dev until the spike's run (./push.ts). */
 const PUSH = { TADAYO_PUSH: "none" };
+/** One Supabase Auth id, as TADAYO_PUSH_ACCOUNTS lists them with `apns` (./push.ts). */
+const ACCOUNTS = { TADAYO_PUSH_ACCOUNTS: "0b5c7c3e-9f1a-4d2b-8e6f-1a2b3c4d5e6f" };
 
 // Each test starts the entry as a process, some of them several times, and each start is given 20 seconds
 // before it is killed (`run`); vitest's default of 5 seconds for a whole test is less than a few slow starts
@@ -196,7 +198,8 @@ describe("the worker's entry (ADR-013)", { timeout: 60_000 }, () => {
       expect(result.stdout + result.stderr).not.toContain("PRIVATE KEY");
       expect(result.stdout).not.toMatch(/started/);
     }
-    // With the key whole, it goes on to the database, which isn't there, and still says nothing of the key.
+    // With the key whole and the accounts listed, it goes on to the database, which isn't there, and still says nothing
+    // of the key.
     const result = await run({
       DATABASE_URL: NOWHERE,
       TADAYO_ENVIRONMENT: "prod",
@@ -204,10 +207,67 @@ describe("the worker's entry (ADR-013)", { timeout: 60_000 }, () => {
       ...SAFETY,
       TADAYO_PUSH: "apns",
       ...key,
+      ...ACCOUNTS,
     });
     expect(result.code).toBe(1);
     expect(result.stderr).not.toMatch(/APNS|APPLE|TADAYO_PUSH/);
     expect(result.stdout + result.stderr).not.toContain("PRIVATE KEY");
+    expect(result.stdout).not.toMatch(/started/);
+  });
+
+  it("with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none", async () => {
+    // The accounts the push may reach on `dev` (./push.ts, pushAccountsFor; docs/plans/api-b2-push-accounts.md): the
+    // founder's Supabase Auth ids, which no message may repeat. The key is whole, so each stop is the list's.
+    const ec = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ type: "pkcs8", format: "pem" });
+    const key = { APNS_KEY_ID: "ABCDE12345", APPLE_TEAM_ID: "TEAM123456", APNS_KEY_P8: ec };
+    const marker = randomUUID();
+    for (const [setting, said] of [
+      [
+        {},
+        /^worker: TADAYO_PUSH_ACCOUNTS isn't set: with apns, the reveal push reaches only the Supabase Auth user ids it lists\n$/,
+      ],
+      [{ TADAYO_PUSH_ACCOUNTS: "" }, /^worker: TADAYO_PUSH_ACCOUNTS isn't set/],
+      [
+        { TADAYO_PUSH_ACCOUNTS: `${marker},` },
+        /^worker: TADAYO_PUSH_ACCOUNTS lists one to six Supabase Auth user ids, separated by commas\n$/,
+      ],
+      [{ TADAYO_PUSH_ACCOUNTS: marker.replaceAll("-", "") }, /^worker: TADAYO_PUSH_ACCOUNTS lists one to six/],
+      [
+        { TADAYO_PUSH_ACCOUNTS: [marker, ...Array.from({ length: 6 }, () => randomUUID())].join(",") },
+        /^worker: TADAYO_PUSH_ACCOUNTS lists one to six/,
+      ],
+    ] as const) {
+      const result = await run({
+        DATABASE_URL: NOWHERE,
+        TADAYO_ENVIRONMENT: "prod",
+        ...SUPABASE,
+        ...SAFETY,
+        TADAYO_PUSH: "apns",
+        ...key,
+        ...setting,
+      });
+      expect(result.code, String(said)).toBe(1);
+      expect(result.stderr, String(said)).toMatch(said);
+      expect(result.stdout + result.stderr).not.toContain(marker);
+      expect(result.stdout + result.stderr).not.toContain(marker.replaceAll("-", ""));
+      expect(result.stdout).not.toMatch(/started/);
+    }
+  });
+
+  it("with TADAYO_PUSH none, reads no TADAYO_PUSH_ACCOUNTS: one that isn't a list stops nothing", async () => {
+    // It goes on to the database, which isn't there, so it stops there, saying nothing of the list.
+    const marker = `marker${randomBytes(8).toString("hex")}`;
+    const result = await run({
+      DATABASE_URL: NOWHERE,
+      TADAYO_ENVIRONMENT: "prod",
+      ...SUPABASE,
+      ...SAFETY,
+      ...PUSH,
+      TADAYO_PUSH_ACCOUNTS: marker,
+    });
+    expect(result.code).toBe(1);
+    expect(result.stderr).not.toMatch(/TADAYO_PUSH/);
+    expect(result.stdout + result.stderr).not.toContain(marker);
     expect(result.stdout).not.toMatch(/started/);
   });
 
