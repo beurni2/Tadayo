@@ -206,7 +206,7 @@ final class TabsSnapshotTests: XCTestCase {
     }
 
     func testH01ConfirmDays() {
-        snapHome(.confirmDays(daysPerMember: 1), named: "H01-confirm-days")
+        snapHome(ClubFixtures.confirmDays(1), named: "H01-confirm-days")
     }
 
     func testH01NoDays() {
@@ -650,7 +650,7 @@ final class TabsSnapshotTests: XCTestCase {
 
     func testTheClubsDaysOfferChooseYourDayOnlyWhileTheViewerChooses() {
         for (days, words) in [(1, "Choose your day"), (2, "Choose your days")] {
-            let view = home(.confirmDays(daysPerMember: days))
+            let view = home(ClubFixtures.confirmDays(days))
             heading("The club’s days", in: view)
             let elements = AccessibilityElements.of(view)
             let choose = elements.first { $0.label == words }

@@ -350,3 +350,239 @@ extension ClubFixtures {
         return LocalDate(year: parts.year!, month: parts.month!, day: parts.day!)!
     }
 }
+
+/// The day picker's states (`DayPickerScreen`; `docs/plans/ios-b2-choose-days.md` section 6),
+/// each its frame's own fixture (book p12): Sunday people's first days as handoff 6's and 12's
+/// frames draw them, the pair (Ben and Debby, two days each, named as the book's other clubs are),
+/// Kitchen table with Leila, its new member (handoff 12's frame 5), and Alex picking a freed day
+/// (frame 6). Each viewer sees only the names the contract gives them (FQ46, FQ48).
+extension ClubFixtures {
+    /// One weekday of a fixture's proposal, as the viewer sees it.
+    enum PickedDay {
+        /// The viewer's: held while choosing, or confirmed, with the server's first date in
+        /// November 2026.
+        case yours(firstDate: Int? = nil, suggested: Bool = false)
+        /// Another member's confirmed day.
+        case taken(String)
+        /// One other member holds it, unconfirmed (`held_by`).
+        case held(String)
+        /// Nobody holds it.
+        case free(suggested: Bool = false)
+        /// The viewer holds it with these members, the viewer among them, in roster order.
+        case clash([String])
+        /// Two or more others hold it.
+        case noReveal
+    }
+
+    /// What the picker draws, for whom, in which club.
+    struct Picking {
+        let club: ClubRef
+        let viewer: String
+        let shown: DayPickerModel.Shown
+    }
+
+    /// The picker on `week`, Monday to Saturday, as `viewer` sees it in `club`: still choosing,
+    /// or confirmed (reopened, or the receipt with `phase`).
+    static func picking(
+        _ week: [PickedDay], club: String = "Sunday people", viewer: String = "Ben",
+        days: Int = 1, reason: ScheduleProposal.Reason = .activation, confirmed: Bool = false,
+        phase: DayPickerModel.Phase? = nil, busy: DayPickerModel.Busy? = nil,
+        line: DayPickerModel.Line? = nil
+    ) -> Picking {
+        let viewerID = "mem_\(viewer.lowercased())"
+        func person(_ name: String) -> Person {
+            Person(
+                membershipID: name == viewer ? viewerID : "mem_\(name.lowercased())",
+                displayName: name, avatarVersion: nil)
+        }
+        func slot(_ weekday: Weekday, _ day: PickedDay) -> ScheduleSlot {
+            switch day {
+            case .yours(let first, let suggested):
+                ScheduleSlot(
+                    weekday: weekday, state: .yours, owner: nil, holders: [], heldBy: nil,
+                    firstDate: first.map(november), suggested: suggested)
+            case .taken(let name):
+                ScheduleSlot(
+                    weekday: weekday, state: .taken, owner: person(name), holders: [],
+                    heldBy: nil, firstDate: nil, suggested: false)
+            case .held(let name):
+                ScheduleSlot(
+                    weekday: weekday, state: .available, owner: nil, holders: [],
+                    heldBy: person(name), firstDate: nil, suggested: false)
+            case .free(let suggested):
+                ScheduleSlot(
+                    weekday: weekday, state: .available, owner: nil, holders: [], heldBy: nil,
+                    firstDate: nil, suggested: suggested)
+            case .clash(let names):
+                ScheduleSlot(
+                    weekday: weekday, state: .clash, owner: nil, holders: names.map(person),
+                    heldBy: nil, firstDate: nil, suggested: false)
+            case .noReveal:
+                ScheduleSlot(
+                    weekday: weekday, state: .noReveal, owner: nil, holders: [], heldBy: nil,
+                    firstDate: nil, suggested: false)
+            }
+        }
+        let slots = zip(Weekday.allCases, week).map { slot($0.0, $0.1) }
+        let proposal = ScheduleProposal(
+            id: "prop_\(club.lowercased().replacingOccurrences(of: " ", with: "_"))", version: 3,
+            reason: reason, daysPerMember: days, slots: slots,
+            myDays: slots.filter { $0.state == .yours || $0.state == .clash }.map(\.weekday),
+            myState: confirmed ? .confirmed : .choosing, state: .open)
+        return Picking(
+            club: ClubRef(
+                id: "club_\(club.lowercased().replacingOccurrences(of: " ", with: "_"))",
+                name: club, timezone: "America/New_York", myMembershipID: viewerID),
+            viewer: viewer,
+            shown: DayPickerModel.Shown(
+                proposal: proposal, phase: phase ?? (confirmed ? .reopened : .choosing),
+                busy: busy, line: line))
+    }
+
+    /// `G04-one-day` (handoff 6): Ben holds Monday, proposed for Ben; each other day is proposed
+    /// for its member, who holds it.
+    static var pickOneDay: Picking {
+        picking([
+            .yours(suggested: true), .held("Maya"), .held("Alex"), .held("Sam"), .held("Debby"),
+            .held("Nina"),
+        ])
+    }
+
+    /// `G04-two-days` (handoff 6): the pair, Ben holding Monday and Thursday, Debby's Tuesday and
+    /// Friday confirmed.
+    static var pickTwoDays: Picking {
+        picking(
+            [.yours(), .taken("Debby"), .free(), .yours(), .taken("Debby"), .free()], days: 2)
+    }
+
+    /// `G04-two-days-one-chosen` (handoff 6): Ben set aside Thursday, proposed for Ben, and holds
+    /// Monday alone.
+    static var pickTwoDaysOneChosen: Picking {
+        picking(
+            [.yours(), .taken("Debby"), .free(), .free(suggested: true), .taken("Debby"), .free()],
+            days: 2)
+    }
+
+    /// `G04-conflict` (handoff 6): Ben and Debby both hold Friday; Ben's proposed Monday free.
+    static var pickConflict: Picking {
+        picking([
+            .free(suggested: true), .taken("Maya"), .taken("Alex"), .taken("Sam"),
+            .clash(["Ben", "Debby"]), .taken("Nina"),
+        ])
+    }
+
+    /// `G04-conflict-three` (handoff 6): Ben and Alex chose Debby's proposed Friday; nobody
+    /// confirmed.
+    static var pickConflictThree: Picking {
+        picking([
+            .free(suggested: true), .held("Maya"), .free(), .held("Sam"),
+            .clash(["Ben", "Alex", "Debby"]), .held("Nina"),
+        ])
+    }
+
+    /// `G04-contested-other` (handoff 6): the same week as Sam sees it, holding Sam's proposed
+    /// Thursday: Friday contested, with no names.
+    static var pickContestedOther: Picking {
+        picking(
+            [.free(), .held("Maya"), .free(), .yours(suggested: true), .noReveal, .held("Nina")],
+            viewer: "Sam")
+    }
+
+    /// `G04-confirm-refused` (handoff 6): Debby's Confirm Friday refused, Ben having chosen it a
+    /// moment earlier.
+    static var pickConfirmRefused: Picking {
+        picking(
+            [
+                .free(), .held("Maya"), .held("Alex"), .held("Sam"), .clash(["Ben", "Debby"]),
+                .held("Nina"),
+            ], viewer: "Debby", line: .confirmContested(.friday))
+    }
+
+    /// Handoff 12's frames 3 and 4: Ben holds Monday, Alex has confirmed Wednesday, the others
+    /// hold their proposed days.
+    private static let frameThreeWeek: [PickedDay] = [
+        .yours(), .held("Maya"), .taken("Alex"), .held("Sam"), .held("Debby"), .held("Nina"),
+    ]
+
+    /// `G04-day-taken` (handoff 12's frame 3).
+    static var pickDayTaken: Picking {
+        picking(frameThreeWeek, line: .chooseTaken(.wednesday, owner: "Alex"))
+    }
+
+    /// `G04-confirm-failed` (handoff 12's frame 4).
+    static var pickConfirmFailed: Picking {
+        picking(frameThreeWeek, line: .confirmFailed([.monday], .network))
+    }
+
+    /// `G04-confirming` (built from handoff 12's `confirm.busy`, no frame): frame 4's week while
+    /// Confirm Monday is out.
+    static var pickConfirming: Picking {
+        picking(frameThreeWeek, busy: .confirming([.monday]))
+    }
+
+    /// `G04-confirmed` (handoff 12's frame 1): Ben's Monday confirmed, starting on 9 November;
+    /// Debby's unconfirmed Friday has no name.
+    static var pickConfirmed: Picking {
+        picking(
+            [
+                .yours(firstDate: 9), .taken("Maya"), .taken("Alex"), .taken("Sam"), .free(),
+                .taken("Nina"),
+            ], confirmed: true, phase: .receipt)
+    }
+
+    /// `G04-confirmed-many` (handoff 6): the pair after Ben confirmed Monday and Thursday, with
+    /// the first dates the server sends since handoff 12.
+    static var pickConfirmedMany: Picking {
+        picking(
+            [
+                .yours(firstDate: 9), .taken("Debby"), .free(), .yours(firstDate: 12),
+                .taken("Debby"), .free(),
+            ], days: 2, confirmed: true, phase: .receipt)
+    }
+
+    /// `G04-confirmed-others` (handoff 5): Maya after confirming Tuesday, with Friday contested:
+    /// no names, and "Confirmed days will go ahead.".
+    static var pickConfirmedOthers: Picking {
+        picking(
+            [
+                .free(), .yours(firstDate: 10), .taken("Alex"), .taken("Sam"), .noReveal,
+                .taken("Nina"),
+            ], viewer: "Maya", confirmed: true, phase: .receipt)
+    }
+
+    /// `G04-own-confirmed` (handoff 12's frame 2): frame 1's week, reopened.
+    static var pickOwnConfirmed: Picking {
+        picking(
+            [
+                .yours(firstDate: 9), .taken("Maya"), .taken("Alex"), .taken("Sam"), .free(),
+                .taken("Nina"),
+            ], confirmed: true)
+    }
+
+    /// `G04-change` (handoff 12's frame 5): Leila, Kitchen table's new member, choosing Saturday,
+    /// the club's days taken by their members.
+    static var pickChange: Picking {
+        picking(
+            [
+                .taken("Ben"), .taken("Maya"), .taken("Alex"), .taken("Sam"), .taken("Debby"),
+                .yours(),
+            ], club: "Kitchen table", viewer: "Leila", reason: .membershipChange)
+    }
+
+    /// `G04-change-freed` (handoff 12's frame 6): Alex choosing Thursday from the days freed when
+    /// Sunday people became four.
+    static var pickChangeFreed: Picking {
+        picking(
+            [.taken("Ben"), .taken("Debby"), .taken("Maya"), .yours(), .free(), .free()],
+            viewer: "Alex", reason: .membershipChange)
+    }
+
+    /// H01-confirm-days asking for `days` days, on the proposal `G04-one-day` or `G04-two-days`
+    /// shows.
+    static func confirmDays(_ days: Int) -> RootModel.Home {
+        .confirmDays(
+            RootModel.ChoosingHome(
+                club: sundayActive.ref,
+                proposal: (days > 1 ? pickTwoDays : pickOneDay).shown.proposal))
+    }
+}

@@ -29,13 +29,15 @@ enum ClubRoute: Hashable {
     /// G05-members-invite: one person's invitation page, after Invite someone or from the
     /// proposer's own proposed row in Members (`ClubDetailsModel.invitation(for:)`).
     case memberInvitation
+    /// G04, the day picker, from H01-confirm-days' Choose your day (`RootModel.dayPicker()`).
+    case dayPicker
 
     /// A screen of the club being made, which isn't the selected club's: it stays while another
     /// club is selected or the list is read again.
     var isCreateFlow: Bool {
         switch self {
         case .details, .members, .approval, .proposedRoster, .linkEntry, .invitation, .accepted,
-            .inviteSomeone, .memberInvitation:
+            .inviteSomeone, .memberInvitation, .dayPicker:
             false
         case .create, .invitations, .inviteName, .pending: true
         }

@@ -67,6 +67,14 @@ public struct DateLabels: Sendable {
         return calendar.standaloneWeekdaySymbols[day.calendarWeekday - 1]
     }
 
+    /// Sunday as itself, standalone, in the phone's language: the Revisit row the day picker and
+    /// the club's week end with, which is never a member's day (spec 05, T6).
+    public var sunday: String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        return calendar.standaloneWeekdaySymbols[0]
+    }
+
     /// A whole hour of the day as the phone writes times, "7 AM" or "1 AM" on a 12-hour phone and
     /// "07:00" on a 24-hour one, by `time(_:in:)`'s rule: the club's hours (`ClubHours`), with no
     /// date and no zone of their own.

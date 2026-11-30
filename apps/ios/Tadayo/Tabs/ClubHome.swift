@@ -401,13 +401,13 @@ struct HomeClubDays: View {
 
 /// Choose your day, or Choose your days when the proposal gives each member more than one
 /// (`handoff5.home.confirm.action.one`, `.many`), hinted "Review your choices in the proposed
-/// week.": it shows and does nothing until `ios/b2-choose-days` builds G04 (FQ85).
+/// week.": it opens the day picker (G04, `DayPickerScreen`) over Home.
 struct ChooseDaysButton: View {
     let daysPerMember: Int
+    var action: () -> Void = {}
 
     var body: some View {
-        Button {
-        } label: {
+        Button(action: action) {
             Text(daysPerMember > 1 ? "home.days.choose.many" : "home.days.choose.one")
         }
         .buttonStyle(.tadayoPrimary)

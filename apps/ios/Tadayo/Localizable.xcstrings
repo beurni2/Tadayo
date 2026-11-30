@@ -3529,6 +3529,846 @@
         }
       }
     },
+    "picker.confirm" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.confirm: %@ is the weekdays (\"Monday\", \"Monday and Thursday\") (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm %@"
+          }
+        }
+      }
+    },
+    "picker.confirm.busy" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.confirm.busy: Confirm's words while the confirmation is out, beside the system's indicator (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirming…"
+          }
+        }
+      }
+    },
+    "picker.confirm.busy.label" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.confirm.busy.label: its spoken label; %@ is the weekdays (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirming %@"
+          }
+        }
+      }
+    },
+    "picker.confirm.busy.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.confirm.busy.vo: said once as the confirmation starts; %@ is the weekdays (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirming your %@."
+          }
+        }
+      }
+    },
+    "picker.confirm.contested.hint" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.contested.confirmHint: Confirm, unavailable, with one contested day; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is contested. Choose another day to confirm."
+          }
+        }
+      }
+    },
+    "picker.confirm.contested.hint.many" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.contested.confirmHint.many: the same with two; %@ is the weekdays (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ are contested. Choose different days to confirm."
+          }
+        }
+      }
+    },
+    "picker.confirm.hint.many" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.confirm.hint: Confirm's hint with two days each (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm your recurring day choices."
+          }
+        }
+      }
+    },
+    "picker.confirm.hint.one" : {
+      "comment" : "handoff 12 screen-copy G04-day-taken, G04-confirm-failed, G04-change: Confirm's hint with one day each (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm your chosen day."
+          }
+        }
+      }
+    },
+    "picker.confirm.incomplete.many" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.confirm.incomplete: Confirm, unavailable, with fewer than two days chosen (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm two days"
+          }
+        }
+      }
+    },
+    "picker.confirm.incomplete.many.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.confirm.incomplete.hint (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose two days before confirming."
+          }
+        }
+      }
+    },
+    "picker.confirm.incomplete.one" : {
+      "comment" : "built from spec: the lane's placeholder for Confirm, unavailable, with no day chosen and one day each, in handoff6.calendar.confirm.incomplete's form (docs/design/handoff-7/ios-lane-needs.md, item 93) (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm your day"
+          }
+        }
+      }
+    },
+    "picker.confirm.incomplete.one.hint" : {
+      "comment" : "built from spec: its hint, in handoff6.calendar.confirm.incomplete.hint's form (docs/design/handoff-7/ios-lane-needs.md, item 93) (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a day before confirming."
+          }
+        }
+      }
+    },
+    "picker.confirmed.body" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.confirmed.body: the receipt's line when a day is contested or a first date wasn't sent (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmed days will go ahead."
+          }
+        }
+      }
+    },
+    "picker.confirmed.start" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.confirmed.start: %1$@ is the confirmed weekday and %2$@ its first date as the server sent it, with its year (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %1$@ starts on %2$@."
+          }
+        }
+      }
+    },
+    "picker.confirmed.title.many" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.confirmed.title.many: the same with two days (G04-confirmed-many) (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your days are confirmed."
+          }
+        }
+      }
+    },
+    "picker.confirmed.title.one" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.confirmed.title.one: the receipt's title (G04-confirmed) and the reopened picker's (G04-own-confirmed) (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your day is confirmed."
+          }
+        }
+      }
+    },
+    "picker.contested.help" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.contested.ownHelp: the help's place for a viewer in a contest (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another day to confirm, or keep your choice."
+          }
+        }
+      }
+    },
+    "picker.contested.one" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.contested.one: the instruction's place for a viewer holding one contested day; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is contested."
+          }
+        }
+      }
+    },
+    "picker.contested.other" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.contested.other: the same for two contested days; %@ is the weekdays (\"Monday and Thursday\") (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ are contested."
+          }
+        }
+      }
+    },
+    "picker.context" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.context.clubZone: %1$@ is the club's name and %2$@ its zone's city (DayPickerScreen); the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "picker.context.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.context.vo: the club line and the hours read as one group; %1$@ is the club's name, %2$@ its zone's city and %3$@ the hours line (\"7 AM to 1 AM the next morning\") (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@."
+          }
+        }
+      }
+    },
+    "picker.done" : {
+      "comment" : "handoff 12 screen-copy G04-confirmed, G04-own-confirmed: the receipt's pinned action (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "picker.done.hint" : {
+      "comment" : "handoff 12 screen-copy G04-own-confirmed: Done's hint on the reopened picker (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return to the screen you came from."
+          }
+        }
+      }
+    },
+    "picker.help" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.choice.help (handoff12.calendar.contested.outsideHelp): the help under the instruction (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change your choice before confirming."
+          }
+        }
+      }
+    },
+    "picker.line.choose.network" : {
+      "comment" : "built from spec: the lane's placeholder for a choice that got no answer, in handoff12.calendar.confirm.network's form (docs/design/handoff-7/ios-lane-needs.md, item 93); %@ is the weekday tapped (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t choose %@. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "picker.line.choose.refused" : {
+      "comment" : "built from spec: the lane's placeholder for a choice refused for another reason, in handoff12.calendar.confirm.refused's form (docs/design/handoff-7/ios-lane-needs.md, item 93); %@ is the weekday tapped (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t choose %@. Try again."
+          }
+        }
+      }
+    },
+    "picker.line.chooseTaken" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.taken (G04-day-taken): %1$@ and %2$@ are the weekday, %3$@ the member who confirmed it (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t choose %1$@. %2$@ is now %3$@’s day. Your other choices are unchanged."
+          }
+        }
+      }
+    },
+    "picker.line.confirm.network" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.confirm.network (G04-confirm-failed): %@ is the weekdays (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t confirm %@. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "picker.line.confirm.refused" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.confirm.refused: %@ is the weekdays (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t confirm %@. Try again."
+          }
+        }
+      }
+    },
+    "picker.line.confirmContested" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.contested.refused (G04-confirm-refused): %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t confirm %@. This day is contested. Your choice is kept."
+          }
+        }
+      }
+    },
+    "picker.line.confirmTaken" : {
+      "comment" : "handoff 3 copy-contracts, handoff3.G04.error.confirmTaken: %1$@ and %2$@ are the weekday, %3$@ the member who confirmed it (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t confirm %1$@. %2$@ is now %3$@’s day. Your other choices are unchanged."
+          }
+        }
+      }
+    },
+    "picker.line.weekChanged" : {
+      "comment" : "handoff 3 copy-contracts, handoff3.G04.error.revision (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t confirm these days because the proposed week changed. Review the updated week."
+          }
+        }
+      }
+    },
+    "picker.many.body" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.many.body: the two-day instruction (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose two days that work for you."
+          }
+        }
+      }
+    },
+    "picker.nav.many" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.nav.many: the day picker's inline title with two days each (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your days"
+          }
+        }
+      }
+    },
+    "picker.nav.one" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.nav.one: the day picker's inline title with one day each (DayPickerScreen; handoff 12's frames 1 to 6)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your day"
+          }
+        }
+      }
+    },
+    "picker.newMember" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.newMember.startRule: the help line of a new member's pick (G04-change) (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts in the week after you confirm."
+          }
+        }
+      }
+    },
+    "picker.noReveal" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.noReveal: a day with no reveal: a contest the viewer isn't in, a day nobody confirmed in the week after confirming, and Sunday (DayChoiceRow, WeekRow)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reveal scheduled"
+          }
+        }
+      }
+    },
+    "picker.notNow" : {
+      "comment" : "handoff 12 screen-copy G04-day-taken: the day picker's text action at the right of the bar, which returns without confirming (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        }
+      }
+    },
+    "picker.notNow.hint" : {
+      "comment" : "handoff 12 screen-copy G04-day-taken, G04-confirm-failed, G04-change: Not now's hint (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return without confirming."
+          }
+        }
+      }
+    },
+    "picker.one.body" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.one.body (handoff12.calendar.contested.outsideInstruction): the one-day instruction (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a day that works for you, then confirm."
+          }
+        }
+      }
+    },
+    "picker.ownConfirmed.body" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.ownConfirmed.body: the reopened picker's line with one day; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@ stays the same each week."
+          }
+        }
+      }
+    },
+    "picker.person.self" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.person.self: the viewer's own name on a day they hold; %@ is their name (DayChoiceRow, WeekRow); the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · You"
+          }
+        }
+      }
+    },
+    "picker.person.self.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.person.self.vo: the same as VoiceOver reads it in a row's label (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, you"
+          }
+        }
+      }
+    },
+    "picker.row.available.vo" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.row.available.vo: a day nobody holds; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Available."
+          }
+        }
+      }
+    },
+    "picker.row.choose.hint" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.row.choose.hint: a day the viewer can choose; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose %@."
+          }
+        }
+      }
+    },
+    "picker.row.contested.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.row.contested.hint (handoff 12 copy-replacements): a contest the viewer is in (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your current choice is contested. Choose another day to change it."
+          }
+        }
+      }
+    },
+    "picker.row.contested.vo" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.row.contested.vo: a contest the viewer is in; %1$@ is the weekday and %2$@ each holder's name followed by a full stop, the viewer's as picker.person.self.vo says it (\"Ben, you. Debby.\", handoff 6's G04-conflict) (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Contested. %2$@ Your choice."
+          }
+        }
+      }
+    },
+    "picker.row.contestedOther.hint" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.contested.outsideHint: the same row's hint; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose %@ to see the names of the people choosing it. Your name will be visible to those people."
+          }
+        }
+      }
+    },
+    "picker.row.contestedOther.vo" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.row.contestedOther.vo: a contest the viewer isn't in, while choosing; %@ is the weekday (DayPickerScreen; FQ46)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Contested. No reveal scheduled. Can be chosen."
+          }
+        }
+      }
+    },
+    "picker.row.earlierSelf.vo" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.row.earlierSelf.vo: an available day proposed for the viewer; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Available. Proposed for you."
+          }
+        }
+      }
+    },
+    "picker.row.emptyRow.vo" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.emptyRow.vo: a day nobody confirmed in the week after confirming; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. No reveal scheduled."
+          }
+        }
+      }
+    },
+    "picker.row.own.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.row.own.hint: a day the viewer holds with two days each; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from your choices."
+          }
+        }
+      }
+    },
+    "picker.row.own.one.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.row.own.one.hint: the viewer's day with one day each, which a tap leaves as it is (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your current choice. Choose another day to change it."
+          }
+        }
+      }
+    },
+    "picker.row.own.vo" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.row.own.vo: a day the viewer holds; %1$@ is the weekday and %2$@ their name as picker.person.self.vo says it (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Your choice."
+          }
+        }
+      }
+    },
+    "picker.row.ownConfirmed.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.row.confirmed.vo: the viewer's confirmed day, reopened (G04-own-confirmed); %1$@ is the weekday and %2$@ their name as picker.person.self.vo says it (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Confirmed."
+          }
+        }
+      }
+    },
+    "picker.row.proposed.vo" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.row.proposed.vo: a day one other member holds, with the Proposed tag; %1$@ is the weekday and %2$@ that member's name (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Proposed. Can be chosen."
+          }
+        }
+      }
+    },
+    "picker.row.publicContested.vo" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.publicContested.vo: a contest in the week after confirming, read-only; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Contested. No reveal scheduled."
+          }
+        }
+      }
+    },
+    "picker.row.sunday.vo" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.sunday.vo: Sunday's row; %@ is Sunday's name (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Revisit. No reveal scheduled."
+          }
+        }
+      }
+    },
+    "picker.row.taken.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.confirmedTaken.hint: another member's confirmed day in the picker (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This day is already confirmed and can’t be chosen."
+          }
+        }
+      }
+    },
+    "picker.row.taken.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.row.taken.vo: another member's confirmed day; %1$@ is the weekday and %2$@ that member's name (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Confirmed. Taken."
+          }
+        }
+      }
+    },
+    "picker.row.takenUnnamed.vo" : {
+      "comment" : "built from spec on handoff12.calendar.row.taken.vo without the name, for a confirmed day whose owner the server didn't name; %@ is the weekday (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Confirmed. Taken."
+          }
+        }
+      }
+    },
+    "picker.state.available" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.state.available: a day nobody holds, in regular weight (DayChoiceRow)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available"
+          }
+        }
+      }
+    },
+    "picker.state.confirmed" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.state.confirmed: the second line of a confirmed day (DayChoiceRow)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmed"
+          }
+        }
+      }
+    },
+    "picker.state.contested" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.state.contested: a contested day's first line (DayChoiceRow, WeekRow)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contested"
+          }
+        }
+      }
+    },
+    "picker.state.own" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.state.own: the second line of a day the viewer holds (DayChoiceRow)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your choice"
+          }
+        }
+      }
+    },
+    "picker.state.proposedForYou" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.earlierSelfProposal: the second line of an available day proposed for the viewer (DayChoiceRow; FQ48)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposed for you"
+          }
+        }
+      }
+    },
+    "picker.sunday" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.sunday.title: Sunday's row (DayChoiceRow, WeekRow)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisit"
+          }
+        }
+      }
+    },
+    "picker.title.many" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.title.many: the day picker's title with two days each (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your days"
+          }
+        }
+      }
+    },
+    "picker.title.one" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.title.one: the day picker's title (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your day"
+          }
+        }
+      }
+    },
+    "picker.week.assigned.vo" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.week.assigned.vo, as handoff 12's frame 1 reads the receipt's week (\"Monday. Ben · You.\"); %1$@ is the weekday and %2$@ the member's name, the viewer's as picker.person.self.vo says it (DayPickerScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@."
+          }
+        }
+      }
+    },
     "proposed.already.action" : {
       "comment" : "handoff 10 handoff10.approval.already.proposed.action: the alert's one action on the proposed roster",
       "extractionState" : "manual",

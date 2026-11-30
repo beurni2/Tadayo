@@ -79,6 +79,12 @@ import TadayoDesign
 /// action, once the root has read the list again and let it go (`acceptedAnswered`); the root
 /// letting it go any other way takes it off too (`rootInvitationChanged`;
 /// `docs/plans/ios-b1-invitation.md` section 6, `docs/plans/ios-b1-accepted-join-pop.md`).
+///
+/// Choose your day (or days), on H01-confirm-days, pushes the day picker (G04) onto Home, once
+/// however fast it's tapped, with a new model `dayPicker` makes on the proposal Home last read
+/// (`docs/plans/ios-b2-choose-days.md` section 1). Back, Not now, Done and the model closing take
+/// it off, and Home reads again, keeping what shows until it answers (`refreshHome`); so does
+/// each answer that lands once the picker has left, since Home keeps the proposal it read.
 struct TabsView: View {
     enum Selection: Hashable {
         case home, friends, memories, lab
@@ -134,6 +140,10 @@ struct TabsView: View {
     let invitation: InvitationModel?
     let openAccepted: @MainActor (MyInvitation) async -> InvitationModel?
     let closeInvitation: @MainActor () -> Void
+    /// The day picker on the proposal H01-confirm-days shows, or nil
+    /// (`RootModel.dayPicker()`), and Home's quiet read again (`RootModel.refreshHome()`).
+    let dayPicker: @MainActor () -> DayPickerModel?
+    let refreshHome: @MainActor () async -> Void
     @State private var selection: Selection
     @State private var switching = false
     /// Each club tab's pushed screens.
@@ -170,6 +180,8 @@ struct TabsView: View {
     @State private var acceptedOn: ClubTab?
     @State private var acceptedChosen: MyInvitation?
     @State private var shownAccepted: InvitationModel?
+    /// The day picker last opened, which stays drawn while it slides away.
+    @State private var picking: DayPickerModel?
     /// What VoiceOver has been told of the selected tab, across the screens pushed over it.
     @State private var announcer = TabAnnouncer()
 
@@ -189,6 +201,8 @@ struct TabsView: View {
         invitation: InvitationModel? = nil,
         openAccepted: @escaping @MainActor (MyInvitation) async -> InvitationModel? = { _ in nil },
         closeInvitation: @escaping @MainActor () -> Void = {},
+        dayPicker: @escaping @MainActor () -> DayPickerModel? = { nil },
+        refreshHome: @escaping @MainActor () async -> Void = {},
         logOut: @escaping @MainActor () async -> Void
     ) {
         self.state = Values(
@@ -207,6 +221,8 @@ struct TabsView: View {
         self.invitation = invitation
         self.openAccepted = openAccepted
         self.closeInvitation = closeInvitation
+        self.dayPicker = dayPicker
+        self.refreshHome = refreshHome
         self.logOut = logOut
         _selection = State(initialValue: selection)
     }
@@ -244,6 +260,12 @@ struct TabsView: View {
             // again after it: what was under the roster reads again (handoff 10's
             // `decisionBusy.Back`: "refresh parent when its authoritative outcome arrives").
             .onChange(of: proposing?.changes ?? 0) { _, _ in proposedRosterAnsweredAfterBack() }
+            // A choice or confirmation that answered after the picker was left: Home reads again.
+            .onChange(of: picking?.changes ?? 0) { _, _ in
+                if !paths.values.contains(where: { $0.contains(.dayPicker) }) {
+                    Task { await refreshHome() }
+                }
+            }
             .onChange(of: proposing?.asksDecision) { _, _ in proposedRosterAnsweredAfterBack() }
             // `initial`: a held link the root presented before the tabs first drew is pushed too.
             .onChange(of: invitation.map(ObjectIdentifier.init), initial: true) { _, _ in
@@ -701,6 +723,21 @@ struct TabsView: View {
         proposedRosterLeft(from: onPending ? .pending : nil)
     }
 
+    /// Choose your day: the day picker over Home, once however fast it's tapped, with a new model
+    /// on the proposal Home last read.
+    private func openDayPicker(on tab: ClubTab) {
+        guard (paths[tab] ?? []).isEmpty, let model = dayPicker() else { return }
+        picking = model
+        paths[tab] = [.dayPicker]
+    }
+
+    /// Not now, Done, or the model closing: the picker comes off, and Home reads again.
+    private func closeDayPicker(on tab: ClubTab) {
+        guard paths[tab]?.last == .dayPicker else { return }
+        paths[tab]?.removeLast()
+        Task { await refreshHome() }
+    }
+
     private func path(for tab: ClubTab) -> Binding<[ClubRoute]> {
         Binding(
             get: { paths[tab] ?? [] },
@@ -734,6 +771,10 @@ struct TabsView: View {
                 // Back from the setup list to the proposed roster: the roster is read again.
                 if paths[tab]?.last == .invitations, now.last == .proposedRoster {
                     Task { await proposing?.load() }
+                }
+                // Back from the day picker: Home reads again.
+                if paths[tab]?.contains(.dayPicker) == true, !now.contains(.dayPicker) {
+                    Task { await refreshHome() }
                 }
                 paths[tab] = now
             })
@@ -821,6 +862,10 @@ struct TabsView: View {
                 )
                 .onDisappear { forgetInvitationScreensIfGone() }
             }
+        case .dayPicker:
+            if let picking {
+                DayPickerDestination(model: picking) { closeDayPicker(on: tab) }
+            }
         }
     }
 
@@ -833,7 +878,8 @@ struct TabsView: View {
                 openInvite: { openLinkEntry(on: tab) },
                 openAccepted: { open($0, on: tab) }, goHome: { selection = .home },
                 reviewMembers: { openProposedRoster(state.selected?.ref, on: tab) },
-                openDetails: { openDetails(on: tab) }, goMemories: { selection = .memories }
+                openDetails: { openDetails(on: tab) }, goMemories: { selection = .memories },
+                chooseDays: { openDayPicker(on: tab) }
             )
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ClubRoute.self) { route in

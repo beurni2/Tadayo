@@ -81,11 +81,11 @@ import Observation
         /// Fewer than two members and no announced day left: H01-paused (FQ16).
         case paused
         /// Active with no confirmed day, and the caller still choosing in the open proposal:
-        /// H01-confirm-days, asking for `daysPerMember` days. No past day: handoff 12's
-        /// `pastDayCard.scope` names no-days Home, whose frame 7 has no own choice, so where this
-        /// Home would put one waits for the next brief (`docs/design/handoff-7/ios-lane-needs.md`,
-        /// item 88).
-        case confirmDays(daysPerMember: Int)
+        /// H01-confirm-days, asking for the proposal's `daysPerMember` days, with the proposal the
+        /// day picker opens on (`dayPicker()`). No past day: handoff 12's `pastDayCard.scope`
+        /// names no-days Home, whose frame 7 has no own choice, so where this Home would put one
+        /// waits for the next brief (`docs/design/handoff-7/ios-lane-needs.md`, item 88).
+        case confirmDays(ChoosingHome)
         /// Active with no day coming and nothing for the caller to choose: H01-no-days (FQ134),
         /// with its newest past day, if any (H01-no-days-past).
         case noDays(ClubDaysHome)
@@ -143,6 +143,22 @@ import Observation
             self.club = club
             self.pastDay = pastDay
         }
+    }
+
+    /// H01-confirm-days: the club, and the open proposal its schedule read gave, in which the
+    /// caller still chooses (`docs/plans/ios-b2-choose-days.md` section 1). The day picker opens
+    /// on it at once, with no read of its own; once the picker has left, Home reads again.
+    public struct ChoosingHome: Sendable, Equatable {
+        public let club: ClubRef
+        public let proposal: ScheduleProposal
+
+        public init(club: ClubRef, proposal: ScheduleProposal) {
+            self.club = club
+            self.proposal = proposal
+        }
+
+        /// How many days Choose your day (or days) asks for.
+        public var daysPerMember: Int { proposal.daysPerMember }
     }
 
     /// An open day with nothing added (`getHome`'s `day`, its page empty): which day, whether it
@@ -592,6 +608,27 @@ import Observation
         return model
     }
 
+    /// The day picker (`G04`) on the proposal H01-confirm-days holds, while Home shows it for the
+    /// selected club, or nil. Its answers count only while the session it was made in lasts and
+    /// the club is still the selected one; a `signedOut` answer ends the session. Each opening is
+    /// a new picker on Home's last read, which is read again once the picker leaves
+    /// (`docs/plans/ios-b2-choose-days.md` section 1).
+    public func dayPicker() -> DayPickerModel? {
+        guard route == .tabs, let account, case .confirmDays(let choosing) = home,
+            selectedClubID == choosing.club.id
+        else { return nil }
+        let made = epoch
+        let club = choosing.club
+        return DayPickerModel(
+            club: club, viewerName: account.displayName ?? "", proposal: choosing.proposal,
+            service: calendar, makeKey: makeKey,
+            current: { [weak self] in
+                guard let self else { return false }
+                return epoch == made && selectedClubID == club.id
+            },
+            signedOut: { [weak self] in await self?.endedByServer() })
+    }
+
     /// An invitation link, from the link handler. While the tabs show an account it's presented at
     /// once, checking, in place of any shown before: a newer link wins. Otherwise it's held in
     /// memory and presented once the tabs show, after the club list's read, so nothing of the
@@ -911,7 +948,8 @@ import Observation
                 noDays = days
                 let proposal = try await calendar.clubSchedule(of: club.id).proposal
                 if let proposal, proposal.state == .open, proposal.myState == .choosing {
-                    answer = .success(.confirmDays(daysPerMember: proposal.daysPerMember))
+                    answer = .success(
+                        .confirmDays(ChoosingHome(club: read.club, proposal: proposal)))
                 } else {
                     answer = .success(.noDays(days))
                 }
