@@ -1,0 +1,80 @@
+--- 17:31:42 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-11-30-173142.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-11-30 17:31:42.00 +0000
+pid: 19988
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.BB1B2A2C-C214-4CA7-B7A4-DA9562707CA0
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 19988, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 17:34:46 UTC, /Library/Logs/DiagnosticReports/JetsamEvent-2026-11-30-173259.ips
+bug_type: 298
+timestamp: 2026-11-30 17:32:59.00 +0000
+largestProcess: SimMetalHost (iPhone 17: default
+killed: ReportCrashService, pid 20019 (per-process-limit)
+--- 17:37:53 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-11-30-173534_sat12-bq166-94b0696c-7148-4043-a57a-fdf75b240873-2688A10C74D1.diag
+Date/Time:        2026-11-30 17:29:35.705 +0000
+End time:         2026-11-30 17:30:52.998 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: E1711A27-7213-4994-B0ED-D07A159B5B71
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x184c50000
+
+Command:          STExtractionService
+Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.BB1B2A2C-C214-4CA7-B7A4-DA9562707CA0"(2682)
+On Behalf Of:     77 samples nsurlsessiond [18941] (77 samples originated by UNKNOWN [18888, 19023, 19024])
+Architecture:     arm64
+Parent:           UNKNOWN [18864]
+PID:              19890
+
+--- 17:42:44 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-11-30-173845_sat12-bq166-94b0696c-7148-4043-a57a-fdf75b240873-2688A10C74D1.diag
+Date/Time:        2026-11-30 16:40:32.482 +0000
+End time:         2026-11-30 17:36:32.760 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 6E926C3E-7E60-466A-B283-934350525B4B
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x184c50000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x193f24000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(771)
+On Behalf Of:     157 samples UNKNOWN [2238, 20019, 26098, 33413] (157 samples originated by UNKNOWN [214, 20019, 26098, 33413])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              644
+
+--- 17:49:03 UTC, /Library/Logs/DiagnosticReports/mds_stores_2026-11-30-174817_sat12-bq166-94b0696c-7148-4043-a57a-fdf75b240873-2688A10C74D1.diag
+Date/Time:        2026-11-30 16:40:16.770 +0000
+End time:         2026-11-30 17:48:08.706 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 41FB97E9-8376-4BDD-AF3D-35DE5312FE28
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x184c50000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x193f24000
+
+Command:          mds_stores
+Path:             /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+Resource Coalition: "com.apple.Spotlight"(622)
+On Behalf Of:     202 samples mds [123] (179 samples originated by UNKNOWN [344, 6400, 6675, 7074, 7087, 12503, 21947, 24645, 29783, 29950, 36187, 36188, 37139, 37184, 38560, 40070, 41441], 23 samples originated by mds [123])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              498
+
+Event:            disk writes
