@@ -49,11 +49,12 @@ export function named(w: Pick<World, "suffix">, name: string): string {
   return `${name}${w.suffix}`;
 }
 
-export async function newUser(tx: Tx, name: string): Promise<string> {
+/** An account with a confirmed age and a name, made at `AT.created` or at `at` (a club made earlier: week-world.ts). */
+export async function newUser(tx: Tx, name: string, at: Date = AT.created): Promise<string> {
   const id = newId("acct");
   await tx`
     INSERT INTO app.users (id, auth_subject, age_confirmed_at, display_name, created_at)
-    VALUES (${id}, ${randomUUID()}, ${AT.created}, ${name}, ${AT.created})
+    VALUES (${id}, ${randomUUID()}, ${at}, ${name}, ${at})
   `;
   return id;
 }

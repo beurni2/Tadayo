@@ -404,6 +404,33 @@ const isRequestLine = (line: string) => {
 };
 
 /**
+ * The request lines' operations, each with how many times it answered each status, in order of name: the
+ * browser's preflight under its operation's name (services/api/src/app.ts), and a line no route answered (the
+ * not-found handler's) under "none".
+ */
+function requestsByOperation(lines: readonly string[]): Record<string, Record<string, number>> {
+  const counts = new Map<string, Map<string, number>>();
+  for (const line of lines) {
+    if (!isRequestLine(line)) continue;
+    const entry = JSON.parse(line) as { op?: unknown; preflight?: unknown; status?: unknown };
+    const name =
+      typeof entry.op === "string"
+        ? entry.op
+        : typeof entry.preflight === "string"
+          ? `${entry.preflight}'s preflight`
+          : "none";
+    const byStatus = counts.get(name) ?? new Map<string, number>();
+    byStatus.set(String(entry.status), (byStatus.get(String(entry.status)) ?? 0) + 1);
+    counts.set(name, byStatus);
+  }
+  return Object.fromEntries(
+    [...counts.entries()]
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([name, byStatus]) => [name, Object.fromEntries([...byStatus.entries()].sort())]),
+  );
+}
+
+/**
  * How the request lines from line `from` on fall against the requests after the `sentBefore`th: each request
  * one line, written while it was the last one sent, and no line written in another's time (the round-2
  * review: counted by step alone, a lost line and a doubled one in the same step cancelled out).
@@ -4893,6 +4920,9 @@ describe("the API's log, at production's level (T52, T16; the outside audit's A1
         `${String(logFacts.texts.size)} texts, ${String(logFacts.keptBack.size)} kept-back values and ` +
         `${String(logFacts.secrets.size)} tokens`,
     );
+    // What the run asked of each route and what it answered, from the request lines, for Gate A's report on the club
+    // routes (docs/plans/api-b2-gate-a-half.md section 2): a print, which the assertions below don't read.
+    console.log(`the API's requests by operation and status: ${JSON.stringify(requestsByOperation(logLines))}`);
     expect(wrong.slice(0, 40)).toEqual([]);
     expect(logAnswers).toBeGreaterThan(0);
     expect(lineCounts(0, 0)).toEqual([]);

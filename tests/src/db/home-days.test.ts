@@ -258,10 +258,10 @@ async function ids(tx: WorldTx, viewer: string, club: string, instant: Temporal.
 /** The four edges of a day: a microsecond before the reveal, the reveal, a microsecond before the close, the close. */
 const edges = (reveal: Temporal.Instant, close: Temporal.Instant) => [µs(reveal, -1), reveal, µs(close, -1), close];
 
-// ADR-008's six zones, each with days around its 2026 transitions (packages/domain/src/time/civil.test.ts'
-// ZONE_TABLE): London's missing 01:00 (Saturday 28 March) and doubled 01:00 (Saturday 24 October),
-// Santiago's 19- and 17-hour Saturdays, Lord Howe's half hour, Troll's two hours, and an ordinary New
-// York week of a pair's four days.
+// ADR-008's six zones, each with days around its 2026 transitions (`ZONE_TABLE` in packages/domain/src/time/
+// testing.ts, which zone-days.test.ts runs through the generator in full): London's missing 01:00 (Saturday
+// 28 March) and doubled 01:00 (Saturday 24 October), Santiago's 19- and 17-hour Saturdays, Lord Howe's half
+// hour, Troll's two hours, and an ordinary New York week of a pair's four days.
 const ZONES: readonly (readonly [zone: string, dates: readonly string[]])[] = [
   ["Europe/London", ["2026-03-27", "2026-03-28", "2026-03-30", "2026-10-24", "2026-10-26"]],
   ["America/Santiago", ["2026-04-04", "2026-04-06", "2026-09-05", "2026-09-07"]],
