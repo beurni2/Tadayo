@@ -249,6 +249,9 @@ import Observation
     /// The proposed rosters made in this session, by club (`proposedRoster(of:)`), forgotten with
     /// the session's clubs.
     private var proposing: (models: [String: ProposedRosterModel], epoch: Int) = ([:], 0)
+    /// The day picker last made (`dayPicker()`), which opens again while it has something to
+    /// settle.
+    private var lastPicker: DayPickerModel?
     /// A link held in memory until the tabs show, never written anywhere (book p9,
     /// `linkEntry.retention`; FQ135's default): one opened before any account showed, for the
     /// first account that shows; or one opened while an incomplete account's age or profile step
@@ -612,14 +615,22 @@ import Observation
     /// selected club, or nil. Its answers count only while the session it was made in lasts and
     /// the club is still the selected one; a `signedOut` answer ends the session. Each opening is
     /// a new picker on Home's last read, which is read again once the picker leaves
-    /// (`docs/plans/ios-b2-choose-days.md` section 1).
+    /// (`docs/plans/ios-b2-choose-days.md` section 1), except that the last picker opens again
+    /// while, still choosing in the same proposal, it has a command out or one to settle (one
+    /// command at a time, T19), or holds a later answer than Home's read.
     public func dayPicker() -> DayPickerModel? {
         guard route == .tabs, let account, case .confirmDays(let choosing) = home,
             selectedClubID == choosing.club.id
         else { return nil }
+        if let last = lastPicker, last.current(), last.club.id == choosing.club.id,
+            last.phase == .choosing, last.proposal.id == choosing.proposal.id,
+            !last.isSettled || last.proposal.version > choosing.proposal.version
+        {
+            return last
+        }
         let made = epoch
         let club = choosing.club
-        return DayPickerModel(
+        let picker = DayPickerModel(
             club: club, viewerName: account.displayName ?? "", proposal: choosing.proposal,
             service: calendar, makeKey: makeKey,
             current: { [weak self] in
@@ -627,6 +638,8 @@ import Observation
                 return epoch == made && selectedClubID == club.id
             },
             signedOut: { [weak self] in await self?.endedByServer() })
+        lastPicker = picker
+        return picker
     }
 
     /// An invitation link, from the link handler. While the tabs show an account it's presented at

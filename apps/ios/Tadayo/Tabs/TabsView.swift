@@ -228,6 +228,30 @@ struct TabsView: View {
     }
 
     var body: some View {
+        watched
+            .onChange(of: proposing?.asksDecision) { _, _ in proposedRosterAnsweredAfterBack() }
+            // `initial`: a held link the root presented before the tabs first drew is pushed too.
+            .onChange(of: invitation.map(ObjectIdentifier.init), initial: true) { _, _ in
+                rootInvitationChanged()
+            }
+            .sheet(isPresented: $switching, onDismiss: openChosen) {
+                if case .listed(let list) = state.clubs {
+                    ClubSwitcher(
+                        clubs: list.clubs, selectedID: state.selected?.id,
+                        invitations: state.accepted,
+                        select: { club in Task { await select(club) } },
+                        openAccepted: { acceptedChosen = $0 },
+                        openDetails: { detailsChosen = true },
+                        createClub: { createChosen = true }
+                    )
+                    .fittedSheet()
+                }
+            }
+    }
+
+    /// The tabs, with what they watch of the screens pushed over them. A part of `body` of its
+    /// own, so the compiler checks each half in reasonable time.
+    private var watched: some View {
         tabs
             // Welcome's Create a club: G01-create on Home, once, as the tabs first show.
             .onAppear {
@@ -260,30 +284,7 @@ struct TabsView: View {
             // again after it: what was under the roster reads again (handoff 10's
             // `decisionBusy.Back`: "refresh parent when its authoritative outcome arrives").
             .onChange(of: proposing?.changes ?? 0) { _, _ in proposedRosterAnsweredAfterBack() }
-            // A choice or confirmation that answered after the picker was left: Home reads again.
-            .onChange(of: picking?.changes ?? 0) { _, _ in
-                if !paths.values.contains(where: { $0.contains(.dayPicker) }) {
-                    Task { await refreshHome() }
-                }
-            }
-            .onChange(of: proposing?.asksDecision) { _, _ in proposedRosterAnsweredAfterBack() }
-            // `initial`: a held link the root presented before the tabs first drew is pushed too.
-            .onChange(of: invitation.map(ObjectIdentifier.init), initial: true) { _, _ in
-                rootInvitationChanged()
-            }
-            .sheet(isPresented: $switching, onDismiss: openChosen) {
-                if case .listed(let list) = state.clubs {
-                    ClubSwitcher(
-                        clubs: list.clubs, selectedID: state.selected?.id,
-                        invitations: state.accepted,
-                        select: { club in Task { await select(club) } },
-                        openAccepted: { acceptedChosen = $0 },
-                        openDetails: { detailsChosen = true },
-                        createClub: { createChosen = true }
-                    )
-                    .fittedSheet()
-                }
-            }
+            .onChange(of: picking?.changes ?? 0) { _, _ in dayPickerAnsweredAfterLeaving() }
     }
 
     /// The three tabs (and the Lab's), with what VoiceOver is told of the selected one, and the
@@ -723,12 +724,20 @@ struct TabsView: View {
         proposedRosterLeft(from: onPending ? .pending : nil)
     }
 
-    /// Choose your day: the day picker over Home, once however fast it's tapped, with a new model
-    /// on the proposal Home last read.
+    /// Choose your day: the day picker over Home, once however fast it's tapped, with the model
+    /// the root gives: the last one while it has something to settle or a later answer, otherwise
+    /// a new one on the proposal Home last read.
     private func openDayPicker(on tab: ClubTab) {
         guard (paths[tab] ?? []).isEmpty, let model = dayPicker() else { return }
         picking = model
         paths[tab] = [.dayPicker]
+    }
+
+    /// A choice or confirmation that answered after the picker was left: Home reads again.
+    private func dayPickerAnsweredAfterLeaving() {
+        guard picking != nil, !paths.values.contains(where: { $0.contains(.dayPicker) })
+        else { return }
+        Task { await refreshHome() }
     }
 
     /// Not now, Done, or the model closing: the picker comes off, and Home reads again.

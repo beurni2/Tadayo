@@ -12,10 +12,11 @@ import Observation
 ///
 /// Each command has a key made when its action starts (T19). While the server may have carried a
 /// command out (no answer, a busy server, an answer this build couldn't read), it stays
-/// outstanding with its key, and the next action, whatever it is, first sends it again with that
-/// key, so a lost command is settled before anything else goes out and no contradictory write is
-/// sent (handoff 12: "reconcile the outstanding command first"). A refusal carried nothing out, so
-/// the next action is a new one with a new key.
+/// outstanding with its key, and the next action, whatever it is, settles it first, so no
+/// contradictory write is sent (handoff 12: "reconcile the outstanding command first"): a choice is
+/// sent again with its key; a confirmation, which can't be undone (FQ57), is sent again only for
+/// Confirm itself, and for anything else the schedule is read, which says whether it went through.
+/// A refusal carried nothing out, so the next action is a new one with a new key.
 ///
 /// Nothing here counts anyone: a name on a day only where the contract gives that viewer one
 /// (`owner`, `holders` to those who hold it, `held_by` to a member still choosing), and nothing
@@ -152,6 +153,10 @@ import Observation
 
     /// The command the server may have carried out, with its key, until it's settled.
     private var outstanding: Outstanding?
+
+    /// Nothing is out and no command waits to be settled: a picker opened again needn't be this
+    /// one (`RootModel.dayPicker()`).
+    public var isSettled: Bool { busy == nil && outstanding == nil }
 
     public init(
         club: ClubRef, viewerName: String, proposal: ScheduleProposal,
@@ -306,23 +311,79 @@ import Observation
     }
 
     private func run(_ asked: Command) async {
-        switch asked {
-        case .choose(_, let tapped): busy = .choosing(tapped)
-        case .confirm(let days): busy = .confirming(days)
-        }
         defer { busy = nil }
         var command = asked
         if let kept = outstanding {
-            // Settle the command the server may have carried out first, with its own key.
-            guard await send(kept.command, key: kept.key, to: kept.proposalID, at: kept.version)
-            else { return }
-            // That was the action asked for (the same tap again, or Confirm again).
-            guard kept.command != asked else { return }
+            // Settle the command the server may have carried out first. `busy` names what is out,
+            // set before anything is awaited, so nothing else can be sent meanwhile.
+            if case .confirm = kept.command, kept.command != asked {
+                // A confirmation is never sent again for another action: the schedule says
+                // whether it went through.
+                guard await settle(byReading: kept) else { return }
+            } else {
+                busy = Self.busy(kept.command)
+                guard
+                    await send(kept.command, key: kept.key, to: kept.proposalID, at: kept.version)
+                else { return }
+                // That was the action asked for (the same tap again, or Confirm again).
+                guard kept.command != asked else { return }
+            }
             // Otherwise the new action follows only while it's still what was on screen.
             guard let next = following(asked) else { return }
             command = next
         }
+        busy = Self.busy(command)
         _ = await send(command, key: makeKey(), to: proposal.id, at: proposal.version)
+    }
+
+    private static func busy(_ command: Command) -> Busy {
+        switch command {
+        case .choose(_, let tapped): .choosing(tapped)
+        case .confirm(let days): .confirming(days)
+        }
+    }
+
+    /// A kept confirmation, settled by reading the schedule: true when the viewer is still
+    /// choosing, so it didn't go through and its key goes (should it still land, its version is
+    /// the one the next action names, and the server takes only one of them). Confirmed: the
+    /// picker reopened, as on any read that finds it so. A failed read keeps the confirmation, its
+    /// key and its line, and the action asked for sends nothing.
+    private func settle(byReading kept: Outstanding) async -> Bool {
+        busy = .reading
+        let answer: Result<ClubSchedule, APIFailure>
+        do {
+            answer = .success(try await service.clubSchedule(of: club.id))
+        } catch {
+            answer = .failure(error)
+        }
+        guard current(), phase == .choosing, !Task.isCancelled || answer != .failure(.network)
+        else { return false }
+        switch answer {
+        case .success(let schedule):
+            outstanding = nil
+            guard let fresh = schedule.proposal, fresh.state == .open else {
+                close()
+                return false
+            }
+            proposal = fresh
+            line = nil
+            changes += 1
+            guard fresh.myState == .choosing else {
+                phase = .reopened
+                return false
+            }
+            return true
+        case .failure(.notFound):
+            outstanding = nil
+            close()
+        case .failure(.signedOut):
+            outstanding = nil
+            close()
+            await signedOut()
+        case .failure(let failure):
+            show(failed(kept.command, failure == .network ? .network : .other))
+        }
+        return false
     }
 
     /// The action `asked` as it stands after an outstanding command settled: the tap, on what

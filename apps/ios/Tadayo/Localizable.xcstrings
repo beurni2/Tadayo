@@ -4201,8 +4201,20 @@
         }
       }
     },
+    "picker.row.proposedHeld.vo" : {
+      "comment" : "built from spec on handoff 5's handoff5.calendar.row.proposed.vo, without its \"Can be chosen.\": a day one other member holds, with the Proposed tag, while the viewer holds all their days and can't choose it (DayPickerScreen; needs list item 95); %1$@ is the weekday and %2$@ that member's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Proposed."
+          }
+        }
+      }
+    },
     "picker.row.publicContested.vo" : {
-      "comment" : "handoff 5 copy-contracts, handoff5.calendar.publicContested.vo: a contest in the week after confirming, read-only; %@ is the weekday (DayPickerScreen)",
+      "comment" : "handoff 5 copy-contracts, handoff5.calendar.publicContested.vo: a contest in the week after confirming, read-only, and one the viewer isn't in while they hold all their days and can't choose it (needs list item 95); %@ is the weekday (DayPickerScreen)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

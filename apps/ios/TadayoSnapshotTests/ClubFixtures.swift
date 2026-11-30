@@ -463,6 +463,15 @@ extension ClubFixtures {
             days: 2)
     }
 
+    /// Two days each, both held, one of them contested (the needs list's item 95): Ben holds
+    /// Monday and Friday, which Maya holds too, so no other day can be chosen: Debby's proposed
+    /// Tuesday, Wednesday contested by others, and Thursday and Saturday free. Read, not drawn.
+    static var pickTwoDaysFull: Picking {
+        picking(
+            [.yours(), .held("Debby"), .noReveal, .free(), .clash(["Ben", "Maya"]), .free()],
+            days: 2)
+    }
+
     /// `G04-conflict` (handoff 6): Ben and Debby both hold Friday; Ben's proposed Monday free.
     static var pickConflict: Picking {
         picking([

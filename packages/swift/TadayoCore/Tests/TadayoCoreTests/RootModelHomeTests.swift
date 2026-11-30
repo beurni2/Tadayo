@@ -17,6 +17,8 @@ final class FakeCalendar: CalendarService, @unchecked Sendable {
     /// Run inside each read of Home, given which read it is (1 for the first), before it
     /// answers: a slow network, say.
     var duringHome: @Sendable (Int) async -> Void = { _ in }
+    /// The day picker's choices' answers, in order; refused once they run out.
+    var chooseAnswers: [Result<ScheduleProposal, APIFailure>] = []
 
     init(
         home: [Result<ClubHome, APIFailure>] = [],
@@ -62,8 +64,11 @@ final class FakeCalendar: CalendarService, @unchecked Sendable {
     func choose(
         _ weekdays: [Weekday], in proposalID: String, expectedVersion: Int, key: IdempotencyKey
     ) async throws(APIFailure) -> ScheduleProposal {
-        lock.withLock { calls.append("choose") }
-        throw .refused
+        let answer = lock.withLock { () -> Result<ScheduleProposal, APIFailure> in
+            calls.append("choose")
+            return chooseAnswers.isEmpty ? .failure(.refused) : chooseAnswers.removeFirst()
+        }
+        return try answer.get()
     }
 
     func confirm(
@@ -465,6 +470,56 @@ final class Counter: @unchecked Sendable {
         #expect(picker?.viewerName == "Ben")
         #expect(picker?.phase == .choosing)
         #expect(calendar.calls == ["home club_kitchen", "schedule club_kitchen"])
+    }
+
+    @Test func aPickerWithSomethingToSettleOrALaterAnswerOpensAgainAndOtherwiseANewOne() async {
+        let another = Days.proposal(Days.firstDays.slots, id: "spr_sp_2")
+        let calendar = FakeCalendar(
+            home: [
+                .success(home(.noDays(recentDays: []))), .success(home(.noDays(recentDays: []))),
+            ],
+            schedule: [
+                .success(firstDays), .success(firstDays),
+                .success(Days.schedule(another, of: kitchen.ref)),
+            ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: calendar)
+        await root.start()
+        // A choice the server may have carried out: the same picker opens again, so its key is
+        // settled before anything else is sent (T19).
+        calendar.chooseAnswers = [.failure(.unavailable)]
+        let first = root.dayPicker()
+        await first?.choose(.friday)
+        #expect(first?.isSettled == false)
+        #expect(root.dayPicker() === first)
+        // Settled by a refusal and the read after it, on the proposal Home holds: a new one.
+        await first?.choose(.friday)
+        #expect(first?.isSettled == true)
+        let second = root.dayPicker()
+        #expect(second !== first)
+        #expect(second?.proposal == Days.firstDays)
+        // A later answer than Home's read, before Home has read again: that picker, not one on
+        // the older proposal.
+        let later = Days.proposal(Days.firstDaysBensFriday.slots, version: 2)
+        calendar.chooseAnswers = [.success(later)]
+        await second?.choose(.friday)
+        #expect(second?.proposal == later)
+        #expect(root.dayPicker() === second)
+        // Home now on another proposal: a new picker on it, whatever the last one held.
+        calendar.chooseAnswers = [.failure(.unavailable)]
+        await second?.choose(.monday)
+        #expect(second?.isSettled == false)
+        await root.refreshHome()
+        let third = root.dayPicker()
+        #expect(third !== second)
+        #expect(third?.proposal == another)
+        #expect(
+            calendar.calls == [
+                "home club_kitchen", "schedule club_kitchen", "choose", "choose",
+                "schedule club_kitchen", "choose", "choose", "home club_kitchen",
+                "schedule club_kitchen",
+            ])
     }
 
     @Test func noDayPickerWhileHomeAsksForNoDays() async {

@@ -168,7 +168,7 @@ enum Days {
         available(.saturday, heldBy: nina),
     ])
 
-    /// `confirm_refused` a moment before, as Debby saw it: Friday hers alone.
+    /// `confirm_refused` a moment before, as Debby saw it: Friday Debby's alone.
     static let debbysFriday = proposal([
         available(.monday), available(.tuesday, heldBy: maya), available(.wednesday),
         available(.thursday, heldBy: sam), yours(.friday, suggested: true),
@@ -585,7 +585,14 @@ enum Days {
         let picker = model(Days.firstDays, service: service)
         await picker.choose(.friday)
         #expect(picker.canConfirm)
-        await picker.confirm()
+        let gate = Gate()
+        service.during = { await gate.wait() }
+        async let confirming: Void = picker.confirm()
+        await gate.reached()
+        // What is out is the choice sent again, not a confirmation: nothing says "Confirming…".
+        #expect(picker.busy == .choosing(.friday))
+        gate.open()
+        await confirming
         #expect(
             service.calls == [
                 "choose friday spr_sp_1 v1 \(key(1))", "choose friday spr_sp_1 v1 \(key(1))",
@@ -594,16 +601,100 @@ enum Days {
         #expect(picker.proposal == fridayAlone)
     }
 
-    @Test func aTapAfterALostConfirmationSettlesItFirst() async {
+    @Test func aTapAfterALostConfirmationReadsTheScheduleAndNeverSendsItAgain() async {
+        // A confirmation can't be undone (FQ57): one whose fate is unknown is settled by the
+        // schedule for any other action, never sent again for it (handoff 12: "reconcile the
+        // outstanding command first ... do not send a contradictory write").
         let service = ScriptedDays()
         service.confirmAnswers = [.failure(.network), .success(Days.firstDaysBenConfirmed)]
+        service.scheduleAnswers = [
+            .success(Days.schedule(Days.firstDays, of: Days.sunday(as: "ben")))
+        ]
+        service.chooseAnswers = [.success(Days.firstDaysBensFriday)]
         let picker = model(Days.firstDays, service: service)
         await picker.confirm()
         #expect(picker.line == .confirmFailed([.monday], .network))
+        let gate = Gate()
+        service.duringRead = { await gate.wait() }
+        async let tap: Void = picker.choose(.friday)
+        await gate.reached()
+        // What is out is the read, and nothing else can be sent meanwhile.
+        #expect(picker.busy == .reading)
+        gate.open()
+        await tap
+        // Still choosing: the confirmation didn't go through, its key goes, and the tap follows
+        // with a new one.
+        #expect(
+            service.calls == [
+                "confirm monday spr_sp_1 v1 \(key(1))", "schedule club_sunday_people",
+                "choose friday spr_sp_1 v1 \(key(2))",
+            ])
+        #expect(picker.phase == .choosing)
+        #expect(picker.proposal == Days.firstDaysBensFriday)
+        #expect(picker.line == nil)
+        // The old confirmation is never sent again: another tap is a new action of its own.
+        service.chooseAnswers = [.success(Days.firstDays)]
+        await picker.choose(.monday)
+        #expect(service.calls.last == "choose monday spr_sp_1 v1 \(key(3))")
+        #expect(service.calls.filter { $0.hasPrefix("confirm") }.count == 1)
+    }
+
+    @Test func aLostConfirmationTheReadFindsThroughReopensThePickerAndSendsNothingMore() async {
+        let service = ScriptedDays()
+        service.confirmAnswers = [.failure(.unavailable)]
+        service.scheduleAnswers = [
+            .success(Days.schedule(Days.firstDaysBenConfirmed, of: Days.sunday(as: "ben")))
+        ]
+        let picker = model(Days.firstDays, service: service)
+        await picker.confirm()
         await picker.choose(.friday)
         #expect(
             service.calls == [
-                "confirm monday spr_sp_1 v1 \(key(1))", "confirm monday spr_sp_1 v1 \(key(1))",
+                "confirm monday spr_sp_1 v1 \(key(1))", "schedule club_sunday_people",
+            ])
+        #expect(picker.phase == .reopened)
+        #expect(picker.line == nil)
+        #expect(picker.proposal == Days.firstDaysBenConfirmed)
+    }
+
+    @Test func aConfirmationTheReadSettledIsGoneEvenWhenTheTapNoLongerApplies() async {
+        let service = ScriptedDays()
+        service.confirmAnswers = [.failure(.network), .success(Days.firstDaysBenConfirmed)]
+        service.scheduleAnswers = [
+            .success(Days.schedule(Days.firstDaysDebbysFriday, of: Days.sunday(as: "ben")))
+        ]
+        let picker = model(Days.firstDays, service: service)
+        await picker.confirm()
+        // The read shows Friday Debby's now: the tap sends nothing, and the confirmation it
+        // settled isn't kept.
+        await picker.choose(.friday)
+        #expect(picker.isSettled)
+        #expect(picker.proposal == Days.firstDaysDebbysFriday)
+        // So Confirm is a new action, with a new key.
+        await picker.confirm()
+        #expect(
+            service.calls == [
+                "confirm monday spr_sp_1 v1 \(key(1))", "schedule club_sunday_people",
+                "confirm monday spr_sp_1 v1 \(key(2))",
+            ])
+    }
+
+    @Test func aReadThatFailsAfterALostConfirmationKeepsItsKeyForConfirmAgain() async {
+        let service = ScriptedDays()
+        service.confirmAnswers = [.failure(.network), .success(Days.firstDaysBenConfirmed)]
+        service.scheduleAnswers = [.failure(.network)]
+        let picker = model(Days.firstDays, service: service)
+        await picker.confirm()
+        await picker.choose(.friday)
+        // The tap sends nothing; the confirmation's line stays, its key with it.
+        #expect(picker.line == .confirmFailed([.monday], .network))
+        #expect(picker.lines == 2)
+        #expect(picker.busy == nil)
+        await picker.confirm()
+        #expect(
+            service.calls == [
+                "confirm monday spr_sp_1 v1 \(key(1))", "schedule club_sunday_people",
+                "confirm monday spr_sp_1 v1 \(key(1))",
             ])
         #expect(picker.phase == .receipt)
     }

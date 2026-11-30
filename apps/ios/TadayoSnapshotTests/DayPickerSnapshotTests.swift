@@ -152,6 +152,21 @@ final class DayPickerSnapshotTests: XCTestCase {
         let confirm = row("Confirm Monday and Thursday", in: elements)
         XCTAssertFalse(confirm?.traits.contains(.notEnabled) ?? true, "\(elements)")
         XCTAssertEqual(confirm?.hint, "Confirm your recurring day choices.")
+
+        // Two of two held, one contested: the days that can't be chosen don't say they can, and
+        // the contested day's tap removes it, as any held day's does (the needs list's item 95).
+        elements = AccessibilityElements.of(picker(ClubFixtures.pickTwoDaysFull))
+        for label in ["Tuesday. Debby. Proposed.", "Wednesday. Contested. No reveal scheduled."] {
+            let held = row(label, in: elements)
+            XCTAssertNotNil(held, "\(label) \(elements)")
+            XCTAssertFalse(held?.traits.contains(.button) ?? true, "\(label) \(elements)")
+            XCTAssertEqual(held?.hint, "", label)
+        }
+        XCTAssertEqual(
+            row("Friday. Contested. Ben, you. Maya. Your choice.", in: elements)?.hint,
+            "Remove Friday from your choices.")
+        XCTAssertFalse(
+            elements.contains { $0.label.hasSuffix("Can be chosen.") }, "\(elements)")
     }
 
     func testAContestTheViewerIsntInNamesNobody() {

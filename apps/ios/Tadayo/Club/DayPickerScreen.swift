@@ -469,7 +469,9 @@ struct DayPickerWords {
         case .heldBy(let holder) where choosing:
             return Face(
                 primary: .init(holder.displayName), detail: .tag, accessory: .empty,
-                spoken: Self.words("picker.row.proposed.vo", day, holder.displayName),
+                spoken: Self.words(
+                    row.isEnabled ? "picker.row.proposed.vo" : "picker.row.proposedHeld.vo", day,
+                    holder.displayName),
                 hint: chooseHint)
         case .available(let suggested) where choosing:
             return Face(
@@ -489,14 +491,18 @@ struct DayPickerWords {
                 primary: .init(state("picker.state.contested")), holders: holdersShown(holders),
                 detail: .line(state("picker.state.own")), fill: .contested, accessory: .selected,
                 spoken: Self.words("picker.row.contested.vo", day, holdersSpoken(holders)),
-                hint: String(localized: "picker.row.contested.hint"))
+                // With two days each, its tap removes it, as any held day's does.
+                hint: daysPerMember > 1
+                    ? Self.words("picker.row.own.hint", day)
+                    : String(localized: "picker.row.contested.hint"))
         case .contestedOther:
             return Face(
                 primary: .init(state("picker.state.contested")),
                 detail: .line(state("picker.noReveal")), fill: .contestedOther,
                 accessory: choosing ? .empty : .none,
                 spoken: Self.words(
-                    choosing ? "picker.row.contestedOther.vo" : "picker.row.publicContested.vo",
+                    choosing && row.isEnabled
+                        ? "picker.row.contestedOther.vo" : "picker.row.publicContested.vo",
                     day),
                 hint: row.isEnabled
                     ? Self.words("picker.row.contestedOther.hint", day) : nil)
