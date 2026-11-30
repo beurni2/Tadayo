@@ -231,6 +231,12 @@ struct TabsView: View {
             .onChange(of: memberInvitationOver) { _, over in
                 if over { closeMemberInvitation() }
             }
+            // The page's removal answered: the ended line, once, here, since the page has come
+            // off by then (handoff 12's `endedAcknowledgement`).
+            .onChange(of: memberInvitation?.notice) { _, notice in
+                guard case .removed(let name, _)? = notice?.kind else { return }
+                Announcement.post(InvitationsScreen.words("remove.success", name), politely: true)
+            }
             .onChange(of: proposing?.closed ?? false) { _, closed in
                 if closed { closeProposedRoster() }
             }
@@ -580,11 +586,14 @@ struct TabsView: View {
     }
 
     /// The page has ended, or its club is no longer the caller's: it comes off, and what's under
-    /// it reads again.
+    /// it reads again. A page that a removal's answer ended has said so (its `notice`, removed
+    /// or updated), and Club details reads Members and the details again itself after every
+    /// such answer (`ClubDetailsModel.pageAnswered`), so nothing more is read here.
     private func closeMemberInvitation() {
+        let settled = memberInvitation?.notice != nil
         for tab in Array(paths.keys) where paths[tab]?.last == .memberInvitation {
             paths[tab]?.removeLast()
-            memberInvitationLeft(to: paths[tab]?.last)
+            if !settled { memberInvitationLeft(to: paths[tab]?.last) }
         }
     }
 

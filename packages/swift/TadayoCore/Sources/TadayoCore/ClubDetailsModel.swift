@@ -69,7 +69,8 @@ import Observation
 
     /// "Couldn’t remove {name}’s invitation to {clubName}. Try again.", or, `uncertain`,
     /// "Couldn’t confirm that {name}’s invitation to {clubName} was removed. Check your
-    /// connection and try again." (handoff 11's section 5), under the person's row; or,
+    /// connection and try again." (handoff 11's section 5), after the proposed list (handoff 12's
+    /// `membersFailed`); or,
     /// `unavailable`, "This invitation is no longer available." for a not found while Members
     /// still lists them, so the server's last word isn't an endless "Try again" (handoff 11's
     /// section 4: `handoff11.remove.unavailable`).
@@ -225,7 +226,7 @@ import Observation
     /// club is on its way (`removalCanStart`). On the server's answer every link kept for the
     /// person goes, with the name step and the invitation page kept for them, the row goes at
     /// once and VoiceOver's focus with it (`removedRow`), Members is read again quietly, and then
-    /// "{name}’s invitation was removed." is said. A failure keeps the row with its line and reads Members
+    /// "{name}’s invitation has ended." is said. A failure keeps the row with its line and reads Members
     /// again; a not found reads them again, and says Members was updated once the row has gone,
     /// or, while they're still listed, that the invitation is no longer available. The details
     /// are read again after every answer. The removal takes no key (`removeCandidate`).
@@ -315,6 +316,12 @@ import Observation
             && keptNaming?.isCreating != true && keptApproval?.busy == nil
     }
 
+    /// The removal on its way for this club: from Members, or from the person's invitation page,
+    /// which may have been left by Back. Members shows that row's busy form and every proposed
+    /// row's route waits, as Invite someone does (handoff 11's `busy.concurrency`; handoff 12's
+    /// `membersBusy`).
+    public var removalOut: String? { removing ?? keptInvitation?.removing }
+
     /// A person gone: the name step and the invitation page kept for them aren't opened again,
     /// so Invite someone starts a new name step rather than reopening one whose link the server
     /// can no longer make.
@@ -368,10 +375,10 @@ import Observation
     /// and the caller may propose; A01, T6), on a phone that keeps the account's links. A club
     /// that hasn't started keeps its setup list instead (`G01-invite-people`). It's held back
     /// while a removal from Members is out (handoff 11's `busy.concurrency`: one roster change in
-    /// flight per club), and comes back once the details read after the answer says a place is
-    /// free.
+    /// flight per club), or from the person's invitation page (`removalOut`), and comes back once
+    /// the details read after the answer says a place is free.
     public var canInvite: Bool {
-        guard links != nil, removing == nil, case .loaded(let detail) = details else {
+        guard links != nil, removalOut == nil, case .loaded(let detail) = details else {
             return false
         }
         return detail.club.state == .active && detail.canPropose
@@ -417,12 +424,17 @@ import Observation
     /// candidate.proposed_by gets link-management controls"). Its not found reads the members
     /// again, as the approval's does. Opened again for the same person while it goes on, it's the
     /// same model, its line cleared, so a link action's key survives Back (T19). Nil where the
-    /// page doesn't open (`opensInvitations`) and once the session has ended.
+    /// page doesn't open (`opensInvitations`), once the session has ended, and for anyone else
+    /// while a removal is out (`removalOut`), so the page whose answer is awaited stays the one
+    /// kept and told (handoff 11's `busy.concurrency`). The page's Remove invitation waits for
+    /// this model's own changes (`pageHeld`), and its every answer tells this model
+    /// (`pageAnswered`).
     public func invitation(
         for candidateID: String,
         makeKey: @escaping @Sendable () -> IdempotencyKey = { IdempotencyKey.make() }
     ) -> InvitationListModel? {
         guard opensInvitations, let links, current() else { return nil }
+        if let out = removalOut, out != candidateID { return nil }
         if let kept = keptInvitation, kept.candidateID == candidateID, !kept.ended, !kept.closed {
             kept.reopened()
             return kept
@@ -430,9 +442,46 @@ import Observation
         let model = InvitationListModel(
             club: club.ref, accountID: links.accountID, service: service, book: links.book,
             candidate: candidateID, makeKey: makeKey, current: current,
-            gone: { [weak self] in await self?.loadMembers() }, signedOut: signedOut)
+            gone: { [weak self] in await self?.loadMembers() }, signedOut: signedOut,
+            answered: { [weak self] id, answer in await self?.pageAnswered(id, answer) },
+            held: { [weak self] in self?.pageHeld ?? false })
         keptInvitation = model
         return model
+    }
+
+    /// Whether something changing the club other than the person's invitation page is on its
+    /// way: a removal from Members, the name step's proposal or link, or G03-approve's decision,
+    /// any of them left by Back. The page's Remove invitation waits while it's true (handoff 11's
+    /// `busy.concurrency`), as Members' More waits for the page (`removalCanStart`).
+    var pageHeld: Bool {
+        removing != nil || keptNaming?.isCreating == true || keptApproval?.busy != nil
+    }
+
+    /// A removal from the person's invitation page answered, but a session ended: as after
+    /// Members' own removal, wherever the page was left. What Club details keeps for the person
+    /// goes once they've gone (`forgetSteps`), by the page's answer or by Members' read after
+    /// it. Members' line for anyone goes, since another removal ran. On a removed answer Members
+    /// drops the row at once, VoiceOver's focus leaving it as for its own removal
+    /// (`removedRow`). Then Members, once it's been read, is read again, quietly if it shows,
+    /// else in place of a read asked before the answer, which can't bring the row back; and the
+    /// details are read again, so Invite someone comes back once a place is free (FQ148), after
+    /// any answer, since one that never came may have removed them. The page says the ended
+    /// line; Members says nothing.
+    func pageAnswered(_ candidateID: String, _ answer: InvitationListModel.RemovalAnswer) async {
+        if answer != .failed { forgetSteps(of: candidateID) }
+        guard current(), !closed else { return }
+        removalFailure = nil
+        if answer == .removed, case .loaded(let shown) = members,
+            let position = shown.proposed.firstIndex(where: { $0.id == candidateID })
+        {
+            members = .loaded(shown.without(candidateID))
+            removedRows += 1
+            removedRow = RemovedRow(position: position, sequence: removedRows)
+        }
+        if memberReads > 0 { await refreshMembers() }
+        guard current(), !closed else { return }
+        if listing(candidateID) == false { forgetSteps(of: candidateID) }
+        await refreshDetails()
     }
 
     /// What a failed read leads to: the model closed and the list read again for a club no
@@ -579,16 +628,18 @@ public struct Roster: Sendable, Equatable {
     public enum RemovalFocus: Sendable, Hashable {
         case proposed(String)
         case member(String)
+        /// The Members heading, the club's name.
+        case heading
     }
 
-    /// Members as it reads after a removal whose proposed row stood at `position`: the proposed
-    /// row now in that place, else the one before it, else the last member's row, as the setup
-    /// list's focus goes to the row in its place or the one before (handoff 11's section 3).
-    /// Members has no Create an invitation or Done for now to take it. Nil with no row at all.
-    public func focusAfterRemoval(at position: Int) -> RemovalFocus? {
+    /// Members as it reads after a removal whose proposed row stood at `position` (handoff 12's
+    /// `membersFocus`): the next surviving row in that place, else the one before it, which is
+    /// the last member's row once no proposed row is left, else the Members heading. Members
+    /// always lists the viewer, so the heading is for a roster with no row at all.
+    public func focusAfterRemoval(at position: Int) -> RemovalFocus {
         if proposed.indices.contains(position) { return .proposed(proposed[position].id) }
         if let last = proposed.last { return .proposed(last.id) }
-        return rows.last.map { .member($0.id) }
+        return rows.last.map { .member($0.id) } ?? .heading
     }
 
     /// The roster with this person's proposed row gone, on their removal's answer.

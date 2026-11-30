@@ -35,7 +35,8 @@ struct ClubDetailsDestination: View {
 /// for the revision the list showed (`openApproval`); the proposer's own decided row opens the
 /// person's invitation page (`openInvitation`). Remove invitation on the viewer's own candidate's
 /// row says "Removing {name}’s invitation." as it starts; the screen says what the answer did
-/// (handoff 11's section 5).
+/// (handoff 11's section 5). A removal from the person's invitation page, left by Back while
+/// it's out, shows as its row's busy form here too (`removalOut`).
 struct MembersDestination: View {
     let model: ClubDetailsModel
     var openApproval: (RosterRevision) -> Void = { _ in }
@@ -47,7 +48,7 @@ struct MembersDestination: View {
             members: asked ? model.members : .loading, retry: { await model.loadMembers() },
             openApproval: openApproval,
             openInvitation: model.opensInvitations ? openInvitation : nil,
-            removing: model.removing, removalCanStart: model.removalCanStart,
+            removing: model.removalOut, removalCanStart: model.removalCanStart,
             removalFailure: model.removalFailure, notice: model.notice,
             removedRow: model.removedRow,
             remove: { proposed in Task { await remove(proposed) } }

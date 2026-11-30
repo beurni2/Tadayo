@@ -68,8 +68,8 @@ final class ApproveSnapshotTests: XCTestCase {
     }
 
     func testG05MembersWithProposedRemove() {
-        // Frame 5 as drawn, with the menu closed: the row opens nothing here, so More stands
-        // alone (`G05-members-with-proposed-own` draws it after #146's chevron).
+        // Frame 5 with the menu closed, in an active club, where the row keeps its route to the
+        // person's invitation page and More follows it (handoff 12's `proposerRow`).
         snap(members(Self.asBen), named: "G05-members-with-proposed-remove")
     }
 
@@ -388,16 +388,53 @@ final class ApproveSnapshotTests: XCTestCase {
 
     // MARK: Removing an invitation from Members
 
-    func testTheProposersOwnCandidateHasItsOwnMoreBesideTheRow() {
+    func testTheProposersOwnRowOpensThePageWithItsHintAndItsMoreFollows() {
+        // Handoff 12's `proposerRow`: the row a button to the person's invitation page, read
+        // with the hint, and More after it, each a separate element.
         let elements = AccessibilityElements.of(members(Self.asBen))
         let leila = elements.firstIndex { $0.label == "Leila. Proposed by Ben. Proposed." }
         let more = elements.firstIndex { $0.label == "More options for Leila’s invitation" }
         XCTAssertNotNil(leila, "\(elements)")
         XCTAssertNotNil(more, "\(elements)")
         XCTAssertLessThan(leila ?? .max, more ?? .min, "\(elements)")
+        XCTAssertTrue(leila.map { elements[$0].traits.contains(.button) } ?? false, "\(elements)")
+        XCTAssertEqual(leila.map { elements[$0].hint }, "Open Leila’s invitation.", "\(elements)")
         XCTAssertTrue(more.map { elements[$0].traits.contains(.button) } ?? false, "\(elements)")
-        // The row itself opens nothing for Ben here: the More is separate from it.
-        XCTAssertFalse(leila.map { elements[$0].traits.contains(.button) } ?? true, "\(elements)")
+
+        // Where the page doesn't open, the row opens nothing and has no hint; More stays.
+        let alone = AccessibilityElements.of(members(Self.asBen, opens: false))
+        let row = alone.first { $0.label == "Leila. Proposed by Ben. Proposed." }
+        XCTAssertFalse(row?.traits.contains(.button) ?? true, "\(alone)")
+        XCTAssertEqual(row?.hint, "", "\(alone)")
+        XCTAssertTrue(
+            alone.contains { $0.label == "More options for Leila’s invitation" }, "\(alone)")
+    }
+
+    func testTheProposersRowEndsWhereItsMoreBegins44BeforeTheMargin() {
+        // Handoff 12's `proposerRow`: the row's target from the margin to x329, More's from x329
+        // to x373, the full height of the row, never overlapping.
+        let layout = AccessibilityElements.layout(of: members(Self.asBen))
+        let row = layout.elements.first { $0.label == "Leila. Proposed by Ben. Proposed." }
+        let more = layout.elements.first { $0.label == "More options for Leila’s invitation" }
+        XCTAssertEqual(row?.frame.minX ?? 0, 20, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertEqual(row?.frame.maxX ?? 0, 329, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertEqual(more?.frame.minX ?? 0, 329, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertEqual(more?.frame.maxX ?? 0, 373, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertEqual(more?.frame.minY ?? 0, row?.frame.minY ?? 1, accuracy: 0.5)
+        XCTAssertEqual(more?.frame.height ?? 0, row?.frame.height ?? 1, accuracy: 0.5)
+
+        // With no route, handoff 11's frame 5: More 12 after the words' column, which ends at
+        // x321, and 4 past the margin. With no button around it, the words' element reports the
+        // frame of its text, not of the column, so the column's end shows as More's start, less
+        // 12, and the text never reaches past it.
+        let alone = AccessibilityElements.layout(of: members(Self.asBen, opens: false))
+        let words = alone.elements.first { $0.label == "Leila. Proposed by Ben. Proposed." }
+        let more5 = alone.elements.first { $0.label == "More options for Leila’s invitation" }
+        XCTAssertEqual(more5?.frame.minX ?? 0, 333, accuracy: 0.5, "\(alone.elements)")
+        XCTAssertEqual(more5?.frame.maxX ?? 0, 377, accuracy: 0.5, "\(alone.elements)")
+        XCTAssertEqual(more5?.frame.width ?? 0, 44, accuracy: 0.5, "\(alone.elements)")
+        XCTAssertLessThanOrEqual(
+            words?.frame.maxX ?? .infinity, (more5?.frame.minX ?? 0) - 12, "\(alone.elements)")
     }
 
     func testAnotherMembersCandidateAndTheMembersRowsHaveNoMore() {
@@ -467,7 +504,7 @@ final class ApproveSnapshotTests: XCTestCase {
                 .notEnabled) ?? true, "\(held)")
     }
 
-    func testAFailuresLineIsReadUnderTheRowAndBeforeTheFooter() {
+    func testAFailuresLineIsReadAfterTheProposedListAndBeforeTheFooter() {
         for uncertain in [true, false] {
             let elements = AccessibilityElements.of(
                 members(Self.asBen, failure: Self.leilaFailed(uncertain: uncertain)))
@@ -483,6 +520,40 @@ final class ApproveSnapshotTests: XCTestCase {
             XCTAssertLessThan(leila ?? .max, line ?? .min, "\(elements)")
             XCTAssertLessThan(line ?? .max, footer ?? .min, "\(elements)")
         }
+        // Leila's row isn't the last proposed: the line follows Nina's, wherever Leila stands
+        // (handoff 12's `membersFailed`).
+        let both = ClubFixtures.kitchenRoster(
+            open: ClubFixtures.kitchenRevision(nina: true, decision: .approved), viewer: "Ben")
+        let layout = AccessibilityElements.layout(
+            of: members(both, failure: Self.leilaFailed(uncertain: false)))
+        let words = "Couldn’t remove Leila’s invitation to Kitchen table. Try again."
+        let order = layout.elements.map(\.label)
+        let nina = order.firstIndex(of: "Nina. Proposed by Alex. Proposed.")
+        let line = order.firstIndex(of: words)
+        let footer = order.firstIndex(of: "5 members\u{00A0}· New York")
+        XCTAssertNotNil(nina, "\(order)")
+        XCTAssertLessThan(nina ?? .max, line ?? .min, "\(order)")
+        XCTAssertLessThan(line ?? .max, footer ?? .min, "\(order)")
+        // 24 under the last proposed row, the footer 32 under the line.
+        let ninaFrame = layout.elements.first { $0.label == "Nina. Proposed by Alex. Proposed." }
+        let lineFrame = layout.elements.first { $0.label == words }
+        let footerFrame = layout.elements.first { $0.label == "5 members\u{00A0}· New York" }
+        XCTAssertEqual(
+            (lineFrame?.frame.minY ?? 0) - (ninaFrame?.frame.maxY ?? 0), 24, accuracy: 1,
+            "\(layout.elements)")
+        XCTAssertEqual(
+            (footerFrame?.frame.minY ?? 0) - (lineFrame?.frame.maxY ?? 0), 32, accuracy: 1,
+            "\(layout.elements)")
+    }
+
+    func testTheEndedLineNamesNobodysAction() {
+        // Handoff 12's `removal.ended`, said for every removed answer, whoever ended the
+        // invitation, on the setup list, in Members and from the person's invitation page.
+        XCTAssertEqual(
+            InvitationsScreen.words("remove.success", "Leila"), "Leila’s invitation has ended.")
+        XCTAssertEqual(
+            InvitationsScreen.words("members.proposed.invitation.hint", "Leila"),
+            "Open Leila’s invitation.")
     }
 
     func testTheConfirmationsBodyFollowsWhetherAnyoneElseIsProposed() {
@@ -540,14 +611,16 @@ final class ApproveSnapshotTests: XCTestCase {
                 club: ClubFixtures.kitchenRevision().club, actions: actions))
     }
 
+    /// Members as `roster`'s viewer sees it, the proposer's own row opening the person's
+    /// invitation page as it does in an active club, unless `opens` says it doesn't.
     private func members(
         _ roster: Roster, removing: String? = nil,
-        failure: ClubDetailsModel.RemovalFailure? = nil
+        failure: ClubDetailsModel.RemovalFailure? = nil, opens: Bool = true
     ) -> some View {
         pushed(
             MembersScreen(
-                members: .loaded(roster), retry: {}, removing: removing,
-                removalFailure: failure))
+                members: .loaded(roster), retry: {}, openInvitation: opens ? { _ in } : nil,
+                removing: removing, removalFailure: failure))
     }
 
     private func snap(

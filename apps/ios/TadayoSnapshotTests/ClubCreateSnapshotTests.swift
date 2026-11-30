@@ -610,8 +610,7 @@ private enum Invites {
                 : nil
         }
         return InvitationRow(
-            Candidate(id: id, name: name, proposedBy: ben, invitation: invitation), kept: held,
-            removable: true)
+            Candidate(id: id, name: name, proposedBy: ben, invitation: invitation), kept: held)
     }
 
     private static let ben = Person(membershipID: "mem_Ben", displayName: "Ben", avatarVersion: nil)

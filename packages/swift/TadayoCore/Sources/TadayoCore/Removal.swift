@@ -1,11 +1,12 @@
-/// What VoiceOver is told once after Remove invitation, on the setup list and on Members (FQ148;
-/// handoff 11's sections 3 to 5): the person's invitation was removed, on the server's answer
-/// alone, said once the read after it has answered; or, after a removal that got no answer or
+/// What VoiceOver is told once after Remove invitation, on the setup list, on Members and from the
+/// person's invitation page (FQ148; handoff 11's sections 3 to 5, handoff 12's section 9): the
+/// person's invitation has ended, on the server's answer alone, said once the read after it has
+/// answered (on the page, at once, since it closes); or, after a removal that got no answer or
 /// wasn't found, the list read again no longer shows them, which never says why, since joining
 /// also takes a row away. `sequence` tells one notice from the next, so each is said once.
 public struct RemovalNotice: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
-        /// "{name}’s invitation was removed.", with the removed row's place among the rows as
+        /// "{name}’s invitation has ended.", with the removed row's place among the rows as
         /// they showed: on the setup list, VoiceOver's focus goes on to Create an invitation if
         /// the read after the answer brought it back.
         case removed(name: String, position: Int)

@@ -349,7 +349,7 @@ import Testing
         #expect(list.makeInvite() != nil)
     }
 
-    @Test func anotherMembersCandidateAndAPagesRowAreNeverRemoved() async {
+    @Test func anotherMembersCandidateIsNeverRemoved() async {
         let clubs = ScriptedClubs()
         clubs.clubAnswers = Array(repeating: .success(Sunday.detail()), count: 2)
         clubs.memberAnswers = Array(repeating: .success(roster()), count: 2)
@@ -358,15 +358,129 @@ import Testing
         await list.load()
         await list.remove("cand_omar")
         await list.remove("cand_nowhere")
-        let page = InvitationListModel(
-            club: Sunday.ref, accountID: account, service: clubs,
-            book: InvitationLinkBook(vault: InMemoryInvitationLinkVault()), candidate: "cand_nina",
-            current: { true })
-        await page.load()
-        #expect(loaded(page)?.rows.first?.menu == [])
-        await page.remove("cand_nina")
         #expect(removals(clubs).isEmpty)
-        #expect(page.removing == nil && page.notice == nil)
+        #expect(list.removing == nil && list.notice == nil)
+    }
+
+    // MARK: The person's invitation page (handoff 12's section 9, `invitationPageMore`)
+
+    func page(_ clubs: ScriptedClubs, for candidate: String, book: InvitationLinkBook? = nil)
+        -> InvitationListModel
+    {
+        InvitationListModel(
+            club: Sunday.ref, accountID: account, service: clubs,
+            book: book ?? InvitationLinkBook(vault: InMemoryInvitationLinkVault()),
+            candidate: candidate, makeKey: { IdempotencyKey.make() }, current: { true },
+            signedOut: {})
+    }
+
+    @Test func thePageOffersTheRemovalForTheCallersOwnPersonInEveryState() async {
+        // Maya's live link kept, Nina with none, Debby accepted: each page's More ends in Remove
+        // invitation beside the link's own items, as the setup list's row for that person does.
+        let cases: [(String, [InvitationRow.MenuItem])] = [
+            ("cand_maya", [.revokeLink, .removeInvitation]), ("cand_nina", [.removeInvitation]),
+            ("cand_debby", [.removeInvitation]),
+        ]
+        for (candidate, menu) in cases {
+            let clubs = ScriptedClubs()
+            clubs.clubAnswers = [.success(Sunday.detail())]
+            clubs.memberAnswers = [.success(roster())]
+            let shown = page(clubs, for: candidate, book: keepingMaya())
+            await shown.load()
+            #expect(loaded(shown)?.rows.map(\.candidateID) == [candidate], "\(candidate)")
+            #expect(loaded(shown)?.rows.first?.menu == menu, "\(candidate)")
+            #expect(shown.canRemove(candidate), "\(candidate)")
+        }
+        // Another member's Omar has no row on a page of the caller's, so nothing to remove.
+        let clubs = ScriptedClubs()
+        clubs.clubAnswers = [.success(Sunday.detail())]
+        clubs.memberAnswers = [.success(roster())]
+        clubs.removeAnswers = [.success(())]
+        let omar = page(clubs, for: "cand_omar")
+        await omar.load()
+        #expect(loaded(omar)?.rows == [])
+        #expect(!omar.canRemove("cand_omar"))
+        await omar.remove("cand_omar")
+        #expect(removals(clubs).isEmpty)
+        #expect(omar.notice == nil)
+    }
+
+    @Test func onTheAnswerThePageEndsAndSaysSoBeforeTheReadAfterIt() async {
+        for readAgain in [true, false] {
+            let clubs = ScriptedClubs()
+            clubs.clubAnswers = [
+                .success(Sunday.detail()),
+                readAgain ? .success(Sunday.detail()) : .failure(.network),
+            ]
+            clubs.memberAnswers = [
+                .success(roster()), .success(roster(without: readAgain ? ["cand_maya"] : [])),
+            ]
+            clubs.removeAnswers = [.success(())]
+            let book = keepingMaya()
+            let shown = page(clubs, for: "cand_maya", book: book)
+            await shown.load()
+            let gate = Gate()
+            clubs.duringMembers = { read in if read == 2 { await gate.wait() } }
+            let removing = Task { await shown.remove("cand_maya") }
+            await gate.reached()
+            // The server's answer ends the page at once, whatever the read after it says: the
+            // tabs close it and say the ended line (handoff 12's `endedAcknowledgement`).
+            #expect(shown.ended, "\(readAgain)")
+            #expect(
+                shown.notice == .init(kind: .removed(name: "Maya", position: 0), sequence: 1),
+                "\(readAgain)")
+            #expect(loaded(shown)?.rows == [], "\(readAgain)")
+            #expect(book.link(for: "cand_maya", club: club, account: account) == nil)
+            gate.open()
+            await removing.value
+            #expect(shown.ended, "\(readAgain)")
+            // Said once: the read after it says nothing more.
+            #expect(shown.notice?.sequence == 1, "\(readAgain)")
+            #expect(shown.actionFailure == nil && shown.removing == nil && shown.busy.isEmpty)
+            #expect(reads(clubs) == 2, "\(readAgain)")
+        }
+    }
+
+    @Test func aPagesFailureKeepsThePageWithItsLine() async {
+        for (failure, uncertain) in [(APIFailure.network, true), (.refused, false)] {
+            let clubs = ScriptedClubs()
+            clubs.clubAnswers = Array(repeating: .success(Sunday.detail()), count: 2)
+            clubs.memberAnswers = Array(repeating: .success(roster()), count: 2)
+            clubs.removeAnswers = [.failure(failure)]
+            let book = keepingMaya()
+            let shown = page(clubs, for: "cand_maya", book: book)
+            await shown.load()
+            await shown.remove("cand_maya")
+            #expect(!shown.ended, "\(failure)")
+            #expect(loaded(shown)?.rows.map(\.candidateID) == ["cand_maya"], "\(failure)")
+            #expect(
+                shown.actionFailure
+                    == .remove(name: "Maya", club: "Sunday people", uncertain: uncertain),
+                "\(failure)")
+            #expect(book.link(for: "cand_maya", club: club, account: account) != nil)
+            #expect(shown.notice == nil, "\(failure)")
+            // The retry is the same removal, from the same page.
+            #expect(shown.canRemove("cand_maya"), "\(failure)")
+        }
+    }
+
+    @Test func aPagesNotFoundEndsItWithNoEndedLineOnceTheReadNoLongerListsThePerson() async {
+        for joined in [true, false] {
+            let clubs = ScriptedClubs()
+            clubs.clubAnswers = Array(repeating: .success(Sunday.detail()), count: 2)
+            clubs.memberAnswers = [
+                .success(roster()),
+                .success(joined ? roster(without: ["cand_nina"]) : roster()),
+            ]
+            clubs.removeAnswers = [.failure(.notFound)]
+            let shown = page(clubs, for: "cand_nina")
+            await shown.load()
+            await shown.remove("cand_nina")
+            // Never the ended line: Nina may have joined (the tabs say nothing for `updated`).
+            if case .removed = shown.notice?.kind { Issue.record("said ended on a not found") }
+            #expect(shown.ended == joined)
+            #expect(shown.actionFailure == (joined ? nil : .removeUnavailable))
+        }
     }
 
     @Test func anAnswerAfterTheSessionEndedChangesNothing() async {
@@ -421,10 +535,8 @@ import Testing
         func list(_ ids: [String], canInvite: Bool) -> InvitationList {
             InvitationList(
                 club: Sunday.ref, state: .proposed, memberCount: 1,
-                rows: ids.map {
-                    InvitationRow(
-                        Sunday.candidate($0, $0, nil), kept: nil, removable: true)
-                }, canInvite: canInvite, awaitingMyApproval: false)
+                rows: ids.map { InvitationRow(Sunday.candidate($0, $0, nil), kept: nil) },
+                canInvite: canInvite, awaitingMyApproval: false)
         }
         #expect(list(["a", "b"], canInvite: true).focusAfterRemoval(at: 0) == .createInvitation)
         #expect(list(["a", "b"], canInvite: false).focusAfterRemoval(at: 0) == .row("a"))

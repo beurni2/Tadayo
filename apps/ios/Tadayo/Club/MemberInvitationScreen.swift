@@ -10,6 +10,8 @@ struct MemberInvitationActions {
     var createNewLink: @MainActor () -> Void = {}
     /// Revoke link, once its confirmation says so.
     var revoke: @MainActor () -> Void = {}
+    /// Remove invitation, once its confirmation says so.
+    var remove: @MainActor () -> Void = {}
     /// The failure form's Retry.
     var retry: @MainActor () async -> Void = {}
 }
@@ -21,9 +23,12 @@ struct MemberInvitationActions {
 /// Share again get the link from the model, made and kept first if the person has none, then show
 /// the share sheet and tell the model whether a share completed; Revoke link and Create new link
 /// say what the setup list says as they start and once the server has answered (handoff 4's
-/// `revokeLink` and `invite.createNew`). Once the model says the page has ended (the person
-/// joined, or isn't the caller's open candidate any more) the tabs close it; while it slides away
-/// it keeps drawing the last person it showed, its controls unavailable.
+/// `revokeLink` and `invite.createNew`). Remove invitation says "Removing {name}’s invitation."
+/// once, politely, only once the model starts it, as the setup list does (handoff 12's
+/// `invitationPageMore`). Once the model says the page has ended (the person joined, isn't the
+/// caller's open candidate any more, or the server has answered their removal) the tabs close it;
+/// while it slides away it keeps drawing the last person it showed, its controls unavailable,
+/// and the card still says "Removing…" after a removal.
 struct MemberInvitationDestination: View {
     let model: InvitationListModel
     @Environment(\.shareLink) private var shareLink
@@ -36,6 +41,7 @@ struct MemberInvitationDestination: View {
         MemberInvitationScreen(
             state: model.state, row: row ?? drawn, closing: model.ended || model.closed,
             busy: row.map { model.busy.contains($0.candidateID) } ?? false, revoking: revoking,
+            removing: removing, canRemove: row.map { model.canRemove($0.candidateID) } ?? false,
             sharing: sharing, failure: model.actionFailure, actions: actions
         )
         .onChange(of: row, initial: true) { _, shown in
@@ -56,11 +62,19 @@ struct MemberInvitationDestination: View {
         return list.rows.first { $0.candidateID == model.candidateID }
     }
 
+    /// The person's removal is on its way, or has answered and the page is closing on it.
+    private var removing: Bool {
+        if let id = model.candidateID, model.removing == id { return true }
+        guard model.ended, case .removed? = model.notice?.kind else { return false }
+        return true
+    }
+
     private var actions: MemberInvitationActions {
         MemberInvitationActions(
             share: share,
             createNewLink: { Task { await createNewLink() } },
             revoke: { Task { await revoke() } },
+            remove: { Task { await remove() } },
             retry: { await model.load() })
     }
 
@@ -84,6 +98,16 @@ struct MemberInvitationDestination: View {
         if model.actionFailure == nil, self.row?.status == .revoked {
             Announcement.post(InvitationsScreen.words("revoke.success", row.name))
         }
+    }
+
+    /// Only a removal the model will start says it's starting; politely, so the confirmation's
+    /// own reading as it closes isn't cut off. The ended line is the tabs' to say, once the page
+    /// has come off (`TabsView`).
+    private func remove() async {
+        guard let row, model.canRemove(row.candidateID) else { return }
+        Announcement.post(
+            InvitationsScreen.words("remove.busy.announcement", row.name), politely: true)
+        await model.remove(row.candidateID)
     }
 
     private func createNewLink() async {
@@ -111,8 +135,11 @@ struct MemberInvitationDestination: View {
 ///   after joining." in `body` `secondaryText` (FQ20);
 /// - the row's action as the primary (Share link, Share again or Create new link, spoken "Share
 ///   again for Nina" and so on), and More options 16 under it, the secondary button, spoken "More
-///   options for Nina’s invitation", whose system menu (T45) holds the row's items: Revoke link,
-///   with the setup list's confirmation, or Create new link. They're pinned 44 above the safe area,
+///   options for Nina’s invitation", whose system menu (T45) is the setup list's row's for one
+///   person (handoff 12's `invitationPageMore`): headed "{name}’s invitation", Revoke link an
+///   ordinary item with `link` or Create new link where the primary isn't it, each with the setup
+///   list's confirmation, and last Remove invitation, destructive with `trash`, read "Remove
+///   invitation for Nina", while the person hasn't joined. They're pinned 44 above the safe area,
 ///   as the setup list's Done for now is (frame 14 draws them 24 higher, with nothing under them),
 ///   with an action's failure line 24 above them, said once, politely, as it shows (handoff 9's
 ///   `mutationFailure`). At the accessibility sizes they follow the words in the column, 24 under
@@ -122,7 +149,12 @@ struct MemberInvitationDestination: View {
 /// used Needs to accept again/Share again only; accepted Accepted with no share/revoke; revoked
 /// Link revoked/Create new link; expired existing renewal recovery"); a person whose row offers
 /// nothing has no buttons. While an action is on its way its controls wait, the primary busy;
-/// while a revoke is, the card says "Revoking link…". Nothing counts who has approved or accepted
+/// while a revoke is, the card says "Revoking link…". Remove invitation asks the setup list's
+/// alert first, "Remove {name}’s invitation?", its body `withOthers` when the open revision lists
+/// anyone else, else `last`; while the removal is out the card says "Removing…" in the status's
+/// place with no glyph and every control waits, the primary keeping its idle look (built from
+/// spec, as Revoke link's form). A failure keeps the page, with its line above the controls.
+/// Nothing counts who has approved or accepted
 /// (T15, T33). The link's address goes to the share sheet alone: never a label, a log or the
 /// screen (T52). While the page loads, and after it fails, the setup list's forms ("Loading
 /// invitations…", "Couldn’t load invitations." and Retry; handoff 8's `loadStates.invitations`).
@@ -136,11 +168,15 @@ struct MemberInvitationScreen: View {
     var busy = false
     /// Their link is being revoked.
     var revoking = false
+    /// Their removal is on its way, or has answered while the page closes.
+    var removing = false
+    /// Whether Remove invitation can start now (`InvitationListModel.canRemove`).
+    var canRemove = false
     /// The share sheet is up.
     var sharing = false
     var failure: InvitationListModel.ActionFailure?
     var actions = MemberInvitationActions()
-    @State private var confirming = false
+    @State private var confirming: InvitationsScreen.Confirming?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -192,7 +228,7 @@ struct MemberInvitationScreen: View {
                 separated: false
             )
             .padding(.top, Spacing.xxl + Spacing.xs)
-            InvitationLinkCard(row: row, revoking: revoking)
+            InvitationLinkCard(row: row, revoking: revoking, removing: removing)
                 .padding(.top, Spacing.xs)
             Text(verbatim: Self.body(row.name))
                 .textRole(.body)
@@ -227,20 +263,55 @@ struct MemberInvitationScreen: View {
         }
         // One polite announcement as the line shows (handoff 9's `mutationFailure.a11y`).
         .announcing(line, politely: true)
+        .onChange(of: closing) { _, closing in
+            // The page is ending: a confirmation open on it goes with it.
+            if closing { confirming = nil }
+        }
         .alert(
-            Self.words("revoke.title", row.name), isPresented: $confirming
-        ) {
-            Button(role: .destructive) {
-                actions.revoke()
-            } label: {
-                Text("revoke.confirm")
+            confirming.map { title($0) } ?? "",
+            isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
+            presenting: confirming
+        ) { confirming in
+            switch confirming {
+            case .revoke:
+                Button(role: .destructive) {
+                    actions.revoke()
+                } label: {
+                    Text("revoke.confirm")
+                }
+                Button(role: .cancel) {
+                } label: {
+                    Text("revoke.cancel")
+                }
+            case .remove(let row):
+                Button(role: .destructive) {
+                    actions.remove()
+                } label: {
+                    Text("remove.action")
+                }
+                .accessibilityLabel(Text(verbatim: Self.words("remove.action.label", row.name)))
+                Button(role: .cancel) {
+                } label: {
+                    Text("remove.confirm.cancel")
+                }
             }
-            Button(role: .cancel) {
-            } label: {
-                Text("revoke.cancel")
+        } message: { confirming in
+            switch confirming {
+            case .revoke(let row):
+                Text(verbatim: Self.words("revoke.body", row.name, list.club.name))
+            case .remove(let row):
+                Text(
+                    verbatim: InvitationsScreen.removalBody(
+                        row.name, club: list.club.name,
+                        others: list.othersInvited(besides: row.candidateID)))
             }
-        } message: {
-            Text(verbatim: Self.words("revoke.body", row.name, list.club.name))
+        }
+    }
+
+    private func title(_ confirming: InvitationsScreen.Confirming) -> String {
+        switch confirming {
+        case .revoke(let row): Self.words("revoke.title", row.name)
+        case .remove(let row): Self.words("remove.confirm.title", row.name)
         }
     }
 
@@ -258,7 +329,8 @@ struct MemberInvitationScreen: View {
             } label: {
                 Text(words)
             }
-            .buttonStyle(.tadayoPrimary(isBusy: busy, waits: busy || revoking))
+            // A removal keeps it idle and unavailable: the card says what's on its way.
+            .buttonStyle(.tadayoPrimary(isBusy: busy && !removing, waits: busy || revoking))
             .disabled(busy || revoking || sharing || closing)
             // Handoff 8's spoken names, with Voice Control still answering to the words shown
             // (WCAG 2.5.3).
@@ -272,33 +344,12 @@ struct MemberInvitationScreen: View {
         }
         if !more.isEmpty {
             Menu {
-                ForEach(more, id: \.self) { item in
-                    switch item {
-                    case .revokeLink:
-                        Button(role: .destructive) {
-                            confirming = true
-                        } label: {
-                            Label {
-                                Text("revoke.confirm")
-                            } icon: {
-                                Image(systemName: "trash")
-                            }
-                        }
-                        .accessibilityLabel(
-                            Text(verbatim: Self.words("invite.revoke.label", row.name)))
-                    case .createNewLink:
-                        Button {
-                            actions.createNewLink()
-                        } label: {
-                            Text("invite.createNew")
-                        }
-                        .accessibilityLabel(
-                            Text(verbatim: Self.words("invite.createNew.label", row.name)))
-                    case .removeInvitation:
-                        // The person's invitation page stays link-only: its rows never offer
-                        // Remove invitation (`docs/design/handoff-7/ios-lane-needs.md` item 82).
-                        EmptyView()
+                Section {
+                    ForEach(more, id: \.self) { item in
+                        menuItem(item, row)
                     }
+                } header: {
+                    Text(verbatim: Self.words("remove.menu.heading", row.name))
                 }
             } label: {
                 SecondaryButtonFace {
@@ -311,9 +362,48 @@ struct MemberInvitationScreen: View {
         }
     }
 
+    /// One of More options' items, as the setup list's row's More has it (handoff 11's frame 1).
+    @ViewBuilder private func menuItem(_ item: InvitationRow.MenuItem, _ row: InvitationRow)
+        -> some View
+    {
+        switch item {
+        case .revokeLink:
+            Button {
+                confirming = .revoke(row)
+            } label: {
+                Label {
+                    Text("revoke.confirm")
+                } icon: {
+                    Image(systemName: "link")
+                }
+            }
+            .accessibilityLabel(Text(verbatim: Self.words("invite.revoke.label", row.name)))
+        case .createNewLink:
+            Button {
+                actions.createNewLink()
+            } label: {
+                Text("invite.createNew")
+            }
+            .accessibilityLabel(Text(verbatim: Self.words("invite.createNew.label", row.name)))
+        case .removeInvitation:
+            Button(role: .destructive) {
+                confirming = .remove(row)
+            } label: {
+                Label {
+                    Text("remove.action")
+                } icon: {
+                    Image(systemName: "trash")
+                }
+            }
+            .accessibilityLabel(Text(verbatim: Self.words("remove.action.label", row.name)))
+            .disabled(!canRemove)
+        }
+    }
+
     /// More options' items: the row's menu without the primary's own action, so a revoked
-    /// link's page, whose only item is the primary's Create new link, has no More options
-    /// (handoff 8: "revoked Link revoked/Create new link"). Empty: no More options.
+    /// link's page, whose only link item is the primary's Create new link, has Remove invitation
+    /// alone (handoff 8: "revoked Link revoked/Create new link"; handoff 12's
+    /// `invitationPageMore`). Empty: no More options.
     static func moreItems(_ row: InvitationRow) -> [InvitationRow.MenuItem] {
         row.menu.filter { !($0 == .createNewLink && row.action == .createNewLink) }
     }
@@ -348,7 +438,8 @@ struct MemberInvitationScreen: View {
 /// the setup list's status glyph sits, so it stays beside the words it stands for. A used link
 /// the phone doesn't hold adds handoff 8's two lines under the status, and a live link not on this
 /// phone handoff 9's "A new link replaces the previous link."; built from spec, since frame 14
-/// draws Shared alone. While a revoke is on its way the words say "Revoking link…", with no
+/// draws Shared alone. While a revoke is on its way the words say "Revoking link…", and while a
+/// removal is, "Removing…" (handoff 12's `removal.members.busy`, built from spec), with no
 /// glyph, the words staying where they were.
 ///
 /// VoiceOver reads the card as one element, its lines as sentences ("Shared. Each person gets a
@@ -356,12 +447,13 @@ struct MemberInvitationScreen: View {
 private struct InvitationLinkCard: View {
     let row: InvitationRow
     let revoking: Bool
+    let removing: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(alignment: centred ? .center : .firstTextBaseline, spacing: 0) {
             CardGlyph(name: row.statusGlyph)
-                .opacity(revoking ? 0 : 1)
+                .opacity(revoking || removing ? 0 : 1)
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: status)
                     .textRole(.row)
@@ -391,7 +483,8 @@ private struct InvitationLinkCard: View {
     private var centred: Bool { extra.isEmpty && !typeSize.isAccessibilitySize }
 
     private var status: String {
-        revoking ? String(localized: "revoke.pending") : row.statusWords
+        if removing { return String(localized: "remove.busy") }
+        return revoking ? String(localized: "revoke.pending") : row.statusWords
     }
 
     /// The lines a link the phone doesn't hold adds under the status.

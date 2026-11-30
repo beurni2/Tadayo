@@ -11,12 +11,8 @@ import Testing
             url: Sunday.url(1), shared: shared)
     }
 
-    func row(_ state: CandidateLinkState?, kept: KeptInvitationLink? = nil, removable: Bool = true)
-        -> InvitationRow
-    {
-        InvitationRow(
-            Sunday.candidate("cand_sam", "Sam", state, invitation: "inv_sam"), kept: kept,
-            removable: removable)
+    func row(_ state: CandidateLinkState?, kept: KeptInvitationLink? = nil) -> InvitationRow {
+        InvitationRow(Sunday.candidate("cand_sam", "Sam", state, invitation: "inv_sam"), kept: kept)
     }
 
     @Test func eachStateAndKeptLinkGivesItsStatusActionAndMenu() {
@@ -67,22 +63,6 @@ import Testing
             #expect(row.menu == expected.2, "case \(index)")
             #expect(row.linkNotSaved == expected.3, "case \(index)")
             #expect(row.name == "Sam")
-        }
-    }
-
-    /// The person's invitation page keeps to the link: no row there offers Remove invitation
-    /// (`docs/design/handoff-7/ios-lane-needs.md` item 82), and its menus are the link's alone.
-    @Test func aPagesRowNeverOffersRemoval() {
-        let states: [(CandidateLinkState?, KeptInvitationLink?)] = [
-            (nil, nil), (.live, kept("inv_sam")), (.live, nil), (.accepted, nil), (.used, nil),
-            (.revoked, nil), (.expired, nil),
-        ]
-        for (state, kept) in states {
-            let page = row(state, kept: kept, removable: false)
-            let list = row(state, kept: kept)
-            #expect(!page.menu.contains(.removeInvitation))
-            #expect(page.menu + [.removeInvitation] == list.menu)
-            #expect(page.action == list.action && page.status == list.status)
         }
     }
 }
