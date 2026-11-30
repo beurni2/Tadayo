@@ -68,8 +68,10 @@ the passing tests of `ci`'s run at the branch's head, by a script kept on `evide
 `zone_table.py` was). The script also works out each row's 7 AM and 1 AM again from its date and zone alone, with
 Python's zone data rather than the time module's Temporal (the first instant at or after 07:00 on the date, and at or
 after 01:00 on the next date), and says whether every row agrees. The script that assembles the report refuses to
-write it if a print shows a failed or missing result, if the run's 5xx answers aren't the ones section 3 explains, or
-if the planted mistakes' log doesn't show what section 2 says.
+write it if the repository or either job log isn't at the commit it names, if a print shows a failed or missing result
+(for the privacy matrix: any of the 13 roles without its cells and a passing test, totals with a failure, or a club
+route never asked), if the run's 5xx answers aren't the ones section 3 explains, or if the planted mistakes' log
+doesn't show what section 2 says, on that commit's test and product files.
 
 ## 2. The privacy-matrix report for club routes
 
@@ -139,3 +141,11 @@ fixed in the second commit (section 3.2's entry): the report's zone check now wo
 missing row; the test holds every made day, not only the table's, to its weekday's star and one day a date, and the day
 Home waits for at the close to the next Monday-to-Saturday date's; the report refuses to be written over results its
 logs don't show; the New York mistake was run against every suite; and the wording and records it named.
+
+Round 2 (one fresh subagent on `a831ddb` and the report's scripts, the last round for a lower-risk PR): no blocker. Its
+two important findings and five nits were all fixed in the scripts on `evidence` and the third commit's records
+(section 3.2's entry): the club-routes print refuses unless every role passed with its cells, the privacy totals have
+nothing failed and each club route was asked; the report counts the first run's privacy failures right (one, then
+nine after it); the report's script checks the commit of the repository, both logs and the planted mistakes' tree;
+the planted mistakes print the tree and the load, check the tree after each, and ran again in one run; the earlier
+runs and the solo reruns are on `evidence`, labelled.
