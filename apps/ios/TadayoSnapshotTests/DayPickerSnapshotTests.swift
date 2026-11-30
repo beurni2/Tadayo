@@ -1,5 +1,6 @@
 import SwiftUI
 import TadayoCore
+import UIKit
 import XCTest
 
 @testable import Tadayo
@@ -352,16 +353,26 @@ final class DayPickerSnapshotTests: XCTestCase {
 
     func testRowsAre353WideAnd4ApartAtTheirFramesHeights() {
         // Handoff 6's `dayChoiceRow` and handoff 12's frames: 48 on one line, 64 on two, 76 with
-        // the tag, 88 for a contest, 20 in from the screen's edges.
+        // the tag, 88 for a contest, 20 in from the screen's edges. Their 64 and 88 take 20 for a
+        // 17-point line and 16 for a 13-point one; the system font's are 20.29 and 15.51, each
+        // drawn on whole pixels: 20.5 and 16 at the 2x this is read at (64.5 and 89), 20.33 and
+        // 15.67 at a phone's 3x (64.33 and 88.33). So those two rows are measured as the frames
+        // compose them, 12 above and under the lines and 4 between, from the lines as drawn, to
+        // within half a pixel.
         var layout = AccessibilityElements.layout(of: picker(ClubFixtures.pickConflict))
         let monday = frame("Monday. Available. Proposed for you.", in: layout)
         let tuesday = frame("Tuesday. Maya. Confirmed. Taken.", in: layout)
         let friday = frame("Friday. Contested. Ben, you. Debby. Your choice.", in: layout)
+        let line = drawnLine(ofSize: 17, weight: .bold)
+        let metadata = drawnLine(ofSize: 13, weight: .regular)
         XCTAssertEqual(monday.minX, 20, accuracy: 0.5, "\(layout.elements)")
         XCTAssertEqual(monday.width, 353, accuracy: 0.5, "\(layout.elements)")
-        XCTAssertEqual(monday.height, 64, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertEqual(
+            monday.height, 12 + line + 4 + metadata + 12, accuracy: 0.25, "\(layout.elements)")
         XCTAssertEqual(tuesday.minY - monday.maxY, 4, accuracy: 0.5, "\(layout.elements)")
-        XCTAssertEqual(friday.height, 88, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertEqual(
+            friday.height, 12 + line + 4 + line + 4 + metadata + 12, accuracy: 0.25,
+            "\(layout.elements)")
 
         layout = AccessibilityElements.layout(of: picker(ClubFixtures.pickDayTaken))
         XCTAssertEqual(
@@ -392,6 +403,14 @@ final class DayPickerSnapshotTests: XCTestCase {
         _ label: String, in elements: [AccessibilityElements.Element]
     ) -> AccessibilityElements.Element? {
         elements.first { $0.label == label }
+    }
+
+    /// The height of one line of the system font at `size`, on whole pixels at the scale the
+    /// layout is read at (`AccessibilityElements`: 2x, the snapshots' scale).
+    private func drawnLine(ofSize size: CGFloat, weight: UIFont.Weight) -> CGFloat {
+        let scale: CGFloat = 2
+        return (UIFont.systemFont(ofSize: size, weight: weight).lineHeight * scale).rounded(.up)
+            / scale
     }
 
     private func frame(_ label: String, in layout: AccessibilityElements.Layout) -> CGRect {
