@@ -523,6 +523,27 @@ extension ClubFixtures {
         picking(frameThreeWeek, line: .confirmFailed([.monday], .network))
     }
 
+    /// `G04-choose-failed` (built from spec, no frame): frame 3's week after Ben's tap on Maya's
+    /// proposed Tuesday got no answer; Ben still holds Monday.
+    static var pickChooseFailed: Picking {
+        picking(frameThreeWeek, line: .chooseFailed(.tuesday, .network))
+    }
+
+    /// `G04-week-changed` (built from spec, no frame): frame 4's week read again after Confirm
+    /// Monday was refused because the proposal changed.
+    static var pickWeekChanged: Picking {
+        picking(frameThreeWeek, line: .weekChanged)
+    }
+
+    /// `G04-confirm-taken` (built from spec, no frame): Alex confirmed Monday just before Ben's
+    /// Confirm Monday, so Ben holds no day and Confirm waits for one; Wednesday, which Alex had
+    /// proposed, is free.
+    static var pickConfirmTaken: Picking {
+        picking(
+            [.taken("Alex"), .held("Maya"), .free(), .held("Sam"), .held("Debby"), .held("Nina")],
+            line: .confirmTaken(.monday, owner: "Alex"))
+    }
+
     /// `G04-confirming` (built from handoff 12's `confirm.busy`, no frame): frame 4's week while
     /// Confirm Monday is out.
     static var pickConfirming: Picking {

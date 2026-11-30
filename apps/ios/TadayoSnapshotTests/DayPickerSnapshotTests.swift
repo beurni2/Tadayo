@@ -50,6 +50,18 @@ final class DayPickerSnapshotTests: XCTestCase {
         snap(picker(ClubFixtures.pickDayTaken), named: "G04-day-taken")
     }
 
+    func testG04ChooseFailed() {
+        snap(picker(ClubFixtures.pickChooseFailed), named: "G04-choose-failed")
+    }
+
+    func testG04WeekChanged() {
+        snap(picker(ClubFixtures.pickWeekChanged), named: "G04-week-changed")
+    }
+
+    func testG04ConfirmTaken() {
+        snap(picker(ClubFixtures.pickConfirmTaken), named: "G04-confirm-taken")
+    }
+
     func testG04Confirming() {
         snap(picker(ClubFixtures.pickConfirming), named: "G04-confirming", busy: true)
     }
@@ -306,6 +318,22 @@ final class DayPickerSnapshotTests: XCTestCase {
         XCTAssertFalse(elements.contains { $0.label.contains("starts on") }, "\(elements)")
     }
 
+    func testWithNoDayHeldConfirmWaitsForOne() {
+        // `G04-confirm-taken`: Alex confirmed Monday just before Ben's Confirm Monday.
+        let elements = AccessibilityElements.of(picker(ClubFixtures.pickConfirmTaken))
+        XCTAssertTrue(
+            elements.contains {
+                $0.label
+                    == "Couldn’t confirm Monday. Monday is now Alex’s day. Your other choices are "
+                    + "unchanged."
+            }, "\(elements)")
+        XCTAssertNotNil(row("Monday. Alex. Confirmed. Taken.", in: elements), "\(elements)")
+        XCTAssertEqual(row("Wednesday. Available.", in: elements)?.hint, "Choose Wednesday.")
+        let confirm = row("Confirm your day", in: elements)
+        XCTAssertEqual(confirm?.hint, "Choose a day before confirming.", "\(elements)")
+        XCTAssertTrue(confirm?.traits.contains(.notEnabled) ?? false, "\(elements)")
+    }
+
     func testTheReopenedPickerIsReadOnly() {
         let elements = AccessibilityElements.of(picker(ClubFixtures.pickOwnConfirmed))
         XCTAssertTrue(
@@ -434,10 +462,16 @@ final class DayPickerSnapshotTests: XCTestCase {
         }
     }
 
+    /// The `-xl` frame's height: at the largest text the picker's week, its header and its
+    /// pinned Confirm or Done are taller than `ScreenSnapshot.Variant.xlHeight`, which left the
+    /// last rows under Confirm, so the whole column shows here, as it does for the other screens.
+    private static let xlHeight: CGFloat = 3400
+
     private func snap(
         _ view: some View, named state: String, busy: Bool = false, testName: String = #function,
         line: UInt = #line
     ) {
-        ScreenSnapshot.assert(view, named: state, busy: busy, testName: testName, line: line)
+        ScreenSnapshot.assert(
+            view, named: state, busy: busy, xlHeight: Self.xlHeight, testName: testName, line: line)
     }
 }

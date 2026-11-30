@@ -4,9 +4,10 @@ import SwiftUI
 /// frames draw it (`docs/plans/ios-b2-choose-days.md` section 3): 353 wide on a phone (the
 /// screen's width less its insets), the weekday in `row` 17/22 bold in a 112-point column, 16
 /// before the second column, which holds the person or the day's state over a second line in
-/// `metadata` 13/18 (or the Proposed tag), and the 24-point accessory at the trailing edge, 12 in.
-/// The content is 16 in from the row's edges, 12 above and under it, its lines 4 apart: 48 high on
-/// one line, 64 on two, 76 with the tag and 88 for a contest, each growing with the text.
+/// `metadata` 13/18 (or the Proposed tag), and the 24-point accessory at the trailing edge.
+/// The content, the accessory with it, is 16 in from the row's edges (`contentInset`), 12 above
+/// and under it, its lines 4 apart: 48 high on one line, 64 on two, 76 with the tag and 88 for a
+/// contest, each growing with the text.
 ///
 /// Its forms (`Fill`):
 /// - the viewer's own choice on `cover2` with its ink (`onCover2`), radius 12;

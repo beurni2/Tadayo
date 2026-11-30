@@ -51,6 +51,10 @@ enum ScreenSnapshot {
     enum Variant: CaseIterable {
         case light, dark, xl
 
+        /// How tall the largest text's frame is unless a screen asks for more: tall enough that
+        /// most screens show whole, scrolled content and the pinned buttons below it.
+        static let xlHeight: CGFloat = 2200
+
         var suffix: String {
             switch self {
             case .light: ""
@@ -72,10 +76,10 @@ enum ScreenSnapshot {
         /// The safe areas are the window's own and `FramedHost`'s (above). The frames' are given
         /// all the same: with none, SnapshotTesting moves the view off the screen, and the key
         /// window then drew the bar 52 points above where it laid it out.
-        func config(width: CGFloat) -> ViewImageConfig {
+        func config(width: CGFloat, xlHeight: CGFloat = Variant.xlHeight) -> ViewImageConfig {
             ViewImageConfig(
                 safeArea: UIEdgeInsets(top: 59, left: 0, bottom: 34, right: 0),
-                size: CGSize(width: width, height: self == .xl ? 2200 : 852),
+                size: CGSize(width: width, height: self == .xl ? xlHeight : 852),
                 traits: traits)
         }
     }
@@ -85,17 +89,20 @@ enum ScreenSnapshot {
     /// (`Spinners.check`); the comparison with its reference shows it drawn. `variants` and
     /// `width` draw some of them at another width, 320 points say, named for it
     /// (`A02-code-error-320-xl`), as docs/TECH-DESIGN.md section 2 asks of the representative
-    /// `-dark` and `-xl` states.
+    /// `-dark` and `-xl` states. `xlHeight` makes the `-xl` frame taller, for a screen whose
+    /// whole column doesn't fit `Variant.xlHeight` at the largest text.
     static func assert(
         _ view: some View, named state: String, busy: Bool = false,
         variants: [Variant] = Variant.allCases, width: CGFloat = 393,
+        xlHeight: CGFloat = Variant.xlHeight,
         file: StaticString = #filePath, testName: String = #function, line: UInt = #line
     ) {
         for variant in variants {
             let name = state + variant.suffix
             let screen = shown(view, in: variant)
             let (drawn, problem) = settled(
-                { FramedHost(rootView: screen) }, variant: variant, width: width, name: name)
+                { FramedHost(rootView: screen) }, variant: variant, width: width,
+                xlHeight: xlHeight, name: name)
             if let problem { XCTFail("\(name): \(problem)", file: file, line: line) }
             guard let drawn else { continue }
             let reference = referenceURL(file: "\(file)", testName: testName, name: name)
@@ -202,7 +209,8 @@ enum ScreenSnapshot {
     /// and for a draw against the image it settled on, so such a draw isn't odd; each is logged
     /// as a `warning: glass` line. `glass` stands in for `glassButtons` in the tests.
     static func settled(
-        _ make: () -> UIViewController, variant: Variant, width: CGFloat, name: String,
+        _ make: () -> UIViewController, variant: Variant, width: CGFloat,
+        xlHeight: CGFloat = Variant.xlHeight, name: String,
         log: (String) -> Void = { print($0) }, drawing: ((UIViewController) -> UIImage?)? = nil,
         glass: ((UIViewController) -> [PixelRect])? = nil
     ) -> (drawn: Drawn?, problem: String?) {
@@ -213,7 +221,7 @@ enum ScreenSnapshot {
             if let drawing {
                 drawn = drawing(host)
             } else {
-                drawn = draw(host, variant: variant, width: width)
+                drawn = draw(host, variant: variant, width: width, xlHeight: xlHeight)
             }
             guard let image = drawn else {
                 return (nil, "draw \(number) gave no image within \(drawTimeout) seconds")
@@ -447,10 +455,10 @@ enum ScreenSnapshot {
     /// nil if it gave no image in `drawTimeout`. It only draws; the comparison is
     /// `assertSnapshot`'s, after `settled`.
     private static func draw(
-        _ host: UIViewController, variant: Variant, width: CGFloat
+        _ host: UIViewController, variant: Variant, width: CGFloat, xlHeight: CGFloat
     ) -> UIImage? {
         let strategy = Snapshotting<UIViewController, UIImage>.image(
-            on: variant.config(width: width), drawHierarchyInKeyWindow: true,
+            on: variant.config(width: width, xlHeight: xlHeight), drawHierarchyInKeyWindow: true,
             traits: variant.traits)
         var image: UIImage?
         let drawn = XCTestExpectation(description: "drawn")
