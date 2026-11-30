@@ -352,7 +352,7 @@ describe("the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accoun
       expect(pushLines(result)).toEqual({
         out: [
           "worker: planned 1 reveal push",
-          "worker: left out 2 readers the push may not reach (TADAYO_PUSH_ACCOUNTS)",
+          "worker: left out 2 readers TADAYO_PUSH_ACCOUNTS doesn't list",
           "worker: reveal pushes: 1 sent, 0 skipped, 0 failed",
         ],
         err: [],
@@ -376,9 +376,7 @@ describe("the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accoun
       expect(result).toEqual({ planned: 0, limited: 3, sent: 0, skipped: 0, later: 0, failed: 0, failures: [] });
       expect(await deliveries(tx, w.day)).toEqual([]);
       expect(sender.pushes).toEqual([]);
-      expect(pushLines(result).out).toEqual([
-        "worker: left out 3 readers the push may not reach (TADAYO_PUSH_ACCOUNTS)",
-      ]);
+      expect(pushLines(result).out).toEqual(["worker: left out 3 readers TADAYO_PUSH_ACCOUNTS doesn't list"]);
     });
   });
 
@@ -433,6 +431,66 @@ describe("the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accoun
       expect(result).toMatchObject({ sent: 0, skipped: 1, later: 0 });
       const row = await deliveryTo(tx, w.day, ben);
       expect([row.state, row.outcome, row.due_at.toString()]).toEqual(["skipped", "limited", REVEAL.toString()]);
+      expect(sender.pushes).toEqual([]);
+    });
+  });
+
+  it("leaves the domain's own codes to a delivery the list no longer names: account, unregistered, unreadable, closed", async () => {
+    const AT_NY_8 = at("2026-11-07T13:00:00Z");
+    /** Ana's, Ben's and Cleo's phones in New York, planned under a list of all three, each held until 13:00Z. */
+    async function planned(tx: WorldTx) {
+      const w = await world(tx);
+      const devices = {
+        ana: await register(tx, w.ana, "America/New_York"),
+        ben: await register(tx, w.ben, "America/New_York"),
+        cleo: await register(tx, w.cleo, "America/New_York"),
+      };
+      await aside(tx, [w.day]);
+      const sender = new FakeSender();
+      expect(await passAt(tx, sender, OPEN)).toMatchObject({ planned: 3, sent: 0 });
+      return { w, devices, sender, onlyAna: pushAccountsFor(await subjectOf(tx, w.ana)) };
+    }
+    const outcomes = async (tx: WorldTx, day: string) =>
+      Object.fromEntries((await deliveries(tx, day)).map((row) => [row.user_id, [row.state, row.outcome]]));
+
+    // Cleo asks to delete their account and Ben's phone is removed; then the list names Ana alone. Each keeps the
+    // domain's code: the list's check comes after the domain's skips.
+    await rolledBack(db, async (tx) => {
+      const { w, devices, sender, onlyAna } = await planned(tx);
+      await tx`UPDATE app.users SET state = 'deleting', deletion_requested_at = ${AT_NY_8.subtract({ hours: 1 })}
+                WHERE id = ${w.cleo.user}`;
+      clock.set(AT_NY_8.subtract({ minutes: 30 }));
+      await tx.savepoint((sp) => removeDevice(sp, clock, devices.ben.secret));
+      expect(await passAt(tx, sender, AT_NY_8, onlyAna)).toMatchObject({ sent: 1, skipped: 2 });
+      expect(await outcomes(tx, w.day)).toEqual({
+        [w.ana.user]: ["sent", null],
+        [w.ben.user]: ["skipped", "unregistered"],
+        [w.cleo.user]: ["skipped", "account"],
+      });
+      expect(sender.pushes.map((push) => push.token)).toEqual([devices.ana.token]);
+    });
+    // The day's drop removed: every reader's delivery is unreadable, listed or not.
+    await rolledBack(db, async (tx) => {
+      const { w, sender, onlyAna } = await planned(tx);
+      await tx`UPDATE app.drops SET state = 'removed', ended_at = ${AT_NY_8}, updated_at = ${AT_NY_8}
+                WHERE occurrence_id = ${w.day}`;
+      expect(await passAt(tx, sender, AT_NY_8.add({ seconds: 1 }), onlyAna)).toMatchObject({ sent: 0, skipped: 3 });
+      expect(Object.values(await outcomes(tx, w.day))).toEqual([
+        ["skipped", "unreadable"],
+        ["skipped", "unreadable"],
+        ["skipped", "unreadable"],
+      ]);
+      expect(sender.pushes).toEqual([]);
+    });
+    // No pass until the day has closed: every delivery ends as closed, listed or not.
+    await rolledBack(db, async (tx) => {
+      const { w, sender, onlyAna } = await planned(tx);
+      expect(await passAt(tx, sender, CLOSE, onlyAna)).toMatchObject({ sent: 0, skipped: 3 });
+      expect(Object.values(await outcomes(tx, w.day))).toEqual([
+        ["skipped", "closed"],
+        ["skipped", "closed"],
+        ["skipped", "closed"],
+      ]);
       expect(sender.pushes).toEqual([]);
     });
   });

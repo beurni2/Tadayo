@@ -11,11 +11,11 @@
 // it prepares; a sweep that fails stops it.
 // It reads TADAYO_SAFETY_PROVIDER too, before it sweeps or connects: each environment names the provider that screens
 // its photos (./safety.ts; the outside audit's B7), and one left unset or unknown stops it. Then TADAYO_PUSH, whether it
-// sends the reveal push (./push.ts): `none` sends nothing and reads no key and no list; `apns` reads the founder's APNs
-// key from APNS_KEY_ID, APPLE_TEAM_ID and APNS_KEY_P8 (./apns.ts), and a key that isn't one stops it, naming no value;
-// then TADAYO_PUSH_ACCOUNTS, the Supabase Auth ids of the only accounts the push may reach (docs/plans/
-// api-b2-push-accounts.md), and a list that is missing or isn't one stops it too, naming no value. Unset or unknown
-// stops it too.
+// sends the reveal push (./push.ts), which stops it too when unset or unknown: `none` sends nothing and reads no key
+// and no list; `apns` reads the founder's APNs key from APNS_KEY_ID, APPLE_TEAM_ID and APNS_KEY_P8 (./apns.ts), and a
+// key that isn't one stops it, naming no value; then TADAYO_PUSH_ACCOUNTS, the Supabase Auth ids of the only accounts
+// the push may reach (docs/plans/api-b2-push-accounts.md), and a list that is missing or isn't one stops it as well,
+// naming no value.
 
 import { prepareClock, type Clock } from "@tadayo/domain";
 import { apnsKeyFrom, apnsSender, type ApnsKey } from "./apns.ts";
@@ -34,7 +34,7 @@ export interface Started {
   photoUser: PhotoUser | undefined;
   /** The provider that screens each photo, as TADAYO_SAFETY_PROVIDER names it. */
   safety: SafetyProvider;
-  /** The reveal push's sender and the accounts it may reach when TADAYO_PUSH is `apns`, or undefined when it is `none`. */
+  /** The reveal push's sender and the accounts it may reach with TADAYO_PUSH `apns`; undefined with `none`. */
   push: Push | undefined;
 }
 
