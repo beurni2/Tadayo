@@ -41,7 +41,10 @@ kill_timeout = 30
   TADAYO_SAFETY_PROVIDER = "none"
   # Whether the worker sends the reveal push (services/worker/src/push.ts): `none` sends nothing and reads no APNs key.
   # `apns` waits for the founder's yes to spike S4's run on dev (docs/plans/api-b2-spike-push.md, section 3), in a PR of
-  # its own; the image names neither, so an environment that leaves it out has no worker.
+  # its own; the image names neither, so an environment that leaves it out has no worker. With `apns` the worker also
+  # reads the Fly secret TADAYO_PUSH_ACCOUNTS, the Supabase Auth ids of the founder's own accounts, the only ones the
+  # push may reach, and stops without it (docs/plans/api-b2-push-accounts.md); it names the founder's accounts, so it is
+  # never set in this file.
   TADAYO_PUSH = "none"
 
 # Each command starts as root and drops with `setpriv` (the Dockerfile's header; ADR-038). The API, at once, becomes

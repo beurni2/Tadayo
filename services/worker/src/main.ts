@@ -62,7 +62,7 @@ try {
     }),
   };
   process.stdout.write(
-    `worker: started, making days every minute and preparing uploads, ${photoUser === undefined ? "each photo in the worker's own user" : "each photo under a user of its own"}, screened by ${safety.name === "none" ? "no safety provider (FQ8)" : safety.name}, ${push === undefined ? "with no reveal push (TADAYO_PUSH is none)" : "sending the reveal push through APNs"}\n`,
+    `worker: started, making days every minute and preparing uploads, ${photoUser === undefined ? "each photo in the worker's own user" : "each photo under a user of its own"}, screened by ${safety.name === "none" ? "no safety provider (FQ8)" : safety.name}, ${push === undefined ? "with no reveal push (TADAYO_PUSH is none)" : `sending the reveal push through APNs to the ${String(push.accounts.size)} ${push.accounts.size === 1 ? "account" : "accounts"} TADAYO_PUSH_ACCOUNTS lists`}\n`,
   );
   await Promise.all([
     runLoop({
@@ -95,7 +95,7 @@ try {
       },
     }),
   ]);
-  push?.close();
+  push?.sender.close();
   await sql.end();
   process.stdout.write(`worker: stopped on ${await stopped}\n`);
 } catch (error) {
