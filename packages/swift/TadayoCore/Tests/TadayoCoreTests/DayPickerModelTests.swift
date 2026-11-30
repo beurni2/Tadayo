@@ -679,6 +679,37 @@ enum Days {
             ])
     }
 
+    @Test func aTapAfterASettledConfirmationFollowsOnlyOnTheWeekItWasMadeOn() async {
+        // Thursday removed on another phone meanwhile: Ben's tap, made to remove it, would now
+        // add it back, so it sends nothing and the week shows as it is.
+        let service = ScriptedDays()
+        service.confirmAnswers = [.failure(.network)]
+        service.scheduleAnswers = [
+            .success(Days.schedule(Days.pair(holding: [.monday]), of: Days.pair))
+        ]
+        let pair = model(
+            Days.pair(holding: [.monday, .thursday]), club: Days.pair, service: service)
+        await pair.confirm()
+        await pair.choose(.thursday)
+        #expect(pair.proposal == Days.pair(holding: [.monday]))
+        #expect(
+            service.calls == [
+                "confirm monday+thursday spr_pr_1 v2 \(key(1))", "schedule club_pair",
+            ])
+        // The week proposed again meanwhile (a revision): the tap sends nothing on it either.
+        let revised = Days.proposal(Days.firstDays.slots, version: 2)
+        let other = ScriptedDays()
+        other.confirmAnswers = [.failure(.network)]
+        other.scheduleAnswers = [.success(Days.schedule(revised, of: Days.sunday(as: "ben")))]
+        let picker = model(Days.firstDays, service: other)
+        await picker.confirm()
+        await picker.choose(.friday)
+        #expect(picker.proposal == revised)
+        #expect(picker.isSettled)
+        #expect(
+            other.calls == ["confirm monday spr_sp_1 v1 \(key(1))", "schedule club_sunday_people"])
+    }
+
     @Test func aReadThatFailsAfterALostConfirmationKeepsItsKeyForConfirmAgain() async {
         let service = ScriptedDays()
         service.confirmAnswers = [.failure(.network), .success(Days.firstDaysBenConfirmed)]

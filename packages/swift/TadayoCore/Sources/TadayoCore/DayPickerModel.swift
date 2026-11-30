@@ -313,6 +313,9 @@ import Observation
     private func run(_ asked: Command) async {
         defer { busy = nil }
         var command = asked
+        // The week the action was asked on: a choice or a confirmation never moves its
+        // `version`, a new revision of it does (T33).
+        let shown = (id: proposal.id, version: proposal.version)
         if let kept = outstanding {
             // Settle the command the server may have carried out first. `busy` names what is out,
             // set before anything is awaited, so nothing else can be sent meanwhile.
@@ -329,7 +332,7 @@ import Observation
                 guard kept.command != asked else { return }
             }
             // Otherwise the new action follows only while it's still what was on screen.
-            guard let next = following(asked) else { return }
+            guard let next = following(asked, on: shown) else { return }
             command = next
         }
         busy = Self.busy(command)
@@ -344,10 +347,12 @@ import Observation
     }
 
     /// A kept confirmation, settled by reading the schedule: true when the viewer is still
-    /// choosing, so it didn't go through and its key goes (should it still land, its version is
-    /// the one the next action names, and the server takes only one of them). Confirmed: the
-    /// picker reopened, as on any read that finds it so. A failed read keeps the confirmation, its
-    /// key and its line, and the action asked for sends nothing.
+    /// choosing, so it hadn't gone through when the server answered, and its key goes. Should it
+    /// still land after the read, a later choice is refused (`NOT_ALLOWED` once the viewer has
+    /// confirmed) and its read reopens the picker; a later Confirm names exactly the days held,
+    /// so it can't contradict it. Confirmed: the picker reopened, as on any read that finds it
+    /// so. A failed read keeps the confirmation, its key and its line, and the action asked for
+    /// sends nothing.
     private func settle(byReading kept: Outstanding) async -> Bool {
         busy = .reading
         let answer: Result<ClubSchedule, APIFailure>
@@ -386,13 +391,16 @@ import Observation
         return false
     }
 
-    /// The action `asked` as it stands after an outstanding command settled: the tap, on what
-    /// the answer holds (the settled command changed only its own day, so the tapped day is held
-    /// or not as it showed); Confirm, only while the days it named are still the days held.
-    private func following(_ asked: Command) -> Command? {
-        guard phase == .choosing else { return nil }
+    /// The action `asked` as it stands after an outstanding command settled, only on the week
+    /// it was asked on (`shown`): the tap, on what the answer holds, while it still adds or
+    /// removes the tapped day as it would have (held or not as it showed); Confirm, only while
+    /// the days it named are still the days held.
+    private func following(_ asked: Command, on shown: (id: String, version: Int)) -> Command? {
+        guard phase == .choosing, proposal.id == shown.id, proposal.version == shown.version
+        else { return nil }
         switch asked {
-        case .choose(_, let tapped):
+        case .choose(let held, let tapped):
+            guard proposal.myDays.contains(tapped) != held.contains(tapped) else { return nil }
             return holding(afterTapping: tapped, in: proposal).map {
                 .choose(holding: $0, tapped: tapped)
             }

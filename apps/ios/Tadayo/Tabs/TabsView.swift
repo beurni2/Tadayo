@@ -81,10 +81,12 @@ import TadayoDesign
 /// `docs/plans/ios-b1-invitation.md` section 6, `docs/plans/ios-b1-accepted-join-pop.md`).
 ///
 /// Choose your day (or days), on H01-confirm-days, pushes the day picker (G04) onto Home, once
-/// however fast it's tapped, with a new model `dayPicker` makes on the proposal Home last read
-/// (`docs/plans/ios-b2-choose-days.md` section 1). Back, Not now, Done and the model closing take
-/// it off, and Home reads again, keeping what shows until it answers (`refreshHome`); so does
-/// each answer that lands once the picker has left, since Home keeps the proposal it read.
+/// however fast it's tapped, with the model `dayPicker` gives (the last one while it knows more
+/// than Home or has something to settle, otherwise a new one on the proposal Home last read;
+/// `docs/plans/ios-b2-choose-days.md` section 1). Once it's off every tab, by Back, Not now, Done,
+/// the model closing or a screen put in its place, Home reads again, keeping what shows until it
+/// answers (`refreshHome`); so does each answer that lands once the picker has left, since Home
+/// keeps the proposal it read.
 struct TabsView: View {
     enum Selection: Hashable {
         case home, friends, memories, lab
@@ -229,6 +231,9 @@ struct TabsView: View {
 
     var body: some View {
         watched
+            // The picker off every tab, however it went (Back, Not now, Done, the model closing,
+            // or a screen put in its place): Home reads again.
+            .onChange(of: showsDayPicker) { _, shows in dayPickerShownChanged(shows) }
             .onChange(of: proposing?.asksDecision) { _, _ in proposedRosterAnsweredAfterBack() }
             // `initial`: a held link the root presented before the tabs first drew is pushed too.
             .onChange(of: invitation.map(ObjectIdentifier.init), initial: true) { _, _ in
@@ -733,18 +738,26 @@ struct TabsView: View {
         paths[tab] = [.dayPicker]
     }
 
-    /// A choice or confirmation that answered after the picker was left: Home reads again.
-    private func dayPickerAnsweredAfterLeaving() {
-        guard picking != nil, !paths.values.contains(where: { $0.contains(.dayPicker) })
-        else { return }
+    /// Whether the day picker is on any tab's stack.
+    private var showsDayPicker: Bool { paths.values.contains { $0.contains(.dayPicker) } }
+
+    /// The picker gone from every tab: Home reads again.
+    private func dayPickerShownChanged(_ shows: Bool) {
+        guard !shows else { return }
         Task { await refreshHome() }
     }
 
-    /// Not now, Done, or the model closing: the picker comes off, and Home reads again.
+    /// A choice or confirmation that answered after the picker was left: Home reads again.
+    private func dayPickerAnsweredAfterLeaving() {
+        guard picking != nil, !showsDayPicker else { return }
+        Task { await refreshHome() }
+    }
+
+    /// Not now, Done, or the model closing: the picker comes off (and Home reads again,
+    /// `dayPickerShownChanged`).
     private func closeDayPicker(on tab: ClubTab) {
         guard paths[tab]?.last == .dayPicker else { return }
         paths[tab]?.removeLast()
-        Task { await refreshHome() }
     }
 
     private func path(for tab: ClubTab) -> Binding<[ClubRoute]> {
@@ -780,10 +793,6 @@ struct TabsView: View {
                 // Back from the setup list to the proposed roster: the roster is read again.
                 if paths[tab]?.last == .invitations, now.last == .proposedRoster {
                     Task { await proposing?.load() }
-                }
-                // Back from the day picker: Home reads again.
-                if paths[tab]?.contains(.dayPicker) == true, !now.contains(.dayPicker) {
-                    Task { await refreshHome() }
                 }
                 paths[tab] = now
             })

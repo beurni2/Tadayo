@@ -250,8 +250,12 @@ import Observation
     /// the session's clubs.
     private var proposing: (models: [String: ProposedRosterModel], epoch: Int) = ([:], 0)
     /// The day picker last made (`dayPicker()`), which opens again while it has something to
-    /// settle.
+    /// settle or knows more than Home.
     private var lastPicker: DayPickerModel?
+    /// The last picker and how many answers had changed it when the read that gave the Home
+    /// shown started: a picker that has changed since knows more than Home, whose proposal's
+    /// `version` doesn't move on a choice or a confirmation (T33).
+    private var homeSawPicker: (picker: DayPickerModel, changes: Int)?
     /// A link held in memory until the tabs show, never written anywhere (book p9,
     /// `linkEntry.retention`; FQ135's default): one opened before any account showed, for the
     /// first account that shows; or one opened while an incomplete account's age or profile step
@@ -615,18 +619,24 @@ import Observation
     /// selected club, or nil. Its answers count only while the session it was made in lasts and
     /// the club is still the selected one; a `signedOut` answer ends the session. Each opening is
     /// a new picker on Home's last read, which is read again once the picker leaves
-    /// (`docs/plans/ios-b2-choose-days.md` section 1), except that the last picker opens again
-    /// while, still choosing in the same proposal, it has a command out or one to settle (one
-    /// command at a time, T19), or holds a later answer than Home's read.
+    /// (`docs/plans/ios-b2-choose-days.md` section 1), except that the last picker opens again,
+    /// in whatever form it shows, while it is still current and open and either an answer has
+    /// changed it since the read that gave Home started (so it never goes back to an older
+    /// proposal, nor from a receipt to the choices), or it has a command out or one to settle in
+    /// the proposal Home shows (one command at a time, T19).
     public func dayPicker() -> DayPickerModel? {
         guard route == .tabs, let account, case .confirmDays(let choosing) = home,
             selectedClubID == choosing.club.id
         else { return nil }
         if let last = lastPicker, last.current(), last.club.id == choosing.club.id,
-            last.phase == .choosing, last.proposal.id == choosing.proposal.id,
-            !last.isSettled || last.proposal.version > choosing.proposal.version
+            last.phase != .closed
         {
-            return last
+            let seen = homeSawPicker?.picker === last ? homeSawPicker?.changes : nil
+            if last.changes > (seen ?? 0)
+                || (!last.isSettled && last.proposal.id == choosing.proposal.id)
+            {
+                return last
+            }
         }
         let made = epoch
         let club = choosing.club
@@ -924,6 +934,8 @@ import Observation
     private func loadDays(
         of club: ClubSummary, relisting: Bool, asked: (Int, Int), keeping shown: Home?
     ) async {
+        // What the day picker had answered as this read started (`homeSawPicker`).
+        let saw = lastPicker.map { (picker: $0, changes: $0.changes) }
         // Nil when the club is no longer active or paused.
         let answer: Result<Home?, APIFailure>
         // Whether Home answered `no_days`, so that a failure after it is the schedule's.
@@ -974,6 +986,7 @@ import Observation
         switch answer {
         case .success(let shown?):
             home = shown
+            homeSawPicker = saw
             scheduleHomeRead(after: shown, asked: asked)
         case .success(nil), .failure(.notFound):
             guard !relisting else {
@@ -984,6 +997,7 @@ import Observation
         case .failure(.signedOut):
             await endedByServer()
         case .failure(let failure):
+            // Kept, the Home shown keeps what its own read saw.
             if let shown, stillTrue(shown, noDays: noDays != nil) {
                 // A no-days Home takes the past day this answer sent, so a day the server has
                 // dropped never stays on its card (T24, T49).
@@ -1064,6 +1078,8 @@ import Observation
         homeTimer = nil
         lostClubID = nil
         proposing = ([:], epoch)
+        lastPicker = nil
+        homeSawPicker = nil
         createsClubOnArrival = false
     }
 

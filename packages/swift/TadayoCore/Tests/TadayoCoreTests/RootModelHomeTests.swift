@@ -19,6 +19,8 @@ final class FakeCalendar: CalendarService, @unchecked Sendable {
     var duringHome: @Sendable (Int) async -> Void = { _ in }
     /// The day picker's choices' answers, in order; refused once they run out.
     var chooseAnswers: [Result<ScheduleProposal, APIFailure>] = []
+    /// The day picker's confirmations' answers, in order; refused once they run out.
+    var confirmAnswers: [Result<ScheduleProposal, APIFailure>] = []
 
     init(
         home: [Result<ClubHome, APIFailure>] = [],
@@ -74,8 +76,11 @@ final class FakeCalendar: CalendarService, @unchecked Sendable {
     func confirm(
         _ weekdays: [Weekday], in proposalID: String, expectedVersion: Int, key: IdempotencyKey
     ) async throws(APIFailure) -> ScheduleProposal {
-        lock.withLock { calls.append("confirm") }
-        throw .refused
+        let answer = lock.withLock { () -> Result<ScheduleProposal, APIFailure> in
+            calls.append("confirm")
+            return confirmAnswers.isEmpty ? .failure(.refused) : confirmAnswers.removeFirst()
+        }
+        return try answer.get()
     }
 }
 
@@ -475,9 +480,7 @@ final class Counter: @unchecked Sendable {
     @Test func aPickerWithSomethingToSettleOrALaterAnswerOpensAgainAndOtherwiseANewOne() async {
         let another = Days.proposal(Days.firstDays.slots, id: "spr_sp_2")
         let calendar = FakeCalendar(
-            home: [
-                .success(home(.noDays(recentDays: []))), .success(home(.noDays(recentDays: []))),
-            ],
+            home: Array(repeating: .success(home(.noDays(recentDays: []))), count: 3),
             schedule: [
                 .success(firstDays), .success(firstDays),
                 .success(Days.schedule(another, of: kitchen.ref)),
@@ -493,18 +496,22 @@ final class Counter: @unchecked Sendable {
         await first?.choose(.friday)
         #expect(first?.isSettled == false)
         #expect(root.dayPicker() === first)
-        // Settled by a refusal and the read after it, on the proposal Home holds: a new one.
+        // Settled, with a later answer than Home's read, at the same version (a choice never
+        // moves it, T33): that picker still, not one on Home's older proposal.
+        calendar.chooseAnswers = [.success(Days.firstDaysBensFriday)]
         await first?.choose(.friday)
         #expect(first?.isSettled == true)
+        #expect(first?.proposal == Days.firstDaysBensFriday)
+        #expect(root.dayPicker() === first)
+        // Once Home has read again after that answer: a new picker on what Home read.
+        await root.refreshHome()
         let second = root.dayPicker()
         #expect(second !== first)
         #expect(second?.proposal == Days.firstDays)
-        // A later answer than Home's read, before Home has read again: that picker, not one on
-        // the older proposal.
-        let later = Days.proposal(Days.firstDaysBensFriday.slots, version: 2)
-        calendar.chooseAnswers = [.success(later)]
+        // One answer to it since Home's read, as many as the earlier picker had then: still this
+        // one, whose answers Home hasn't seen.
+        calendar.chooseAnswers = [.success(Days.firstDaysBensFriday)]
         await second?.choose(.friday)
-        #expect(second?.proposal == later)
         #expect(root.dayPicker() === second)
         // Home now on another proposal: a new picker on it, whatever the last one held.
         calendar.chooseAnswers = [.failure(.unavailable)]
@@ -517,8 +524,31 @@ final class Counter: @unchecked Sendable {
         #expect(
             calendar.calls == [
                 "home club_kitchen", "schedule club_kitchen", "choose", "choose",
-                "schedule club_kitchen", "choose", "choose", "home club_kitchen",
-                "schedule club_kitchen",
+                "home club_kitchen", "schedule club_kitchen", "choose", "choose",
+                "home club_kitchen", "schedule club_kitchen",
+            ])
+    }
+
+    @Test func aReceiptOpensAgainWhileHomeHasntReadSince() async {
+        let calendar = FakeCalendar(
+            home: [.success(home(.noDays(recentDays: [])))], schedule: [.success(firstDays)])
+        calendar.confirmAnswers = [.success(Days.firstDaysBenConfirmed)]
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: calendar)
+        await root.start()
+        let picker = root.dayPicker()
+        await picker?.confirm()
+        #expect(picker?.phase == .receipt)
+        // Home's read again fails, so it still says Choose your day: the receipt, never the
+        // choices again (handoff 12).
+        await root.refreshHome()
+        #expect(root.home == .confirmDays(.init(club: kitchen.ref, proposal: Days.firstDays)))
+        #expect(root.dayPicker() === picker)
+        #expect(
+            calendar.calls == [
+                "home club_kitchen", "schedule club_kitchen", "confirm",
+                "home club_kitchen",
             ])
     }
 

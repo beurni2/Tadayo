@@ -74,6 +74,7 @@ public struct DayChoiceRow: View {
     let separated: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: TypeRole.row.textStyle) private var weekdaySize = TypeRole.row.size
 
     /// - Parameters:
     ///   - primary: the first line of the second column; nil where the row has only its detail,
@@ -121,6 +122,11 @@ public struct DayChoiceRow: View {
                     detailView
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // Level with the weekday's line: a stack's own `firstLineCenter` is the mean of its
+                // lines', which would centre the circle on the whole stack.
+                .alignmentGuide(.firstLineCenter) {
+                    $0[.top] + TypeRole.row.firstLineMiddle(atSize: weekdaySize)
+                }
                 accessoryView
             }
         } else if let holders {
@@ -131,7 +137,10 @@ public struct DayChoiceRow: View {
                         .padding(.trailing, Spacing.l)
                     primaryText
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    // Centred on the first line without making it taller: the 24-point circle
+                    // would add 4 to the line's 20 and the row would pass the contest's 88.
                     accessoryView
+                        .frame(height: 0)
                 }
                 holdersText(holders)
                 detailView
@@ -295,6 +304,9 @@ public struct WeekRow: View {
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.s)
         .frame(maxWidth: .infinity, minHeight: Size.dayChoiceRowMinHeight, alignment: .leading)
+        // The element's frame is the union of what it draws: without a background of the row's
+        // size, VoiceOver's frame is only the words and the separator, 16 in and 34 high.
+        .background { Color.clear }
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(Palette.separator)
