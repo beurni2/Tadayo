@@ -1,0 +1,84 @@
+tree: HEAD df45f31068c907a9c1d7a6225d77bf257a0577d9; outside docs/: none changed
+started 2026-11-30 19:31 UTC; load average 0.54 1.02 0.79 (1, 5, 15 minutes) on 4 CPUs
+plan-keeps-every-reader | db worker-push | exit 1 | Test Files  1 failed (1) / Tests  2 failed | 33 passed (35) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    × plans only the readers it lists, sends only to them, and counts the readers it left out 61ms
+    × plans nothing for a day none of whose readers it lists, and says so 40ms
+    FAIL  src/db/worker-push.test.ts > the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md) > plans only the readers it lists, sends only to them, and counts the readers it left out
+    FAIL  src/db/worker-push.test.ts > the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md) > plans nothing for a day none of whose readers it lists, and says so
+plan-keeps-every-reader: CAUGHT
+restored after plan-keeps-every-reader: nothing outside docs/ differs from HEAD
+plan-keeps-every-listed-account | db worker-push | exit 0 | Test Files  1 passed (1) / Tests  35 passed (35)
+plan-keeps-every-listed-account: NOT CAUGHT (missing: ['plans only the readers it lists']) (every suite passed)
+restored after plan-keeps-every-listed-account: nothing outside docs/ differs from HEAD
+plan-keeps-every-listed-account-sql | db worker-push | exit 0 | Test Files  1 passed (1) / Tests  35 passed (35)
+plan-keeps-every-listed-account-sql: NOT CAUGHT (missing: ['plans only the readers it lists']) (every suite passed)
+restored after plan-keeps-every-listed-account-sql: nothing outside docs/ differs from HEAD
+plan-counts-nobody-left-out | db worker-push | exit 1 | Test Files  1 failed (1) / Tests  2 failed | 33 passed (35) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    × plans only the readers it lists, sends only to them, and counts the readers it left out 47ms
+    × plans nothing for a day none of whose readers it lists, and says so 32ms
+    FAIL  src/db/worker-push.test.ts > the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md) > plans only the readers it lists, sends only to them, and counts the readers it left out
+    FAIL  src/db/worker-push.test.ts > the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md) > plans nothing for a day none of whose readers it lists, and says so
+plan-counts-nobody-left-out: CAUGHT
+restored after plan-counts-nobody-left-out: nothing outside docs/ differs from HEAD
+decision-unchecked | db worker-push | exit 1 | Test Files  1 failed (1) / Tests  2 failed | 33 passed (35) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    × skips, as limited, a delivery planned for an account the list no longer names, and sends nothing for it 50ms
+    × skips, as limited, a delivery the list no longer names that would have been held for quiet hours 33ms
+    FAIL  src/db/worker-push.test.ts > the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md) > skips, as limited, a delivery planned for an account the list no longer names, and sends nothing for it
+    FAIL  src/db/worker-push.test.ts > the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md) > skips, as limited, a delivery the list no longer names that would have been held for quiet hours
+decision-unchecked: CAUGHT
+restored after decision-unchecked: nothing outside docs/ differs from HEAD
+decision-checks-sends-only | db worker-push | exit 1 | Test Files  1 failed (1) / Tests  1 failed | 34 passed (35) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × skips, as limited, a delivery the list no longer names that would have been held for quiet hours 35ms
+    FAIL  src/db/worker-push.test.ts > the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md) > skips, as limited, a delivery the list no longer names that would have been held for quiet hours
+decision-checks-sends-only: CAUGHT
+restored after decision-checks-sends-only: nothing outside docs/ differs from HEAD
+parser-keeps-case | worker push+start | exit 1 | Test Files  1 failed | 1 passed (2) / Tests  1 failed | 14 passed (15) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × takes one id, or several separated by commas with spaces around each, in lower case 13ms
+    FAIL  src/push.test.ts > TADAYO_PUSH_ACCOUNTS (pushAccountsFor) > takes one id, or several separated by commas with spaces around each, in lower case
+parser-keeps-case | db worker-push | exit 1 | Test Files  1 failed (1) / Tests  1 failed | 34 passed (35) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × plans only the readers it lists, sends only to them, and counts the readers it left out 41ms
+    FAIL  src/db/worker-push.test.ts > the accounts TADAYO_PUSH_ACCOUNTS lists (docs/plans/api-b2-push-accounts.md) > plans only the readers it lists, sends only to them, and counts the readers it left out
+parser-keeps-case: CAUGHT
+restored after parser-keeps-case: nothing outside docs/ differs from HEAD
+parser-no-bound | worker push+start | exit 1 | Test Files  2 failed (2) / Tests  2 failed | 13 passed (15) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    × takes as many as a club holds, six, and no more 6ms
+    × with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none 1198ms
+    FAIL  src/push.test.ts > TADAYO_PUSH_ACCOUNTS (pushAccountsFor) > takes as many as a club holds, six, and no more
+    FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none
+parser-no-bound: CAUGHT
+restored after parser-no-bound: nothing outside docs/ differs from HEAD
+parser-drops-empty-entries | worker push+start | exit 1 | Test Files  2 failed (2) / Tests  2 failed | 13 passed (15) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    × refuses anything but UUIDs separated by commas, and no refusal holds the value 6ms
+    × with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none 693ms
+    FAIL  src/push.test.ts > TADAYO_PUSH_ACCOUNTS (pushAccountsFor) > refuses anything but UUIDs separated by commas, and no refusal holds the value
+    FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none
+parser-drops-empty-entries: CAUGHT
+restored after parser-drops-empty-entries: nothing outside docs/ differs from HEAD
+refusal-holds-value | worker push+start | exit 1 | Test Files  2 failed (2) / Tests  3 failed | 12 passed (15) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+    × takes as many as a club holds, six, and no more 9ms
+    × refuses anything but UUIDs separated by commas, and no refusal holds the value 1ms
+    × with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none 690ms
+    FAIL  src/push.test.ts > TADAYO_PUSH_ACCOUNTS (pushAccountsFor) > takes as many as a club holds, six, and no more
+    FAIL  src/push.test.ts > TADAYO_PUSH_ACCOUNTS (pushAccountsFor) > refuses anything but UUIDs separated by commas, and no refusal holds the value
+    FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none
+refusal-holds-value: CAUGHT
+restored after refusal-holds-value: nothing outside docs/ differs from HEAD
+start-never-reads-list | worker push+start | exit 1 | Test Files  1 failed | 1 passed (2) / Tests  1 failed | 14 passed (15) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none 212ms
+    FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none
+start-never-reads-list: CAUGHT
+restored after start-never-reads-list: nothing outside docs/ differs from HEAD
+start-reads-list-with-none | worker push+start | exit 1 | Test Files  1 failed | 1 passed (2) / Tests  4 failed | 11 passed (15) / ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+    × stops when TADAYO_ENVIRONMENT is missing, empty or neither dev nor prod 224ms
+    × stops before it connects when TADAYO_PUSH is missing, empty or neither none nor apns, echoing none 221ms
+    × with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none 268ms
+    × with TADAYO_PUSH none, reads no TADAYO_PUSH_ACCOUNTS: one that isn't a list stops nothing 251ms
+    FAIL  src/start.test.ts > the worker's entry (ADR-013) > stops when TADAYO_ENVIRONMENT is missing, empty or neither dev nor prod
+    FAIL  src/start.test.ts > the worker's entry (ADR-013) > stops before it connects when TADAYO_PUSH is missing, empty or neither none nor apns, echoing none
+    FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none
+    FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH none, reads no TADAYO_PUSH_ACCOUNTS: one that isn't a list stops nothing
+start-reads-list-with-none: CAUGHT
+restored after start-reads-list-with-none: nothing outside docs/ differs from HEAD
+finished 2026-11-30 19:32 UTC; load average 1.42 1.15 0.86 (1, 5, 15 minutes) on 4 CPUs
+SOME NOT CAUGHT
+breakages exit 0
