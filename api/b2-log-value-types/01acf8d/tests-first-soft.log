@@ -1,0 +1,527 @@
+worktree commit: 563a3152 B2 · api · log-repeated-key: the log check refuses a line that writes a key twice, and reads keys below a line's top level (#174)
+branch commit: 563a3152 B2 · api · log-repeated-key: the log check refuses a line that writes a key twice, and reads keys below a line's top level (#174)
+tests/src/privacy/scanner.test.ts (branch) sha256 fbccf611cfc5c8260060d4fad69f599a5ab816b1fde69836148d7637b3cacd10
+soft lines changed against the branch's: 1
+tests/src/privacy/scanner.ts (worktree) sha256 a794d9c4557a5445c8a0537f95f265275177786f415729e48ce12953235c0b30
+
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/scanner.test.ts (119 tests | 1 failed | 118 skipped) 29ms
+   ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (11)
+     × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a location as a duration: expected [] to deeply equal [ 'ms' ]
+
+- Expected
++ Received
+
+- [
+-   "ms",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a location below trouble: expected [] to deeply equal [ 'trouble' ]
+
+- Expected
++ Received
+
+- [
+-   "trouble",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a level that isn't pino's: expected [] to deeply equal [ 'level' ]
+
+- Expected
++ Received
+
+- [
+-   "level",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a level as its name: expected [] to deeply equal [ 'level' ]
+
+- Expected
++ Received
+
+- [
+-   "level",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a time as a string: expected [] to deeply equal [ 'time' ]
+
+- Expected
++ Received
+
+- [
+-   "time",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a status as a string: expected [] to deeply equal [ 'status' ]
+
+- Expected
++ Received
+
+- [
+-   "status",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a status past HTTP's: expected [] to deeply equal [ 'status' ]
+
+- Expected
++ Received
+
+- [
+-   "status",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a status below HTTP's: expected [] to deeply equal [ 'status' ]
+
+- Expected
++ Received
+
+- [
+-   "status",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a duration below 0: expected [] to deeply equal [ 'ms' ]
+
+- Expected
++ Received
+
+- [
+-   "ms",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a duration as a string: expected [] to deeply equal [ 'ms' ]
+
+- Expected
++ Received
+
+- [
+-   "ms",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a count with a fraction: expected [] to deeply equal [ 'kept' ]
+
+- Expected
++ Received
+
+- [
+-   "kept",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a count below 0: expected [] to deeply equal [ 'kept' ]
+
+- Expected
++ Received
+
+- [
+-   "kept",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a message as a number: expected [] to deeply equal [ 'msg' ]
+
+- Expected
++ Received
+
+- [
+-   "msg",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: an operation as an array: expected [] to deeply equal [ 'op' ]
+
+- Expected
++ Received
+
+- [
+-   "op",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a preflight as true: expected [] to deeply equal [ 'preflight' ]
+
+- Expected
++ Received
+
+- [
+-   "preflight",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a trouble as a number: expected [] to deeply equal [ 'trouble' ]
+
+- Expected
++ Received
+
+- [
+-   "trouble",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: an error as a string: expected [] to deeply equal [ 'err' ]
+
+- Expected
++ Received
+
+- [
+-   "err",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: an error with no type: expected [] to deeply equal [ 'err' ]
+
+- Expected
++ Received
+
+- [
+-   "err",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: an error whose type is a number: expected [] to deeply equal [ 'err' ]
+
+- Expected
++ Received
+
+- [
+-   "err",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: an error whose code is a number: expected [] to deeply equal [ 'err' ]
+
+- Expected
++ Received
+
+- [
+-   "err",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: an error with a key besides its type and code: expected [] to deeply equal [ 'err' ]
+
+- Expected
++ Received
+
+- [
+-   "err",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: an error as an array: expected [] to deeply equal [ 'err' ]
+
+- Expected
++ Received
+
+- [
+-   "err",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: an error as null: expected [] to deeply equal [ 'err' ]
+
+- Expected
++ Received
+
+- [
+-   "err",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:82
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+       |                                                                                  ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/24]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "a value at $.ms that isn't a whole number of 0 or more",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2805:101
+    2803|     for (const [what, fields, keys] of refused) expect.soft(named(fiel…
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+       |                                                                                                     ^
+    2806|       "a value at $.ms that isn't a whole number of 0 or more",
+    2807|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/24]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 118 skipped (119)
+   Start at  18:09:18
+   Duration  1.02s (import 66%, transform 29%, tests 4%, worker 1%)
+
+exit 1
+restored: 0 changed files

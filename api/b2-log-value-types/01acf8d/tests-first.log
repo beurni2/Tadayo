@@ -1,0 +1,149 @@
+worktree commit: 563a3152 B2 · api · log-repeated-key: the log check refuses a line that writes a key twice, and reads keys below a line's top level (#174)
+branch commit: 563a3152 B2 · api · log-repeated-key: the log check refuses a line that writes a key twice, and reads keys below a line's top level (#174)
+ tests/src/privacy/scanner.test.ts | 120 +++++++++++++++++++++++++++++++++-----
+ 1 file changed, 104 insertions(+), 16 deletions(-)
+tests/src/privacy/scanner.ts (worktree) sha256 a794d9c4557a5445c8a0537f95f265275177786f415729e48ce12953235c0b30
+tests/src/privacy/scanner.ts (branch)   sha256 85cb9c29d28990ce1013dfae69fbc2b31a889e04ef2d4d6354824da58d42a3b1
+tests/src/privacy/scanner.test.ts (worktree) sha256 fbccf611cfc5c8260060d4fad69f599a5ab816b1fde69836148d7637b3cacd10
+tests/src/privacy/scanner.test.ts (branch)   sha256 fbccf611cfc5c8260060d4fad69f599a5ab816b1fde69836148d7637b3cacd10
+status:  M tests/src/privacy/scanner.test.ts 
+
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/scanner.test.ts (119 tests | 6 failed) 822ms
+   ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (11)
+     × passes the request line and the warnings the API writes 19ms
+     × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 2ms
+     × names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID) 1ms
+     × reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its generator made is chance, a longer one or a run of 12 of one isn't, and any other id is refused (main's ci run 46581979738) 2ms
+     × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9) 15ms
+     × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's review of 9b5cddb, F2) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > passes the request line and the warnings the API writes
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "a key the API's log doesn't write: kept",
++ ]
+
+ ❯ src/privacy/scanner.test.ts:2768:95
+    2766|     // fails, and logs that by the error's class and code alone" pins …
+    2767|     const notCounted = { level: 40, time: 1_762_499_999_000, err: { ty…
+    2768|     expect(logProblems(JSON.stringify({ ...notCounted, msg: "failure n…
+       |                                                                                               ^
+    2769|   });
+    2770|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)
+AssertionError: a location as a duration: expected [] to deeply equal [ 'ms' ]
+
+- Expected
++ Received
+
+- [
+-   "ms",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2803:77
+    2801|         .filter((problem) => problem.startsWith("a value at $."))
+    2802|         .map((problem) => problem.slice("a value at $.".length).split(…
+    2803|     for (const [what, fields, keys] of refused) expect(named(fields), …
+       |                                                                             ^
+    2804|     // Each problem's words, so a kind's description is what a reader …
+    2805|     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.774…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID)
+TypeError: Cannot read properties of undefined (reading 'keys')
+ ❯ src/privacy/scanner.test.ts:2823:26
+    2821|
+    2822|   it("names a kind for every key the log may write but reqId, whose fo…
+    2823|     expect([...LOG_KINDS.keys()].sort()).toEqual([...LOG_KEYS].filter(…
+       |                          ^
+    2824|   });
+    2825|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its generator made is chance, a longer one or a run of 12 of one isn't, and any other id is refused (main's ci run 46581979738)
+AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "a value at $.err that isn't an error's class as a string and its code as a string, if it has one, and nothing else",
+    "text people wrote at $.err.reqId (T52)",
+  ]
+
+ ❯ src/privacy/scanner.test.ts:2978:107
+    2976|       "text people wrote at $.trouble (T52)",
+    2977|     ]);
+    2978|     expect(logProblems(line({ msg: "request", err: { type: "X", reqId:…
+       |                                                                                                           ^
+    2979|       errNotShaped,
+    2980|       "text people wrote at $.err.reqId (T52)",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9)
+AssertionError: a key twice inside an array's object: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "a key written twice at $.trouble[0].code",
+-   "a value at $.trouble that isn't a string",
+  ]
+
+ ❯ src/privacy/scanner.test.ts:3115:96
+    3113|       ],
+    3114|     ];
+    3115|     for (const [what, planted, expected] of refused) expect(logProblem…
+       |                                                                                                ^
+    3116|
+    3117|     // One key in sibling objects, an array's objects, or text that on…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's review of 9b5cddb, F2)
+AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "a value at $.trouble that isn't a string",
+    "text people wrote in a key of $.trouble (T52)",
+  ]
+
+ ❯ src/privacy/scanner.test.ts:3166:109
+    3164|     const head = `{"level":30,"time":1762499999000,"reqId":"q2Zt0b9aXk…
+    3165|     // A key holding a club's name, in an object and deeper inside an …
+    3166|     expect(logProblems(`${head},"trouble":{"Saturday People":1},"msg":…
+       |                                                                                                             ^
+    3167|       troubleNotText,
+    3168|       "text people wrote in a key of $.trouble (T52)",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 113 passed (119)
+   Start at  18:08:57
+   Duration  2.04s (tests 44%, import 33%, transform 23%)
+
+exit 1
+restored: 0 changed files
