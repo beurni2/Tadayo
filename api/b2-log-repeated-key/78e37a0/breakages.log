@@ -1,0 +1,38 @@
+3da962a6 B2 · api · log-request-id: the log check reads a request's id as the random value it is (#173)
+tree 48d5caa3bf6f40c06a7bff2a0f3a0a5974c2e50c
+ tests/src/privacy/scanner.test.ts | 184 ++++++++++++++++++++++++++++++++++++++
+ tests/src/privacy/scanner.ts      |  89 +++++++++++++++---
+ 2 files changed, 263 insertions(+), 10 deletions(-)
+diff sha256 d90a8dcbdf9a4d1c39bbe5443dbc4664ec50bf7d3e35da8b19b37ec2c53b990a
+tests/src/privacy/scanner.ts sha256 a794d9c4557a5445c8a0537f95f265275177786f415729e48ce12953235c0b30
+tests/src/privacy/scanner.test.ts sha256 3b6b0171fcb051e2d4ecbfa33d969ea17de2606e34b872e2b30fc3651693ce3d
+status ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n'
+call-removed: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+raw-spelling: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+escapes-not-skipped: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+value-read-as-key: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+array-as-object: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+no-pop: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+one-set-for-all: CAUGHT rc=1 by 2: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its g | × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+first-key-missed: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+index-not-counted: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+path-without-index: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+end-guard-removed: SURVIVED rc=0 by 0: 
+backslash-only-before-quote: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+quote-after-backslash: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+bracket-not-popping: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+keys-not-read: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-texts-skipped: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-one-level: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-arrays-skipped: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-path-without-index: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-path-of-key: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-only-of-plain-values: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-read-as-random: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-nested-arrays-skipped: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+repeat-nested-arrays-skipped: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+keys-array-values-skipped: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+keys-index-constant: CAUGHT rc=1 by 1: × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's revi
+repeat-inner-index-not-counted: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+caught 26 of 27
+status after ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n'

@@ -1,0 +1,14 @@
+3da962a6 B2 · api · log-request-id: the log check reads a request's id as the random value it is (#173)
+tree 48d5caa3bf6f40c06a7bff2a0f3a0a5974c2e50c
+ tests/src/privacy/scanner.test.ts | 167 ++++++++++++++++++++++++++++++++++++++
+ tests/src/privacy/scanner.ts      |  89 +++++++++++++++++---
+ 2 files changed, 246 insertions(+), 10 deletions(-)
+diff sha256 64e7b249988b712631e49ac7ecea19b02821aab85867549b6be74ee1c3ac8602
+tests/src/privacy/scanner.ts sha256 a794d9c4557a5445c8a0537f95f265275177786f415729e48ce12953235c0b30
+tests/src/privacy/scanner.test.ts sha256 80b0c80883f799eab51911e0366bcf597cbe8488a39ac087e7393231c05b9d23
+status ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n'
+keys-array-values-skipped: SURVIVED rc=0 by 0: 
+keys-index-constant: SURVIVED rc=0 by 0: 
+repeat-inner-index-not-counted: SURVIVED rc=0 by 0: 
+caught 0 of 3
+status after ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n'
