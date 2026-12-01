@@ -1,0 +1,7 @@
+36f9e6b1 B2 · api · log-value-types: the narrow check's fixes (messages held to the API's list, the closing server's line, safeError's edge)
++ /usr/local/bin/python3 tools/ci/ci_config_guard.py
+guard 1: passed
++ /usr/local/bin/python3 tools/ci/journal_check.py --branch
++ /usr/local/bin/python3 tools/ci/ci_steps.py ratchet
+ci: ratchet: passed: each of the 13 target(s) on main at 563a315265df is still here or retired (13 here)
+exit 0

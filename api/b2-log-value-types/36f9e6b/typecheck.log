@@ -1,0 +1,25 @@
+ba6745a4
+ M docs/plans/api-b2-log-value-types.md
+ M tests/src/privacy/log-lines.test.ts
+ M tests/src/privacy/scanner.test.ts
+ M tests/src/privacy/scanner.ts
+2fcfa8800d1919f413ea9fda842700add5284f0802d68d9afd2248d85641e4f3  tests/src/privacy/scanner.ts
+b184dbd3c074a41b750f6bc459f0705d34da3328c88027dd27df45bf1af3c97a  tests/src/privacy/scanner.test.ts
+782ac206a1de2565d30e048a6bc0eb925e98bf14e8db87f2859342cd1e29a1c4  tests/src/privacy/log-lines.test.ts
++ pnpm run typecheck
+$ pnpm -r --if-present typecheck
+apps/web typecheck$ tsc -p tsconfig.json
+packages/contracts typecheck$ tsc -p tsconfig.json
+packages/domain typecheck$ tsc -p tsconfig.json
+apps/web typecheck: Done
+packages/domain typecheck: Done
+services/worker typecheck$ tsc -p tsconfig.json
+tools/ops typecheck$ tsc -p tsconfig.json
+packages/contracts typecheck: Done
+services/api typecheck$ tsc -p tsconfig.json
+tools/ops typecheck: Done
+services/worker typecheck: Done
+services/api typecheck: Done
+tests typecheck$ tsc -p tsconfig.json
+tests typecheck: Done
+exit 0

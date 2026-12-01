@@ -1,0 +1,14 @@
+before | tests: src/privacy/scanner.test.ts src/privacy/log-lines.test.ts
+563a3152 B2 · api · log-repeated-key: the log check refuses a line that writes a key twice, and reads keys below a line's top level (#174)
+tree b61e7d9c93df093ee99c9d0cd44dcd1ada2a0762
+ tests/src/privacy/scanner.test.ts | 248 +++++++++++++++++++++++++++++++++++---
+ tests/src/privacy/scanner.ts      |  87 +++++++++++--
+ 2 files changed, 306 insertions(+), 29 deletions(-)
+diff sha256 c33a6d640b738f73bbd4d42104e6dd12aadd1d1010ebd7c138144f878fc7d058
+tests/src/privacy/scanner.ts sha256 a99046c23582cd1b15f936c1f6a154ac97049e37c563a381cc2d3a2f7f05e299
+tests/src/privacy/scanner.test.ts sha256 883848832b9d9ea2fd910557eacdd1ed9cd70631ebed01fa54399abcc0abedf4
+tests/src/privacy/log-lines.test.ts sha256 bfa90c09452223e6285850ea5bad6e6c263b169eb81bea570eb445e785c4311c
+status ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n?? tests/src/privacy/log-lines.test.ts\n'
+op-ids-with-paths: SURVIVED rc=0 by 0: 
+caught 0 of 1
+status after ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n?? tests/src/privacy/log-lines.test.ts\n'

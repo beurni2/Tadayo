@@ -1,0 +1,26 @@
+ba6745a4
+ M docs/plans/api-b2-log-value-types.md
+ M tests/src/privacy/log-lines.test.ts
+ M tests/src/privacy/scanner.test.ts
+ M tests/src/privacy/scanner.ts
+2fcfa8800d1919f413ea9fda842700add5284f0802d68d9afd2248d85641e4f3  tests/src/privacy/scanner.ts
+b184dbd3c074a41b750f6bc459f0705d34da3328c88027dd27df45bf1af3c97a  tests/src/privacy/scanner.test.ts
+782ac206a1de2565d30e048a6bc0eb925e98bf14e8db87f2859342cd1e29a1c4  tests/src/privacy/log-lines.test.ts
++ pnpm run copy-lint
+$ node packages/domain/src/copy/cli.ts
+copy lint: exception: "Sent" allowed in "Sent to %@", the value of auth.code.sentTo in apps/ios/Tadayo/Localizable.xcstrings [banned-word], by FQ68 (ADR-029): T41's ban on Sent covers a drop's states, and the sign-in code screen (A02-code) says where the code went; found 1 time(s)
+copy lint: 6 string file(s), 0 finding(s)
+exit 0
+
+=== again after the records, 20:51
+ M docs/JOURNAL.md
+ M docs/PROGRESS.md
+ M docs/plans/api-b2-log-value-types.md
+ M tests/src/privacy/log-lines.test.ts
+ M tests/src/privacy/scanner.test.ts
+ M tests/src/privacy/scanner.ts
++ pnpm run copy-lint
+$ node packages/domain/src/copy/cli.ts
+copy lint: exception: "Sent" allowed in "Sent to %@", the value of auth.code.sentTo in apps/ios/Tadayo/Localizable.xcstrings [banned-word], by FQ68 (ADR-029): T41's ban on Sent covers a drop's states, and the sign-in code screen (A02-code) says where the code went; found 1 time(s)
+copy lint: 6 string file(s), 0 finding(s)
+exit 0
