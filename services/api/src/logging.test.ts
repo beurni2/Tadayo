@@ -466,6 +466,16 @@ describe("a request's log line", () => {
       expect(id).not.toMatch(/^req-/);
     }
     expect(lines.join("")).not.toContain("evil");
+    // Nor a header of the id's own form: the privacy matrix's log check reads a short text inside an id as
+    // chance only because the caller can't choose the id (tests/src/privacy/scanner.ts logProblems).
+    const chosen = "q2ZbrUnchXk1vR3m";
+    for (let index = 0; index < 5; index += 1) {
+      await inject({ method: "GET", url: "/v1/me", headers: { "x-request-id": chosen, "request-id": chosen } });
+    }
+    const all = parse(lines).map((entry) => entry["reqId"]);
+    expect(new Set(all).size).toBe(10);
+    expect(all).not.toContain(chosen);
+    expect(lines.join("")).not.toContain("brUnch");
     expect(requestId()).toMatch(/^[A-Za-z0-9_-]{16}$/);
     expect(requestId()).not.toBe(requestId());
   });
