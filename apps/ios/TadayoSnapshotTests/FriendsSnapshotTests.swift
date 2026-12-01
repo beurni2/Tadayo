@@ -216,6 +216,27 @@ final class FriendsSnapshotTests: XCTestCase {
         XCTAssertEqual(opened.count, 1)
     }
 
+    /// Home's See captions opens the upcoming day for the occurrence Home's answer names as next,
+    /// Nina's Saturday 7 November, by its id: never the past day beside it, Debby's Friday 6
+    /// November (T4), and with the server's time that answer carried (T1).
+    func testHomesSeeCaptionsOpensTheNextOccurrenceHomeNamed() {
+        var opened: [UpcomingDay] = []
+        let view = TabContent(
+            tab: .home, clubs: ClubFixtures.listed(ClubFixtures.sundayActive),
+            selected: ClubFixtures.sundayActive, home: ClubFixtures.waitingSaturday, name: "Ben",
+            retry: {}, goHome: {}, openUpcoming: { opened.append($0) }
+        )
+        .environment(\.deviceZone, Rosters.newYork)
+        .environment(\.locale, Locale(identifier: "en_US"))
+        XCTAssertTrue(AccessibilityElements.activate("See captions", in: view))
+        XCTAssertEqual(opened.map(\.occurrence.id), ["occ_club_sunday_2026-11-07"])
+        XCTAssertEqual(opened.first?.occurrence.star.displayName, "Nina")
+        XCTAssertEqual(opened.first?.club.id, "club_sunday")
+        XCTAssertEqual(
+            opened.first?.serverNow, Date(timeIntervalSince1970: 1_794_031_260),
+            "the server's time in Home's answer")
+    }
+
     // MARK: What VoiceOver finds on the upcoming day
 
     func testTheUpcomingDayReadsItsOpeningAndNamesWhatShowsWhen() {

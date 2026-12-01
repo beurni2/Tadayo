@@ -66,22 +66,23 @@ public struct FriendsShown: Sendable, Equatable {
 }
 
 /// A member's next day as a Friends row writes it (`docs/plans/ios-b2-friends.md` section 2,
-/// readings 1 and 2): at home, one line, the club's date and its opening (handoff 12's
-/// `friends.date`); away from the club's zone, the phone's date, opening and zone first (handoff
-/// 12: "When travelling, local time comes first on Home, Friends, Add/F02"), then the club's
-/// opening and zone, with the club's date only when the two dates differ (handoff 5's
-/// `friends.date.travelling` and `.club`, handoff 6's `.club.dated`). Every time is the server's
-/// `reveal_at`, formatted in each zone on its own (T1, T2); the zones are compared by their IANA
-/// identifiers, never their offsets (`LocalOpening`). A visible date shows its year where the row
-/// says (`FriendsShown.Row.includingYear`); a spoken one always does (FQ44).
+/// readings 1 and 2): at home, one line, the club's date and its opening (handoff 5's
+/// `friends.date`, which handoff 12's copy replacements name for every F01 date line); away from
+/// the club's zone, the phone's date, opening and zone first (handoff 12: "When travelling, local
+/// time comes first on Home, Friends, Add/F02"), then the club's opening and zone, with the club's
+/// date only when the two dates differ (handoff 5's `friends.date.travelling` and `.club`, handoff
+/// 6's `.club.dated`). Every time is the server's `reveal_at`, formatted in each zone on its own
+/// (T1, T2); the zones are compared by their IANA identifiers, never their offsets
+/// (`LocalOpening`). A visible date shows its year where the row says
+/// (`FriendsShown.Row.includingYear`); a spoken one always does (FQ44).
 public struct FriendDates: Sendable, Equatable {
     /// The opening where the phone is.
     public struct Local: Sendable, Equatable {
         public let date: String
         public let time: String
         public let zoneName: String
-        /// The local date with its year, as VoiceOver says it.
-        public let spokenDate: String
+        /// The local date and opening with the year, as VoiceOver says it before the club's.
+        public let spokenDateTime: String
     }
 
     /// Nil when the phone is in the club's zone.
@@ -106,7 +107,7 @@ public struct FriendDates: Sendable, Equatable {
             Local(
                 date: labels.fullDate(of: opensAt, in: $0.zone, includingYear: includingYear),
                 time: labels.time(opensAt, in: $0.zone), zoneName: labels.zoneName($0.zone),
-                spokenDate: labels.fullDate(of: opensAt, in: $0.zone, includingYear: true))
+                spokenDateTime: labels.fullDateTime(opensAt, in: $0.zone))
         }
         clubDate =
             (away?.datesDiffer ?? true)

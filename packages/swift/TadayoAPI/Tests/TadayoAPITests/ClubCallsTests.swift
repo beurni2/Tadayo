@@ -160,6 +160,24 @@ import Testing
             list.members.filter { $0.nextDay == nil }.map(\.person.displayName) == ["Ben", "Debby"])
     }
 
+    /// Another club's members, or a next day of another club among them, is no answer to this
+    /// club's read: a Friends row would open that day (T4, T9).
+    @Test func theMembersOfAnotherClubOrWithAnotherClubsDayAreUnreadable() async throws {
+        await #expect(throws: APIFailure.unreadable) {
+            try await api(CannedTransport([example("listMembers.sunday_people")]))
+                .members(of: "club_kitchen_table")
+        }
+        let body = ContractExample.json("listMembers.sunday_people")
+        let day = try #require(
+            body.range(of: #""id":"occ_sp_nina_2026_11_07","club_id":"club_sunday_people""#))
+        let strayDay = body.replacingCharacters(
+            in: day, with: #""id":"occ_sp_nina_2026_11_07","club_id":"club_other""#)
+        await #expect(throws: APIFailure.unreadable) {
+            try await api(CannedTransport([.json(200, strayDay)])).members(
+                of: "club_sunday_people")
+        }
+    }
+
     @Test func theMembersCarryTheOpenRevision() async throws {
         let list = try await api(CannedTransport([example("listMembers.kitchen_table")]))
             .members(of: "club_kitchen_table")

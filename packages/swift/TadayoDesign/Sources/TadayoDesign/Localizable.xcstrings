@@ -302,13 +302,13 @@
       }
     },
     "friends.date" : {
-      "comment" : "handoff 12 copy-contracts, handoff12.friends.date: {fullDateWithoutYear} then {time}, a Friends row's date line in the club's zone (PersonRow); the year shows only where VisibleYear asks; the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19)",
+      "comment" : "handoff 5 copy-contracts, handoff5.friends.date: {fullDate} then {openTime}, a Friends row's date line in the club's zone (PersonRow), which handoff 12's copy replacements name for every F01 date line (handoff3.F01.date.*; handoff12.friends.date, with Opens at, is the C01 picker's, frames 18 and 22); the year shows only where VisibleYear asks; the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · Opens at %2$@"
+            "value" : "%1$@ · %2$@"
           }
         }
       }

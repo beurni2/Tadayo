@@ -29,9 +29,11 @@ import TadayoCore
 /// line, before the date"). The avatar keeps its size (`dynamicTypePolicy.avatarMarks`). No
 /// delivery draws the row pressed: it looks the same.
 ///
-/// Its date line is handoff 12's `friends.date`, "Saturday, November 7 · Opens at 7 AM"; away from
-/// the club's zone, handoff 5's `friends.date.travelling` over `.club` (or handoff 6's
-/// `.club.dated`), which handoff 12 kept (`docs/plans/ios-b2-friends.md`, readings 1 and 2).
+/// Its date line is handoff 5's `friends.date`, "Saturday, November 7 · 7 AM", which handoff 12's
+/// copy replacements name for every F01 date line; away from the club's zone, handoff 5's
+/// `friends.date.travelling` over `.club` (or handoff 6's `.club.dated`), which handoff 12 kept
+/// (`docs/plans/ios-b2-friends.md`, readings 1 and 2). The date lines, and the dates and times
+/// VoiceOver says, come from `FriendDates`, which the Linux tests check.
 ///
 /// VoiceOver finds one element (handoff 12's `friends.row.vo`, `.row.next.vo` and `.row.hint`):
 /// "Nina. Saturday, November 7, 2026. Opens at 7 AM, New York. Next up.", hinted "Open captions
@@ -279,8 +281,8 @@ public struct PersonRow: View {
             member.showsNextUp ? String(localized: "friends.nextUp.vo", bundle: .module) : ""
         return String(
             format: String(localized: "friends.row.travelling.vo", bundle: .module), personSpeech,
-            nextUp, labels.fullDateTime(day.opensAt, in: device), local.zoneName,
-            dates.clubSpokenDateTime, dates.clubZoneName)
+            nextUp, local.spokenDateTime, local.zoneName, dates.clubSpokenDateTime,
+            dates.clubZoneName)
     }
 
     /// "Open captions for your Monday." or "Open captions for Nina’s Saturday.": the occurrence's

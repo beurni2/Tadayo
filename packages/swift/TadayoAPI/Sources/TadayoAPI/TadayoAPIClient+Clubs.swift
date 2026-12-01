@@ -51,7 +51,14 @@ extension TadayoAPIClient: ClubService {
     public func members(of clubID: String) async throws(APIFailure) -> MemberList {
         try await call { client in
             switch try await client.listMembers(path: .init(clubId: clubID)) {
-            case .ok(let answer): return try MemberList(answer.body.json, receivedAt: now())
+            case .ok(let answer):
+                let list = try MemberList(answer.body.json, receivedAt: now())
+                // The members of the club asked for, each next day that club's and no other's: a
+                // Friends row opens its day by id (T4).
+                guard list.club.id == clubID,
+                    list.members.allSatisfy({ $0.nextDay.map { $0.clubID == clubID } ?? true })
+                else { throw APIFailure.unreadable }
+                return list
             case .unauthorized: throw APIFailure.signedOut
             case .forbidden(let answer):
                 throw Self.failure(try answer.body.json.code, among: [.profileIncomplete])

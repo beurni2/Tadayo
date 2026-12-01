@@ -126,7 +126,7 @@ enum FriendsRoster {
         #expect(away.local?.date == "Saturday, November 7")
         #expect(away.local?.time == "12\(space)PM")
         #expect(away.local?.zoneName == "London")
-        #expect(away.local?.spokenDate == "Saturday, November 7, 2026")
+        #expect(away.local?.spokenDateTime == "Saturday, November 7, 2026 at 12\(space)PM")
         #expect(away.clubDate == nil)
         #expect(away.clubTime == "7\(space)AM")
         #expect(away.clubZoneName == "New York")
@@ -140,7 +140,7 @@ enum FriendsRoster {
         #expect(away.local?.date == "Sunday, November 8")
         #expect(away.local?.time == "1\(space)AM")
         #expect(away.local?.zoneName == "Auckland")
-        #expect(away.local?.spokenDate == "Sunday, November 8, 2026")
+        #expect(away.local?.spokenDateTime == "Sunday, November 8, 2026 at 1\(space)AM")
         #expect(away.clubDate == "Saturday, November 7")
         #expect(away.clubTime == "7\(space)AM")
     }
