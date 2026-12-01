@@ -267,10 +267,12 @@ public struct PersonRow: View {
     private func spoken(_ day: Day) -> String {
         let dates = dates(day)
         guard let local = dates.local else {
+            let format =
+                member.showsNextUp
+                ? String(localized: "friends.row.next.vo", bundle: .module)
+                : String(localized: "friends.row.vo", bundle: .module)
             return String(
-                format: String(
-                    localized: member.showsNextUp ? "friends.row.next.vo" : "friends.row.vo",
-                    bundle: .module), personSpeech, dates.clubSpokenDate, dates.clubTime,
+                format: format, personSpeech, dates.clubSpokenDate, dates.clubTime,
                 dates.clubZoneName)
         }
         let nextUp =

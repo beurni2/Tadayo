@@ -7,11 +7,12 @@ import TadayoDesign
 /// - `M01-not-started` (frame 14): the page title, as `M01-no-club` has it, 32 under the header,
 ///   and "Memories will appear after the club starts and a day opens." in `body`
 ///   `secondaryText` 24 under it;
-/// - `M01-first-days` (frame 15): "Your first memories are ahead." alone, in `emptyTitle` 25/30,
-///   as the page's heading 32 under the header, with no Next line until an occurrence exists
-///   (`rootTabs.memories.firstDays`; handoff 6's C-01, T49);
-/// - `M01-paused` (frame 16's first lines): the page title and "New days are paused." in `body`
-///   `secondaryText` 24 under it.
+/// - `M01-first-days` (frame 15): "Your first memories are ahead." alone, as the page's title
+///   (`utilityTitle` 32, where frame 15 draws it), 32 under the header, with no Next line until
+///   an occurrence exists (`rootTabs.memories.firstDays`; handoff 6's C-01, T49);
+/// - `M01-paused` (frame 16's first lines): the page title and "New days are paused." in
+///   `metadata` `secondaryText` 12 under it, the quiet pause line frame 16 draws
+///   (`rootTabs.memories.paused`, "optional quiet pause metadata").
 struct MemoriesClubForm: View {
     enum Form: Equatable {
         case notStarted, firstDays, paused
@@ -23,22 +24,27 @@ struct MemoriesClubForm: View {
     var body: some View {
         switch form {
         case .firstDays:
-            Text("memories.firstDays")
-                .textRole(.emptyTitle)
-                .foregroundStyle(Palette.primaryText)
-                .accessibilityAddTraits(.isHeader)
-                .fixedSize(horizontal: false, vertical: true)
+            PageTitle(words: "memories.firstDays")
                 .accessibilityFocused(heading, equals: .heading)
-                .padding(.top, TabGap.pageTitle)
-        case .notStarted, .paused:
+        case .notStarted:
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(words: "memories.title")
                     .accessibilityFocused(heading, equals: .heading)
-                Text(form == .paused ? "memories.paused" : "memories.notStarted")
+                Text("memories.notStarted")
                     .textRole(.body)
                     .foregroundStyle(Palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Spacing.xxl)
+            }
+        case .paused:
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(words: "memories.title")
+                    .accessibilityFocused(heading, equals: .heading)
+                Text("memories.paused")
+                    .textRole(.metadata)
+                    .foregroundStyle(Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Spacing.m)
             }
         }
     }
