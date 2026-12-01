@@ -2220,9 +2220,9 @@ export interface LogFacts {
  * The path of the first key `text` writes twice in one JSON object (`$.op`, `$.err.type`, `$.trouble[0].code`,
  * as `strings` writes paths), its two spellings compared as JSON reads them, or undefined. `text` is JSON that
  * JSON.parse has read: JSON.parse keeps a repeated key's last value and drops the others, and pino writes a
- * logger's bindings before a line's own fields of the same name (PR #173's review, P9).
+ * logger's bindings before a line's own fields of the same name (PR #173's review of `e5ea2fe`, P9).
  */
-export function repeatedKey(text: string): string | undefined {
+function repeatedKey(text: string): string | undefined {
   // Each object or array the walk is inside: an object's keys so far and the last one, an array's index.
   const within: { readonly keys: Set<string> | undefined; readonly at: string; key: string; index: number }[] = [];
   const here = (): string => {
@@ -2261,10 +2261,23 @@ export function repeatedKey(text: string): string | undefined {
   return undefined;
 }
 
+/** Each key of every object inside `value`, below its top level, with the path of the object that holds it. */
+function* innerKeys(value: unknown, at = "$", top = true): Generator<[string, string]> {
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) yield* innerKeys(item, `${at}[${String(index)}]`, false);
+  } else if (isObject(value)) {
+    for (const [key, child] of Object.entries(value)) {
+      if (!top) yield [key, at];
+      yield* innerKeys(child, `${at}.${key}`, false);
+    }
+  }
+}
+
 /**
  * What is wrong with one line of the API's log (T52, T16; the outside audit's A14): it is a JSON object
- * with only LOG_KEYS, no key written twice in any of its objects (repeatedKey: the check reads the value
- * JSON.parse keeps, so a value it drops would go unread), and no string anywhere in it holds text people wrote (whole, one of 6 characters or
+ * with only LOG_KEYS at its top level and no key written twice in any of its objects (repeatedKey: the check
+ * reads the value JSON.parse keeps, so a value it drops would go unread), and no string anywhere in it, a
+ * value or a key below its top level (innerKeys), holds text people wrote (whole, one of 6 characters or
  * more inside it, a value of 8 characters or more that is part of one, or a run of 12 of one inside a
  * longer value: Needles), a value a world keeps back, a request's token or
  * any JSON Web Token, a URL, a storage path or a provider's host (NEVER_VALUE, the values check's own
@@ -2294,15 +2307,23 @@ export function logProblems(line: string, facts: LogFacts): string[] {
   else if ("reqId" in entry && !random)
     // Of the right form, but not made by the generator: a binding or a line's own fields wrote it.
     problems.push("a request id the app's generator didn't make at $.reqId");
-  for (const [value, at] of strings(entry)) {
-    // An id made from random bytes can hold a short text of its alphabet by chance: Needles.holdsInRandom.
-    const wrote = random && at === "$.reqId" ? facts.texts.holdsInRandom(value) : facts.texts.holds(value, false);
-    if (wrote) problems.push(`text people wrote at ${at} (T52)`);
-    if (facts.keptBack.holds(value, true)) problems.push(`a value the world keeps back at ${at}`);
-    if (facts.secrets.holds(value, true)) problems.push(`a request's or answer's token at ${at} (T52)`);
-    if (JWT.test(value)) problems.push(`a token at ${at} (T52)`);
+  // `where` says where `value` is: `at $.op` for a value, `in a key of $.trouble` for a key of that object.
+  const read = (value: string, where: string, wrote: boolean): void => {
+    if (wrote) problems.push(`text people wrote ${where} (T52)`);
+    if (facts.keptBack.holds(value, true)) problems.push(`a value the world keeps back ${where}`);
+    if (facts.secrets.holds(value, true)) problems.push(`a request's or answer's token ${where} (T52)`);
+    if (JWT.test(value)) problems.push(`a token ${where} (T52)`);
     for (const pattern of NEVER_VALUE)
-      if (pattern.test(value)) problems.push(`a URL, storage path or provider host at ${at}: ${pattern.source}`);
-  }
+      if (pattern.test(value)) problems.push(`a URL, storage path or provider host ${where}: ${pattern.source}`);
+  };
+  for (const [value, at] of strings(entry))
+    // An id made from random bytes can hold a short text of its alphabet by chance: Needles.holdsInRandom.
+    read(
+      value,
+      `at ${at}`,
+      random && at === "$.reqId" ? facts.texts.holdsInRandom(value) : facts.texts.holds(value, false),
+    );
+  // The top level's keys are LOG_KEYS' words or refused above; a key below it can hold any text (PR #174's review, F2).
+  for (const [key, at] of innerKeys(entry)) read(key, `in a key of ${at}`, facts.texts.holds(key, false));
   return problems;
 }

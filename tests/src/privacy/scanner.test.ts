@@ -2962,8 +2962,8 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000, msg: "listening" }), idFacts)).toEqual([]);
   });
 
-  it("refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review, P9)", async () => {
-    // pino writes a logger's bindings before a line's own fields (lib/tools.js asJson), so a binding is the
+  it("refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9)", async () => {
+    // pino writes a logger's bindings before a line's own fields (lib/tools.js _asJson), so a binding is the
     // value JSON.parse drops when a line's field has its name: a child bound to a caption under `op` hides it.
     const written: string[] = [];
     const app = Fastify({
@@ -3016,6 +3016,17 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         `${head},"trouble":[{"code":"a"},{"code":"Saturday People","code":"unreachable"}],"msg":"sign-in keys unavailable"}`,
         ["a key written twice at $.trouble[1].code"],
       ],
+      // PR #174's review of 9b5cddb, F1: a backslash escapes whatever follows it, and `]` ends a container as `}` does.
+      [
+        "a key twice after a string that ends in a backslash",
+        `${head},"trouble":"x\\\\","op":"Saturday People","op":"getHealth","msg":"request"}`,
+        ["a key written twice at $.op"],
+      ],
+      [
+        "a key twice after an array",
+        `${head},"trouble":["unreachable"],"op":"Saturday People","op":"getHealth","msg":"request"}`,
+        ["a key written twice at $.op"],
+      ],
     ];
     for (const [what, planted, expected] of refused) expect(logProblems(planted, facts), what).toEqual(expected);
 
@@ -3047,6 +3058,49 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       ],
     ];
     for (const [what, line] of passed) expect(logProblems(line, facts), what).toEqual([]);
+  });
+
+  it("reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's review of 9b5cddb, F2)", () => {
+    const [canary] = world.canaries.keys();
+    const head = `{"level":30,"time":1762499999000,"reqId":"q2Zt0b9aXk1vR3mW"`;
+    // A key holding a club's name, in an object and deeper inside an array's object.
+    expect(logProblems(`${head},"trouble":{"Saturday People":1},"msg":"sign-in keys unavailable"}`, facts)).toEqual([
+      "text people wrote in a key of $.trouble (T52)",
+    ]);
+    expect(
+      logProblems(`${head},"err":{"type":"E","list":[{"x":{"Saturday People":true}}]},"msg":"error"}`, facts),
+    ).toEqual(["text people wrote in a key of $.err.list[0].x (T52)"]);
+    const cases: [string, string, RegExp][] = [
+      [
+        "a kept-back value",
+        `${head},"trouble":{${JSON.stringify(`version ${String(canary)}`)}:1},"msg":"sign-in keys unavailable"}`,
+        /^a value the world keeps back in a key of \$\.trouble$/,
+      ],
+      [
+        "a request's token",
+        `${head},"trouble":{"presented-token-of-forty-three-characters-xx":1},"msg":"sign-in keys unavailable"}`,
+        /^a request's or answer's token in a key of \$\.trouble \(T52\)$/,
+      ],
+      [
+        "a bearer token",
+        `${head},"trouble":{"Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2ln":1},"msg":"sign-in keys unavailable"}`,
+        /^a token in a key of \$\.trouble \(T52\)$/,
+      ],
+      [
+        "a URL",
+        `${head},"trouble":{"https://store.example/o":1},"msg":"sign-in keys unavailable"}`,
+        /^a URL, storage path or provider host in a key of \$\.trouble: /,
+      ],
+    ];
+    for (const [what, planted, expected] of cases) {
+      const found = logProblems(planted, facts);
+      expect(
+        found.some((problem) => expected.test(problem)),
+        `${what}: ${found.join("; ")}`,
+      ).toBe(true);
+    }
+    // The error's own shape, as safeError writes it, holds no such key.
+    expect(logProblems(`${head},"err":{"type":"PostgresError","code":"57014"},"msg":"error"}`, facts)).toEqual([]);
   });
 
   it("catches a caption, a name, a club's name, a kept-back value, a token, a URL, a key it doesn't write and a line that isn't JSON", () => {
