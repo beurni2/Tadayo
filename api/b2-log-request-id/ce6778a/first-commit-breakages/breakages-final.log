@@ -1,0 +1,11 @@
+random-search-as-before: CAUGHT rc=1 by 1: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is cha
+random-without-runs: CAUGHT rc=1 by 1: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is cha
+random-twelve-left-out: CAUGHT rc=1 by 1: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is cha
+random-whole-left-out: SURVIVED rc=0 by 0: 
+random-inside-left-out: SURVIVED rc=0 by 0: 
+form-check-removed: CAUGHT rc=1 by 1: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is cha
+form-loosened: CAUGHT rc=1 by 1: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is cha
+random-for-any-string-id: CAUGHT rc=1 by 1: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is cha
+random-for-every-value: CAUGHT rc=1 by 2: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is cha | × catches a caption, a name, a club's name, a kept-back value, a token, a URL, a key it doesn't write and a li
+random-for-every-key-named-like-it: CAUGHT rc=1 by 1: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is cha
+caught 8 of 10

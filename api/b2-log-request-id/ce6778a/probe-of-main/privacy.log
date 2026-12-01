@@ -1,0 +1,14 @@
+ci: privacy: `test:privacy` in tests
++ pnpm -r --workspace-concurrency=1 run test:privacy
+Scope: 7 of 8 workspace projects
+$ vitest run --config vitest.privacy.config.ts
+
+ RUN  v5.0.5 /home/user/tadayo-rqprobe/tests
+
+
+ Test Files  18 passed (18)
+      Tests  555 passed (555)
+   Start at  07:07:41
+   Duration  1300.89s (tests 99%, import 1%)
+
+rc=0
