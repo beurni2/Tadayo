@@ -6,7 +6,9 @@
 
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { STATUS_CODES } from "node:http";
+import { join } from "node:path";
 import Fastify from "fastify";
 import { describe, expect, it } from "vitest";
 import { answerOf } from "./harness.ts";
@@ -2818,8 +2820,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       ...classes.map((type) => ({ err: { type }, msg: "request failed" })),
       // Each form of their codes at its edges: SQLSTATE's five digits and capitals; a capitals' code of one letter and
       // of safeError's 64, with a digit, two digits in a row and a word from a digit, as Node's, Fastify's, jose's and
-      // the contract's are; and a site code at its shortest, at its 32 characters, and with its number at 0 and at
-      // three digits (the slice's narrow check of its fourth commit, finding 1).
+      // the contract's are, and with three and four digits in a row and six in all, as Node's OpenSSL codes are (six
+      // the most any holds); and a site code at its shortest, at its 32 characters, and with its number at 0 and at
+      // three digits (the slice's narrow checks of its fourth commit, finding 1, and of its fifth, finding 1).
       ...[
         "00000",
         "ZZZZZ",
@@ -2834,6 +2837,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "FST_ERR_CTP_INVALID_MEDIA_TYPE",
         "FST_ERR_SCH_RESPONSE_SCHEMA_NOT_NESTED_2XX",
         "FST_LIGHTMYREQUEST_DEP01",
+        "ERR_HTTP2_STATUS_101",
+        "ERR_OSSL_X509_KEY_VALUES_MISMATCH",
+        "ERR_SSL_X509_VERIFICATION_SETUP_PROBLEMS",
+        "ERR_OSSL_EVP_EXPECTING_A_POLY1305_KEY",
+        "ERR_OSSL_X509V3_BN_DEC2BN_ERROR",
+        "ERR_OSSL_X509_BAD_X509_FILETYPE",
         "CONNECTION_CLOSED",
         "VERSION_CONFLICT",
         "a_0",
@@ -2869,6 +2878,40 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(
       edges.flatMap((fields) =>
         logProblems(line(fields), facts).map((problem) => `${JSON.stringify(fields)}: ${problem}`),
+      ),
+    ).toEqual([]);
+  });
+
+  it("passes the site code at every site the server's own code makes an error, read from the sites, so a site code the form refuses fails here, beside its site (the slice's narrow check of its fifth commit)", () => {
+    // The sites packages/domain/src/fault.test.ts holds to a code written out: each Fault, InputFault, RangeFault and
+    // the worker's PrivilegeFault made in the API, the worker and the domain, outside their tests. Each site's code is
+    // read from the text after `new <class>(`, and every site must give one, so a site this reading missed fails too.
+    const root = join(import.meta.dirname, "..", "..", "..");
+    const made = /new (?:Fault|InputFault|RangeFault|PrivilegeFault)\(/g;
+    const written = /new (?:Fault|InputFault|RangeFault|PrivilegeFault)\(\s*"([^"]*)"/g;
+    let sites = 0;
+    const codes: string[] = [];
+    for (const folder of [
+      join("services", "api", "src"),
+      join("services", "worker", "src"),
+      join("packages", "domain", "src"),
+    ]) {
+      for (const name of readdirSync(join(root, folder), { recursive: true, encoding: "utf8" })) {
+        if (!name.endsWith(".ts") || name.endsWith(".test.ts") || name.endsWith(".d.ts")) continue;
+        const text = readFileSync(join(root, folder, name), "utf8");
+        sites += [...text.matchAll(made)].length;
+        codes.push(...[...text.matchAll(written)].map((found) => `${join(folder, name)}: ${found[1] ?? ""}`));
+      }
+    }
+    expect(codes.length).toBe(sites);
+    expect(codes.length).toBeGreaterThan(200);
+    expect(
+      codes.filter(
+        (site) =>
+          logProblems(
+            line({ err: { type: "Fault", code: site.slice(site.indexOf(": ") + 2) }, msg: "request failed" }),
+            facts,
+          ).length > 0,
       ),
     ).toEqual([]);
   });
@@ -2935,7 +2978,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // the fourth commit's (findings 1 and 2): the characters of a decimal location and a name (., a space, / and :)
       // inside a code of each form; a name in small letters or mixed case, so a form that took either case fails
       // here; _ twice or at the end; a site code with no _ before its number, with a digit in a word, with a number of
-      // four digits, or with no number; and a phone number or a location spelled with a word, in either case.
+      // four digits, or with no number; and a phone number or a location spelled with a word, in either case. Then the
+      // narrow check of the fifth commit's (findings 2 and 3): a phone number or a location in capitals with its digits
+      // split in runs of two, and a location to a tenth of a degree, each past six digits; and a name in the other case
+      // in part of a code (its first letter, or a word after the first), so a form that took either case in one part
+      // fails here too.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3056,6 +3103,14 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           ["a name with - in a site code", "debby-okafor_1"],
           ["a name with + in a site code", "debby+okafor_1"],
           ["a name in mixed case in a site code", "Debby_Okafor_1"],
+          ["a phone number in capitals in runs of two", "TEL_15_55_55_50_10_0"],
+          ["a phone number in runs of two after a letter", "P1_55_55_55_01_00"],
+          ["a location in capitals in runs of two", "N37_77_49_W1_22_41_94"],
+          ["a location with words in runs of two", "LAT_37_77_49_LNG_M1_22_41_94"],
+          ["a location to a tenth of a degree in capitals", "N37_7_W122_4"],
+          ["a name in capitals from a small letter", "dEBBY_OKAFOR"],
+          ["a name in small letters after a word in capitals", "NAME_debby_okafor"],
+          ["a name in a site code with a capital in a later word", "debby_Okafor_1"],
         ] as const
       ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
         `an error whose code is ${what}`,
@@ -3086,12 +3141,6 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(line({ msg: "37.7749,-122.4194" }), facts)).toEqual([
       "a value at $.msg that isn't one of the messages the API writes",
     ]);
-    // The one code found in Node or the API's libraries that the check refuses: Node's for an HTTP/2 answer with the
-    // status 101, which the API never gives (it serves HTTP/1.1), three digits in a row (the slice's narrow check of its
-    // fourth commit, finding 1; docs/plans/api-b2-log-value-types.md section 2).
-    expect(
-      logProblems(line({ err: { type: "Error", code: "ERR_HTTP2_STATUS_101" }, msg: "request failed" }), facts),
-    ).toEqual([errNotShaped]);
     // The one line the API writes that the check refuses: Fastify's for the address it listens on, which holds a URL
     // and comes only from `listen`, which no test whose lines the check reads calls (they inject), so the check never
     // meets it (docs/plans/api-b2-log-value-types.md section 2; the slice's narrow checks).

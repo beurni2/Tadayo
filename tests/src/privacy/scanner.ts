@@ -2106,27 +2106,30 @@ export const ERROR_CLASSES: ReadonlySet<unknown> = new Set([
 /**
  * The forms of the codes a line of the API's log names, each within safeError's 64 characters:
  * - Postgres's SQLSTATE, five digits and capital letters (`23505`, `57P01`);
- * - a capitals' code, as Node's, Fastify's, postgres.js's, jose's and the contract's are: words of capital letters
- *   and digits joined by one _ each, from a letter, with no three digits in a row (`ECONNREFUSED`, `E2BIG`,
- *   `ERR_INVALID_URL`, `FST_ERR_CTP_INVALID_MEDIA_TYPE`, `CONNECTION_CLOSED`, `VERSION_CONFLICT`). Of the codes those
- *   libraries and Node hold, the one it refuses is Node's `ERR_HTTP2_STATUS_101`, for an HTTP/2 answer the API never
- *   gives;
+ * - a capitals' code, as Node's (its OpenSSL errors' among them), Fastify's, postgres.js's, undici's, jose's and the
+ *   contract's are: words of capital letters and digits joined by one _ each, from a letter, holding six digits at
+ *   most (`ECONNREFUSED`, `E2BIG`, `ERR_INVALID_URL`, `ERR_OSSL_X509_KEY_VALUES_MISMATCH`,
+ *   `FST_ERR_CTP_INVALID_MEDIA_TYPE`, `CONNECTION_CLOSED`, `VERSION_CONFLICT`). Six is the most any of those codes
+ *   holds (`ERR_OSSL_X509_BAD_X509_FILETYPE`), so it refuses none of them (docs/plans/api-b2-log-value-types.md
+ *   section 11);
  * - the code's own site code: words of small letters joined by _, then _ and a number of one to three digits, 32
- *   characters at most (`propose_roster_6`), as every site code under packages/ and services/ is (247 outside their
- *   tests, the highest number 13). That is narrower than packages/domain/src/fault.ts SITE_CODE, which also takes a digit in a word, so
- *   a site code with one fails here until this widens.
+ *   characters at most (`propose_roster_6`), as every site code the API, the worker and the domain write is (the walk
+ *   of their sites in scanner.test.ts). That is narrower than packages/domain/src/fault.ts SITE_CODE, which also takes
+ *   a digit in a word, _ twice and a longer number, so a site code with one fails here, and in that walk, until this
+ *   widens.
  * safeError keeps any code of letters, digits and _, so a phone number or a location in digits and _ would pass its
- * form. These refuse three digits in a row but in SQLSTATE's five characters and a site code's number, and a site
- * code's digits but at its end, so a phone number or a location as the slice's narrow checks spelled them fails
- * (`tel_15555550100`, `N37_7749_W122_4194`: of its third commit, S4, and of its fourth, findings 1 and 2). What still
- * passes, as a code of the API's would look: a word or a name in capitals (`DEBBY_OKAFOR`); capitals with digits in
- * runs of one or two, as a provider's key id can be, or a location cut to two digits a part; a site code that spells
- * words and a number of up to three digits (`debby_okafor_1`); and five digits or capitals (`94110`, as a ZIP code
- * is). safeError takes a code from the error thrown, never from a request.
+ * form. These take six digits at most in a capitals' code, five in SQLSTATE's and three in a site code's number, so a
+ * whole phone number, or a location finer than a whole degree, fails however its digits are split
+ * (`TEL_15_55_55_50_10_0`, `N37_7_W122_4`: the slice's narrow checks of its third, fourth and fifth commits). What
+ * still passes, as a code of the API's would look: any words in capitals or as a site code, a name, a place, an email
+ * spelled out or a text of the world in capitals among them (`DEBBY_OKAFOR`, `debby_okafor_1`,
+ * `ANA_AT_EXAMPLE_DOT_INVALID`); up to six digits in capitals, as a phone number's last four or a location to the
+ * whole degree (`N37_W122`); and five digits or capitals (`94110`, as a ZIP code is). safeError takes a code from the
+ * error thrown, never from a request.
  */
 const ERROR_CODE_FORMS: readonly RegExp[] = [
   /^[0-9A-Z]{5}$/,
-  /^(?!.*[0-9]{3})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,
+  /^(?!(?:[^0-9]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,
   /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,
 ];
 const isErrorCode = (value: unknown): boolean =>
