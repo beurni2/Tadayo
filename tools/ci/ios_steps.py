@@ -1729,6 +1729,13 @@ class Steps:
                "-skipPackagePluginValidation"]
         for target in skipped:
             cmd += ["-skip-testing", target]
+        # PROBE ONLY (ios/b2-join-probe-*, never merged): the four joins, 12 times on each runtime.
+        for test in ("testAChangedInvitationWithNoLinkAsksForItAndThenJoins",
+                     "testNotNowOnAChangedRosterLeavesItsRowHoldingTheLinkWhichOpensItAgain",
+                     "testTheSwitchersRowOpensAnInvitationStillWaitingOnceAClubIsJoined",
+                     "testBenAcceptsALinkThatJoinsAndHomeShowsTheClub"):
+            cmd += ["-only-testing", "TadayoUITests/InvitationUITests/" + test]
+        cmd += ["-test-iterations", "12"]
         env = {"TEST_RUNNER_SNAPSHOT_TESTING_RECORD": "never"}
         if snapshot_pass:
             env["TEST_RUNNER_SNAPSHOT_ARTIFACTS"] = artifacts
