@@ -29,15 +29,18 @@ enum ClubRoute: Hashable {
     /// G05-members-invite: one person's invitation page, after Invite someone or from the
     /// proposer's own proposed row in Members (`ClubDetailsModel.invitation(for:)`).
     case memberInvitation
-    /// G04, the day picker, from H01-confirm-days' Choose your day (`RootModel.dayPicker()`).
+    /// G04, the day picker, from H01-confirm-days' Choose your day (`RootModel.dayPicker()`), or
+    /// from the club's week (`RootModel.dayPicker(from:)`).
     case dayPicker
+    /// G05-schedule, the club's week, from Club details' Schedule (`RootModel.clubWeek(_:)`).
+    case schedule
 
     /// A screen of the club being made, which isn't the selected club's: it stays while another
     /// club is selected or the list is read again.
     var isCreateFlow: Bool {
         switch self {
         case .details, .members, .approval, .proposedRoster, .linkEntry, .invitation, .accepted,
-            .inviteSomeone, .memberInvitation, .dayPicker:
+            .inviteSomeone, .memberInvitation, .dayPicker, .schedule:
             false
         case .create, .invitations, .inviteName, .pending: true
         }
@@ -62,19 +65,18 @@ enum ClubRoute: Hashable {
 ///   `getClub`'s, active members only, book p24);
 /// - 28 under that (the frames' glyphs sit 29 lower), the rows (`DetailsRow`): Members, Schedule,
 ///   Notifications and Widget, each a title over its line with a chevron and a full-width
-///   separator under it, and, for an active club the server lets take a proposal, Invite someone
-///   between Members and Schedule, its title alone (frame 16; handoff 8's
-///   `activeInvitationManagement`);
+///   separator under it, and, for an active or paused club the server lets take a proposal, Invite
+///   someone between Members and Schedule, its title alone (frame 16; handoff 8's
+///   `activeInvitationManagement`, handoff 5's `pausedOwnAnnounced.invitationControl`);
 /// - 16 under the last, Private drafts, the same row as Home's (handoff 4: "Club details should
 ///   not have a different Drafts component"; book p46);
 /// - 20 under that, Leave club, a text action in `destructive` at the leading edge (handoff 8's
 ///   check, section 4, keeps it there where frame 16 centres it).
 ///
-/// Members opens the members list, and Invite someone the name step (`canInvite`: an active club
-/// whose details say `can_propose`, so absent at six, A01, T6). Schedule (B2), Notifications
-/// (B8), Widget (M1, FQ9), Private drafts (B3 and B4) and Leave club (B6) show and do nothing
-/// until their stages (FQ85, ADR-029). A paused club's Invite someone (handoff 5's
-/// `G05-club-details-paused`) comes with B2's paused states.
+/// Members opens the members list, Invite someone the name step (`canInvite`: an active or paused
+/// club whose details say `can_propose`, so absent at six, A01, T6), and Schedule the club's week
+/// (`ClubWeekScreen`). Notifications (B8), Widget (M1, FQ9), Private drafts (B3 and B4) and Leave
+/// club (B6) show and do nothing until their stages (FQ85, ADR-029).
 ///
 /// While the details load, the loading form (`ClubLoading`); after they fail, frame 11's form
 /// (`ClubLoadFailure`); for a suspended club, the same "Club unavailable" as Home, with nothing
@@ -86,6 +88,7 @@ struct ClubDetailsScreen: View {
     /// Invite someone shows (`ClubDetailsModel.canInvite`).
     var canInvite = false
     var invite: () -> Void = {}
+    var openSchedule: () -> Void = {}
 
     var body: some View {
         content
@@ -134,7 +137,7 @@ struct ClubDetailsScreen: View {
                 }
                 DetailsRow(
                     title: "details.schedule", line: Text(verbatim: ClubWords.scheduleLine),
-                    club: club.name, action: {})
+                    club: club.name, action: openSchedule)
                 DetailsRow(
                     title: "details.notifications", line: Text("details.notifications.subtitle"),
                     club: club.name, action: {})

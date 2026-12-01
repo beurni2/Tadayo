@@ -268,37 +268,52 @@ public struct DayChoiceRow: View {
 /// and centred, with a 1-point `separator` under each row, 16 in at each side. At the
 /// accessibility sizes the weekday and the words stack. No next date, no Next up and no signal of
 /// anything added (`weekRows.nextDates`, `.nextUp`, `.contentSignals`: false). The screen gives
-/// each row its spoken label; it reads as one element.
+/// each row its spoken label; it reads as one element. A row that opens something (the viewer's
+/// own confirmed day in the club's week, `G05-schedule-own-confirmed`) ends 12 after its words in
+/// the Friends rows' chevron (`PersonRow`), centred on the row and hidden from VoiceOver, growing
+/// with the text up to the largest size below the accessibility sizes, as Club details' rows'
+/// does; the screen makes the row its button.
 public struct WeekRow: View {
     let weekday: String
     let name: String?
     let detail: String?
+    let disclosure: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// - Parameters:
     ///   - name: the person, or a state the row names in bold (Revisit, Contested); nil for a
     ///     day with neither.
     ///   - detail: the line in `metadata` under the name, or in its place.
-    public init(weekday: String, name: String?, detail: String? = nil) {
+    ///   - disclosure: whether the row ends in a chevron, because the screen opens something
+    ///     from it.
+    public init(weekday: String, name: String?, detail: String? = nil, disclosure: Bool = false) {
         self.weekday = weekday
         self.name = name
         self.detail = detail
+        self.disclosure = disclosure
     }
 
     public var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    weekdayText
-                    words
+        HStack(alignment: .center, spacing: Spacing.m) {
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        weekdayText
+                        words
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        weekdayText
+                            .frame(width: Size.dayChoiceWeekdayColumn, alignment: .leading)
+                            .padding(.trailing, Spacing.l)
+                        words
+                    }
                 }
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    weekdayText
-                        .frame(width: Size.dayChoiceWeekdayColumn, alignment: .leading)
-                        .padding(.trailing, Spacing.l)
-                    words
-                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if disclosure {
+                WeekRowChevron()
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -340,5 +355,20 @@ public struct WeekRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The week row's chevron: `chevron.right` in `secondaryText`, 13 in the Friends rows' 20-point
+/// box, both growing with the row's text, and hidden from VoiceOver.
+private struct WeekRowChevron: View {
+    @ScaledMetric(relativeTo: TypeRole.row.textStyle) private var box = Size.personRowChevronBox
+    @ScaledMetric(relativeTo: TypeRole.row.textStyle) private var size = Size.personRowChevron
+
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: size))
+            .foregroundStyle(Palette.secondaryText)
+            .frame(width: box, height: box)
+            .accessibilityHidden(true)
     }
 }

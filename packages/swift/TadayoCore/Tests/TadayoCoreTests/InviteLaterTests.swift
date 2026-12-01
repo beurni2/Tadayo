@@ -35,6 +35,15 @@ import Testing
             rosterVersion: version, canPropose: canPropose, openRevisionID: "rev_1")
     }
 
+    /// Sunday people paused with Ben alone, as `getClub` answers it.
+    func paused(canPropose: Bool) -> ClubDetail {
+        ClubDetail(
+            serverClock: Sunday.clock,
+            club: ClubSummary(
+                ref: Sunday.ref, state: .paused, memberCount: 1, openDay: nil, nextDay: nil),
+            rosterVersion: 3, canPropose: canPropose, openRevisionID: nil)
+    }
+
     // MARK: The person's invitation page
 
     @Test func thePageShowsOnlyTheOneCandidateWithTheirProposerAndTheMemberCount() async {
@@ -261,7 +270,7 @@ import Testing
             links: (InvitationLinkBook(vault: InMemoryInvitationLinkVault()), account))
     }
 
-    @Test func inviteSomeoneIsOfferedOnlyForAnActiveClubThatCanTakeAProposal() async {
+    @Test func inviteSomeoneIsOfferedOnlyForAnActiveOrPausedClubThatCanTakeAProposal() async {
         let open = ScriptedClubs()
         open.clubAnswers = [.success(active(canPropose: true))]
         let model = details(open, state: .active)
@@ -283,6 +292,21 @@ import Testing
         await proposed.loadDetails()
         #expect(proposed.canInvite == false)
         #expect(proposed.makeInvite() == nil)
+
+        // A paused club too (`G05-club-details-paused`; handoff 5's `pausedOwnAnnounced`): Ben
+        // alone, the server taking a proposal.
+        let alone = ScriptedClubs()
+        alone.clubAnswers = [.success(paused(canPropose: true))]
+        let kitchen = details(alone, state: .paused)
+        await kitchen.loadDetails()
+        #expect(kitchen.canInvite == true)
+        #expect(kitchen.makeInvite() != nil)
+
+        let refused = ScriptedClubs()
+        refused.clubAnswers = [.success(paused(canPropose: false))]
+        let notNow = details(refused, state: .paused)
+        await notNow.loadDetails()
+        #expect(notNow.canInvite == false)
     }
 
     @Test func clubDetailsReadAgainKeepsWhatItShowsAndDropsInviteSomeoneAtSix() async {
@@ -330,29 +354,30 @@ import Testing
         #expect(ended.invitation(for: "cand_nina") == nil)
     }
 
-    @Test func thePageOpensOnlyInAnActiveClub() async {
+    @Test func thePageOpensInAnActiveOrPausedClub() async {
         let clubs = ScriptedClubs()
-        #expect(details(clubs, state: .active).opensInvitations == true)
-        for state in [ClubState.proposed, .paused] {
-            let model = details(clubs, state: state)
-            #expect(model.opensInvitations == false, "\(state)")
-            #expect(model.invitation(for: "cand_nina") == nil, "\(state)")
+        // A paused club's person gets the same page (handoff 5's `pausedOwnAnnounced`: "the
+        // contextual per-person invitation-name flow for this club").
+        for state in [ClubState.active, .paused] {
+            #expect(details(clubs, state: state).opensInvitations == true, "\(state)")
         }
-        // The details, once read, say the club's state.
-        let paused = ScriptedClubs()
-        paused.clubAnswers = [
-            .success(
-                ClubDetail(
-                    serverClock: Sunday.clock,
-                    club: ClubSummary(
-                        ref: Sunday.ref, state: .paused, memberCount: 1, openDay: nil,
-                        nextDay: nil),
-                    rosterVersion: 3, canPropose: true, openRevisionID: nil))
-        ]
-        let model = details(paused, state: .active)
+        let setup = details(clubs, state: .proposed)
+        #expect(setup.opensInvitations == false)
+        #expect(setup.invitation(for: "cand_nina") == nil)
+        // The details, once read, say the club's state: a club that hasn't started keeps its
+        // setup list.
+        let notStarted = ScriptedClubs()
+        notStarted.clubAnswers = [.success(Sunday.detail(canPropose: true))]
+        let model = details(notStarted, state: .active)
         await model.loadDetails()
         #expect(model.opensInvitations == false)
         #expect(model.invitation(for: "cand_nina") == nil)
+        let alone = ScriptedClubs()
+        alone.clubAnswers = [.success(paused(canPropose: true))]
+        let kitchen = details(alone, state: .active)
+        await kitchen.loadDetails()
+        #expect(kitchen.opensInvitations == true)
+        #expect(kitchen.invitation(for: "cand_nina")?.candidateID == "cand_nina")
     }
 
     @Test func thePageOpenedAgainForThePersonKeepsItsKeyAndDropsItsLine() async {

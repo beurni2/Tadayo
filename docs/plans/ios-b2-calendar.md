@@ -109,7 +109,8 @@ Once PRs 3 and 4 are on `main`, a TestFlight build, uploaded only on the founder
 - with the dev worker running (the founder's yes, through the api lane): two accounts, the founder's and a second, form a club through an invitation link, approve the same roster, each confirms days, and both phones show the same next dates (Gate A's first check, rehearsed);
 - Home's countdown to the next person's exact date, and VoiceOver reading the target date;
 - the phone's zone changed in Settings, to see the travelling forms;
-- a contested day, chosen on both phones at once.
+- a contested day, chosen on both phones at once;
+- the club's week (PR 5, `docs/plans/ios-b2-club-week.md` section 7): Club details → Schedule shows the week; while choosing, Choose your day opens the picker and Back returns to the week, read again; once confirmed, your own row opens the read-only picker from a tap anywhere on it, the gap before its chevron too; with the picker open over the week on the Club tab, Home's Choose your day on another tab shows the picker there and Back on the Club tab returns to the week, never a second picker; View local times opens the sheet, with the phone set to another time zone (Settings → General → Date & Time) and back, and its dates scrolled under Done at the largest text stay out from under Done's glass. No UI test reaches these routes yet: the UI tests' calendar (`apps/ios/Tadayo/App/UITestLaunch.swift`, `NoDaysCalendar`) has no open proposal; `ios/b2-friends`, whose See schedule opens the same week, adds a scripted calendar with one and a UI test of Schedule, Choose your day and Back (round 2's finding 4 on `ios/b2-club-week`).
 
 ## 6. Spikes S1, S2 and S4
 

@@ -4,8 +4,9 @@ import XCTest
 
 @testable import Tadayo
 
-/// Inviting someone into an active club (7c; `docs/plans/ios-b1-approve.md` section 2): Club
-/// details with Invite someone (handoff 8's frame 16, `G05-club-details-active`), the person's
+/// Inviting someone into an active or paused club (7c; `docs/plans/ios-b1-approve.md` section 2;
+/// `docs/plans/ios-b2-club-week.md` section 1): Club details with Invite someone (handoff 8's
+/// frame 16, `G05-club-details-active`; handoff 6's `G05-club-details-paused`), the person's
 /// invitation page (frame 14, `G05-members-invite`) in each of its link's states, its failure,
 /// loading and removing forms (handoff 12's `invitationPageMore`), and Members with the proposer's
 /// own proposed row. Ben, the viewer, proposed
@@ -15,6 +16,15 @@ import XCTest
 final class InviteLaterSnapshotTests: XCTestCase {
     func testG05ClubDetailsActive() {
         snap(details(canInvite: true), named: "G05-club-details-active")
+    }
+
+    func testG05ClubDetailsPaused() {
+        snap(
+            pushed(
+                ClubDetailsScreen(
+                    details: .loaded(Later.kitchenPaused), retry: {}, openMembers: {},
+                    canInvite: true)),
+            named: "G05-club-details-paused")
     }
 
     func testG05MembersInvite() {
@@ -89,6 +99,39 @@ final class InviteLaterSnapshotTests: XCTestCase {
 
         let without = AccessibilityElements.of(details(canInvite: false))
         XCTAssertFalse(without.contains { $0.label.contains("Invite") }, "\(without)")
+    }
+
+    func testAPausedClubOffersInviteSomeoneAndSaysItsOneMember() {
+        // Handoff 5's `pausedOwnAnnounced.invitationControl`: Invite someone below Members and
+        // above Schedule; the line under the name stays `details.footer`'s.
+        let elements = AccessibilityElements.of(
+            pushed(
+                ClubDetailsScreen(
+                    details: .loaded(Later.kitchenPaused), retry: {}, openMembers: {},
+                    canInvite: true)))
+        XCTAssertTrue(
+            elements.contains { $0.label == "1 member\u{00A0}· New York" }, "\(elements)")
+        let members = elements.firstIndex { $0.label.hasPrefix("Members") }
+        let invite = elements.firstIndex { $0.label == "Invite someone" }
+        let schedule = elements.firstIndex { $0.label.hasPrefix("Schedule") }
+        XCTAssertLessThan(members ?? .max, invite ?? .min, "\(elements)")
+        XCTAssertLessThan(invite ?? .max, schedule ?? .min, "\(elements)")
+        XCTAssertEqual(
+            invite.map { elements[$0].hint }, "Propose a new member for Kitchen table.",
+            "\(elements)")
+    }
+
+    func testScheduleOpensTheClubsWeek() {
+        var opened = 0
+        let view = NavigationStack {
+            ClubDetailsScreen(
+                details: .loaded(Later.sundayDetail), retry: {}, openMembers: {},
+                openSchedule: { opened += 1 })
+        }
+        XCTAssertTrue(
+            AccessibilityElements.activate(
+                "Schedule, 7\u{202F}AM to 1\u{202F}AM the next morning", in: view))
+        XCTAssertEqual(opened, 1)
     }
 
     func testInviteSomeoneOpensTheNameStep() {
@@ -373,6 +416,17 @@ private enum Later {
         serverClock: ServerClock(serverNow: now, receivedAt: .now),
         club: ClubSummary(ref: club, state: .active, memberCount: 5, openDay: nil, nextDay: nil),
         rosterVersion: 5, canPropose: true, openRevisionID: nil)
+
+    /// Club details for Kitchen table, paused, Ben its only active member (handoff 6's
+    /// `G05-club-details-paused`), a place free.
+    static let kitchenPaused = ClubDetail(
+        serverClock: ServerClock(serverNow: now, receivedAt: .now),
+        club: ClubSummary(
+            ref: ClubRef(
+                id: "club_kitchen", name: "Kitchen table", timezone: "America/New_York",
+                myMembershipID: "mem_Ben"), state: .paused, memberCount: 1, openDay: nil,
+            nextDay: nil),
+        rosterVersion: 3, canPropose: true, openRevisionID: nil)
 
     /// The page's list: Nina's row alone, as the model makes it for Nina.
     static func list(_ row: InvitationRow) -> InvitationListModel.State {
