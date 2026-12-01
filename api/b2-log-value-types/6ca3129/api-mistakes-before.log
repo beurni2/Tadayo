@@ -1,0 +1,17 @@
+before
+36f9e6b1 B2 · api · log-value-types: the narrow check's fixes (messages held to the API's list, the closing server's line, safeError's edge)
+tests/src/privacy/scanner.ts sha256 2fcfa8800d1919f413ea9fda842700add5284f0802d68d9afd2248d85641e4f3
+tests/src/privacy/log-lines.test.ts sha256 782ac206a1de2565d30e048a6bc0eb925e98bf14e8db87f2859342cd1e29a1c4
+services/api/src/app.ts sha256 7bc1fa8e6610b6949f316fe8557c9fb6bbe8ed169be07bd4a7ebfc88ac677ceb
+services/api/src/health.ts sha256 63f0e860400b4b01689e8ff5476a733d30418235753d63fd4ad00e875cbaaf97
+services/api/src/logging.ts sha256 e044f1d36a24952f284a79c435159095b88893cc60de28a325ddc6e3408fc146
+services/api/src/session.ts sha256 374277716f828aae606bbf7d1763fd3b5d92ab8f34ae75c3c1f85f1d7d794a03
+status ''
+phone-as-count-on-a-failure (services/api/src/app.ts): SURVIVED rc=0, 0 failed
+header-as-duration-on-a-failure (services/api/src/app.ts): SURVIVED rc=0, 0 failed
+status-on-the-keys-line (services/api/src/session.ts): SURVIVED rc=0, 0 failed
+count-on-the-slow-line (services/api/src/health.ts): SURVIVED rc=0, 0 failed
+count-on-the-request-line (services/api/src/logging.ts): SURVIVED rc=0, 0 failed
+slow-line-twice (services/api/src/health.ts): SURVIVED rc=0, 0 failed
+caught 0 of 6
+status after ''
