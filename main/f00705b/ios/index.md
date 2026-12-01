@@ -3,17 +3,17 @@
 The `ios` workflow's evidence for `f00705b4f29015eecb22b762efd85140834adb2d` (https://github.com/beurni2/Tadayo/actions/runs/46581979781).
 
 - Xcode `27.2`, Swift `6.4.2`, simulator SDK `27.2`
-- iOS `27.2` on `iPhone 17`: tests `failed`, with the snapshot tests
+- iOS `27.2` on `iPhone 17`: tests `passed`, with the snapshot tests
 - iOS `26.5` on `iPhone 17`: tests `passed`, without the snapshot tests
 - References: iOS `27.2` (the ios-version file)
-- Tests: `failed`
+- Tests: `passed`
 - Odd draws: 3 in `logs/test-27.2.log`, below
 - Carries the states this branch touches; 589 snapshot(s) not carried
 
 Odd draws: each a screen whose drawing took a third draw or more (`ScreenSnapshot.settled`; the system's glass, `docs/LIMITATIONS.md`, 2026-11-14). One odd draw passes; a second, or no two draws alike, fails the test.
 
-- `warning: ScreenSnapshot G04-confirming-end-xl: settled after 4 draws, SHA-256 a32d01ec 3ae1811a a32d01ec a32d01ec; against the last draw, draw 2: 13482 pixels in x 30 to 756, y 122 to 214, by at most 3/255`
-- `warning: ScreenSnapshot G04-two-days-end-xl: settled after 3 draws, SHA-256 fe6d9228 6231d9d8 6231d9d8; against the last draw, draw 1: 14046 pixels in x 30 to 755, y 122 to 213, by at most 15/255`
+- `warning: ScreenSnapshot G04-confirm-taken-xl: settled after 4 draws, SHA-256 a30b97d5 41ecf3da a30b97d5 a30b97d5; against the last draw, draw 2: 6561 pixels in x 30 to 755, y 122 to 213, by at most 2/255`
+- `warning: ScreenSnapshot G04-confirm-taken-end-xl: settled after 4 draws, SHA-256 0a7a7382 3743cbcd 0a7a7382 0a7a7382; against the last draw, draw 2: 10782 pixels in x 30 to 755, y 122 to 212, by at most 11/255`
 - `warning: ScreenSnapshot F01-access-lost: settled after 3 draws, SHA-256 a540dde9 0c6fd1c6 0c6fd1c6; against the last draw, draw 1: 9455 pixels in x 118 to 668, y 1535 to 1662, by at most 17/255`
 
 | State | Status | File | Render | Sheet | Snapshot |
@@ -83,7 +83,7 @@ Odd draws: each a screen whose drawing took a third draw or more (`ScreenSnapsho
 | `G04-own-confirmed-xl` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04OwnConfirmed.G04-own-confirmed-xl.png` | no render of its own: judged against book p26 (design/reference/INVENTORY.md) | [G04-own-confirmed-xl.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/sheets/G04-own-confirmed-xl.jpg) | [G04-own-confirmed-xl.png](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/snapshots/G04-own-confirmed-xl.png) |
 | `G04-own-confirmed` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04OwnConfirmed.G04-own-confirmed.png` | design/reference/screens/G04-own-confirmed.png | [G04-own-confirmed.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/sheets/G04-own-confirmed.jpg) | [G04-own-confirmed.png](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/snapshots/G04-own-confirmed.png) |
 | `G04-two-days-dark` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04TwoDays.G04-two-days-dark.png` | no render of its own: judged against book p26 (design/reference/INVENTORY.md) | [G04-two-days-dark.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/sheets/G04-two-days-dark.jpg) | [G04-two-days-dark.png](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/snapshots/G04-two-days-dark.png) |
-| `G04-two-days-end-xl` | changed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04TwoDays.G04-two-days-end-xl.png` | not a state in design/reference/INVENTORY.md | [G04-two-days-end-xl.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/sheets/G04-two-days-end-xl.jpg) | [G04-two-days-end-xl.png](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/snapshots/G04-two-days-end-xl.png) |
+| `G04-two-days-end-xl` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04TwoDays.G04-two-days-end-xl.png` | not a state in design/reference/INVENTORY.md | [G04-two-days-end-xl.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/sheets/G04-two-days-end-xl.jpg) | [G04-two-days-end-xl.png](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/snapshots/G04-two-days-end-xl.png) |
 | `G04-two-days-xl` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04TwoDays.G04-two-days-xl.png` | no render of its own: judged against book p26 (design/reference/INVENTORY.md) | [G04-two-days-xl.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/sheets/G04-two-days-xl.jpg) | [G04-two-days-xl.png](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/snapshots/G04-two-days-xl.png) |
 | `G04-two-days` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04TwoDays.G04-two-days.png` | design/reference/screens/G04-two-days.png | [G04-two-days.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/sheets/G04-two-days.jpg) | [G04-two-days.png](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/snapshots/G04-two-days.png) |
 | `G04-two-days-one-chosen-dark` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04TwoDaysOneChosen.G04-two-days-one-chosen-dark.png` | no render of its own: judged against book p26 (design/reference/INVENTORY.md) | [G04-two-days-one-chosen-dark.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/sheets/G04-two-days-one-chosen-dark.jpg) | [G04-two-days-one-chosen-dark.png](https://github.com/beurni2/Tadayo/blob/evidence/main/f00705b/ios/snapshots/G04-two-days-one-chosen-dark.png) |
