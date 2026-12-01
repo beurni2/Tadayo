@@ -153,6 +153,14 @@ enum Week {
             Week.schedule(Week.firstDaysWeek, Days.firstDaysBenConfirmed), state: .active)
         #expect(trailing.rows.allSatisfy { !$0.opensPicker })
         #expect(trailing.proposal == Days.firstDaysBenConfirmed)
+        // A restarted club's first days (FQ124): the earlier week in force gives Ben Wednesday,
+        // and he has confirmed Monday. Only a day the proposal holds as his opens the picker,
+        // so no row says "View your confirmed Wednesday." for a day he didn't confirm.
+        let earlier = Week.week([(Days.ben, [.wednesday]), (Days.maya, [.tuesday])])
+        let restarted = ClubWeekShown(
+            Week.schedule(earlier, Days.firstDaysBenConfirmed), state: .active)
+        #expect(names(restarted) == ["-", "Maya", "Ben · You", "-", "-", "-"])
+        #expect(restarted.rows.allSatisfy { !$0.opensPicker })
     }
 
     @Test func withTwoDaysEachItSaysDaysAndBothOfTheViewersRowsReopen() {
@@ -166,7 +174,8 @@ enum Week {
             state: .active)
         #expect(choosing.chooseOwn == .many)
         let confirmed = Days.proposal(
-            Days.pair().slots, id: "spr_pr_1", daysPerMember: 2, myState: .confirmed)
+            Days.pair(holding: [.monday, .thursday]).slots, id: "spr_pr_1", daysPerMember: 2,
+            myState: .confirmed)
         let week = Week.week(
             [(ben, [.monday, .thursday]), (Days.pairDebby, [.tuesday, .friday])], of: pair)
         let shown = ClubWeekShown(Week.schedule(week, confirmed), state: .active)
@@ -458,6 +467,82 @@ enum Week {
         #expect(listed == 1)
         #expect(week.times == .loading)
     }
+
+    @Test func aSignedOutAnswerToEitherSheetReadEndsTheSessionOverANotFound() async {
+        for clubs in [
+            FakeClubs(club: [.failure(.signedOut)], members: [.success(Week.members())]),
+            FakeClubs(club: [.failure(.notFound)], members: [.failure(.signedOut)]),
+        ] {
+            var ended = 0
+            var listed = 0
+            let week = model(clubs: clubs, gone: { listed += 1 }, signedOut: { ended += 1 })
+            await week.loadTimes()
+            #expect(ended == 1)
+            #expect(listed == 0)
+            #expect(!week.closed)
+            #expect(week.times == .loading)
+        }
+    }
+
+    @Test func aSheetAnswerOnceTheSessionOrClubHasChangedChangesNothing() async {
+        let clubs = FakeClubs(
+            club: [.success(Week.detail())], members: [.success(Week.members())])
+        let week = model(clubs: clubs, current: { false })
+        await week.loadTimes()
+        #expect(week.times == .loading)
+    }
+
+    @Test func aLaterSheetReadDropsAnEarlierOnesAnswer() async {
+        let gate = Gate()
+        let withoutDebby = Week.members(debby: nil)
+        let clubs = FakeClubs(
+            club: [.success(Week.detail()), .success(Week.detail())],
+            members: [.success(withoutDebby), .success(Week.members())])
+        clubs.duringMembers = { read in if read == 1 { await gate.wait() } }
+        let week = model(clubs: clubs)
+        let earlier = Task { await week.loadTimes() }
+        await gate.reached()
+        await week.loadTimes()
+        gate.open()
+        await earlier.value
+        // The later read took the first members answer, with no next day for Debby; the
+        // earlier read's, with it, came after and is dropped.
+        #expect(
+            week.times
+                == .loaded(LocalTimes(members: withoutDebby, openDay: nil, deviceZone: Week.london))
+        )
+    }
+
+    @Test func aCancelledSheetReadShowsNothing() async {
+        let gate = Gate()
+        let clubs = FakeClubs(
+            club: [.success(Week.detail())], members: [.success(Week.members())])
+        clubs.duringMembers = { _ in await gate.wait() }
+        let week = model(clubs: clubs)
+        let reading = Task { await week.loadTimes() }
+        await gate.reached()
+        reading.cancel()
+        gate.open()
+        await reading.value
+        #expect(week.times == .loading)
+    }
+
+    @Test func noOpenDayAndNoNextDayLeavesTheSheetWithNoBlock() async {
+        let nobody = MemberList(
+            serverClock: Week.clock, club: Week.sunday,
+            members: [
+                Week.member(Days.ben, 1, next: nil), Week.member(Days.maya, 2, next: nil),
+            ],
+            openRevision: nil)
+        let clubs = FakeClubs(club: [.success(Week.detail())], members: [.success(nobody)])
+        let week = model(clubs: clubs)
+        await week.loadTimes()
+        guard case .loaded(let local) = week.times else {
+            Issue.record("the sheet didn't load")
+            return
+        }
+        #expect(local.blocks.isEmpty)
+    }
 }
 
 // MARK: The root's week and the picker from it
@@ -529,6 +614,54 @@ extension RootModelHomeTests {
         let second = root.dayPicker(from: week)
         #expect(second !== first)
         #expect(second?.proposal == Days.firstDays)
+    }
+
+    @Test func theWeeksAnswersCountOnlyForTheSessionAndClubItWasMadeFor() async {
+        let calendar = FakeCalendar(
+            home: [
+                .success(home(.noDays(recentDays: []))),
+                .success(home(.noDays(recentDays: []), of: sunday)),
+            ],
+            schedule: [.success(firstDays), .success(firstDays), .success(kitchenFirstDays)])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen, sunday))]),
+            calendar: calendar)
+        await root.start()
+        let week = root.clubWeek()!
+        await root.select(sunday.id)
+        await week.load()
+        // Read, and answered, but for a club no longer the selected one: nothing shows.
+        #expect(calendar.calls.last == "schedule club_kitchen")
+        #expect(week.week == .loading)
+        #expect(!week.closed)
+    }
+
+    @Test func theWeeksNotFoundHasTheListReadAgainAndItsSignedOutEndsTheSession() async {
+        let accounts = FakeAccounts(
+            me: [.success(ben)], clubs: [.success(list(kitchen)), .success(list(kitchen))])
+        let calendar = FakeCalendar(
+            home: [
+                .success(home(.noDays(recentDays: []))), .success(home(.noDays(recentDays: []))),
+            ],
+            schedule: [.success(firstDays), .failure(.notFound)])
+        let root = root(accounts, calendar: calendar)
+        await root.start()
+        let week = root.clubWeek()!
+        await week.load()
+        #expect(week.closed)
+        #expect(accounts.calls.filter { $0 == "clubs" }.count == 2)
+
+        let ending = FakeCalendar(
+            home: [.success(home(.noDays(recentDays: [])))],
+            schedule: [.success(firstDays), .failure(.signedOut)])
+        let other = self.root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),
+            calendar: ending)
+        await other.start()
+        let ended = other.clubWeek()!
+        await ended.load()
+        #expect(other.route == .signIn)
+        #expect(other.clubWeek() == nil)
     }
 
     @Test func noPickerFromAWeekWithNoOpenProposalOrOfAnotherClub() async {

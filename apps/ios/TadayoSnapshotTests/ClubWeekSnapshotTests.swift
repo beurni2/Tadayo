@@ -61,6 +61,10 @@ final class ClubWeekSnapshotTests: XCTestCase {
             variants: [.light])
     }
 
+    func testG05LocalTimesEmpty() {
+        snap(sheet(.loaded(Weeks.nobodyNext)), named: "G05-local-times-empty", variants: [.light])
+    }
+
     func testG05LocalTimesLoading() {
         snap(sheet(.loading), named: "G05-local-times-loading", busy: true, variants: [.light])
     }
@@ -205,6 +209,15 @@ final class ClubWeekSnapshotTests: XCTestCase {
         XCTAssertEqual(
             blocks.last.map { String($0.label.prefix { $0 != "." }) }, "Debby’s Friday",
             "\(elements)")
+    }
+
+    func testWithNoDayToShowTheSheetSaysNoRevealIsScheduled() {
+        let elements = AccessibilityElements.of(sheet(.loaded(Weeks.nobodyNext)))
+        XCTAssertTrue(elements.contains { $0.label == "No reveal scheduled" }, "\(elements)")
+        XCTAssertFalse(elements.contains { $0.label.contains("Opens ") }, "\(elements)")
+        // A sheet with days says nothing of the kind.
+        let full = AccessibilityElements.of(sheet(.loaded(Weeks.atHome)))
+        XCTAssertFalse(full.contains { $0.label == "No reveal scheduled" }, "\(full)")
     }
 
     func testTheSheetsLoadingAndFailureFormsSayWhatTheyRead() {
@@ -414,5 +427,10 @@ private enum Weeks {
 
     static var travelling: LocalTimes {
         LocalTimes(members: roster, openDay: nil, deviceZone: london)
+    }
+
+    /// The club's first days before anyone has confirmed: no day open and nobody's next day.
+    static var nobodyNext: LocalTimes {
+        LocalTimes(members: members([:]), openDay: nil, deviceZone: newYork)
     }
 }

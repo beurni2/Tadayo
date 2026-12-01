@@ -758,8 +758,20 @@ struct TabsView: View {
     /// a new one on the proposal Home last read.
     private func openDayPicker(on tab: ClubTab) {
         guard (paths[tab] ?? []).isEmpty, let model = dayPicker() else { return }
+        takePickerOffOtherTabs(than: tab)
         picking = model
         paths[tab] = [.dayPicker]
+    }
+
+    /// Before the picker is pushed on `tab`, it comes off any other tab's stack (Home's, or the
+    /// club's week's on another tab), with what was pushed over it, so two tabs never show it at
+    /// once: the one that opens it shows the model the root gives now.
+    private func takePickerOffOtherTabs(than tab: ClubTab) {
+        for (other, route) in paths where other != tab {
+            if let index = route.firstIndex(of: .dayPicker) {
+                paths[other] = Array(route[..<index])
+            }
+        }
     }
 
     /// Whether the day picker is on any tab's stack.
@@ -797,6 +809,7 @@ struct TabsView: View {
     private func openWeekPicker(on tab: ClubTab) {
         guard paths[tab]?.last == .schedule, let shownWeek, let model = weekPicker(shownWeek)
         else { return }
+        takePickerOffOtherTabs(than: tab)
         picking = model
         paths[tab, default: []].append(.dayPicker)
     }

@@ -29,8 +29,11 @@ public struct ClubWeekShown: Sendable, Equatable {
 
         public let weekday: Weekday
         public let kind: Kind
-        /// The viewer's own day while the open proposal says they have confirmed: the row opens
-        /// the reopened picker (`G04-own-confirmed`). Every other row is read-only.
+        /// The viewer's own day while the open proposal says they have confirmed it (`my_state`
+        /// `confirmed`, the weekday among `my_days`): the row opens the reopened picker
+        /// (`G04-own-confirmed`), which shows those days. A day of theirs in force that the
+        /// proposal doesn't hold (a restarted club's earlier week: FQ124), and every other row,
+        /// is read-only.
         public let opensPicker: Bool
 
         public var id: Weekday { weekday }
@@ -67,7 +70,7 @@ public struct ClubWeekShown: Sendable, Equatable {
                 let isViewer = person.membershipID == club.myMembershipID
                 return Row(
                     weekday: day, kind: .member(person, isViewer: isViewer),
-                    opensPicker: isViewer && confirmed)
+                    opensPicker: isViewer && confirmed && open?.myDays.contains(day) == true)
             }
             let slot = open?.slots.first { $0.weekday == day }
             let contested = slot?.state == .clash || slot?.state == .noReveal

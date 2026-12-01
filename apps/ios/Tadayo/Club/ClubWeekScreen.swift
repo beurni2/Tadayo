@@ -233,7 +233,10 @@ struct ChooseOwnCard: View {
 /// the title, the club's name in `metadata` `secondaryText`; 24 under it the blocks
 /// (`LocalTimesBlock`), the open day first with "Open now", then each other member's next day in
 /// time order, 32 under each block a full-width separator and 12 under that the next. No count,
-/// and nothing for a member with no next day (T15, T49).
+/// and nothing for a member with no next day (T15, T49). With no open day and no next day at all
+/// (the first days before anyone has confirmed, say), 24 under the name "No reveal scheduled",
+/// the week's own words for a day nobody has, in `metadata` `secondaryText`: built from spec, no
+/// frame (`docs/design/handoff-7/ios-lane-needs.md`, item 106).
 ///
 /// While the times load, the loading form; after they fail, the failure form with Retry pinned,
 /// with the lane's words (the needs list's item 102).
@@ -276,6 +279,13 @@ struct LocalTimesSheet: View {
                         .foregroundStyle(Palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     let words = LocalTimesWords(times: local, labels: DateLabels(locale: locale))
+                    if local.blocks.isEmpty {
+                        Text("local.empty")
+                            .textRole(.metadata)
+                            .foregroundStyle(Palette.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, Spacing.xxl)
+                    }
                     ForEach(Array(local.blocks.enumerated()), id: \.element.id) { index, block in
                         if index > 0 {
                             Rectangle()
