@@ -2962,6 +2962,93 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000, msg: "listening" }), idFacts)).toEqual([]);
   });
 
+  it("refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review, P9)", async () => {
+    // pino writes a logger's bindings before a line's own fields (lib/tools.js asJson), so a binding is the
+    // value JSON.parse drops when a line's field has its name: a child bound to a caption under `op` hides it.
+    const written: string[] = [];
+    const app = Fastify({
+      logger: { level: "info", base: null, stream: { write: (out: string) => written.push(out) } },
+    });
+    await app.ready();
+    app.log.child({ op: "Saturday People" }).info({ op: "getHealth" }, "request");
+    await app.close();
+    const [bound] = written;
+    expect(bound).toContain('"op":"Saturday People"');
+    expect(JSON.parse(String(bound))).toMatchObject({ op: "getHealth" });
+    expect(logProblems(String(bound), facts)).toEqual(["a key written twice at $.op"]);
+
+    const id = "q2Zt0b9aXk1vR3mW";
+    const head = `{"level":30,"time":1762499999000,"reqId":"${id}"`;
+    const refused: [string, string, string[]][] = [
+      // services/api/src/logging.ts redactLine blanks a field named msg, and pino writes the message after it.
+      [
+        "a message after a field of its name",
+        `${head},"msg":"[redacted]","msg":"request"}`,
+        ["a key written twice at $.msg"],
+      ],
+      [
+        "a key twice inside an error",
+        `${head},"err":{"type":"Saturday People","type":"PostgresError"},"msg":"error"}`,
+        ["a key written twice at $.err.type"],
+      ],
+      [
+        "a key twice inside an array's object",
+        `${head},"trouble":[{"code":"Saturday People","code":"unreachable"}],"msg":"sign-in keys unavailable"}`,
+        ["a key written twice at $.trouble[0].code"],
+      ],
+      [
+        "a key twice, once as JSON escapes it",
+        `${head},"op":"Saturday People","\\u006fp":"getHealth","msg":"request"}`,
+        ["a key written twice at $.op"],
+      ],
+      [
+        "a request's id written before the generator's",
+        `{"level":30,"time":1762499999000,"reqId":"BRUNCHq2Zt0b9aXk","reqId":"${id}","msg":"request"}`,
+        ["a key written twice at $.reqId"],
+      ],
+      [
+        "a key twice around an object inside",
+        `${head},"op":"Saturday People","err":{"type":"PostgresError"},"op":"getHealth","msg":"request"}`,
+        ["a key written twice at $.op"],
+      ],
+      [
+        "a key twice in an array's second object",
+        `${head},"trouble":[{"code":"a"},{"code":"Saturday People","code":"unreachable"}],"msg":"sign-in keys unavailable"}`,
+        ["a key written twice at $.trouble[1].code"],
+      ],
+    ];
+    for (const [what, planted, expected] of refused) expect(logProblems(planted, facts), what).toEqual(expected);
+
+    // One key in sibling objects, an array's objects, or text that only looks like keys is no key written twice.
+    const passed: [string, string][] = [
+      [
+        "one key in an array's objects",
+        `${head},"trouble":[{"code":"a"},{"code":"b"}],"msg":"sign-in keys unavailable"}`,
+      ],
+      [
+        "one key at two depths",
+        `${head},"err":{"type":"PostgresError","code":"57014"},"trouble":{"code":"x"},"msg":"error"}`,
+      ],
+      [
+        "keys inside a string, and one that ends in a backslash",
+        `${head},"op":"getHealth","trouble":"\\"op\\":\\"x\\",\\"op\\":\\\\","msg":"request"}`,
+      ],
+      // An escaped quote before a comma and a key's name: read as the string's end, `"op"` would look like a key.
+      [
+        "an escaped quote before a comma inside a string",
+        `${head},"op":"getHealth","trouble":"\\",\\"op","msg":"request"}`,
+      ],
+      ["an empty object and an empty array", `${head},"err":{},"trouble":[],"msg":"error"}`],
+      ["a key in an object and in the object inside it", `${head},"op":"getHealth","err":{"op":"x"},"msg":"request"}`],
+      ["a value spelled as a key of its object", `${head},"trouble":"op","op":"getHealth","msg":"request"}`],
+      [
+        "one value twice in an array",
+        `${head},"trouble":["unreachable","unreachable"],"msg":"sign-in keys unavailable"}`,
+      ],
+    ];
+    for (const [what, line] of passed) expect(logProblems(line, facts), what).toEqual([]);
+  });
+
   it("catches a caption, a name, a club's name, a kept-back value, a token, a URL, a key it doesn't write and a line that isn't JSON", () => {
     const [caption] = [...world.drops.values()].map((drop) => drop.caption).filter((text) => text !== null);
     const [canary] = world.canaries.keys();

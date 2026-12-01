@@ -2217,8 +2217,54 @@ export interface LogFacts {
 }
 
 /**
+ * The path of the first key `text` writes twice in one JSON object (`$.op`, `$.err.type`, `$.trouble[0].code`,
+ * as `strings` writes paths), its two spellings compared as JSON reads them, or undefined. `text` is JSON that
+ * JSON.parse has read: JSON.parse keeps a repeated key's last value and drops the others, and pino writes a
+ * logger's bindings before a line's own fields of the same name (PR #173's review, P9).
+ */
+export function repeatedKey(text: string): string | undefined {
+  // Each object or array the walk is inside: an object's keys so far and the last one, an array's index.
+  const within: { readonly keys: Set<string> | undefined; readonly at: string; key: string; index: number }[] = [];
+  const here = (): string => {
+    const inside = within.at(-1);
+    if (inside === undefined) return "$";
+    return inside.keys === undefined ? `${inside.at}[${String(inside.index)}]` : `${inside.at}.${inside.key}`;
+  };
+  let keyNext = false;
+  for (let at = 0; at < text.length; at += 1) {
+    const mark = text[at];
+    if (mark === '"') {
+      let end = at + 1;
+      while (end < text.length && text[end] !== '"') end += text[end] === "\\" ? 2 : 1;
+      const inside = within.at(-1);
+      if (keyNext && inside?.keys !== undefined) {
+        const key = JSON.parse(text.slice(at, end + 1)) as string;
+        if (inside.keys.has(key)) return `${inside.at}.${key}`;
+        inside.keys.add(key);
+        inside.key = key;
+        keyNext = false;
+      }
+      at = end;
+    } else if (mark === "{" || mark === "[") {
+      within.push({ keys: mark === "{" ? new Set() : undefined, at: here(), key: "", index: 0 });
+      keyNext = mark === "{";
+    } else if (mark === "}" || mark === "]") {
+      within.pop();
+      keyNext = false;
+    } else if (mark === ",") {
+      const inside = within.at(-1);
+      if (inside?.keys === undefined) {
+        if (inside !== undefined) inside.index += 1;
+      } else keyNext = true;
+    }
+  }
+  return undefined;
+}
+
+/**
  * What is wrong with one line of the API's log (T52, T16; the outside audit's A14): it is a JSON object
- * with only LOG_KEYS, and no string anywhere in it holds text people wrote (whole, one of 6 characters or
+ * with only LOG_KEYS, no key written twice in any of its objects (repeatedKey: the check reads the value
+ * JSON.parse keeps, so a value it drops would go unread), and no string anywhere in it holds text people wrote (whole, one of 6 characters or
  * more inside it, a value of 8 characters or more that is part of one, or a run of 12 of one inside a
  * longer value: Needles), a value a world keeps back, a request's token or
  * any JSON Web Token, a URL, a storage path or a provider's host (NEVER_VALUE, the values check's own
@@ -2237,6 +2283,8 @@ export function logProblems(line: string, facts: LogFacts): string[] {
   }
   if (!isObject(entry)) return ["a line that isn't a JSON object"];
   const problems: string[] = [];
+  const twice = repeatedKey(line);
+  if (twice !== undefined) problems.push(`a key written twice at ${twice}`);
   for (const key of Object.keys(entry))
     if (!LOG_KEYS.has(key)) problems.push(`a key the API's log doesn't write: ${key}`);
   const id = entry["reqId"];
