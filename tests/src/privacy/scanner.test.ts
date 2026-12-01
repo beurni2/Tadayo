@@ -2867,6 +2867,45 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(performance.now() - started).toBeLessThan(100);
   });
 
+  it("reads the request's id as the random value the API makes: a text shorter than 12 characters inside it is chance, a longer one or a run of 12 of one isn't, and an id of any other form is refused (main's ci run 46581979738)", () => {
+    const texts = new Needles(["Brunch", "Pancakeparty", "Sunsetatthepier", "Saturday People"], { cuts: true });
+    const idFacts = { texts, keptBack: new Needles(), secrets: new Needles() };
+    const withId = (reqId: unknown) =>
+      JSON.stringify({ level: 30, time: 1_762_499_999_000, reqId, op: "getHome", status: 200, ms: 3, msg: "request" });
+    // A matrix run's million ids of 16 random base64url characters hold a text of 6 to 11 of that alphabet by
+    // chance: a text of 6 letters inside one id in about 100 million, so once in about 90 runs for each such text
+    // (the schedule table's refused weekday, `sunday`, is one).
+    expect(logProblems(withId("q2ZbrUnchXk1vR3m"), idFacts)).toEqual([]);
+    expect(logProblems(withId("BRUNCHq2Zt0b9aXk"), idFacts)).toEqual([]);
+    // Anywhere else in a line, the same text is looked for inside a value.
+    expect(logProblems(line({ msg: "request", trouble: "q2ZbrUnchXk1vR3m" }), idFacts)).toEqual([
+      "text people wrote at $.trouble (T52)",
+    ]);
+    // A text of 12 characters or more inside the id, or a run of 12 of a longer one, which chance doesn't make
+    // in an id, is still found there.
+    const wrote = ["text people wrote at $.reqId (T52)"];
+    expect(logProblems(withId("xxPancakepartyxx"), idFacts)).toEqual(wrote);
+    expect(logProblems(withId("Sunsetatthepier1"), idFacts)).toEqual(wrote);
+    expect(logProblems(withId("xxxxSUNSETATTHEP"), idFacts)).toEqual(wrote);
+    expect(logProblems(withId("unsetatthepierxx"), idFacts)).toEqual(wrote);
+    // A text the id is, or one the id is part of.
+    const whole = new Needles(["Q2Zt0b9aXk1vR3mW", "From q2Zt0b9aXk1vR3mWxyz"], { cuts: true });
+    const wholeFacts = { texts: whole, keptBack: new Needles(), secrets: new Needles() };
+    expect(logProblems(withId("q2Zt0b9aXk1vR3mW"), wholeFacts)).toEqual(wrote);
+    expect(new Needles(["Q2Zt0b9aXk1vR3mW"]).holdsInRandom("q2Zt0b9aXk1vR3mW")).toBe(true);
+    expect(new Needles(["From q2Zt0b9aXk1vR3mWxyz"], { cuts: true }).holdsInRandom("q2Zt0b9aXk1vR3mW")).toBe(true);
+    expect(new Needles(["From q2Zt0b9aXk1vR3mWxyz"]).holdsInRandom("q2Zt0b9aXk1vR3mW")).toBe(false);
+    // An id of any other form is none the API makes (services/api/src/logging.ts requestId, which its own test
+    // pins to this form), and is read as any other value.
+    const unmade = "a request id the API doesn't make at $.reqId";
+    for (const reqId of ["q2Zt0b9aXk1vR3m", "q2Zt0b9aXk1vR3mWx", "q2Zt0b9aXk1vR3m.", "", 7, null, { id: "q" }])
+      expect(logProblems(withId(reqId), idFacts), JSON.stringify(reqId)).toEqual([unmade]);
+    expect(logProblems(withId("Brunch at 10 am!"), idFacts)).toEqual([unmade, "text people wrote at $.reqId (T52)"]);
+    expect(logProblems(withId("Brunch"), idFacts)).toEqual([unmade, "text people wrote at $.reqId (T52)"]);
+    // A line with no id, as the API's own lines outside a request are, has nothing to refuse.
+    expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000, msg: "listening" }), idFacts)).toEqual([]);
+  });
+
   it("catches a caption, a name, a club's name, a kept-back value, a token, a URL, a key it doesn't write and a line that isn't JSON", () => {
     const [caption] = [...world.drops.values()].map((drop) => drop.caption).filter((text) => text !== null);
     const [canary] = world.canaries.keys();
