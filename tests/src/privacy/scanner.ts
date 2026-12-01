@@ -2038,6 +2038,32 @@ const OPERATION_IDS: ReadonlySet<unknown> = new Set(OPERATIONS.map((operation) =
 /** The five words of the sign-in keys' trouble (services/api/src/identity/token.ts `Trouble`; session.ts logs it). */
 export const TROUBLES: ReadonlySet<unknown> = new Set(["unreachable", "timeout", "malformed", "empty", "paused"]);
 
+/**
+ * The messages a line of the API's log has: services/api/src/logging.ts says "a line's message is the fixed string
+ * our code or Fastify passes". The request line's (logging.ts requestLine); each failure's (failure-count.ts,
+ * health.ts, session.ts, media/uploads.ts, app.ts `failed`); logging.ts's own, for a line that passes an error and
+ * no message (ERROR_MESSAGE) and for Fastify's warning of an answer sent after one went out (REPLY_SENT_MESSAGE,
+ * whose rest quotes the URL and is cut); and Fastify's for a request refused while the server closes. Fastify's
+ * other messages are left out: its request lines are off (`disableRequestLogging`), the line for the address it
+ * listens on holds a URL and comes only from `listen`, which no test calls, and the rest come from paths the API
+ * doesn't take (a stream, an `onRequestAborted` hook, a second answer from a handler). A message not on the list
+ * fails, so a later line that builds its message from what it handles (a template with a value in it) fails the
+ * check wherever a test meets it (the slice's narrow check of its first review's fixes).
+ */
+export const LOG_MESSAGES: ReadonlySet<unknown> = new Set([
+  "request",
+  "failure not counted",
+  "database slow",
+  "database unreachable",
+  "sign-in keys unavailable",
+  "storage unavailable",
+  "database out of time",
+  "request failed",
+  "error",
+  "Reply was already sent",
+  "request aborted - refusing to accept new requests as server is closing",
+]);
+
 /** An error's class and code as services/api/src/logging.ts safeError lets a line show them (its ERROR_TYPE and ERROR_CODE). */
 const ERROR_TYPE = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 const ERROR_CODE = /^[A-Za-z0-9_]{1,64}$/;
@@ -2047,14 +2073,17 @@ const ERROR_CODE = /^[A-Za-z0-9_]{1,64}$/;
  * (REQUEST_ID): a description, as a problem names it, and its test. A number can't hold text people wrote, but
  * it can hold what a person gave the app (a photo's location), so a number, object or array goes only where the
  * API writes one (PR #174's second review; docs/plans/api-b2-log-value-types.md); and where the API writes a
- * word of a fixed list or form (an operation id, a trouble, an error's class and code), only such a word goes,
- * so a location or a number written as text can't pass there either (the slice's first review, S3). `msg` stays
- * any string: Fastify writes messages of its own, and a message is read for what people wrote as any value is.
+ * word of a fixed list (an operation id, a trouble, a message), only such a word goes, so a location or a phone
+ * number written as text can't pass there either (the slice's first review, S3, and its narrow check). An error's
+ * class and code are held to safeError's form, not a list: an identifier and letters, digits and _, so a dotted
+ * or signed number fails there, but digits alone pass, as SQLSTATE's codes are (`23505`), and so does a class or
+ * code that spells a number in that form (`tel15550100`, `37_7749__122_4194`): safeError takes both from the error
+ * the code threw, never from a request.
  */
 export const LOG_KINDS: ReadonlyMap<string, readonly [string, (value: unknown) => boolean]> = new Map([
   ["level", ["one of pino's levels (10, 20, 30, 40, 50 or 60)", (value: unknown) => PINO_LEVELS.has(value)]],
   ["time", ["a whole number of 0 or more", isCount]],
-  ["msg", ["a string", (value: unknown) => typeof value === "string"]],
+  ["msg", ["one of the messages the API writes", (value: unknown) => LOG_MESSAGES.has(value)]],
   ["op", ["one of the contract's operation ids", (value: unknown) => OPERATION_IDS.has(value)]],
   ["preflight", ["one of the contract's operation ids", (value: unknown) => OPERATION_IDS.has(value)]],
   [
@@ -2341,7 +2370,7 @@ function* innerKeys(value: unknown, at = "$", top = true): Generator<[string, st
  * What is wrong with one line of the API's log (T52, T16; the outside audit's A14): it is a JSON object
  * with only LOG_KEYS at its top level, each value of its key's kind (LOG_KINDS: the API writes a number only
  * as pino's level and time, a status, a duration and a count, an object only as an error's class and code in
- * safeError's form, and an operation id or a trouble only as a word of its list), and no key written twice
+ * safeError's form, and an operation id, a trouble or a message only as a word of its list), and no key written twice
  * in any of its objects (repeatedKey: the check reads the value JSON.parse keeps, so a value it drops would go
  * unread), and no string anywhere in it, a value or a key below its top level (innerKeys), holds text people wrote
  * (whole, one of 6 characters or more inside it, a value of 8 characters or more that is part of one, or a

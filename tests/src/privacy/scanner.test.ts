@@ -2776,8 +2776,8 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
 
   it("passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1)", () => {
     const edges: Record<string, unknown>[] = [
-      ...[10, 20, 30, 40, 50, 60].map((level) => ({ level, msg: "x" })),
-      { time: 0, msg: "x" },
+      ...[10, 20, 30, 40, 50, 60].map((level) => ({ level, msg: "error" })),
+      { time: 0, msg: "error" },
       { op: "getHealth", status: 100, ms: 0, msg: "request" },
       { op: "getHealth", status: 599, ms: 0, msg: "request" },
       { err: { type: "Error" }, kept: 0, msg: "failure not counted" },
@@ -2789,6 +2789,20 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         trouble,
         msg: "sign-in keys unavailable",
       })),
+      // Every message the API writes (LOG_MESSAGES), written out here.
+      ...[
+        "request",
+        "failure not counted",
+        "database slow",
+        "database unreachable",
+        "sign-in keys unavailable",
+        "storage unavailable",
+        "database out of time",
+        "request failed",
+        "error",
+        "Reply was already sent",
+        "request aborted - refusing to accept new requests as server is closing",
+      ].map((msg) => ({ msg })),
       // Every operation of the contract, read from its document here, as the operation and as the preflight's.
       ...[...operations.keys()].flatMap((id) => [
         { op: id, status: 200, ms: 1, msg: "request" },
@@ -2807,10 +2821,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     const refused: [string, Record<string, unknown>, string[]][] = [
       // The review's two lines: a photo's location as numbers, at the top level and below it.
       ["a location as a duration", { op: "getHealth", status: 200, ms: 37.7749, msg: "request" }, ["ms"]],
-      ["a location below trouble", { trouble: { lat: 37.7749, lng: -122.4194 }, msg: "x" }, ["trouble"]],
-      ["a level that isn't pino's", { level: 35, msg: "x" }, ["level"]],
-      ["a level as its name", { level: "info", msg: "x" }, ["level"]],
-      ["a time as a string", { time: "2026-11-07T08:00:00Z", msg: "x" }, ["time"]],
+      ["a location below trouble", { trouble: { lat: 37.7749, lng: -122.4194 }, msg: "error" }, ["trouble"]],
+      ["a level that isn't pino's", { level: 35, msg: "error" }, ["level"]],
+      ["a level as its name", { level: "info", msg: "error" }, ["level"]],
+      ["a time as a string", { time: "2026-11-07T08:00:00Z", msg: "error" }, ["time"]],
       ["a status as a string", { op: "getHealth", status: "200", ms: 1, msg: "request" }, ["status"]],
       ["a status past HTTP's", { op: "getHealth", status: 600, ms: 1, msg: "request" }, ["status"]],
       ["a status below HTTP's", { op: "getHealth", status: 99, ms: 1, msg: "request" }, ["status"]],
@@ -2819,28 +2833,38 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       ["a count with a fraction", { err: { type: "Error" }, kept: 1.5, msg: "failure not counted" }, ["kept"]],
       ["a count below 0", { err: { type: "Error" }, kept: -2, msg: "failure not counted" }, ["kept"]],
       ["a message as a number", { msg: 41.4 }, ["msg"]],
+      // A message the API doesn't write: a location or a phone number as text, one of its own with a value after it,
+      // and one of its own in another case (the slice's narrow check of its first review's fixes).
+      ["a location as a message", { msg: "37.7749,-122.4194" }, ["msg"]],
+      ["a phone number as a message", { msg: "+1 555 0100" }, ["msg"]],
+      [
+        "a message of the API's with a value after it",
+        { err: { type: "Error" }, msg: "request failed: 37.7749" },
+        ["msg"],
+      ],
+      ["a message of the API's in another case", { msg: "Request" }, ["msg"]],
       ["an operation as an array", { op: ["getHealth"], status: 200, ms: 1, msg: "request" }, ["op"]],
       ["a preflight as true", { preflight: true, status: 204, ms: 1, msg: "request" }, ["preflight"]],
       ["a trouble as a number", { trouble: 3, msg: "sign-in keys unavailable" }, ["trouble"]],
-      ["an error as a string", { err: "PostgresError", msg: "x" }, ["err"]],
-      ["an error with no type", { err: { code: "57014" }, msg: "x" }, ["err"]],
-      ["an error whose type is a number", { err: { type: 7 }, msg: "x" }, ["err"]],
-      ["an error whose code is a number", { err: { type: "PostgresError", code: 57014 }, msg: "x" }, ["err"]],
-      ["an error with a key besides its type and code", { err: { type: "Error", at: 37.7749 }, msg: "x" }, ["err"]],
-      ["an error as an array", { err: [{ type: "Error" }], msg: "x" }, ["err"]],
-      ["an error as null", { err: null, msg: "x" }, ["err"]],
+      ["an error as a string", { err: "PostgresError", msg: "error" }, ["err"]],
+      ["an error with no type", { err: { code: "57014" }, msg: "error" }, ["err"]],
+      ["an error whose type is a number", { err: { type: 7 }, msg: "error" }, ["err"]],
+      ["an error whose code is a number", { err: { type: "PostgresError", code: 57014 }, msg: "error" }, ["err"]],
+      ["an error with a key besides its type and code", { err: { type: "Error", at: 37.7749 }, msg: "error" }, ["err"]],
+      ["an error as an array", { err: [{ type: "Error" }], msg: "error" }, ["err"]],
+      ["an error as null", { err: null, msg: "error" }, ["err"]],
       // safeError's form for a class and a code (services/api/src/logging.ts ERROR_TYPE, ERROR_CODE): a location, a
       // person's words, a class that starts with a digit, an empty code, and each one character past its length
       // (the slice's first review, S3).
-      ["an error whose class is a location", { err: { type: "lat37.7749" }, msg: "x" }, ["err"]],
-      ["an error whose class is a person's words", { err: { type: "Ana's error" }, msg: "x" }, ["err"]],
-      ["an error whose class starts with a digit", { err: { type: "37_7749" }, msg: "x" }, ["err"]],
-      ["an error whose class is past 64 characters", { err: { type: `E${"r".repeat(64)}` }, msg: "x" }, ["err"]],
-      ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "x" }, ["err"]],
-      ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "x" }, ["err"]],
+      ["an error whose class is a location", { err: { type: "lat37.7749" }, msg: "error" }, ["err"]],
+      ["an error whose class is a person's words", { err: { type: "Ana's error" }, msg: "error" }, ["err"]],
+      ["an error whose class starts with a digit", { err: { type: "37_7749" }, msg: "error" }, ["err"]],
+      ["an error whose class is past 64 characters", { err: { type: `E${"r".repeat(64)}` }, msg: "error" }, ["err"]],
+      ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
+      ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
         "an error whose code is past 64 characters",
-        { err: { type: "Error", code: "5".repeat(65) }, msg: "x" },
+        { err: { type: "Error", code: "5".repeat(65) }, msg: "error" },
         ["err"],
       ],
     ];
@@ -2854,14 +2878,27 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.7749, msg: "request" }), facts)).toEqual([
       "a value at $.ms that isn't a whole number of 0 or more",
     ]);
-    expect(logProblems(line({ trouble: { lat: 37.7749, lng: -122.4194 }, msg: "x" }), facts)).toEqual([troubleNotWord]);
+    expect(logProblems(line({ trouble: { lat: 37.7749, lng: -122.4194 }, msg: "error" }), facts)).toEqual([
+      troubleNotWord,
+    ]);
     expect(logProblems(line({ op: "getHealth", status: 600, ms: 1, msg: "request" }), facts)).toEqual([
       "a value at $.status that isn't an HTTP status, a whole number from 100 to 599",
     ]);
-    expect(logProblems(line({ level: 35, msg: "x" }), facts)).toEqual([
+    expect(logProblems(line({ level: 35, msg: "error" }), facts)).toEqual([
       "a value at $.level that isn't one of pino's levels (10, 20, 30, 40, 50 or 60)",
     ]);
-    expect(logProblems(line({ err: { type: "Error", at: 37.7749 }, msg: "x" }), facts)).toEqual([errNotShaped]);
+    expect(logProblems(line({ err: { type: "Error", at: 37.7749 }, msg: "error" }), facts)).toEqual([errNotShaped]);
+    expect(logProblems(line({ msg: "37.7749,-122.4194" }), facts)).toEqual([
+      "a value at $.msg that isn't one of the messages the API writes",
+    ]);
+    // The one line the API writes that the check refuses: Fastify's for the address it listens on, which holds a URL
+    // and comes only from `listen`, which no test calls (every test injects), so no test collects it
+    // (docs/plans/api-b2-log-value-types.md section 2; the slice's narrow check of its first review's fixes).
+    const listening = { level: 30, time: 1_762_499_999_000, msg: "Server listening at http://127.0.0.1:8080" };
+    expect(logProblems(JSON.stringify(listening), facts).map((problem) => problem.split(": ")[0])).toEqual([
+      "a value at $.msg that isn't one of the messages the API writes",
+      "a URL, storage path or provider host at $.msg",
+    ]);
   });
 
   it("names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID)", () => {
@@ -2873,7 +2910,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     const kinds: Record<string, string> = {
       level: "one of pino's levels (10, 20, 30, 40, 50 or 60)",
       time: "a whole number of 0 or more",
-      msg: "a string",
+      msg: "one of the messages the API writes",
       op: "one of the contract's operation ids",
       preflight: "one of the contract's operation ids",
       status: "an HTTP status, a whole number from 100 to 599",
@@ -2885,7 +2922,8 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(Object.keys(kinds).sort()).toEqual([...LOG_KINDS.keys()].sort());
     const anError = { type: "Error" };
     // A value of every kind JSON has, and numbers at and past the kinds' edges: a fraction (a coordinate among
-    // them), below 0, past the safe whole numbers, a level, a status, past HTTP's; and text a location can be.
+    // them), below 0, past the safe whole numbers, a level, a status, past HTTP's; text a location can be, a message,
+    // and a path of the contract, which no operation id is.
     const samples: unknown[] = [
       0,
       1.5,
@@ -2898,9 +2936,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       -122.4194,
       2 ** 53,
       "x",
+      "request",
       "getHealth",
       "timeout",
       "37.7749,-122.4194",
+      "/v1/me",
       true,
       false,
       null,
@@ -2917,7 +2957,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       ms: [0, 30, 37, 200, 600],
       kept: [0, 30, 37, 200, 600],
       status: [200],
-      msg: ["x", "getHealth", "timeout", "37.7749,-122.4194"],
+      msg: ["request"],
       op: ["getHealth"],
       preflight: ["getHealth"],
       trouble: ["timeout"],
@@ -2928,14 +2968,14 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     for (const [key, kind] of Object.entries(kinds))
       for (const sample of samples) {
         const where = `${key}: ${JSON.stringify(sample)}`;
-        const fields = key === "msg" ? { msg: sample } : { [key]: sample, msg: "x" };
+        const fields = key === "msg" ? { msg: sample } : { [key]: sample, msg: "request" };
         for (const problem of logProblems(line(fields), facts))
           if (problem.startsWith("a value at $.")) got.push(`${where}: ${problem}`);
         if (!(takes[key] ?? []).includes(sample)) expected.push(`${where}: a value at $.${key} that isn't ${kind}`);
       }
     expect(got).toEqual(expected);
-    // 10 keys, 22 samples, and 25 taken.
-    expect(expected).toHaveLength(10 * 22 - 25);
+    // 10 keys, 24 samples, and 22 taken.
+    expect(expected).toHaveLength(10 * 24 - 22);
   });
 
   it("holds every text people wrote in the world: captions, comments, names, a club's name and labels, an invitation's names", () => {
@@ -3147,7 +3187,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(withId("q2ZbrUnchXk1vR3m"), { ...idFacts, made: new Set() })).toEqual([unmadeHere, ...wrote]);
     expect(logProblems(withId("Q2Zt0b9aXk1vR3mw"), idFacts)).toEqual([unmadeHere]);
     // A line with no id, as the API's own lines outside a request are, has nothing to refuse.
-    expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000, msg: "listening" }), idFacts)).toEqual([]);
+    expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000, msg: "listening" }), idFacts)).toEqual([
+      "a value at $.msg that isn't one of the messages the API writes",
+    ]);
   });
 
   it("refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9)", async () => {
