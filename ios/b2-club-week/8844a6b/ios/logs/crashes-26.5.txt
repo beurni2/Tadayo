@@ -1,0 +1,75 @@
+--- 11:29:31 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-12-01-112931.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-12-01 11:29:31.00 +0000
+pid: 29740
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.7BCC40A3-7919-4884-84AC-F3E63BC3ECD7
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 29740, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 11:39:11 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-12-01-113402_sat12-bq152-e1e8f214-fdee-4f21-909b-ea1f9255cabb-060A58154949.diag
+Date/Time:        2026-12-01 10:25:01.956 +0000
+End time:         2026-12-01 11:29:08.834 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 5CB9AD62-B6D6-497E-A2D9-010EB4E09A39
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18cbf8000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18a3bc000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x193650000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(751)
+On Behalf Of:     154 samples UNKNOWN [2414, 27443, 27445, 27446, 27447, 29749, 42449, 42451] (154 samples originated by UNKNOWN [203, 27443, 27445, 27446, 27447, 29749, 42449, 42451])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              613
+--- 11:39:59 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-12-01-113911_sat12-bq152-e1e8f214-fdee-4f21-909b-ea1f9255cabb-060A58154949.diag
+Date/Time:        2026-12-01 11:26:12.772 +0000
+End time:         2026-12-01 11:28:16.091 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 91EB0720-1C4A-4CB5-8D4F-061DD6271599
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18cbf8000
+
+Command:          STExtractionService
+Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.7BCC40A3-7919-4884-84AC-F3E63BC3ECD7"(2733)
+On Behalf Of:     85 samples UNKNOWN [27907] (85 samples originated by UNKNOWN [27846, 27974])
+Architecture:     arm64
+Parent:           launchd_sim [27664] [unique pid 126828]
+PID:              29135
+
+--- 11:40:21 UTC, /Library/Logs/DiagnosticReports/mds_stores_2026-12-01-113959_sat12-bq152-e1e8f214-fdee-4f21-909b-ea1f9255cabb-060A58154949.diag
+Date/Time:        2026-12-01 10:24:42.105 +0000
+End time:         2026-12-01 11:34:19.510 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: CB7311AE-2162-4784-A760-C351A6E0FE3E
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18cbf8000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18a3bc000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x193650000
+
+Command:          mds_stores
+Path:             /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+Resource Coalition: "com.apple.Spotlight"(439)
+On Behalf Of:     189 samples UNKNOWN [123] (189 samples originated by UNKNOWN [123, 5119, 13600, 13656, 21626, 29975, 31666, 33297, 34564, 36315, 36858, 38786, 39962])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              382
+--- the simulator's log: not read, since logs/test-26.5.log names no ended service with a UTC time (SERVICE_ENDED, SERVICE_STAMP)

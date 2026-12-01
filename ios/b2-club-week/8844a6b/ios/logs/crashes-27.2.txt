@@ -1,0 +1,937 @@
+--- 10:47:24 UTC, /Library/Logs/DiagnosticReports/intelligenceplatformd_2026-12-01-104632_sat12-bq152-e1e8f214-fdee-4f21-909b-ea1f9255cabb-060A58154949.diag
+Date/Time:        2026-12-01 10:39:45.930 +0000
+End time:         2026-12-01 10:43:12.347 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 4AE786F8-631C-4902-8093-0D08CA7E29EB
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18cbf8000
+
+Command:          intelligenceplatformd
+Path:             /Volumes/VOLUME/*/IntelligencePlatformCore.framework/intelligenceplatformd
+Codesigning ID:   com.apple.intelligenceplatformd
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F"(1701)
+Architecture:     arm64
+Parent:           UNKNOWN [25984]
+PID:              26236
+
+Event:            disk writes
+Action taken:     none
+--- 10:51:52 UTC, /Users/runner/Library/Logs/DiagnosticReports/AppIntentsLiveEntityService-2026-12-01-105138.ips
+name: AppIntentsLiveEntityService
+app_name: AppIntentsLiveEntityService
+bug_type: 309
+timestamp: 2026-12-01 10:51:38.00 +0000
+pid: 42430
+procName: AppIntentsLiveEntityService
+procPath: /Volumes/VOLUME/*/AppIntentsLiveEntitySupport.framework/XPCServices/AppIntentsLiveEntityService.xpc/AppIntentsLiveEntityService
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 42430, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 10:52:13 UTC, /Library/Logs/DiagnosticReports/JetsamEvent-2026-12-01-105158.ips
+bug_type: 298
+timestamp: 2026-12-01 10:51:58.00 +0000
+largestProcess: Tadayo
+killed: ReportCrashService, pid 42449 (per-process-limit)
+killed: ReportCrashService, pid 42451 (per-process-limit)
+--- 10:58:45 UTC, /Users/runner/Library/Logs/DiagnosticReports/SettingsSearchReindexService-2026-12-01-105845.ips
+name: SettingsSearchReindexService
+app_name: SettingsSearchReindexService
+bug_type: 309
+timestamp: 2026-12-01 10:58:45.00 +0000
+pid: 54488
+procName: SettingsSearchReindexService
+procPath: /Volumes/VOLUME/*/SettingsServices.framework/XPCServices/SettingsSearchReindexService.xpc/SettingsSearchReindexService
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 54488, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- 11:01:37 UTC, /Users/runner/Library/Logs/DiagnosticReports/AppIntentsLiveEntityService-2026-12-01-110137.ips
+name: AppIntentsLiveEntityService
+app_name: AppIntentsLiveEntityService
+bug_type: 309
+timestamp: 2026-12-01 11:01:37.00 +0000
+pid: 59303
+procName: AppIntentsLiveEntityService
+procPath: /Volumes/VOLUME/*/AppIntentsLiveEntitySupport.framework/XPCServices/AppIntentsLiveEntityService.xpc/AppIntentsLiveEntityService
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.79C39062-C95E-4A7E-AACE-1D4AE134039F
+exception: {"codes": "0x0000000000000001, 0x00000001c1694914", "rawCodes": [1, 7539869972], "signal": "SIGTRAP", "type": "EXC_BREAKPOINT"}
+termination: {"byPid": 59303, "byProc": "exc handler", "code": 5, "flags": 0, "indicator": "Trace/BPT trap: 5", "namespace": "SIGNAL"}
+--- the simulator's log: pid 26361, whose connection ended at 10:56:51 UTC, from 60 s before to 10 s after
+2026-12-01 10:55:51.173 Df runningboardd[26046:1ed3b] [com.apple.runningboard:process] [osservice<com.apple.translationd>:48712] is not RunningBoard jetsam managed.
+2026-12-01 10:55:53.136 Df launchd_sim[25984:200a1] [user/501/com.apple.mlhostd [48764]:] exited due to exit(0), ran for 781ms
+2026-12-01 10:55:58.478 Df launchd_sim[25984:1ff51] [user/501/com.apple.tipsd [48994]:] xpcproxy exited due to exit(78)
+2026-12-01 10:55:58.478 Df launchd_sim[25984:1ff51] [user/501/com.apple.tipsd [48994]:] exited due to exit(78), ran for 578ms
+2026-12-01 10:56:00.726 Df launchd_sim[25984:1ff51] [user/501/com.apple.managedappdistributiond [48995]:] exited due to exit(0), ran for 2781ms
+2026-12-01 10:56:00.920 Df runningboardd[26046:1d040] [com.apple.runningboard:process] [osservice<com.apple.healthcontentd>:48993] is not RunningBoard jetsam managed.
+2026-12-01 10:56:00.983 Df runningboardd[26046:1d040] [com.apple.runningboard:process] [osservice<com.apple.healthcontentd>:48993] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:01.533 Df runningboardd[26046:1ed3b] [com.apple.runningboard:process] [osservice<com.apple.email.maild>:26284] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:02.151 Df runningboardd[26046:1ed3b] [com.apple.runningboard:process] [osservice<com.apple.healthcontentd>:48993] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:03.988 Df launchd_sim[25984:2061d] [user/501/com.apple.mlhostd [49004]:] exited due to exit(0), ran for 842ms
+2026-12-01 10:56:09.592 Df launchd_sim[25984:20618] [user/501/com.apple.managedappdistributiond [49237]:] exited due to exit(0), ran for 851ms
+2026-12-01 10:56:09.868 Df InputUI[26361:207af] [com.apple.xpc:connection] <compose failure [shared UUID]>
+2026-12-01 10:56:09.875 Df InputUI[26361:20837] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:09.875 Df InputUI[26361:20837] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:09.886 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] app.tadayo(30341) lostConnection (invalidation)
+2026-12-01 10:56:09.886 Df InputUI[26361:12177] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:09.894 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(30341) setWindowContextID:0 windowState:Disabled level:0.0
+    focusContext:(null)
+2026-12-01 10:56:09.894 A  InputUI[26361:20837] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:09.894 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] KeyboardArbiter has no scene identity for client handle <_UIKeyboardArbiterClientHandle: 0x105eb1c00; [app<app.tadayo((null))>:30341] <(null)>; hosting PIDs {(
+)}; level 0.000000; active NO [wants NO]; suppression 0; iav 0.000000; on screen NO; isAcquiringFocus: NO>
+2026-12-01 10:56:09.895 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:09.895 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:09.895 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:09.918 Df InputUI[26361:207af] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:09.936 Df InputUI[26361:20aac] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:09.959 Df launchd_sim[25984:20618] [user/501/UIKitApplication:app.tadayo[0cca][rb-legacy] [30341]:] exited due to exit(1), ran for 583155ms
+2026-12-01 10:56:09.973 Df launchd_sim[25984:20618] [pid/30341/com.apple.MTLCompilerService.27FC100B-B8A7-45AE-8587-72FE1D9C7A02 [44258]:] exited due to SIGKILL | sent by launchd_sim[25984] during teardown of process-scoped services after host exited, ran for 211500ms
+2026-12-01 10:56:10.017 A  InputUI[26361:20aac] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:10.018 Df runningboardd[26046:1f209] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.InputUI>:26361] that process [app<app.tadayo((null))>:30341] exited with context <RBSProcessExitContext| voluntary>
+2026-12-01 10:56:10.018 A  InputUI[26361:20837] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:10.018 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 A  InputUI[26361:20837] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:10.018 E  InputUI[26361:20aac] [com.apple.BaseBoard:Common] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 Df InputUI[26361:20837] [com.apple.runningboard:process] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 Df InputUI[26361:20aac] [com.apple.runningboard:process] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 A  InputUI[26361:20837] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:10.018 Df InputUI[26361:20aac] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 Df InputUI[26361:20aac] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 Df InputUI[26361:20aac] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 Df InputUI[26361:20aac] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:10.018 Df InputUI[26361:20aac] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:10.019 Df InputUI[26361:20aac] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:10.019 Df InputUI[26361:20aac] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:10.019 Df InputUI[26361:20aac] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:10.020 A  InputUI[26361:20aac] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:10.020 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:10.024 Df InputUI[26361:20aac] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:10.024 Df InputUI[26361:20aac] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:10.024 Df InputUI[26361:20aac] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:10.024 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:10.024 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:10.024 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:10.048 Df runningboardd[26046:1d040] [com.apple.runningboard:process] [osservice<com.apple.testmanagerd>:29800] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:10.973 Df runningboardd[26046:1ee6d] [com.apple.runningboard:process] [osservice<com.apple.lsd>:26100] is not RunningBoard jetsam managed.
+2026-12-01 10:56:11.197 Df runningboardd[26046:1d040] [com.apple.runningboard:process] [osservice<com.apple.intelligencecontextd>:26728] is not RunningBoard jetsam managed.
+2026-12-01 10:56:11.598 Df SpringBoard[26042:11ac7] [com.apple.SpringBoard:ResourceConditions] Considering foreground scene <FBScene: 0x11ac56000; FBSceneManager:com.apple.UIKit.remote-keyboard> with handle=[osservice<com.apple.InputUI>:26361] (isApp=NO) and parentScene=(null)
+2026-12-01 10:56:11.998 Df runningboardd[26046:1f2bd] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:e-1]" ID:26046-26042-4186 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:11.999 A  InputUI[26361:20837] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:11.999 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:12.107 A  InputUI[26361:20837] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:12.107 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:12.175 Df SpringBoard[26042:11ac7] [com.apple.SpringBoard:ResourceConditions] Considering foreground scene <FBScene: 0x11ac56000; FBSceneManager:com.apple.UIKit.remote-keyboard> with handle=[osservice<com.apple.InputUI>:26361] (isApp=NO) and parentScene=(null)
+2026-12-01 10:56:12.249 Df InputUI[26361:20837] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:12.249 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Event deferring target change: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default -> com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main (activeInput=N)
+2026-12-01 10:56:12.249 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Handle for next event deferring target found: <com.apple.springboard focus:(null) run:Y hosting:() level:0 active:N wantedState:Disabled #suppr:0 iavHeight:0 onScreen:N>
+2026-12-01 10:56:12.249 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] KeyboardArbiter has no scene identity for client handle <_UIKeyboardArbiterClientHandle: 0x105eb07e0; [osservice<com.apple.SpringBoard>:26042] <(null)>; hosting PIDs {(
+)}; level 0.000000; active NO [wants NO]; suppression 0; iav 0.000000; on screen NO; isAcquiringFocus: NO>
+2026-12-01 10:56:12.250 Df InputUI[26361:20837] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:12.327 Df runningboardd[26046:1f2bd] [com.apple.runningboard:process] [osservice<com.apple.lsd>:26100] is not RunningBoard jetsam managed.
+2026-12-01 10:56:12.329 Df runningboardd[26046:1f209] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:e-1]" ID:26046-26042-4187 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:12.332 A  InputUI[26361:20837] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:12.332 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:12.334 Df runningboardd[26046:1f209] [com.apple.runningboard:process] [osservice<com.apple.intelligencecontextd>:26728] is not RunningBoard jetsam managed.
+2026-12-01 10:56:12.337 Df runningboardd[26046:1ee6d] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:e-1]" ID:26046-26042-4188 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:12.338 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX com.apple.springboard(26042) signalKeyboardChanged
+    keyboardChanges:<<fence:Y pos:{{0, 0}, {0, 0}} anim:Y onScreen:N tracking:N resizing:N local:N uiPos:Unknown notif:N> src{scene:com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main display:Main bundle:com.apple.springboard} hostBundle:(null) posWithIAV:(same) snapshot:Y >
+2026-12-01 10:56:12.339 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] set activeInputDestination:(null)
+2026-12-01 10:56:12.339 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardArbiter] active input destination is now (null); information: <<<_UIKeyboardChangedInformation: 0x105ecd680>; appId (null) bundleId (null) animation fence <BKSAnimationFenceHandle:0x105e430c0 -> <CAFenceHandle:0x108865340 name=7 fence=65d500000006 usable=NO>>; position {{0, 0}, {0, 0}}; animated YES; on screen NO; tracking NO; resizing NO; local NO, dock state: Unknown, hasValidNotif: NO>; source canvas com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main; source display Main; source bundle com.apple.springboard; host bundle (null); animation fence <BKSAnimationFenceHandle:0x105e430c0 -> <CAFenceHandle:0x108865340 name=7 fence=65d500000006 usable=NO>>; position {{0, 0}, {0, 0}} (with IAV same); floating 0; on screen NO;  intersectable YES; snapshot YES>
+2026-12-01 10:56:12.341 Df runningboardd[26046:1ed3b] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.SpringBoard>:26042] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "com.apple.UIKit.KeyboardManagement.message" ID:26046-26361-4189 target:26042 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.UIKit.KeyboardManagement.xpc" name:"Arbiter" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:12.341 Df runningboardd[26046:1ed3b] [com.apple.runningboard:ttl] Assertion 26046-26361-4189 (target:[osservice<com.apple.SpringBoard>:26042]) will be created as active
+2026-12-01 10:56:12.341 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Client] <compose failure [shared UUID]>
+2026-12-01 10:56:12.345 Df runningboardd[26046:1ee6d] [com.apple.runningboard:process] [osservice<com.apple.SpringBoard>:26042] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:12.345 A  InputUI[26361:20837] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:12.345 Df InputUI[26361:20837] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:12.374 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4189 (target:[osservice<com.apple.SpringBoard>:26042]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:14.486 Df launchd_sim[25984:2061d] [user/501/com.apple.mlhostd [49459]:] exited due to exit(0), ran for 489ms
+2026-12-01 10:56:14.793 Df runningboardd[26046:1ee6d] [com.apple.runningboard:process] [osservice<com.apple.SpringBoard>:26042] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:14.797 A  InputUI[26361:207af] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:14.797 Df InputUI[26361:207af] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:14.798 A  InputUI[26361:20aac] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:14.798 Df InputUI[26361:20aac] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:14.802 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Acquiring assertion targeting app<app.tadayo((null))> from originator [osservice<com.apple.SpringBoard>:26042] with description <RBSAssertionDescriptor| "FBApplicationProcess" ID:26046-26042-4191 target:app<app.tadayo((null))> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Resume" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"Visibility" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-UIFocal" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Foreground" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableBootstrapping" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.pagein-prefetching" name:"LaunchPrefetch" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:14.824 Df runningboardd[26046:1ed3b] [com.apple.runningboard:process] [extension<com.apple.Health.HealthCycleTrackingWidgetExtension[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):26135)>[uuid:A6103A41-1887-4066-BA11-5D6370B5E07D]:49511] Memory Limits: active 0 inactive 0
+ <RBJetsamProperties| tasklimit=0
+(null)>
+2026-12-01 10:56:14.853 Df runningboardd[26046:1d836] [com.apple.runningboard:process] [app<app.tadayo((null))>:49512] Memory Limits: active 0 inactive 0
+ <RBJetsamProperties| tasklimit=0
+(null)>
+2026-12-01 10:56:14.863 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:14.870 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:14.871 Df InputUI[26361:12177] [com.apple.UIKit:Application] <compose failure [shared UUID]>
+2026-12-01 10:56:14.876 Df InputUI[26361:12177] [com.apple.UIKit:Application] <compose failure [shared UUID]>
+2026-12-01 10:56:14.924 Df runningboardd[26046:1ed3b] [com.apple.runningboard:process] [osservice<com.apple.lsd>:26100] is not RunningBoard jetsam managed.
+2026-12-01 10:56:14.926 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512] from originator [osservice<com.apple.SpringBoard>:26042] with description <RBSAssertionDescriptor| "FBWorkspace (FV-Focal[100])" ID:26046-26042-4195 target:49512 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Resume" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"Visibility" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-UIFocal" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Foreground" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:14.939 Df runningboardd[26046:1ee6d] [com.apple.runningboard:process] [osservice<com.apple.intelligencecontextd>:26728] is not RunningBoard jetsam managed.
+2026-12-01 10:56:14.978 Df InputUI[26361:20aac] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:14.986 Df runningboardd[26046:1f2bd] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:e-1]" ID:26046-26042-4196 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:14.988 A  InputUI[26361:207af] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:14.988 Df InputUI[26361:207af] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:14.990 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:e-1]" ID:26046-26042-4197 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:14.991 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX com.apple.springboard(26042) signalKeyboardChanged
+    keyboardChanges:<<fence:Y pos:{{0, 0}, {0, 0}} anim:Y onScreen:N tracking:N resizing:N local:N uiPos:Unknown notif:N> src{scene:com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main display:Main bundle:com.apple.springboard} hostBundle:(null) posWithIAV:(same) snapshot:Y >
+2026-12-01 10:56:14.991 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] set activeInputDestination:(null)
+2026-12-01 10:56:14.991 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardArbiter] active input destination is now (null); information: <<<_UIKeyboardChangedInformation: 0x105ecd680>; appId (null) bundleId (null) animation fence <BKSAnimationFenceHandle:0x105e41670 -> <CAFenceHandle:0x1088673a0 name=9 fence=65d500000007 usable=NO>>; position {{0, 0}, {0, 0}}; animated YES; on screen NO; tracking NO; resizing NO; local NO, dock state: Unknown, hasValidNotif: NO>; source canvas com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main; source display Main; source bundle com.apple.springboard; host bundle (null); animation fence <BKSAnimationFenceHandle:0x105e41670 -> <CAFenceHandle:0x1088673a0 name=9 fence=65d500000007 usable=NO>>; position {{0, 0}, {0, 0}} (with IAV same); floating 0; on screen NO;  intersectable YES; snapshot YES>
+2026-12-01 10:56:14.993 Df runningboardd[26046:1ed3b] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.SpringBoard>:26042] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "com.apple.UIKit.KeyboardManagement.message" ID:26046-26361-4198 target:26042 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.UIKit.KeyboardManagement.xpc" name:"Arbiter" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:14.993 Df runningboardd[26046:1ed3b] [com.apple.runningboard:ttl] Assertion 26046-26361-4198 (target:[osservice<com.apple.SpringBoard>:26042]) will be created as active
+2026-12-01 10:56:14.994 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Client] <compose failure [shared UUID]>
+2026-12-01 10:56:14.995 Df runningboardd[26046:20cf0] [com.apple.runningboard:process] [osservice<com.apple.SpringBoard>:26042] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:14.997 A  InputUI[26361:20aac] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:14.997 Df InputUI[26361:20aac] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:15.016 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:15.017 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:15.017 Df InputUI[26361:12177] [com.apple.UIKit:Application] <compose failure [shared UUID]>
+2026-12-01 10:56:15.017 Df InputUI[26361:12177] [com.apple.UIKit:Application] <compose failure [shared UUID]>
+2026-12-01 10:56:15.099 A  InputUI[26361:20aac] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:15.099 Df InputUI[26361:20aac] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:15.157 Df runningboardd[26046:1ed3b] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4198 (target:[osservice<com.apple.SpringBoard>:26042]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:15.267 Df runningboardd[26046:1f2bd] [com.apple.runningboard:process] [osservice<com.apple.SpringBoard>:26042] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:15.269 A  InputUI[26361:20aac] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:15.269 Df InputUI[26361:20aac] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:19.208 Df SpringBoard[26042:11ac7] [com.apple.SpringBoard:ResourceConditions] Considering foreground scene <FBScene: 0x11ac56000; FBSceneManager:com.apple.UIKit.remote-keyboard> with handle=[osservice<com.apple.InputUI>:26361] (isApp=NO) and parentScene=(null)
+2026-12-01 10:56:19.246 Df InputUI[26361:207af] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:19.246 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Event deferring target change: com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main -> com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default (activeInput=N)
+2026-12-01 10:56:19.246 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Handle for new event deferring target not found
+2026-12-01 10:56:19.247 Df InputUI[26361:20aac] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:20.107 Df launchd_sim[25984:2061d] [user/501/com.apple.managedappdistributiond [49715]:] exited due to exit(0), ran for 505ms
+2026-12-01 10:56:24.892 Df launchd_sim[25984:20618] [user/501/com.apple.mlhostd [50053]:] exited due to exit(0), ran for 400ms
+2026-12-01 10:56:26.799 Df runningboardd[26046:1f2bd] [com.apple.runningboard:process] [osservice<com.apple.email.maild>:26284] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:26.804 Df runningboardd[26046:1f2bd] [com.apple.runningboard:process] [osservice<com.apple.translationd>:48712] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:27.821 Df InputUI[26361:20ab4] [com.apple.xpc:connection] <compose failure [shared UUID]>
+2026-12-01 10:56:27.822 Df runningboardd[26046:20cf0] [com.apple.runningboard:message] PERF: Received lookupHandleForPredicate request from [osservice<com.apple.InputUI>:26361] (euid 501, auid 501) (persona (null))
+2026-12-01 10:56:27.822 Df InputUI[26361:212a4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.822 Df InputUI[26361:212a4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.823 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.823 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.823 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.824 Df InputUI[26361:212a4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.825 E  runningboardd[26046:20cf0] [com.apple.runningboard:connection] Rejecting launch request because [osservice<com.apple.InputUI>:26361] is not entitled to launch processes
+2026-12-01 10:56:27.826 Df runningboardd[26046:20cf0] [com.apple.runningboard:message] PERF: Received lookupHandleForPredicate request from [osservice<com.apple.InputUI>:26361] (euid 501, auid 501) (persona (null))
+2026-12-01 10:56:27.827 Df runningboardd[26046:20cf0] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "FBApplicationProcess" ID:26046-26361-4204 target:49512 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableBootstrapping" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:27.827 Df runningboardd[26046:20cf0] [com.apple.runningboard:ttl] Assertion 26046-26361-4204 (target:[app<app.tadayo((null))>:49512]) will be created as active
+2026-12-01 10:56:27.828 Df InputUI[26361:212a4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.829 Df InputUI[26361:212a4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.829 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.830 Df runningboardd[26046:1ee6d] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "FBWorkspaceDomain: injecting saved endowment" ID:26046-26361-4205 target:49512 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"WorkspaceEndpointInjection" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:27.830 Df runningboardd[26046:1ee6d] [com.apple.runningboard:ttl] Assertion 26046-26361-4205 (target:[app<app.tadayo((null))>:49512]) will be created as active
+2026-12-01 10:56:27.830 Df runningboardd[26046:1ee6d] [com.apple.runningboard:general] Saved endowment grant adding inheritance <RBSInheritance| environment:(none) name:com.apple.boardservices.endpoint-injection origID:26046-26361-4205 payload 914724694739520599>
+2026-12-01 10:56:27.831 Df runningboardd[26046:1ed3b] [com.apple.runningboard:connection] Inheritance changeset: <RBSInheritanceChangeSet| gained:{(
+    <RBSInheritance| environment:(none) name:com.apple.boardservices.endpoint-injection origID:26046-26361-4205 payload 914724694739520599>
+)} lost:{(
+)}>
+2026-12-01 10:56:27.832 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.833 Df runningboardd[26046:1ed3b] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "FBWorkspace Self-Assert" ID:26046-26361-4206 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"FinishTaskInterruptable" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:27.833 Df runningboardd[26046:1ed3b] [com.apple.runningboard:ttl] Assertion 26046-26361-4206 (target:[osservice<com.apple.InputUI>:26361]) will be created as inactive as start-time-defining assertions exist
+2026-12-01 10:56:27.833 Df InputUI[26361:212a4] [com.apple.runningboard:process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.834 Df InputUI[26361:212a4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.834 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:27.838 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.838 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.838 Df InputUI[26361:20ab4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.839 A  InputUI[26361:212a4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:27.839 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:27.839 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:27.839 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:27.839 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:27.841 Df InputUI[26361:212a6] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.852 Df InputUI[26361:12177] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.852 Df InputUI[26361:12177] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:27.852 Df InputUI[26361:12177] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:27.853 Df InputUI[26361:12177] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.853 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:27.853 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.853 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:27.853 Df runningboardd[26046:20cf0] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "com.apple.frontboard.after-life.interrupted" ID:26046-26361-4207 target:49512 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"AfterLife-Interrupted" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:27.853 Df runningboardd[26046:20cf0] [com.apple.runningboard:ttl] Assertion 26046-26361-4207 (target:[app<app.tadayo((null))>:49512]) will be created as inactive as originator process has not exited
+2026-12-01 10:56:27.853 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] <compose failure [shared UUID]>
+2026-12-01 10:56:27.853 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:27.853 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:27.854 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "FBWorkspace (BG-Active[40])" ID:26046-26361-4208 target:49512 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:27.854 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Assertion 26046-26361-4208 (target:[app<app.tadayo((null))>:49512]) will be created as active
+2026-12-01 10:56:27.854 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:27.854 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:27.854 Df InputUI[26361:212a4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:27.855 A  InputUI[26361:212a6] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:27.855 Df InputUI[26361:212a6] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.084 Df InputUI[26361:212a4] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:28.087 Df InputUI[26361:212a5] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:28.247 Df runningboardd[26046:1ee6d] [com.apple.runningboard:process] [osservice<com.apple.email.maild>:26284] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:28.250 A  InputUI[26361:212a4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:28.250 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.297 Df SpringBoard[26042:11ac7] [com.apple.SpringBoard:ResourceConditions] Considering foreground scene <FBScene: 0x11ac56000; FBSceneManager:com.apple.UIKit.remote-keyboard> with handle=[osservice<com.apple.InputUI>:26361] (isApp=NO) and parentScene=(null)
+2026-12-01 10:56:28.639 Df runningboardd[26046:20cf0] [com.apple.runningboard:process] [osservice<com.apple.testmanagerd>:29800] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:28.649 Df runningboardd[26046:1d836] [com.apple.runningboard:process] [osservice<com.apple.translationd>:48712] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:28.652 Df runningboardd[26046:1f2bd] [com.apple.runningboard:ttl] Attempting to rename power assertion 65535 for target app<app.tadayo((null))> to app<app.tadayo((null))>;26046-26361-4204:FBApplicationProcess;26046-29800-4212:Developer testing(BackgroundUI)
+2026-12-01 10:56:28.653 A  InputUI[26361:212a4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:28.653 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.736 Df InputUI[26361:212a5] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:28.748 Df runningboardd[26046:1f2bd] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4213 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:28.749 Df runningboardd[26046:1f2bd] [com.apple.runningboard:message] PERF: Received lookupHandleForPredicate request from [osservice<com.apple.InputUI>:26361] (euid 501, auid 501) (persona (null))
+2026-12-01 10:56:28.749 Df InputUI[26361:212a5] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:28.749 Df InputUI[26361:212a5] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:28.749 Df InputUI[26361:212a5] [com.apple.UIKit:KeyboardArbiter] Newly connecting client pid=49512 using synchronizer <FBSceneSynchronizer:0x1096c8d00 FBProcess:[app<app.tadayo>:49512][49512]>
+2026-12-01 10:56:28.751 Df InputUI[26361:12177] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.752 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] processWithPID:49512 foreground:Y suspended:N (app.tadayo wasRunning:Y isRunning:Y
+2026-12-01 10:56:28.752 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(49512) startArbitration
+    expectedState:(null)
+    focusContext:<contextID:2486970658 sceneID:app.tadayo-default>
+    hostingPIDs:() usingFence:Y withSuppression:0
+2026-12-01 10:56:28.752 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] newClientConnected app.tadayo(49512) updateKeyboardStatus:Y senderIsFocused:Y disablingHandle:N
+2026-12-01 10:56:28.752 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Ignoring updateKeyboardState - no information
+2026-12-01 10:56:28.752 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] set focusRequestedHandle:<app.tadayo focus:<contextID:2486970658 sceneID:app.tadayo-default> run:Y hosting:() level:0 active:N wantedState:Disabled #suppr:0 iavHeight:0 onScreen:N>
+2026-12-01 10:56:28.752 A  InputUI[26361:212a4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:28.753 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.753 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.753 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.753 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.753 A  InputUI[26361:212a4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:28.753 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.855 Df InputUI[26361:212a5] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:28.856 Df InputUI[26361:212a5] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:28.857 Df runningboardd[26046:20cf0] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4208 (target:[app<app.tadayo((null))>:49512]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:28.858 A  InputUI[26361:212a4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:28.859 Df InputUI[26361:212a4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:28.868 Df InputUI[26361:212a5] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:28.869 Df InputUI[26361:212a5] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:28.869 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4204 (target:[app<app.tadayo((null))>:49512]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:28.872 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4206 (target:[osservice<com.apple.InputUI>:26361]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:28.966 A  InputUI[26361:212a5] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:28.966 Df InputUI[26361:212a5] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:32.151 Df launchd_sim[25984:2126d] [user/501/com.apple.managedappdistributiond [50142]:] exited due to exit(0), ran for 2030ms
+2026-12-01 10:56:36.626 Df launchd_sim[25984:21311] [user/501/com.apple.mlhostd [50148]:] exited due to exit(0), ran for 1520ms
+2026-12-01 10:56:36.834 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4214 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:36.836 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(49512) setClientFocusContext
+    focusContext:<contextID:124964345 sceneID:app.tadayo-default>
+2026-12-01 10:56:36.849 Df InputUI[26361:21332] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:36.853 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:36.854 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:36.952 Df runningboardd[26046:1d040] [com.apple.runningboard:process] [osservice<com.apple.email.maild>:26284] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:36.953 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:36.953 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:38.238 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:38.238 Df InputUI[26361:212a7] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:40.854 Df InputUI[26361:20ab4] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:40.855 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4215 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:40.856 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(49512) setClientFocusContext
+    focusContext:<contextID:2486970658 sceneID:app.tadayo-default>
+2026-12-01 10:56:40.857 Df InputUI[26361:212a7] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:40.859 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:40.859 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:40.874 Df InputUI[26361:212a7] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:40.874 Df runningboardd[26046:21370] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4216 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:40.875 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(49512) setClientFocusContext
+    focusContext:<contextID:2014889007 sceneID:app.tadayo-default>
+2026-12-01 10:56:40.969 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:40.969 Df InputUI[26361:212a7] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:41.519 Df InputUI[26361:21332] [com.apple.xpc:connection] <compose failure [shared UUID]>
+2026-12-01 10:56:41.542 Df InputUI[26361:20ab4] [com.apple.xpc:connection] <compose failure [shared UUID]>
+2026-12-01 10:56:41.543 Df InputUI[26361:21332] [com.apple.TextInputUI:CandidateGeneration] <compose failure [shared UUID]>
+2026-12-01 10:56:41.543 Df InputUI[26361:21332] [com.apple.TextInputUI:CandidateGeneration] <compose failure [shared UUID]>
+2026-12-01 10:56:41.543 Df InputUI[26361:20ab4] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:41.543 Df InputUI[26361:20ab4] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:41.544 Df InputUI[26361:20ab4] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:41.544 Df InputUI[26361:20ab4] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:41.549 Df InputUI[26361:20ab4] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:41.550 Df InputUI[26361:21332] [com.apple.TextInputUI:CandidateGeneration] <compose failure [shared UUID]>
+2026-12-01 10:56:41.850 Df launchd_sim[25984:21311] [user/501/com.apple.managedappdistributiond [50163]:] exited due to exit(0), ran for 1685ms
+2026-12-01 10:56:45.093 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:5-1]" ID:26046-49512-4217 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.094 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession] <compose failure [shared UUID]>
+2026-12-01 10:56:45.096 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.096 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.181 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:5-1]" ID:26046-49512-4218 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.194 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession] <compose failure [shared UUID]>
+2026-12-01 10:56:45.199 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.203 Df InputUI[26361:212a7] [com.apple.containermanager:xpc] <compose failure [shared UUID]>
+2026-12-01 10:56:45.203 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.203 Df InputUI[26361:212a7] [com.apple.containermanager:xpc] <compose failure [shared UUID]>
+2026-12-01 10:56:45.208 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.208 Df InputUI[26361:212a7] [com.apple.containermanager:unspecified] <compose failure [shared UUID]>
+2026-12-01 10:56:45.208 Df InputUI[26361:212a7] [com.apple.ManagedConfiguration:MC] <compose failure [shared UUID]>
+2026-12-01 10:56:45.323 Df InputUI[26361:212a7] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.323 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Event deferring target change: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default -> com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default (activeInput=Y)
+2026-12-01 10:56:45.323 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Handle for next event deferring target found: <app.tadayo focus:<contextID:2014889007 sceneID:app.tadayo-default> run:Y hosting:() level:0 active:N wantedState:Disabled #suppr:0 iavHeight:0 onScreen:N>
+2026-12-01 10:56:45.334 Df InputUI[26361:20ab4] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.465 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4219 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.470 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.471 Df InputUI[26361:212a7] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.478 Df runningboardd[26046:1f2bd] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4221 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.479 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(49512) signalKeyboardChanged
+    keyboardChanges:<<fence:Y pos:{{0, 549}, {402, 325}} anim:Y onScreen:Y tracking:N resizing:N local:N uiPos:Unknown notif:N> src{scene:app.tadayo-default display:Main bundle:app.tadayo} hostBundle:(null) posWithIAV:(same) snapshot:Y >
+2026-12-01 10:56:45.482 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4222 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.483 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "com.apple.UIKit.KeyboardManagement.message" ID:26046-26361-4223 target:49512 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.UIKit.KeyboardManagement.xpc" name:"Arbiter" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.483 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Assertion 26046-26361-4223 (target:[app<app.tadayo((null))>:49512]) will be created as active
+2026-12-01 10:56:45.484 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] set activeInputDestination:<app.tadayo focus:<contextID:2014889007 sceneID:app.tadayo-default> run:Y hosting:() level:0 active:N wantedState:Disabled #suppr:0 iavHeight:0 onScreen:Y>
+2026-12-01 10:56:45.484 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardArbiter] active input destination is now <_UIKeyboardArbiterClientHandle: 0x105eb17a0; [app<app.tadayo((null))>:49512] <<UIKBArbiterClientFocusContext: 0x108830520; contextID = 7818c42f; sceneIdentity = com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default >>; hosting PIDs {(
+)}; level 0.000000; active NO [wants NO]; suppression 0; iav 0.000000; on screen YES; isAcquiringFocus: NO>; information: <<<_UIKeyboardChangedInformation: 0x105ecf180>; appId (null) bundleId (null) animation fence <BKSAnimationFenceHandle:0x105e43000 -> <CAFenceHandle:0x108865260 name=b fence=65d500000008 usable=NO>>; position {{0, 549}, {402, 325}}; animated YES; on screen YES; tracking NO; resizing NO; local NO, dock state: Unknown, hasValidNotif: NO>; source canvas com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default; source display Main; source bundle app.tadayo; host bundle (null); animation fence <BKSAnimationFenceHandle:0x105e43000 -> <CAFenceHandle:0x108865260 name=b fence=65d500000008 usable=NO>>; position {{0, 549}, {402, 325}} (with IAV same); floating 0; on screen YES;  intersectable YES; snapshot YES>
+2026-12-01 10:56:45.487 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4224 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.488 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.SpringBoard>:26042] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "com.apple.UIKit.KeyboardManagement.message" ID:26046-26361-4225 target:26042 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.UIKit.KeyboardManagement.xpc" name:"Arbiter" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.488 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Assertion 26046-26361-4225 (target:[osservice<com.apple.SpringBoard>:26042]) will be created as active
+2026-12-01 10:56:45.490 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Client] <compose failure [shared UUID]>
+2026-12-01 10:56:45.490 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(49512) setWindowContextID:442220900 windowState:Enabled level:0.0
+    focusContext:<contextID:2014889007 sceneID:app.tadayo-default>
+2026-12-01 10:56:45.491 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Activating client handle: app.tadayo(49512) focusContext:<UIKBArbiterClientFocusContext: 0x108833a60; contextID = 7818c42f; sceneIdentity = com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default >, sceneLayer:<FBSCAContextSceneLayer: 0x1095a5180; type: context; level: 0; contextID: 0x1a5bc164 (442220900)>
+2026-12-01 10:56:45.491 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] [KeyboardArbiter] requested scene attach for com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default, and we found it's associated keyboard scene com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Aapp.tadayo-default. acquiring a hosting assertion
+2026-12-01 10:56:45.491 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.491 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.492 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.496 Df InputUI[26361:12177] [com.apple.UIKit:KBProxyForwarding] <compose failure [shared UUID]>
+2026-12-01 10:56:45.496 Df InputUI[26361:12177] [com.apple.UIKit:KBProxyForwarding] <compose failure [shared UUID]>
+2026-12-01 10:56:45.500 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "FBWorkspace (FV-Focal[100])" ID:26046-26361-4226 target:49512 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Resume" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-UIFocal" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Foreground" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.500 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Assertion 26046-26361-4226 (target:[app<app.tadayo((null))>:49512]) will be created as active
+2026-12-01 10:56:45.514 Df InputUI[26361:12177] [com.apple.UIKit:KBProxyForwarding] <compose failure [shared UUID]>
+2026-12-01 10:56:45.514 Df InputUI[26361:12177] [com.apple.UIKit:KBProxyForwarding] <compose failure [shared UUID]>
+2026-12-01 10:56:45.515 Df InputUI[26361:12177] [com.apple.UIKit:KBProxyForwarding] <compose failure [shared UUID]>
+2026-12-01 10:56:45.515 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.516 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.517 Df InputUI[26361:12177] [com.apple.UIKit:_UIChildRemoteContentRegistry] <compose failure [shared UUID]>
+2026-12-01 10:56:45.517 Df InputUI[26361:12177] [com.apple.UIKit:UISceneRelationshipManagement] <compose failure [shared UUID]>
+2026-12-01 10:56:45.517 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.517 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.517 Df InputUI[26361:12177] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:45.517 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(49512) setWindowContextID:442220900 windowState:Enabled level:5.0
+    focusContext:<contextID:2014889007 sceneID:app.tadayo-default>
+2026-12-01 10:56:45.524 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:45.524 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:45.526 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "FBWorkspace Self-Assert" ID:26046-26361-4227 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"FinishTaskInterruptable" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.527 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Assertion 26046-26361-4227 (target:[osservice<com.apple.InputUI>:26361]) will be created as inactive as start-time-defining assertions exist
+2026-12-01 10:56:45.528 Df InputUI[26361:20ab4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:45.528 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.571 Df runningboardd[26046:20cef] [com.apple.runningboard:process] [osservice<com.apple.SpringBoard>:26042] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:45.581 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512](UIScene:com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Aapp.tadayo-default) from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "injecting  inherited from 'UIScene:com.apple.frontboard.systemappservices/com.apple.SpringBoard.SceneWorkspace.InputUI:SUIS-InputUI%3A%5BMain%5D%20-%201'" ID:26046-26361-4228 target:49512<UIScene:com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Aapp.tadayo-default> attributes:[
+	<RBSHereditaryGrant| endowmentNamespace:com.apple.boardservices.endpoint-injection UIScene:com.apple.frontboard.systemappservices/com.apple.SpringBoard.SceneWorkspace.InputUI:SUIS-InputUI%3A%5BMain%5D%20-%201>,
+	<RBSHereditaryGrant| endowmentNamespace:com.apple.frontboard.visibility UIScene:com.apple.frontboard.systemappservices/com<…>
+2026-12-01 10:56:45.581 Df runningboardd[26046:1d836] [com.apple.runningboard:ttl] Assertion 26046-26361-4228 (target:[app<app.tadayo((null))>:49512](UIScene:com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Aapp.tadayo-default)) will be created as active
+2026-12-01 10:56:45.594 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.595 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.595 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.595 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.606 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.606 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.618 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.621 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.640 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Acquiring assertion targeting osservice<com.apple.InputUI> from originator [app<app.tadayo((null))>:49512] with description <RBSAssertionDescriptor| "FBApplicationProcess" ID:26046-49512-4229 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableBootstrapping" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.643 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "FBApplicationProcess" ID:26046-49512-4229 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableBootstrapping" sourceEnvironment:"(null)">
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.670 E  runningboardd[26046:1d836] [com.apple.runningboard:assertion] Saved endowments: NSMapTable {
+[3] [app<app.tadayo((null))>:49512] -> {
+    "com.apple.frontboard.workspace-service" =     {
+        e = "<NSXPCListenerEndpoint: 0x1046acb00>";
+        p = 49512;
+        s = "com.apple.frontboard.workspace-service";
+        t = "49512:FBWorkspace-app.tadayo";
+    };
+}
+[5] [osservice<com.apple.InputUI>:26361] -> {
+    "com.apple.frontboard.workspace-service" =     {
+        e = "<NSXPCListenerEndpoint: 0x104441180>";
+        nl = 1;
+        s = "com.apple.frontboard.workspace-service";
+        t = "com.apple.UIKit.KeyboardManagement.hosted";
+    };
+}
+[13] [osservice<com.apple.PosterBoard>:26140] -> {
+    "com.apple.frontboard.workspace-service" =     {
+        e = "<NSXPCListenerEndpoint: 0x1045a4b80>";
+        p = 26140;
+        s = "com.apple.frontboard.workspace-service";
+        t = "26140:FBWorkspace-com.apple.PosterBoard";
+    };
+}
+}
+2026-12-01 10:56:45.671 Df runningboardd[26046:21370] [com.apple.runningboard:power] Acquired process power assertion with ID 65535 for pid 26361
+2026-12-01 10:56:45.671 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [app<app.tadayo((null))>:49512] with description <RBSAssertionDescriptor| "FBWorkspaceDomain: injecting saved endowment" ID:26046-49512-4230 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"WorkspaceEndpointInjection" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.672 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Assertion 26046-49512-4230 (target:[osservice<com.apple.InputUI>:26361]) will be created as active
+2026-12-01 10:56:45.678 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [app<app.tadayo((null))>:49512] with description <RBSAssertionDescriptor| "FBWorkspace (BG-Active[40])" ID:26046-49512-4231 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.680 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.680 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.686 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Assertion 26046-49512-4231 (target:[osservice<com.apple.InputUI>:26361]) will be created as active
+2026-12-01 10:56:45.693 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [app<app.tadayo((null))>:49512] with description <RBSAssertionDescriptor| "com.apple.frontboard.after-life.interrupted" ID:26046-49512-4233 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"AfterLife-Interrupted" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.695 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Assertion 26046-49512-4233 (target:[osservice<com.apple.InputUI>:26361]) will be created as inactive as originator process has not exited
+2026-12-01 10:56:45.707 A  InputUI[26361:213c0] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.707 Df InputUI[26361:213c0] [com.apple.xpc:connection] <compose failure [shared UUID]>
+2026-12-01 10:56:45.707 Df InputUI[26361:213c0] [com.apple.FrontBoard:Common] <compose failure [shared UUID]>
+2026-12-01 10:56:45.707 Df InputUI[26361:213c0] [com.apple.FrontBoard:Common] <compose failure [shared UUID]>
+2026-12-01 10:56:45.707 Df InputUI[26361:213c0] [com.apple.FrontBoard:Common] <compose failure [shared UUID]>
+2026-12-01 10:56:45.709 Df InputUI[26361:213c0] [com.apple.FrontBoard:Common] <compose failure [shared UUID]>
+2026-12-01 10:56:45.722 Df InputUI[26361:12177] [com.apple.FrontBoard:SceneExtension] <compose failure [shared UUID]>
+2026-12-01 10:56:45.722 Df InputUI[26361:12177] [com.apple.FrontBoard:SceneExtension] <compose failure [shared UUID]>
+2026-12-01 10:56:45.722 Df InputUI[26361:12177] [com.apple.FrontBoard:SceneExtension] <compose failure [shared UUID]>
+2026-12-01 10:56:45.723 Df InputUI[26361:12177] [com.apple.FrontBoard:SceneExtension] <compose failure [shared UUID]>
+2026-12-01 10:56:45.723 Df InputUI[26361:12177] [com.apple.FrontBoard:SceneExtension] <compose failure [shared UUID]>
+2026-12-01 10:56:45.724 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] reachable observation targets did change (evaluateReachability) {
+    "<environment: keyboardFocus; target: <token: 49512:FBWorkspace-app.tadayo/UISceneHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330; pid: 26361>>" = "<reachability: unreachable; deferringGraphGeneration: 0>";
+}
+2026-12-01 10:56:45.726 Df runningboardd[26046:213c5] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "app_launch_measurement: pageins recording enabled" ID:26046-26361-4234 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.pagein-prefetching" name:"LaunchPrefetch" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:45.726 Df runningboardd[26046:213c5] [com.apple.runningboard:ttl] Assertion 26046-26361-4234 (target:[osservice<com.apple.InputUI>:26361]) will be created as active
+2026-12-01 10:56:45.726 Df InputUI[26361:12177] [com.apple.app_launch_measurement:ApplicationLaunch] <compose failure [shared UUID]>
+2026-12-01 10:56:45.726 Df InputUI[26361:12177] [com.apple.UIKit:UIScreen] <compose failure [shared UUID]>
+2026-12-01 10:56:45.726 Df InputUI[26361:12177] [com.apple.UIKit:UIScreen] <compose failure [shared UUID]>
+2026-12-01 10:56:45.739 Df InputUI[26361:12177] [com.apple.InputUI:InputSessionAppDelegate] Scene hosting required, using setDelegateClass: TUIHostedInputCandidateContainerSceneDelegate
+2026-12-01 10:56:45.739 E  InputUI[26361:12177] [com.apple.UIKit:SceneConfiguration] <compose failure [shared UUID]>
+2026-12-01 10:56:45.744 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.744 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.746 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.746 Df InputUI[26361:12177] [com.apple.UIKit:HomeAffordanceObservation] <compose failure [shared UUID]>
+2026-12-01 10:56:45.746 Df InputUI[26361:12177] [com.apple.BacklightServices:scenes] <compose failure [shared UUID]>
+2026-12-01 10:56:45.747 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.747 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:45.747 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.747 Df InputUI[26361:12177] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.747 Df InputUI[26361:12177] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.751 Df InputUI[26361:12177] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.752 Df InputUI[26361:12177] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.752 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.752 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.753 Df InputUI[26361:12177] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.753 Df InputUI[26361:12177] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.754 Df InputUI[26361:12177] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.754 Df InputUI[26361:12177] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.755 Df InputUI[26361:213c0] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.756 Df InputUI[26361:213c0] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:45.756 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardFocusAssistant] <compose failure [shared UUID]>
+2026-12-01 10:56:45.756 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.756 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.756 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.757 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.757 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.757 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.758 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.758 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:45.758 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:45.763 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.765 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.771 Df runningboardd[26046:213c2] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:e-1]" ID:26046-26042-4235 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.807 Df InputUI[26361:12177] [com.apple.UIKit:KeyWindow] <compose failure [shared UUID]>
+2026-12-01 10:56:45.807 Df InputUI[26361:12177] [com.apple.UIKit:KeyWindow] <compose failure [shared UUID]>
+2026-12-01 10:56:45.807 Df InputUI[26361:12177] [com.apple.UIKit:KeyWindow] <compose failure [shared UUID]>
+2026-12-01 10:56:45.807 Df InputUI[26361:12177] [com.apple.UIKit:KeyWindow] <compose failure [shared UUID]>
+2026-12-01 10:56:45.808 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:45.808 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:45.808 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:45.811 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.811 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.811 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.812 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.812 Df backboardd[26069:1d855] [com.apple.BackBoard:EventDelivery] new deferring rules for pid:26361: [
+    [26361-2]; <keyboardFocus; 1A9968A5-C2E3-4B72-A230-C97DD23B33F8; <uq: 1; UIKit-localContainer>> -> <token: 0x895FF237; pid: 26361>; reason: …gin event deferring in keyboardFocus for window: 0x105dfe000,
+    [26361-1]; <keyboardFocus; …eHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330> -> <token: <uq: 1; UIKit-localContainer>; pid: 26361>; reason: UIKit-localContainer
+]
+2026-12-01 10:56:45.812 Df backboardd[26069:1d855] [com.apple.BackBoard:EventDelivery] [<keyboardFocus; builtin> 0x1081f8000] setRules:forPID(26361) generation: 110: [[26361-1]; <keyboardFocus; 49512:FBWorkspace-app.tadayo/UISceneHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330> -> <token: <uq: 1; UIKit-localContainer>; pid: 26361>; reason: UIKit-localContainer]
+2026-12-01 10:56:45.812 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.813 Df backboardd[26069:1d855] [com.apple.BackBoard:EventDelivery] [<keyboardFocus> 0x1081f80e0] setRules:forPID(26361) generation: 110: [
+    [26361-2]; <keyboardFocus; 1A9968A5-C2E3-4B72-A230-C97DD23B33F8; <uq: 1; UIKit-localContainer>> -> <token: 0x895FF237; pid: 26361>; reason: _UIHostedWindowScene: 0x10891ef80: Begin event deferring in keyboardFocus for window: 0x105dfe000,
+    [26361-1]; <keyboardFocus; 49512:FBWorkspace-app.tadayo/UISceneHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330> -> <token: <uq: 1; UIKit-localContainer>; pid: 26361>; reason: UIKit-localContainer
+]
+2026-12-01 10:56:45.813 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.814 Df InputUI[26361:12177] [com.apple.UIKit:ScenePostSettingsUpdateResponse] <compose failure [shared UUID]>
+2026-12-01 10:56:45.822 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.825 Df backboardd[26069:1d855] [com.apple.BackBoard:EventDelivery] reachable observation targets did change (setDeferringRules) {
+    "<environment: keyboardFocus; target: <token: 49512:FBWorkspace-app.tadayo/UISceneHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330; pid: 26361>>" = "<reachability: unreachable; deferringGraphGeneration: 110>";
+}
+2026-12-01 10:56:45.828 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.835 Df InputUI[26361:12177] [com.apple.FrontBoard:SceneClient] <compose failure [shared UUID]>
+2026-12-01 10:56:45.859 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.859 Df InputUI[26361:12177] [com.apple.FrontBoard:SceneClient] <compose failure [shared UUID]>
+2026-12-01 10:56:45.859 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.861 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.862 Df InputUI[26361:12177] [com.apple.FrontBoard:SceneExtension] <compose failure [shared UUID]>
+2026-12-01 10:56:45.867 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.867 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.868 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:45.869 Df InputUI[26361:12177] [com.apple.UIKit:DisplayLink] <compose failure [shared UUID]>
+2026-12-01 10:56:45.869 Df InputUI[26361:12177] [com.apple.UIKit:ScenePostSettingsUpdateResponse] <compose failure [shared UUID]>
+2026-12-01 10:56:45.873 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:45.894 E  backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] ignoring non-routable key commands for pid:26361 {: ((code: 29))}
+2026-12-01 10:56:45.894 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] new key command registrations for pid:26361 environment: keyboardFocus; token: 0x895FF237; keyCommands: {
+    cmd|opt|shft: (v),
+    cmd: ("+", b, ",", c, (51:downArrow), "-", (52:upArrow), "}", e, f, g, u, "?", v, i, w, x, z, "{", "|", a, (4F:rightArrow), (50:leftArrow)),
+    glb|ctrl|opt|shft|capslock|numpad: (" "),
+    cmd|shft: (z, g),
+    glb: (e, d),
+    cmd|opt: (f, w),
+    cmd|ctrl: (s, " ")
+}
+2026-12-01 10:56:45.896 Df runningboardd[26046:213c2] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4225 (target:[osservice<com.apple.SpringBoard>:26042]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:45.897 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.898 Df InputUI[26361:212a7] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.899 Df runningboardd[26046:213c2] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361](UIScene:com.apple.frontboard.systemappservices/com.apple.SpringBoard.SceneWorkspace.InputUI:SUIS-InputUI%3A%5BMain%5D%20-%201) from originator [osservice<com.apple.SpringBoard>:26042] with description <RBSAssertionDescriptor| "injecting  inherited from 'UIScene:com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main'" ID:26046-26042-4236 target:26361<UIScene:com.apple.frontboard.systemappservices/com.apple.SpringBoard.SceneWorkspace.InputUI:SUIS-InputUI%3A%5BMain%5D%20-%201> attributes:[
+	<RBSHereditaryGrant| endowmentNamespace:com.apple.boardservices.endpoint-injection UIScene:com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main>,
+	<RBSHereditaryGrant| endowmentNamespace:com.apple.frontboard.visibility UIScene:com.apple.frontboard.systemappservices/SSK.primary.root(mainDisplay):SB-main>
+	]>
+2026-12-01 10:56:45.900 Df runningboardd[26046:213c2] [com.apple.runningboard:ttl] Assertion 26046-26042-4236 (target:[osservice<com.apple.InputUI>:26361](UIScene:com.apple.frontboard.systemappservices/com.apple.SpringBoard.SceneWorkspace.InputUI:SUIS-InputUI%3A%5BMain%5D%20-%201)) will be created as active
+2026-12-01 10:56:45.901 Df runningboardd[26046:213c2] [com.apple.runningboard:general] Saved endowment grant adding inheritance <RBSInheritance| environment:(none) name:com.apple.boardservices.endpoint-injection origID:26046-26361-4205 payload 11656876592934677072>
+2026-12-01 10:56:45.903 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.903 Df runningboardd[26046:213c2] [com.apple.runningboard:connection] Inheritance changeset: <RBSInheritanceChangeSet| gained:{(
+    <RBSInheritance| environment:UIScene:com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Aapp.tadayo-default name:com.apple.frontboard.visibility origID:26046-26361-4228 payload 13488703196525353031>
+)} lost:{(
+)}>
+2026-12-01 10:56:45.903 A  InputUI[26361:213c0] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.903 Df InputUI[26361:213c0] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.904 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:45.904 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:45.962 Df runningboardd[26046:213c2] [com.apple.runningboard:ttl] Invalidating assertion 26046-49512-4231 (target:[osservice<com.apple.InputUI>:26361]) from originator [app<app.tadayo((null))>:49512]
+2026-12-01 10:56:46.002 Df runningboardd[26046:21370] [com.apple.runningboard:general] Saved endowment grant adding inheritance <RBSInheritance| environment:(none) name:com.apple.boardservices.endpoint-injection origID:26046-26361-64 payload 8690312782924720415>
+2026-12-01 10:56:46.003 Df runningboardd[26046:1d040] [com.apple.runningboard:process] [osservice<com.apple.SpringBoard>:26042] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:46.003 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:46.003 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:46.004 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:46.004 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:46.358 Df runningboardd[26046:21370] [com.apple.runningboard:process] [osservice<com.apple.TextInput.kbd>:50195] is not RunningBoard jetsam managed.
+2026-12-01 10:56:46.430 Df kbd[50195:213ba] [com.apple.TextInput:KBDInputManagerServer] Establishing connection with client PID 26361
+2026-12-01 10:56:46.491 Df runningboardd[26046:213c2] [com.apple.runningboard:process] [osservice<com.apple.TextInput.kbd>:50195] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:46.958 A  InputUI[26361:213c0] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:46.958 Df InputUI[26361:213c0] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:47.601 Df runningboardd[26046:21370] [com.apple.runningboard:process] [osservice<com.apple.TextInput.kbd>:50195] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:47.602 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:47.602 Df InputUI[26361:212a7] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:48.350 Df runningboardd[26046:213c2] [com.apple.runningboard:process] [osservice<com.apple.TextInput.kbd>:50195] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:48.567 Df runningboardd[26046:213c2] [com.apple.runningboard:process] [osservice<com.apple.mobileassetd>:26169] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:48.592 Df launchd_sim[25984:21310] [user/501/com.apple.mlhostd [50196]:] exited due to exit(0), ran for 2862ms
+2026-12-01 10:56:49.554 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Acquiring assertion targeting app<com.apple.mobilecal((null))> from originator [osservice<com.apple.SpringBoard>:26042] with description <RBSAssertionDescriptor| "FBApplicationProcess" ID:26046-26042-4240 target:app<com.apple.mobilecal((null))> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableBootstrapping" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:49.599 Df runningboardd[26046:213c5] [com.apple.runningboard:process] [app<com.apple.mobilecal((null))>:50205] Memory Limits: active 0 inactive 0
+ <RBJetsamProperties| tasklimit=0
+(null)>
+2026-12-01 10:56:49.609 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.apple.mobilecal((null))>:50205] from originator [osservice<com.apple.SpringBoard>:26042] with description <RBSAssertionDescriptor| "FBWorkspace (BG-Active[40])" ID:26046-26042-4242 target:50205 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:49.620 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<com.apple.mobilecal((null))>:50205] from originator [osservice<com.apple.SpringBoard>:26042] with description <RBSAssertionDescriptor| "Background Content Fetching (2)" ID:26046-26042-4244 target:app<com.apple.mobilecal((null))> attributes:[
+	<RBSRunningReasonAttribute| runningReason:10006>,
+	<RBSCPUAccessGrant| role:NonUserInteractive>,
+	<RBSGPUAccessGrant| role:Background>,
+	<RBSPreventIdleSleepGrant>,
+	<RBSJetsamPriorityGrant| band:40>,
+	<RBSResistTerminationGrant| terminationResistance:NonInteractive>,
+	<RBSDurationAttribute| invalidationDuration:30.00 warningDuration:0.00 startPolicy:Fixed endPolicy:InvalidateAndTerminateProcess>
+	]>
+2026-12-01 10:56:49.906 Df runningboardd[26046:213c2] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [app<app.tadayo((null))>:49512] with description <RBSAssertionDescriptor| "FBWorkspace (BG-Active[40])" ID:26046-49512-4247 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:49.906 Df runningboardd[26046:213c2] [com.apple.runningboard:ttl] Assertion 26046-49512-4247 (target:[osservice<com.apple.InputUI>:26361]) will be created as active
+2026-12-01 10:56:49.910 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:49.911 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:49.911 Df InputUI[26361:212a7] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:49.918 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:49.922 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:49.923 Df InputUI[26361:12177] [com.apple.UIKit:ScenePostSettingsUpdateResponse] <compose failure [shared UUID]>
+2026-12-01 10:56:50.025 Df runningboardd[26046:21370] [com.apple.runningboard:process] [extension<com.apple.mobilecal.CalendarWidgetExtension[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):26135)>[uuid:A6103A41-1887-4066-BA11-5D6370B5E07D]:50208] Memory Limits: active 0 inactive 0
+ <RBJetsamProperties| tasklimit=0
+(null)>
+2026-12-01 10:56:50.031 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Invalidating assertion 26046-49512-4247 (target:[osservice<com.apple.InputUI>:26361]) from originator [app<app.tadayo((null))>:49512]
+2026-12-01 10:56:50.175 Df runningboardd[26046:21370] [com.apple.runningboard:process] [osservice<com.apple.TextInput.kbd>:50195] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:50.175 Df runningboardd[26046:21370] [com.apple.runningboard:process] [osservice<com.apple.mobileassetd>:26169] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:50.178 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:50.178 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:50.727 E  InputUI[26361:12177] [com.apple.UIKit:KeyboardArbiter] [<_UIKeyboardArbiterClientHandle: 0x105eb17a0; [app<app.tadayo((null))>:49512] <<UIKBArbiterClientFocusContext: 0x108830260; contextID = 7818c42f; sceneIdentity = com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default >>; hosting PIDs {(
+)}; level 5.000000; active YES [wants YES]; suppression 0; iav 0.000000; on screen YES; isAcquiringFocus: NO>] timed out with 1 assertions remaining, disconnecting
+2026-12-01 10:56:50.728 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] app.tadayo(49512) lostConnection (invalidation)
+2026-12-01 10:56:50.728 Df InputUI[26361:12177] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:50.731 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] set focusRequestedHandle:(null) (connectionInvalidated)
+2026-12-01 10:56:50.731 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:50.731 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Handle] RX app.tadayo(49512) setWindowContextID:0 windowState:Disabled level:0.0
+    focusContext:(null)
+2026-12-01 10:56:50.731 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Deactivating client handle: app.tadayo(49512)
+2026-12-01 10:56:50.731 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:50.731 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:50.731 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:50.732 Df InputUI[26361:12177] [com.apple.UIKit:KBProxyForwarding] <compose failure [shared UUID]>
+2026-12-01 10:56:50.732 Df InputUI[26361:12177] [com.apple.UIKit:KBProxyForwarding] <compose failure [shared UUID]>
+2026-12-01 10:56:50.732 Df runningboardd[26046:213c5] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4228 (target:[app<app.tadayo((null))>:49512](UIScene:com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Aapp.tadayo-default)) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:50.732 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:50.733 Df InputUI[26361:12177] [com.apple.UIKit:_UIChildRemoteContentRegistry] <compose failure [shared UUID]>
+2026-12-01 10:56:50.733 Df InputUI[26361:12177] [com.apple.UIKit:UISceneRelationshipManagement] <compose failure [shared UUID]>
+2026-12-01 10:56:50.733 Df InputUI[26361:12177] [com.apple.UIKit:KBProxyForwarding] <compose failure [shared UUID]>
+2026-12-01 10:56:50.734 Df InputUI[26361:12177] [com.apple.FrontBoard:Scene] <compose failure [shared UUID]>
+2026-12-01 10:56:50.734 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] <compose failure [shared UUID]>
+2026-12-01 10:56:50.734 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] <compose failure [shared UUID]>
+2026-12-01 10:56:50.734 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:50.734 Df InputUI[26361:12177] [com.apple.UIKit:KeyboardScene] KeyboardArbiter has no scene identity for client handle <_UIKeyboardArbiterClientHandle: 0x105eb17a0; [app<app.tadayo((null))>:49512] <(null)>; hosting PIDs {(
+)}; level 0.000000; active NO [wants NO]; suppression 0; iav 0.000000; on screen NO; isAcquiringFocus: NO>
+2026-12-01 10:56:50.734 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:50.736 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4223 (target:[app<app.tadayo((null))>:49512]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:50.736 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<app.tadayo((null))>:49512] from originator [osservice<com.apple.InputUI>:26361] with description <RBSAssertionDescriptor| "FBWorkspace (FG-Active[90])" ID:26046-26361-4250 target:49512 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Resume" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-ForegroundSupport" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:50.737 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Assertion 26046-26361-4250 (target:[app<app.tadayo((null))>:49512]) will be created as active
+2026-12-01 10:56:50.739 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:50.740 Df InputUI[26361:20ab4] [com.apple.FrontBoard:Process] <compose failure [shared UUID]>
+2026-12-01 10:56:50.740 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:50.740 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:50.740 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:50.741 Df runningboardd[26046:21370] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4226 (target:[app<app.tadayo((null))>:49512]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:50.742 Df runningboardd[26046:21370] [com.apple.runningboard:ttl] Invalidating assertion 26046-26042-4236 (target:[osservice<com.apple.InputUI>:26361](UIScene:com.apple.frontboard.systemappservices/com.apple.SpringBoard.SceneWorkspace.InputUI:SUIS-InputUI%3A%5BMain%5D%20-%201)) from originator [osservice<com.apple.SpringBoard>:26042]
+2026-12-01 10:56:50.751 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:50.752 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:50.758 Df InputUI[26361:12177] [com.apple.UIKit:DisplayLink] <compose failure [shared UUID]>
+2026-12-01 10:56:50.759 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:50.840 Df runningboardd[26046:21370] [com.apple.runningboard:general] Saved endowment grant adding inheritance <RBSInheritance| environment:(none) name:com.apple.boardservices.endpoint-injection origID:26046-26361-4205 payload 14874016353766558812>
+2026-12-01 10:56:50.843 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:50.844 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:50.844 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:50.845 Df runningboardd[26046:1f2bd] [com.apple.runningboard:connection] Inheritance changeset: <RBSInheritanceChangeSet| gained:{(
+)} lost:{(
+    <RBSInheritance| environment:UIScene:com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Aapp.tadayo-default name:com.apple.frontboard.visibility origID:26046-26361-4228 payload 13488703196525353031>
+)}>
+2026-12-01 10:56:50.846 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:50.846 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:51.558 Df runningboardd[26046:21370] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4251 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:51.560 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:51.560 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:51.562 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4252 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:51.564 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [app<app.tadayo((null))>:49512] with description <RBSAssertionDescriptor| "FBWorkspace (BG-Active[40])" ID:26046-49512-4253 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:51.564 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] Assertion 26046-49512-4253 (target:[osservice<com.apple.InputUI>:26361]) will be created as active
+2026-12-01 10:56:51.566 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:51.566 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:51.567 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:51.567 Df InputUI[26361:12177] [com.apple.UIKit:InterfaceStyle] <compose failure [shared UUID]>
+2026-12-01 10:56:51.673 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Invalidating assertion 26046-49512-4253 (target:[osservice<com.apple.InputUI>:26361]) from originator [app<app.tadayo((null))>:49512]
+2026-12-01 10:56:51.805 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:51.805 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:51.893 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [app<app.tadayo((null))>:49512] with description <RBSAssertionDescriptor| "FBWorkspace (BG-Active[40])" ID:26046-49512-4255 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Suspend" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-Active" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:51.894 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Assertion 26046-49512-4255 (target:[osservice<com.apple.InputUI>:26361]) will be created as active
+2026-12-01 10:56:51.913 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:51.914 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:51.918 Df InputUI[26361:12177] [com.apple.UIKit:AppLifecycle] <compose failure [shared UUID]>
+2026-12-01 10:56:51.926 Df InputUI[26361:12177] [com.apple.UIKit:ScenePostSettingsUpdateResponse] <compose failure [shared UUID]>
+2026-12-01 10:56:52.053 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] Invalidating assertion 26046-49512-4255 (target:[osservice<com.apple.InputUI>:26361]) from originator [app<app.tadayo((null))>:49512]
+2026-12-01 10:56:52.325 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:5-1]" ID:26046-49512-4257 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:52.326 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession] <compose failure [shared UUID]>
+2026-12-01 10:56:52.330 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:52.330 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:5-1]" ID:26046-49512-4258 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:52.330 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:52.331 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession] <compose failure [shared UUID]>
+2026-12-01 10:56:52.332 A  InputUI[26361:212a7] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:52.332 Df InputUI[26361:212a7] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:52.341 Df runningboardd[26046:20cef] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4259 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:52.344 Df runningboardd[26046:1d040] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4260 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:52.356 Df runningboardd[26046:213c5] [com.apple.runningboard:ttl] Acquiring assertion targeting [osservice<com.apple.InputUI>:26361] from originator [app<app.tadayo((null))>:49512] with description <RBSAssertionDescriptor| "FBWorkspace (FG-Active[90])" ID:26046-49512-4261 target:26361 attributes:[
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableLPRunReason-Resume" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableRole-NonUI" sourceEnvironment:"(null)">,
+	<RBSDomainAttribute| domain:"com.apple.frontboard" name:"SuspendableJetsamPriority-ForegroundSupport" sourceEnvironment:"(null)">
+	]>
+2026-12-01 10:56:52.356 Df runningboardd[26046:213c5] [com.apple.runningboard:ttl] Assertion 26046-49512-4261 (target:[osservice<com.apple.InputUI>:26361]) will be created as active
+2026-12-01 10:56:52.365 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:52.365 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:52.365 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:52.367 Df InputUI[26361:12177] [com.apple.UIKit:KeyWindow] <compose failure [shared UUID]>
+2026-12-01 10:56:52.367 Df InputUI[26361:12177] [com.apple.UIKit:KeyWindow] <compose failure [shared UUID]>
+2026-12-01 10:56:52.367 Df InputUI[26361:12177] [com.apple.UIKit:KeyWindow] <compose failure [shared UUID]>
+2026-12-01 10:56:52.367 Df InputUI[26361:12177] [com.apple.UIKit:HomeAffordanceObservation] <compose failure [shared UUID]>
+2026-12-01 10:56:52.367 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:52.368 Df InputUI[26361:12177] [com.apple.UIKit:EventEnvironment] <compose failure [shared UUID]>
+2026-12-01 10:56:52.368 Df InputUI[26361:12177] [com.apple.UIKit:EventEnvironment] <compose failure [shared UUID]>
+2026-12-01 10:56:52.369 Df InputUI[26361:12177] [com.apple.TextInputUI:InputCandidate_ContainerScene] <compose failure [shared UUID]>
+2026-12-01 10:56:52.369 Df InputUI[26361:12177] [com.apple.UIKit:EventEnvironment] <compose failure [shared UUID]>
+2026-12-01 10:56:52.371 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] new deferring rules for pid:26361: [[26361-1]; <keyboardFocus; …eHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330> -> <token: <uq: 1; UIKit-localContainer>; pid: 26361>; reason: UIKit-localContainer]
+2026-12-01 10:56:52.371 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] [<keyboardFocus; builtin> 0x1081f8000] setRules:forPID(26361) generation: 111: [[26361-1]; <keyboardFocus; 49512:FBWorkspace-app.tadayo/UISceneHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330> -> <token: <uq: 1; UIKit-localContainer>; pid: 26361>; reason: UIKit-localContainer]
+2026-12-01 10:56:52.371 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] [<keyboardFocus> 0x1081f80e0] setRules:forPID(26361) generation: 111: [[26361-1]; <keyboardFocus; 49512:FBWorkspace-app.tadayo/UISceneHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330> -> <token: <uq: 1; UIKit-localContainer>; pid: 26361>; reason: UIKit-localContainer]
+2026-12-01 10:56:52.371 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] reachable observation targets did change (setDeferringRules) {
+    "<environment: keyboardFocus; target: <token: 49512:FBWorkspace-app.tadayo/UISceneHosting-app.tadayo:UIHostedScene-com.apple.InputUI-A9965330; pid: 26361>>" = "<reachability: unreachable; deferringGraphGeneration: 111>";
+}
+2026-12-01 10:56:52.373 Df InputUI[26361:12177] [com.apple.UIKit:EventDeferring] <compose failure [shared UUID]>
+2026-12-01 10:56:52.374 Df InputUI[26361:12177] [com.apple.UIKit:UIScreen] <compose failure [shared UUID]>
+2026-12-01 10:56:52.374 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:52.377 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] new deferring rules for pid:26361: []
+2026-12-01 10:56:52.377 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] [<keyboardFocus; builtin> 0x1081f8000] setRules:forPID(26361) generation: 112: []
+2026-12-01 10:56:52.377 Df backboardd[26069:1c359] [com.apple.BackBoard:EventDelivery] [<keyboardFocus> 0x1081f80e0] setRules:forPID(26361) generation: 112: []
+2026-12-01 10:56:52.378 Df runningboardd[26046:213c5] [com.apple.runningboard:ttl] Invalidating assertion 26046-49512-4233 (target:[osservice<com.apple.InputUI>:26361]) from originator [app<app.tadayo((null))>:49512]
+2026-12-01 10:56:52.378 Df runningboardd[26046:213c5] [com.apple.runningboard:ttl] Invalidating assertion 26046-49512-4261 (target:[osservice<com.apple.InputUI>:26361]) from originator [app<app.tadayo((null))>:49512]
+2026-12-01 10:56:52.398 Df runningboardd[26046:213c5] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4263 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:52.434 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:52.434 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:52.634 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:52.634 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:52.751 Df runningboardd[26046:213c2] [com.apple.runningboard:ttl] setting abstract target for <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:26046-49512-4264 target:osservice<com.apple.InputUI> attributes:[
+	<RBSDomainAttribute| domain:"com.apple.common" name:"BasicAngelIPC" sourceEnvironment:"(null)">,
+	<RBSConstraintsAttribute| constraints:7>
+	]> to [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:52.770 Df InputUI[26361:20ab4] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:52.770 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Event deferring target change: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default -> com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Aapp.tadayo-default (activeInput=N)
+2026-12-01 10:56:52.770 Df InputUI[26361:12177] [com.apple.KeyboardArbiter:Events] Handle for new event deferring target not found
+2026-12-01 10:56:52.774 Df InputUI[26361:21332] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:52.784 E  InputUI[26361:20ab4] [com.apple.UIKit:KeyboardArbiter] runOperations: -[_UIKeyboardArbiter setActiveInputDestinationHandle:] Failed to access <app.tadayo focus:<contextID:2014889007 sceneID:app.tadayo-default> run:Y hosting:() level:0 active:N wantedState:Disabled #suppr:0 iavHeight:0 onScreen:Y> remote service: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 49512 named (null) was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 49512 named (null) was invalidated from this process.}
+2026-12-01 10:56:52.785 E  InputUI[26361:21332] [com.apple.UIKit:KeyboardArbiter] runOperations: -[_UIKeyboardArbiter retrieveClientDebugInformationWithCompletion:] Failed to access <app.tadayo focus:<contextID:2014889007 sceneID:app.tadayo-default> run:Y hosting:() level:0 active:N wantedState:Disabled #suppr:0 iavHeight:0 onScreen:Y> remote service: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service with pid 49512 named (null) was invalidated from this process." UserInfo={NSDebugDescription=The connection to service with pid 49512 named (null) was invalidated from this process.}
+2026-12-01 10:56:52.800 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:52.809 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:52.829 A  InputUI[26361:21332] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:52.829 Df InputUI[26361:21332] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:52.913 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessScene] <compose failure [shared UUID]>
+2026-12-01 10:56:52.913 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:52.913 Df InputUI[26361:20ab4] [com.apple.FrontBoard:ProcessWorkspace] <compose failure [shared UUID]>
+2026-12-01 10:56:52.913 Df runningboardd[26046:1f2bd] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4250 (target:[app<app.tadayo((null))>:49512]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:52.913 Df runningboardd[26046:1f2bd] [com.apple.runningboard:ttl] Invalidating assertion 26046-26361-4227 (target:[osservice<com.apple.InputUI>:26361]) from originator [osservice<com.apple.InputUI>:26361]
+2026-12-01 10:56:53.142 A  InputUI[26361:20ab4] (C54AD6FA-9FF2-3EDB-9C8A-53A82682D342) 
+2026-12-01 10:56:53.142 Df InputUI[26361:20ab4] [com.apple.runningboard:monitor] <compose failure [shared UUID]>
+2026-12-01 10:56:53.455 Df launchd_sim[25984:2126c] [user/501/com.apple.managedappdistributiond [50210]:] exited due to exit(0), ran for 2594ms
+2026-12-01 10:56:53.758 Df InputUI[26361:212a7] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:53.759 Df InputUI[26361:21332] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:53.759 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:53.759 Df InputUI[26361:12177] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:53.759 Df InputUI[26361:12177] [com.apple.TextInput:KBDInputManagerClient] <compose failure [shared UUID]>
+2026-12-01 10:56:53.765 Df InputUI[26361:12177] [com.apple.xpc:connection] <compose failure [shared UUID]>
+2026-12-01 10:56:53.765 Df kbd[50195:213ba] [com.apple.TextInput:KBDInputManagerServer] Connection invalidated for client PID 26361 (wasInteractingConnection=1)
+2026-12-01 10:56:53.798 Df InputUI[26361:21332] [com.apple.BackBoard:EventDelivery] <compose failure [shared UUID]>
+2026-12-01 10:56:54.799 Df InputUI[26361:212a7] [com.apple.xpc:connection] <compose failure [shared UUID]>
+2026-12-01 10:56:54.799 Df InputUI[26361:21332] [com.apple.TextInputUI:CandidateGeneration] <compose failure [shared UUID]>
+2026-12-01 10:56:54.799 Df InputUI[26361:21332] [com.apple.TextInputUI:CandidateGeneration] <compose failure [shared UUID]>
+2026-12-01 10:56:54.799 Df InputUI[26361:21332] [com.apple.TextInputUI:CandidateGeneration] <compose failure [shared UUID]>
+2026-12-01 10:56:54.800 Df InputUI[26361:212a7] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:54.800 Df InputUI[26361:212a7] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:54.800 Df InputUI[26361:212a7] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:54.800 Df InputUI[26361:212a7] [com.apple.TextInputUI:InputSession_Manager] <compose failure [shared UUID]>
+2026-12-01 10:56:55.657 Df runningboardd[26046:1f2bd] [com.apple.runningboard:process] [osservice<com.apple.mobileassetd>:26169] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:57.701 Df runningboardd[26046:213c5] [com.apple.runningboard:process] [osservice<com.apple.mobileassetd>:26169] Ignoring jetsam update because this process is not memory-managed
+2026-12-01 10:56:58.730 Df launchd_sim[25984:21311] [user/501/com.apple.mlhostd [50220]:] exited due to exit(0), ran for 2101ms
