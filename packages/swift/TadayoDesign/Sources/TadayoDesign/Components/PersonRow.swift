@@ -29,9 +29,14 @@ import TadayoCore
 /// line, before the date"). The avatar keeps its size (`dynamicTypePolicy.avatarMarks`). No
 /// delivery draws the row pressed: it looks the same.
 ///
-/// VoiceOver finds one element (handoff 5's `friends.row.vo`, handoff 6's `friends.row.hint`):
-/// "Nina. Next up. Saturday, November 7, 2026 at 7 AM, New York.", hinted "Open Nina’s
-/// Saturday.", a button; a member with no day reads "Debby." alone, with no hint and no trait.
+/// Its date line is handoff 12's `friends.date`, "Saturday, November 7 · Opens at 7 AM"; away from
+/// the club's zone, handoff 5's `friends.date.travelling` over `.club` (or handoff 6's
+/// `.club.dated`), which handoff 12 kept (`docs/plans/ios-b2-friends.md`, readings 1 and 2).
+///
+/// VoiceOver finds one element (handoff 12's `friends.row.vo`, `.row.next.vo` and `.row.hint`):
+/// "Nina. Saturday, November 7, 2026. Opens at 7 AM, New York. Next up.", hinted "Open captions
+/// for Nina’s Saturday.", a button; away, handoff 5's `friends.row.travelling.vo`; a member with
+/// no day reads "Debby" alone (`.row.noDate.vo`), with no hint and no trait.
 public struct PersonRow: View {
     /// The member's next collecting occurrence, from the server (`Member.next_day`): its date
     /// and its opening in the club's zone (T1).
@@ -164,7 +169,8 @@ public struct PersonRow: View {
 
     private func minHeight(dated: Bool) -> CGFloat {
         guard let day = member.day, dated else { return Size.personRowNoDateMinHeight }
-        return local(day) == nil ? Size.personRowMinHeight : Size.personRowTravellingMinHeight
+        return dates(day).local == nil
+            ? Size.personRowMinHeight : Size.personRowTravellingMinHeight
     }
 
     /// The name, and Next up beside it while both fit on one line, or under it, never breaking
@@ -224,54 +230,60 @@ public struct PersonRow: View {
             : member.name
     }
 
-    private func local(_ day: Day) -> LocalOpening? {
-        LocalOpening(opensAt: day.opensAt, clubDate: day.date, clubZone: day.zone, device: device)
+    private func dates(_ day: Day) -> FriendDates {
+        FriendDates(
+            date: day.date, opensAt: day.opensAt, clubZone: day.zone, deviceZone: device,
+            includingYear: day.includingYear, labels: labels)
     }
 
     /// One line in the club's zone; or, away from it, the phone's zone first and the club's
-    /// beneath, with the club's date when the two dates differ.
+    /// beneath, with the club's date when the two dates differ (`FriendDates`).
     private func lines(_ day: Day) -> [String] {
-        let clubTime = labels.time(day.opensAt, in: day.zone)
-        let clubZone = labels.zoneName(day.zone)
-        guard let local = local(day) else {
+        let dates = dates(day)
+        guard let local = dates.local else {
             return [
                 String(
                     format: String(localized: "friends.date", bundle: .module),
-                    labels.fullDate(day.date, includingYear: day.includingYear), clubTime)
+                    dates.clubDate ?? "", dates.clubTime)
             ]
         }
         let first = String(
-            format: String(localized: "friends.date.travelling", bundle: .module),
-            labels.fullDate(of: day.opensAt, in: local.zone, includingYear: day.includingYear),
-            labels.time(day.opensAt, in: local.zone), labels.zoneName(local.zone))
+            format: String(localized: "friends.date.travelling", bundle: .module), local.date,
+            local.time, local.zoneName)
         let second =
-            local.datesDiffer
-            ? String(
-                format: String(localized: "friends.date.club.dated", bundle: .module),
-                labels.fullDate(day.date, includingYear: day.includingYear), clubTime, clubZone)
-            : String(
-                format: String(localized: "friends.date.club", bundle: .module), clubTime, clubZone)
+            dates.clubDate.map {
+                String(
+                    format: String(localized: "friends.date.club.dated", bundle: .module), $0,
+                    dates.clubTime, dates.clubZoneName)
+            }
+            ?? String(
+                format: String(localized: "friends.date.club", bundle: .module), dates.clubTime,
+                dates.clubZoneName)
         return [first, second]
     }
 
+    /// Handoff 12's `friends.row.vo` (or `.next.vo`, Next up last) at home; away, handoff 5's
+    /// `friends.row.travelling.vo`, which handoff 12 left as it was (Next up first).
     private func spoken(_ day: Day) -> String {
-        let nextUp =
-            member.isNextUp ? String(localized: "friends.nextUp.vo", bundle: .module) : ""
-        let club = labels.fullDateTime(day.opensAt, in: day.zone)
-        let clubZone = labels.zoneName(day.zone)
-        guard let local = local(day) else {
+        let dates = dates(day)
+        guard let local = dates.local else {
             return String(
-                format: String(localized: "friends.row.vo", bundle: .module), personSpeech, nextUp,
-                club, clubZone)
+                format: String(
+                    localized: member.showsNextUp ? "friends.row.next.vo" : "friends.row.vo",
+                    bundle: .module), personSpeech, dates.clubSpokenDate, dates.clubTime,
+                dates.clubZoneName)
         }
+        let nextUp =
+            member.showsNextUp ? String(localized: "friends.nextUp.vo", bundle: .module) : ""
         return String(
             format: String(localized: "friends.row.travelling.vo", bundle: .module), personSpeech,
-            nextUp, labels.fullDateTime(day.opensAt, in: local.zone), labels.zoneName(local.zone),
-            club, clubZone)
+            nextUp, labels.fullDateTime(day.opensAt, in: device), local.zoneName,
+            dates.clubSpokenDateTime, dates.clubZoneName)
     }
 
-    /// "Open your Monday." or "Open Nina’s Saturday.": the occurrence's own weekday, in the
-    /// club's zone, wherever the phone is (handoff 6's `selfName`, `friends.row.hint`).
+    /// "Open captions for your Monday." or "Open captions for Nina’s Saturday.": the occurrence's
+    /// own weekday, in the club's zone, wherever the phone is (handoff 6's `selfName`, handoff
+    /// 12's `friends.row.hint`).
     private func hint(_ day: Day) -> String {
         let occasion =
             member.isViewer

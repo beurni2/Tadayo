@@ -41,6 +41,25 @@ public struct TextActionStyle: ButtonStyle {
         case leading
         /// Centred, under a footer's primary action (handoffs 8 and 9).
         case underPrimary
+        /// At the trailing edge, after a label at the leading one: Friends' See schedule, beside
+        /// the club's zone (handoff 12's `rootTabs.friends.footer`).
+        case trailing
+
+        var alignment: Alignment {
+            switch self {
+            case .leading: .leading
+            case .underPrimary: .center
+            case .trailing: .trailing
+            }
+        }
+
+        var textAlignment: TextAlignment {
+            switch self {
+            case .leading: .leading
+            case .underPrimary: .center
+            case .trailing: .trailing
+            }
+        }
     }
 
     let ink: Ink
@@ -80,12 +99,9 @@ private struct TextActionFace: View {
         let face =
             content
             .textRole(.textAction)
-            .multilineTextAlignment(placement == .underPrimary ? .center : .leading)
+            .multilineTextAlignment(placement.textAlignment)
             .foregroundStyle(color)
-            .frame(
-                maxWidth: .infinity, minHeight: Size.touchTarget,
-                alignment: placement == .underPrimary ? .center : .leading
-            )
+            .frame(maxWidth: .infinity, minHeight: Size.touchTarget, alignment: placement.alignment)
             .contentShape(Rectangle())
         if canBeBusy {
             face.accessibilityValue(

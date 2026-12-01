@@ -166,7 +166,7 @@ private struct NoClubActions: View {
 }
 
 /// Friends' and Memories' page title, `utilityTitle` 32/35, as a heading.
-private struct PageTitle: View {
+struct PageTitle: View {
     let words: LocalizedStringKey
 
     var body: some View {
@@ -181,7 +181,7 @@ private struct PageTitle: View {
 
 /// An empty state's title, `emptyTitle` 25/30, as a heading, wrapping naturally (handoff 2's
 /// frames break it in two only for their width).
-private struct EmptyTitle: View {
+struct EmptyTitle: View {
     let words: LocalizedStringKey
 
     var body: some View {
@@ -194,7 +194,7 @@ private struct EmptyTitle: View {
 }
 
 /// The line under an empty state's title, in `body` `secondaryText`.
-private struct EmptyLine: View {
+struct EmptyLine: View {
     let words: LocalizedStringKey
 
     var body: some View {

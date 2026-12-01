@@ -1513,6 +1513,66 @@
         }
       }
     },
+    "friends.notStarted" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.friends.notStarted.body: Friends for a club that hasn't started, frame 12 (FriendsNotStarted)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends will appear after the club starts."
+          }
+        }
+      }
+    },
+    "friends.paused" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.paused.note, in the subtitle's place on a paused club's Friends, as handoff 12's frame 13 (F01-paused) draws it (FriendsClub; FQ16)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New days are paused."
+          }
+        }
+      }
+    },
+    "friends.schedule" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.friends.schedule: the text action pinned at the trailing edge of Friends' footer, which opens the club's week (FriendsFooter)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See schedule"
+          }
+        }
+      }
+    },
+    "friends.schedule.hint" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.friends.schedule.hint: See schedule's hint (FriendsFooter)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the club’s week."
+          }
+        }
+      }
+    },
+    "friends.subtitle" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.friends.subtitle: the line under Friends' title for an active club (FriendsClub; F01-friends, handoff 12's frame 11)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose who it’s for."
+          }
+        }
+      }
+    },
     "friends.title" : {
       "comment" : "handoff 6 friends.title: the Friends page title",
       "extractionState" : "manual",
@@ -3625,6 +3685,18 @@
         }
       }
     },
+    "memories.firstDays" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.memories.firstDays.title: Memories' heading for an active club with no day yet, frame 15, with no Next line (MemoriesClubForm)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first memories are ahead."
+          }
+        }
+      }
+    },
     "memories.goHome" : {
       "comment" : "handoff 2 screen-copy, M01-no-club (drawn; no copy key)",
       "extractionState" : "manual",
@@ -3657,6 +3729,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your shared days, kept together."
+          }
+        }
+      }
+    },
+    "memories.notStarted" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.memories.notStarted.body: Memories for a club that hasn't started, frame 14 (MemoriesClubForm)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories will appear after the club starts and a day opens."
+          }
+        }
+      }
+    },
+    "memories.paused" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.home.paused.note, under Memories' title for a paused club, as frame 16's first lines draw it (MemoriesClubForm; docs/plans/ios-b2-friends.md, reading 5)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New days are paused."
           }
         }
       }
@@ -5625,6 +5721,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Club unavailable"
+          }
+        }
+      }
+    },
+    "upcoming.audience" : {
+      "comment" : "spec 09's audience line, FQ43's default over handoff 0's shorter frame: %@ is the day's weekday in the club's zone (UpcomingDayScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Captions now. Photos and videos open for this club on %@."
+          }
+        }
+      }
+    },
+    "upcoming.sharedWith" : {
+      "comment" : "handoff 0's F02-upcoming, under the audience line (FQ43): %@ is the club's name (UpcomingDayScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared with %@"
+          }
+        }
+      }
+    },
+    "upcoming.title.self" : {
+      "comment" : "handoff 6's selfName (handoff 12 copy-contracts, handoff12.home.quiet.ownTitle's form): the upcoming day's inline title on the viewer's own day; %@ is the weekday (UpcomingDayScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@"
+          }
+        }
+      }
+    },
+    "upcoming.yourDrops" : {
+      "comment" : "handoff 0's F02-upcoming and 2.1's F02-your-drops: the text action under Add on the upcoming day, shown and doing nothing until B4 (UpcomingDayScreen; FQ85)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your drops"
           }
         }
       }

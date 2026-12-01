@@ -24,10 +24,15 @@ import TadayoCore
 /// until a size and an initial for it are delivered (revision 1.1's avatars are 68, 36, 28 and
 /// 18). Each is the ios lane's reading, on its needs list.
 ///
+/// Away from the club's zone, the collecting form's opening line becomes two: the phone's date,
+/// time and zone first, then the club's (handoff 5's `upcoming.local` and `upcoming.club`).
+///
 /// VoiceOver finds one heading (FQ92): the collecting form reads its date and opening as one
-/// opening, "Opens Friday, November 13, 2026 at 7 AM, New York."; the open form reads its words
-/// in order, each date in full: "Friday, November 6, 2026. Debby’s Friday. Until Saturday,
-/// November 7, 2026 at 1 AM, New York. Kept in Memories." The plaque isn't read again.
+/// opening, "Opens Friday, November 13, 2026 at 7 AM, New York." (away, "Opens Saturday,
+/// November 14, 2026 at 1 AM, Auckland; Friday, November 13, 2026 at 7 AM, New York."); the open
+/// form reads its words in order, each date in full: "Friday, November 6, 2026. Debby’s Friday.
+/// Until Saturday, November 7, 2026 at 1 AM, New York. Kept in Memories." The plaque isn't read
+/// again.
 public struct DayHeader: View {
     /// A day that is open now, from the server: its star, its date, and the instant it closes in
     /// the club's zone (`close_at`; T1).
@@ -56,7 +61,7 @@ public struct DayHeader: View {
     }
 
     enum Form {
-        case collecting(Occasion)
+        case collecting(Occasion, device: TimeZone?)
         case open(OpenDay)
     }
 
@@ -64,9 +69,12 @@ public struct DayHeader: View {
     let labels: DateLabels
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// The collecting day's header, on F02.
-    public init(collecting occasion: Occasion, labels: DateLabels) {
-        form = .collecting(occasion)
+    /// The collecting day's header, on F02. `device`, the phone's zone, when it isn't the club's,
+    /// puts the opening there first and the club's beneath (handoff 5's `upcoming.local` and
+    /// `upcoming.club`; handoff 12: "When travelling, local time comes first on Home, Friends,
+    /// Add/F02"); no frame draws it (`docs/plans/ios-b2-friends.md`, reading 3).
+    public init(collecting occasion: Occasion, device: TimeZone? = nil, labels: DateLabels) {
+        form = .collecting(occasion, device: device)
         self.labels = labels
     }
 
@@ -79,7 +87,8 @@ public struct DayHeader: View {
     public var body: some View {
         Group {
             switch form {
-            case .collecting(let occasion): collecting(occasion)
+            case .collecting(let occasion, let device):
+                collecting(occasion, away: away(occasion, device))
             case .open(let day): open(day)
             }
         }
@@ -89,7 +98,16 @@ public struct DayHeader: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func collecting(_ occasion: Occasion) -> some View {
+    /// The phone's zone when it isn't the club's (zones compared by their identifiers, never
+    /// their offsets: `LocalOpening`).
+    private func away(_ occasion: Occasion, _ device: TimeZone?) -> TimeZone? {
+        guard let device else { return nil }
+        return LocalOpening(
+            opensAt: occasion.opensAt, clubDate: occasion.date, clubZone: occasion.zone,
+            device: device)?.zone
+    }
+
+    private func collecting(_ occasion: Occasion, away: TimeZone?) -> some View {
         let layout =
             typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
@@ -102,17 +120,39 @@ public struct DayHeader: View {
                 )
                 .textRole(.dateTitle)
                 .foregroundStyle(Palette.primaryText)
-                Text(
-                    verbatim: String(
-                        format: String(localized: "day.opens", bundle: .module),
-                        labels.time(occasion.opensAt, in: occasion.zone),
-                        labels.zoneName(occasion.zone))
-                )
-                .textRole(.metadata)
-                .foregroundStyle(Palette.secondaryText)
+                ForEach(Array(openingLines(occasion, away: away).enumerated()), id: \.offset) {
+                    _, line in
+                    Text(verbatim: line)
+                        .textRole(.metadata)
+                        .foregroundStyle(Palette.secondaryText)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// "Opens at 7 AM, New York"; away, "Opens Sunday, November 8 · 1 AM · Auckland" over
+    /// "Saturday, November 7 · 7 AM · New York".
+    private func openingLines(_ occasion: Occasion, away: TimeZone?) -> [String] {
+        let clubTime = labels.time(occasion.opensAt, in: occasion.zone)
+        let clubZone = labels.zoneName(occasion.zone)
+        guard let away else {
+            return [
+                String(
+                    format: String(localized: "day.opens", bundle: .module), clubTime, clubZone)
+            ]
+        }
+        return [
+            String(
+                format: String(localized: "day.opens.travelling", bundle: .module),
+                labels.fullDate(
+                    of: occasion.opensAt, in: away, includingYear: occasion.includingYear),
+                labels.time(occasion.opensAt, in: away), labels.zoneName(away)),
+            String(
+                format: String(localized: "day.opens.club", bundle: .module),
+                labels.fullDate(occasion.date, includingYear: occasion.includingYear), clubTime,
+                clubZone),
+        ]
     }
 
     private func open(_ day: OpenDay) -> some View {
@@ -144,10 +184,16 @@ public struct DayHeader: View {
 
     private var spoken: String {
         switch form {
-        case .collecting(let occasion):
+        case .collecting(let occasion, let device):
+            guard let away = away(occasion, device) else {
+                return String(
+                    format: String(localized: "opens.vo", bundle: .module),
+                    Spoken.opening(occasion, labels))
+            }
             return String(
-                format: String(localized: "opens.vo", bundle: .module),
-                Spoken.opening(occasion, labels))
+                format: String(localized: "opens.travelling.vo", bundle: .module),
+                labels.fullDateTime(occasion.opensAt, in: away), labels.zoneName(away),
+                Spoken.fullDateTime(occasion, labels), labels.zoneName(occasion.zone))
         case .open(let day):
             return Spoken.sentences([
                 labels.fullDate(day.date, includingYear: true), title(day),

@@ -111,6 +111,25 @@ final class TabsAnnouncementTests: XCTestCase {
         }
     }
 
+    func testFriendsAndMemoriesSayNothingWhenTheyComeBackAndFriendsFailureAtOnce() {
+        // Friends and Memories have no "updated" words (FQ90); the roster's failure is said as
+        // the list's is on Friends (handoff 7's `friends.error.title`).
+        let roster = MemberList(
+            serverClock: ServerClock(serverNow: .now, receivedAt: .now),
+            club: ClubFixtures.sundayActive.ref, members: [], openRevision: nil)
+        let friends = TabShown.friends(
+            FriendsShown(roster, state: .active, deviceZone: TimeZone(identifier: "UTC")!))
+        XCTAssertEqual(heard(.loading, friends, on: .friends), [])
+        XCTAssertEqual(heard(.loading, .friendsNotStarted, on: .friends), [])
+        XCTAssertEqual(heard(.loading, .memories(.firstDays), on: .memories), [])
+        XCTAssertEqual(
+            heard(.loading, .friendsFailed(.network), on: .friends),
+            ["Couldn’t load Friends. Check your connection and try again.", "at once"])
+        XCTAssertEqual(
+            heard(.loading, .friendsFailed(.other), on: .friends),
+            ["Couldn’t load Friends. Try again.", "at once"])
+    }
+
     func testARefreshThatShowsHomeAgainSaysNothing() {
         // At 7 AM, at 1 AM or on returning to the app, Home is read again without its loading
         // shell (handoff 3's `loadingHome.cutoffTransitions`): the waiting card becomes the quiet

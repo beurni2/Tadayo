@@ -59,6 +59,11 @@
         /// someone, propose a name, share the link, and come back to the person's invitation page
         /// from Members. A test seam, not product.
         static let inviteLater = "-TadayoUITestInviteLater"
+        /// The stand-in services' two clubs (`clubs`), with Sunday people in its first days, where
+        /// Ben still chooses a day (`FirstDaysCalendar`): a test can open the club's week from
+        /// Friends' See schedule or Club details' Schedule, and its Choose your day. A test seam,
+        /// not product.
+        static let firstDays = "-TadayoUITestFirstDays"
         /// Debby's link `Invited` knows: made up, no server made it.
         static let invitedLink = "https://tadayo.app/i#" + String(repeating: "D", count: 43)
         /// Maya's link `Invited` knows, whose Accept joins: made up, no server made it.
@@ -69,7 +74,7 @@
             hangingSend: Bool = false, nameFailsThenHangs: Bool = false, inClubs: Bool = false,
             creating: Bool = false, awaitingBen: Bool = false, invited: Bool = false,
             changedListed: Bool = false, approving: Bool = false, proposing: Bool = false,
-            invitingLater: Bool = false
+            invitingLater: Bool = false, firstDays: Bool = false
         ) -> AppGraph {
             let auth = FakeAuth(hangsOnSend: hangingSend)
             let made = creating || awaitingBen ? NewClub(awaitingBen: awaitingBen) : nil
@@ -101,16 +106,18 @@
             } else {
                 clubs = NoClubs()
             }
+            let calendar: any CalendarService =
+                firstDays ? FirstDaysCalendar() : NoDaysCalendar()
             let root = RootModel(
                 session: session, auth: auth, accounts: accounts, clubs: clubs,
-                calendar: NoDaysCalendar(), selection: InMemoryClubSelection())
+                calendar: calendar, selection: InMemoryClubSelection())
             return AppGraph(root: root, connections: Connections())
         }
 
-        /// The calendar for every UI test: an active or paused club's Home has no day coming and
-        /// none to choose (`no_days`, FQ134), as on `dev` while its worker is stopped, so Home
-        /// shows `H01-no-days`. It chooses and confirms nothing. The root snapshot tests' roots
-        /// take it too.
+        /// The calendar for every UI test but `firstDays`': an active or paused club's Home has no
+        /// day coming and none to choose (`no_days`, FQ134), as on `dev` while its worker is
+        /// stopped, so Home shows `H01-no-days`. It chooses and confirms nothing. The root
+        /// snapshot tests' roots take it too.
         struct NoDaysCalendar: CalendarService {
             private static let newYork = TimeZone(identifier: "America/New_York")!
 
