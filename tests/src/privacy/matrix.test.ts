@@ -391,7 +391,14 @@ let logRead = 0;
 let logSent = 0;
 /** The answers the scanner read, each of which wrote one request line. */
 let logAnswers = 0;
-const logFacts = { texts: new Needles([], { cuts: true }), keptBack: new Needles(), secrets: new Needles() };
+/** Every request id the app's own generator made: recorded as each is made (`beforeAll`). */
+const madeIds = new Set<string>();
+const logFacts = {
+  texts: new Needles([], { cuts: true }),
+  keptBack: new Needles(),
+  secrets: new Needles(),
+  made: madeIds,
+};
 
 /** Whether a line of the log is a request's line. */
 const isRequestLine = (line: string) => {
@@ -825,6 +832,16 @@ beforeAll(async () => {
         },
       },
     },
+  });
+  // Each request id as the instance's own generator makes it (production's: services/api/src/logging.ts
+  // requestId, with the caller's header never used), recorded, so the log's scan reads as random only an
+  // id that came from it, never one a binding or a line's own fields wrote (scanner.ts logProblems).
+  // Fastify takes a new generator only before it is ready, and its plugins' instances inherit the root's.
+  const own = (app as FastifyInstance & { readonly genReqId: Parameters<FastifyInstance["setGenReqId"]>[0] }).genReqId;
+  app.setGenReqId((request) => {
+    const id = own.call(app, request);
+    madeIds.add(id);
+    return id;
   });
   await app.ready();
   elsewhere = await db.begin(async (tx) => {
@@ -4918,7 +4935,7 @@ describe("the API's log, at production's level (T52, T16; the outside audit's A1
     console.log(
       `the API's log: ${String(logLines.length)} lines read twice, for ${String(sentTo(app))} requests, against ` +
         `${String(logFacts.texts.size)} texts, ${String(logFacts.keptBack.size)} kept-back values and ` +
-        `${String(logFacts.secrets.size)} tokens`,
+        `${String(logFacts.secrets.size)} tokens, with ${String(madeIds.size)} request ids the app's generator made`,
     );
     // What the run asked of each route and what it answered, from the request lines, for Gate A's report on the club
     // routes (docs/plans/api-b2-gate-a-half.md section 2): a print, which the assertions below don't read.
@@ -4927,6 +4944,8 @@ describe("the API's log, at production's level (T52, T16; the outside audit's A1
     expect(logAnswers).toBeGreaterThan(0);
     expect(lineCounts(0, 0)).toEqual([]);
     expect(logLines.filter(isRequestLine)).toHaveLength(sentTo(app));
+    // One id from the wrapped generator for each request: none made elsewhere, and none twice.
+    expect(madeIds.size).toBe(sentTo(app));
     expect(sentTo(app)).toBeGreaterThanOrEqual(logAnswers);
     // The scan had something to look for.
     expect(logFacts.texts.size).toBeGreaterThan(0);

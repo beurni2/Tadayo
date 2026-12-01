@@ -2024,6 +2024,13 @@ export const LOG_KEYS: ReadonlySet<string> = new Set([
   "trouble",
 ]);
 
+/**
+ * A request's id as the API makes it (services/api/src/logging.ts requestId, Fastify's genReqId with
+ * requestIdHeader off; its own test pins this form): 12 random bytes in base64url, never the caller's
+ * header, so it carries nothing anyone wrote. A line's `reqId` of any other form is none the API makes.
+ */
+export const REQUEST_ID = /^[A-Za-z0-9_-]{16}$/;
+
 /** A JSON Web Token, as a session's bearer token is: a header and a body in base64url, each from `{"`. */
 const JWT = /eyJ[A-Za-z0-9_-]+\.eyJ/;
 
@@ -2149,11 +2156,35 @@ export class Needles {
   }
 
   /**
+   * Whether `value`, a random value of the log's own (a request's id: REQUEST_ID), holds a needle where
+   * chance doesn't put one: `value` itself, each of SHORTEST_RUN characters or more inside it, and, with
+   * `cuts`, each that holds `value` or a run of SHORTEST_RUN characters of it. A shorter needle of the
+   * value's alphabet can turn up inside a random id by chance (main's ci run 46581979738: a text of 6
+   * letters lands inside 16 random base64url characters about once in 100 million ids, so inside one of a
+   * matrix run's million ids about once in 90 runs), so it is looked for there only whole.
+   */
+  holdsInRandom(value: string): boolean {
+    let held = false;
+    this.#scan(
+      value,
+      false,
+      () => {
+        held = true;
+        return true;
+      },
+      SHORTEST_RUN,
+    );
+    return held;
+  }
+
+  /**
    * Each form `within` finds in `value`, given to `take`, until `take` says to stop: the exact lookups
    * first, so a value that holds text people wrote stops at its first run of it, before the searches
-   * that pay at each place where many texts start alike.
+   * that pay at each place where many texts start alike. A form of SHORTEST_TEXT characters or more but
+   * shorter than `shortest` isn't looked for inside `value` at all (holdsInRandom passes SHORTEST_RUN), and
+   * one shorter than SHORTEST_TEXT only with `shortInside`.
    */
-  #scan(value: string, shortInside: boolean, take: (form: string) => boolean): void {
+  #scan(value: string, shortInside: boolean, take: (form: string) => boolean, shortest = SHORTEST_TEXT): void {
     const lower = value.toLowerCase();
     if (this.#forms.has(lower) && take(lower)) return;
     if (this.#byRun !== undefined)
@@ -2161,7 +2192,7 @@ export class Needles {
         for (const form of this.#byRun.get(lower.slice(at, at + SHORTEST_RUN)) ?? []) if (take(form)) return;
     for (let at = 0; at + SHORTEST_TEXT <= lower.length; at += 1)
       for (const form of this.#byStart.get(lower.slice(at, at + SHORTEST_TEXT)) ?? [])
-        if (lower.startsWith(form, at) && take(form)) return;
+        if (form.length >= shortest && lower.startsWith(form, at) && take(form)) return;
     if (this.#byInside !== undefined && lower.length >= SHORTEST_CUT)
       for (const form of this.#byInside.get(lower.slice(0, SHORTEST_TEXT)) ?? [])
         if (form.includes(lower) && take(form)) return;
@@ -2177,6 +2208,12 @@ export interface LogFacts {
   readonly keptBack: Needles;
   /** The tokens and secrets the requests carried and the answers gave (a bearer token, a link's token). */
   readonly secrets: Needles;
+  /**
+   * Every request id the app's own generator made while the lines were written: the matrix wraps the
+   * instance's genReqId before it is ready, so production's generator (services/api/src/logging.ts
+   * requestId) still makes each one, and records it as it is made.
+   */
+  readonly made: ReadonlySet<string>;
 }
 
 /**
@@ -2185,8 +2222,11 @@ export interface LogFacts {
  * more inside it, a value of 8 characters or more that is part of one, or a run of 12 of one inside a
  * longer value: Needles), a value a world keeps back, a request's token or
  * any JSON Web Token, a URL, a storage path or a provider's host (NEVER_VALUE, the values check's own
- * marks), in any case and as JSON escapes them. A log carries no content to anyone, so nothing here depends
- * on who asked.
+ * marks), in any case and as JSON escapes them. Its `reqId`, when it has one, has the form the API makes
+ * (REQUEST_ID) and is one the app's own generator made (`facts.made`), so it came from random bytes and
+ * nowhere else; only then is a text shorter than 12 characters, which chance can put inside a random id,
+ * looked for in it only whole (Needles.holdsInRandom). Any other `reqId`, whatever wrote it, is refused and
+ * read as any other value. A log carries no content to anyone, so nothing here depends on who asked.
  */
 export function logProblems(line: string, facts: LogFacts): string[] {
   let entry: unknown;
@@ -2199,8 +2239,17 @@ export function logProblems(line: string, facts: LogFacts): string[] {
   const problems: string[] = [];
   for (const key of Object.keys(entry))
     if (!LOG_KEYS.has(key)) problems.push(`a key the API's log doesn't write: ${key}`);
+  const id = entry["reqId"];
+  const formed = typeof id === "string" && REQUEST_ID.test(id);
+  const random = typeof id === "string" && formed && facts.made.has(id);
+  if ("reqId" in entry && !formed) problems.push("a request id the API doesn't make at $.reqId");
+  else if ("reqId" in entry && !random)
+    // Of the right form, but not made by the generator: a binding or a line's own fields wrote it.
+    problems.push("a request id the app's generator didn't make at $.reqId");
   for (const [value, at] of strings(entry)) {
-    if (facts.texts.holds(value, false)) problems.push(`text people wrote at ${at} (T52)`);
+    // An id made from random bytes can hold a short text of its alphabet by chance: Needles.holdsInRandom.
+    const wrote = random && at === "$.reqId" ? facts.texts.holdsInRandom(value) : facts.texts.holds(value, false);
+    if (wrote) problems.push(`text people wrote at ${at} (T52)`);
     if (facts.keptBack.holds(value, true)) problems.push(`a value the world keeps back at ${at}`);
     if (facts.secrets.holds(value, true)) problems.push(`a request's or answer's token at ${at} (T52)`);
     if (JWT.test(value)) problems.push(`a token at ${at} (T52)`);
