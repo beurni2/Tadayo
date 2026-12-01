@@ -3027,6 +3027,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         `${head},"trouble":["unreachable"],"op":"Saturday People","op":"getHealth","msg":"request"}`,
         ["a key written twice at $.op"],
       ],
+      // PR #174's review of 91fc2a5, N1: an object inside an array inside an array.
+      [
+        "a key twice in an object inside an array inside an array",
+        `${head},"trouble":[[{"a":1,"a":2}]],"msg":"sign-in keys unavailable"}`,
+        ["a key written twice at $.trouble[0][0].a"],
+      ],
     ];
     for (const [what, planted, expected] of refused) expect(logProblems(planted, facts), what).toEqual(expected);
 
@@ -3070,6 +3076,26 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(
       logProblems(`${head},"err":{"type":"E","list":[{"x":{"Saturday People":true}}]},"msg":"error"}`, facts),
     ).toEqual(["text people wrote in a key of $.err.list[0].x (T52)"]);
+    // PR #174's review of 91fc2a5, S1: a key whose value is an object, a short text inside a longer key (which
+    // a random id's reading, Needles.holdsInRandom, wouldn't find), and an object inside an array inside an array.
+    const keyed: [string, string, string[]][] = [
+      [
+        "a key holding an object",
+        `${head},"trouble":{"Saturday People":{"n":1}},"msg":"sign-in keys unavailable"}`,
+        ["text people wrote in a key of $.trouble (T52)"],
+      ],
+      [
+        "a caption of 8 characters inside a longer key",
+        `${head},"trouble":{"seen From Ben today":1},"msg":"sign-in keys unavailable"}`,
+        ["text people wrote in a key of $.trouble (T52)"],
+      ],
+      [
+        "a key in an object inside an array inside an array",
+        `${head},"trouble":[[{"Saturday People":1}]],"msg":"sign-in keys unavailable"}`,
+        ["text people wrote in a key of $.trouble[0][0] (T52)"],
+      ],
+    ];
+    for (const [what, planted, expected] of keyed) expect(logProblems(planted, facts), what).toEqual(expected);
     const cases: [string, string, RegExp][] = [
       [
         "a kept-back value",
