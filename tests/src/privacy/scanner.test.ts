@@ -3033,6 +3033,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         `${head},"trouble":[[{"a":1,"a":2}]],"msg":"sign-in keys unavailable"}`,
         ["a key written twice at $.trouble[0][0].a"],
       ],
+      // The fresh check of aede47f: the places of an array and of an array inside it, each counted.
+      [
+        "a key twice in an object at an inner array's second place, the inner array at the second place",
+        `${head},"trouble":[[1],[2,{"a":1,"a":2}]],"msg":"sign-in keys unavailable"}`,
+        ["a key written twice at $.trouble[1][1].a"],
+      ],
     ];
     for (const [what, planted, expected] of refused) expect(logProblems(planted, facts), what).toEqual(expected);
 
@@ -3093,6 +3099,17 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "a key in an object inside an array inside an array",
         `${head},"trouble":[[{"Saturday People":1}]],"msg":"sign-in keys unavailable"}`,
         ["text people wrote in a key of $.trouble[0][0] (T52)"],
+      ],
+      // The fresh check of aede47f: a key whose value is an array, and an object in an array's second place.
+      [
+        "a key holding an array",
+        `${head},"trouble":{"Saturday People":[1]},"msg":"sign-in keys unavailable"}`,
+        ["text people wrote in a key of $.trouble (T52)"],
+      ],
+      [
+        "a key in an array's second object",
+        `${head},"trouble":[1,{"Saturday People":1}],"msg":"sign-in keys unavailable"}`,
+        ["text people wrote in a key of $.trouble[1] (T52)"],
       ],
     ];
     for (const [what, planted, expected] of keyed) expect(logProblems(planted, facts), what).toEqual(expected);
