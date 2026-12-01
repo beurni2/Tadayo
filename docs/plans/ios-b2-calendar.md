@@ -109,7 +109,8 @@ Once PRs 3 and 4 are on `main`, a TestFlight build, uploaded only on the founder
 - with the dev worker running (the founder's yes, through the api lane): two accounts, the founder's and a second, form a club through an invitation link, approve the same roster, each confirms days, and both phones show the same next dates (Gate A's first check, rehearsed);
 - Home's countdown to the next person's exact date, and VoiceOver reading the target date;
 - the phone's zone changed in Settings, to see the travelling forms;
-- a contested day, chosen on both phones at once.
+- a contested day, chosen on both phones at once;
+- the club's week (PR 5, `docs/plans/ios-b2-club-week.md` section 7): Club details → Schedule shows the week; while choosing, Choose your day opens the picker and Back returns to the week, read again; once confirmed, your own row opens the read-only picker; View local times opens the sheet, with the phone set to another time zone (Settings → General → Date & Time) and back.
 
 ## 6. Spikes S1, S2 and S4
 

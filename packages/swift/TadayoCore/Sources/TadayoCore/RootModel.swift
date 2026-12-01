@@ -551,6 +551,30 @@ import Observation
             signedOut: { [weak self] in await self?.endedByServer() })
     }
 
+    /// The club's week (`G05-schedule`) and its local times for the selected club
+    /// (`docs/plans/ios-b2-club-week.md` section 2), or nil. `shown` is the club as the screen
+    /// that opens it last read it (Club details' answer), used when it's the selected club's, so
+    /// the week says new days are paused from the latest word; otherwise the list's. Its answers
+    /// count only while the session it was made in lasts and the club is still the selected
+    /// one; a not found has the list read again, which decides; a `signedOut` answer ends the
+    /// session.
+    public func clubWeek(_ shown: ClubSummary? = nil, deviceZone: TimeZone = .autoupdatingCurrent)
+        -> ClubWeekModel?
+    {
+        guard route == .tabs, let selected = selectedClub else { return nil }
+        let club = shown.flatMap { $0.id == selected.id ? $0 : nil } ?? selected
+        let made = epoch
+        return ClubWeekModel(
+            club: club, clubs: clubService, calendar: calendar, deviceZone: deviceZone,
+            current: { [weak self] in
+                guard let self else { return false }
+                return epoch == made && selectedClubID == club.id
+            },
+            gone: { [weak self] in await self?.loadClubs() },
+            signedOut: { [weak self] in await self?.endedByServer() },
+            lastPicker: { [weak self] in self?.lastPicker(of: club.id) })
+    }
+
     /// `G01-create` as the tabs first show, once, after Welcome's Create a club
     /// (`createsClubOnArrival`), or nil.
     public func arrivalCreate() -> CreateClubModel? {
@@ -626,21 +650,44 @@ import Observation
     /// proposal, nor from a receipt to the choices), or it has a command out or one to settle in
     /// the proposal Home shows (one command at a time, T19).
     public func dayPicker() -> DayPickerModel? {
-        guard route == .tabs, let account, case .confirmDays(let choosing) = home,
+        guard route == .tabs, case .confirmDays(let choosing) = home,
             selectedClubID == choosing.club.id
         else { return nil }
-        if let last = lastPicker(of: choosing.club.id), last.current(), last.phase != .closed {
-            let seen = homeSawPicker?.picker === last ? homeSawPicker?.changes : nil
-            if last.changes > (seen ?? 0)
-                || (!last.isSettled && last.proposal.id == choosing.proposal.id)
-            {
+        return picker(on: choosing.proposal, of: choosing.club, saw: homeSawPicker)
+    }
+
+    /// The day picker from the club's week (`docs/plans/ios-b2-club-week.md` section 1): on the
+    /// open proposal the week shows, from its "Choose your day" row or, once the viewer has
+    /// confirmed, their own row (`G04-own-confirmed`), while the week is the selected club's and
+    /// its session goes on, or nil. As from Home (`dayPicker()`), the club's last picker opens
+    /// again while it is current and open and either an answer has changed it since the read that
+    /// gave the week started, or it has a command out or one to settle in the proposal the week
+    /// shows: one picker per club, whichever screen opens it, so two commands are never in
+    /// flight at once (T19).
+    public func dayPicker(from week: ClubWeekModel) -> DayPickerModel? {
+        guard route == .tabs, selectedClubID == week.club.id, week.current(),
+            case .loaded(let shown) = week.week, let proposal = shown.proposal
+        else { return nil }
+        return picker(on: proposal, of: shown.club, saw: week.sawPicker)
+    }
+
+    /// The club's last picker, as `dayPicker()` and `dayPicker(from:)` give it back, or a new one
+    /// on `proposal`. `saw` is the club's last picker and its changes as the read that gave the
+    /// screen's proposal started.
+    private func picker(
+        on proposal: ScheduleProposal, of club: ClubRef,
+        saw: (picker: DayPickerModel, changes: Int)?
+    ) -> DayPickerModel? {
+        guard let account else { return nil }
+        if let last = lastPicker(of: club.id), last.current(), last.phase != .closed {
+            let seen = saw?.picker === last ? saw?.changes : nil
+            if last.changes > (seen ?? 0) || (!last.isSettled && last.proposal.id == proposal.id) {
                 return last
             }
         }
         let made = epoch
-        let club = choosing.club
         let picker = DayPickerModel(
-            club: club, viewerName: account.displayName ?? "", proposal: choosing.proposal,
+            club: club, viewerName: account.displayName ?? "", proposal: proposal,
             service: calendar, makeKey: makeKey,
             current: { [weak self] in
                 guard let self else { return false }

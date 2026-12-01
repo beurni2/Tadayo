@@ -87,6 +87,16 @@ import TadayoDesign
 /// the model closing or a screen put in its place, Home reads again, keeping what shows until it
 /// answers (`refreshHome`); so does each answer that lands once the picker has left, since Home
 /// keeps the proposal it read.
+///
+/// Club details' Schedule pushes the club's week over it, once however fast it's tapped, with the
+/// model `clubWeek` makes for the club as the details last read it. Its Choose your day, and the
+/// viewer's own confirmed row, push the day picker over it with the model `weekPicker` gives (the
+/// club's last one while it knows more than the week or has something to settle, otherwise a new
+/// one on the week's proposal). Leaving the picker returns to the week, which reads again as it
+/// shows (`ClubWeekDestination`), and Home reads again too, as whenever the picker leaves; an
+/// answer that lands once the picker has left has the week read again as well. A week whose club
+/// answered not found closes with the club's other screens
+/// (`docs/plans/ios-b2-club-week.md` section 1).
 struct TabsView: View {
     enum Selection: Hashable {
         case home, friends, memories, lab
@@ -146,6 +156,11 @@ struct TabsView: View {
     /// (`RootModel.dayPicker()`), and Home's quiet read again (`RootModel.refreshHome()`).
     let dayPicker: @MainActor () -> DayPickerModel?
     let refreshHome: @MainActor () async -> Void
+    /// The club's week for the selected club, as Club details last read it, or nil
+    /// (`RootModel.clubWeek(_:)`), and the day picker on its proposal
+    /// (`RootModel.dayPicker(from:)`).
+    let clubWeek: @MainActor (ClubSummary?) -> ClubWeekModel?
+    let weekPicker: @MainActor (ClubWeekModel) -> DayPickerModel?
     @State private var selection: Selection
     @State private var switching = false
     /// Each club tab's pushed screens.
@@ -184,6 +199,8 @@ struct TabsView: View {
     @State private var shownAccepted: InvitationModel?
     /// The day picker last opened, which stays drawn while it slides away.
     @State private var picking: DayPickerModel?
+    /// The club's week last opened from Club details, which stays drawn while it slides away.
+    @State private var shownWeek: ClubWeekModel?
     /// What VoiceOver has been told of the selected tab, across the screens pushed over it.
     @State private var announcer = TabAnnouncer()
 
@@ -205,6 +222,8 @@ struct TabsView: View {
         closeInvitation: @escaping @MainActor () -> Void = {},
         dayPicker: @escaping @MainActor () -> DayPickerModel? = { nil },
         refreshHome: @escaping @MainActor () async -> Void = {},
+        clubWeek: @escaping @MainActor (ClubSummary?) -> ClubWeekModel? = { _ in nil },
+        weekPicker: @escaping @MainActor (ClubWeekModel) -> DayPickerModel? = { _ in nil },
         logOut: @escaping @MainActor () async -> Void
     ) {
         self.state = Values(
@@ -225,6 +244,8 @@ struct TabsView: View {
         self.closeInvitation = closeInvitation
         self.dayPicker = dayPicker
         self.refreshHome = refreshHome
+        self.clubWeek = clubWeek
+        self.weekPicker = weekPicker
         self.logOut = logOut
         _selection = State(initialValue: selection)
     }
@@ -330,6 +351,9 @@ struct TabsView: View {
             closeClubScreens()
         }
         .onChange(of: shownDetails?.closed ?? false) { _, closed in
+            if closed { closeClubScreens() }
+        }
+        .onChange(of: shownWeek?.closed ?? false) { _, closed in
             if closed { closeClubScreens() }
         }
     }
@@ -747,10 +771,34 @@ struct TabsView: View {
         Task { await refreshHome() }
     }
 
-    /// A choice or confirmation that answered after the picker was left: Home reads again.
+    /// A choice or confirmation that answered after the picker was left: Home reads again, and
+    /// so does the club's week if it shows.
     private func dayPickerAnsweredAfterLeaving() {
         guard picking != nil, !showsDayPicker else { return }
         Task { await refreshHome() }
+        if paths.values.contains(where: { $0.last == .schedule }), let shownWeek {
+            Task { await shownWeek.refresh() }
+        }
+    }
+
+    /// Club details' Schedule: the club's week over it, once however fast it's tapped, for the
+    /// club as the details last read it (a paused club's week says so).
+    private func openSchedule(on tab: ClubTab) {
+        guard paths[tab]?.last == .details else { return }
+        var read: ClubSummary?
+        if case .loaded(let detail)? = shownDetails?.details { read = detail.club }
+        guard let model = clubWeek(read) else { return }
+        shownWeek = model
+        paths[tab, default: []].append(.schedule)
+    }
+
+    /// The week's Choose your day, or the viewer's own confirmed row: the day picker over the
+    /// week, once however fast it's tapped.
+    private func openWeekPicker(on tab: ClubTab) {
+        guard paths[tab]?.last == .schedule, let shownWeek, let model = weekPicker(shownWeek)
+        else { return }
+        picking = model
+        paths[tab, default: []].append(.dayPicker)
     }
 
     /// Not now, Done, or the model closing: the picker comes off (and Home reads again,
@@ -808,7 +856,12 @@ struct TabsView: View {
                         // A second tap while Members slides in pushes nothing more.
                         guard paths[tab]?.last == .details else { return }
                         paths[tab, default: []].append(.members)
-                    }, invite: { openInviteSomeone(on: tab) })
+                    }, invite: { openInviteSomeone(on: tab) },
+                    openSchedule: { openSchedule(on: tab) })
+            }
+        case .schedule:
+            if let shownWeek {
+                ClubWeekDestination(model: shownWeek) { openWeekPicker(on: tab) }
             }
         case .members:
             if let shownDetails {

@@ -3,20 +3,21 @@ import TadayoCore
 
 /// Club details as a club tab's stack shows it, bound to the selected club's model
 /// (`RootModel.clubDetails()`): it reads the details the first time it shows, and again on
-/// Retry. Coming back from the members list reads nothing again; coming back from Invite
-/// someone's screens reads the details again, quietly (the tabs, `refreshDetails`). A read
+/// Retry. Coming back from the members list or the club's week reads nothing again; coming back
+/// from Invite someone's screens reads the details again, quietly (the tabs, `refreshDetails`). A read
 /// cancelled while the screen stays (its task ended by the system, the answer dropped) is made
 /// again the next time it shows, so loading never stays with no read behind it.
 struct ClubDetailsDestination: View {
     let model: ClubDetailsModel
     let openMembers: () -> Void
     var invite: () -> Void = {}
+    var openSchedule: () -> Void = {}
     @State private var asked = false
 
     var body: some View {
         ClubDetailsScreen(
             details: model.details, retry: { await model.loadDetails() }, openMembers: openMembers,
-            canInvite: model.canInvite, invite: invite
+            canInvite: model.canInvite, invite: invite, openSchedule: openSchedule
         )
         .task {
             guard !asked else { return }
