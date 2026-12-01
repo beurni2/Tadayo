@@ -19,6 +19,7 @@ import {
   LOG_KINDS,
   LOG_LINES,
   Needles,
+  PINO_KEYS,
   SERVED_FOR_A_REASON,
   keyWords,
   logProblems,
@@ -2780,7 +2781,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
 
   it("passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1)", () => {
     // The classes of the errors the API meets, and no others: a class added to the check fails here (the slice's
-    // narrow check of its third commit, S2 and S4).
+    // narrow check of its third commit, S2 and S4, and of its fourth, nit 3).
     const classes = [
       "unknown",
       "Error",
@@ -2791,7 +2792,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       "SyntaxError",
       "TypeError",
       "URIError",
+      "SuppressedError",
+      "AbortError",
+      "TimeoutError",
       "PostgresError",
+      "NegotiateProtocolVersion",
+      "FunctionCallResponse",
       "FastifyError",
       "Fault",
       "InputFault",
@@ -2811,7 +2817,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // Every class of the errors the API meets (ERROR_CLASSES), written out here.
       ...classes.map((type) => ({ err: { type }, msg: "request failed" })),
       // Each form of their codes at its edges: SQLSTATE's five digits and capitals; a capitals' code of one letter and
-      // of safeError's 64, with digits and _; and a site code at its shortest and at its 32 characters.
+      // of safeError's 64, with a digit, two digits in a row and a word from a digit, as Node's, Fastify's, jose's and
+      // the contract's are; and a site code at its shortest, at its 32 characters, and with its number at 0 and at
+      // three digits (the slice's narrow check of its fourth commit, finding 1).
       ...[
         "00000",
         "ZZZZZ",
@@ -2821,9 +2829,15 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "E2BIG",
         "ECONNREFUSED",
         "ERR_INVALID_URL",
+        "ERR_HTTP2_STREAM_ERROR",
+        "ERR_JWT_EXPIRED",
         "FST_ERR_CTP_INVALID_MEDIA_TYPE",
+        "FST_ERR_SCH_RESPONSE_SCHEMA_NOT_NESTED_2XX",
+        "FST_LIGHTMYREQUEST_DEP01",
         "CONNECTION_CLOSED",
+        "VERSION_CONFLICT",
         "a_0",
+        "a_999",
         `${"a".repeat(30)}_1`,
         "propose_roster_6",
       ].map((code) => ({ err: { type: "Error", code }, msg: "request failed" })),
@@ -2917,7 +2931,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // that is otherwise of a capitals' code's form or a site code's, so a form that took one of them fails here
       // (its narrow check of the third commit, S3, and the fourth commit's planted mistakes); digits alone, as a phone number or a date is, and a SQLSTATE a character short
       // or long; a location with _ for its dot and sign; a name with _ for its space; a key from a provider; a site
-      // code past its 32 characters or with no number; and a capitals' code in small letters.
+      // code past its 32 characters or with no number; and a capitals' code in small letters. Then the narrow check of
+      // the fourth commit's (findings 1 and 2): the characters of a decimal location and a name (., a space, / and :)
+      // inside a code of each form; a name in small letters or mixed case, so a form that took either case fails
+      // here; _ twice or at the end; a site code with no _ before its number, with a digit in a word, with a number of
+      // four digits, or with no number; and a phone number or a location spelled with a word, in either case.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3006,6 +3024,44 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         { err: { type: "Error", code: "econnrefused" }, msg: "error" },
         ["err"],
       ],
+      ...(
+        [
+          ["a location with . in a site code", "lat37.7749_1"],
+          ["a location with . in capitals", "LAT37.7749"],
+          ["a name with . in a site code", "debby.okafor_1"],
+          ["a name with a space in a site code", "debby okafor_1"],
+          ["a name with a space in capitals", "DEBBY OKAFOR"],
+          ["a name with / in a site code", "debby/okafor_1"],
+          ["a name with : in a site code", "debby:okafor_1"],
+          ["a name in mixed case", "Priya"],
+          ["a name in mixed case with a number", "Debby_Okafor_1990"],
+          ["a name in capitals with _ twice", "DEBBY__OKAFOR"],
+          ["a name in capitals with _ at its end", "DEBBY_"],
+          ["a name in a site code with _ twice", "debby__okafor_1"],
+          ["a name in a site code with no number", "debby_okafor"],
+          ["a name with a number and no _ before it", "debby19"],
+          ["a phone number in a site code with no _ before it", "tel15555550100"],
+          ["a phone number in a site code", "tel_15555550100"],
+          ["a phone number in capitals", "TEL15555550100"],
+          ["a phone number after a letter", "E15555550100"],
+          ["a year in a site code", "debby_okafor_1990"],
+          ["a location in a site code", "lat_37_7749_lng_122_4194"],
+          ["a location with _ after a letter", "x37_7749__122_4194"],
+          ["a location in capitals", "N37_7749_W122_4194"],
+          ["a site code with a digit in a word", "s3_put_1"],
+          ["a site code with four digits", "a_1000"],
+          ["a name with . in capitals", "DEBBY.OKAFOR"],
+          ["a name with + in capitals", "DEBBY+OKAFOR"],
+          ["an address in capitals, from a digit", "12_MAIN_STREET"],
+          ["a name with - in a site code", "debby-okafor_1"],
+          ["a name with + in a site code", "debby+okafor_1"],
+          ["a name in mixed case in a site code", "Debby_Okafor_1"],
+        ] as const
+      ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
+        `an error whose code is ${what}`,
+        { err: { type: "Error", code }, msg: "error" },
+        ["err"],
+      ]),
     ];
     // The key each refusal for a kind names; the words of each are pinned below.
     const named = (fields: Record<string, unknown>): string[] =>
@@ -3030,6 +3086,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(line({ msg: "37.7749,-122.4194" }), facts)).toEqual([
       "a value at $.msg that isn't one of the messages the API writes",
     ]);
+    // The one code found in Node or the API's libraries that the check refuses: Node's for an HTTP/2 answer with the
+    // status 101, which the API never gives (it serves HTTP/1.1), three digits in a row (the slice's narrow check of its
+    // fourth commit, finding 1; docs/plans/api-b2-log-value-types.md section 2).
+    expect(
+      logProblems(line({ err: { type: "Error", code: "ERR_HTTP2_STATUS_101" }, msg: "request failed" }), facts),
+    ).toEqual([errNotShaped]);
     // The one line the API writes that the check refuses: Fastify's for the address it listens on, which holds a URL
     // and comes only from `listen`, which no test whose lines the check reads calls (they inject), so the check never
     // meets it (docs/plans/api-b2-log-value-types.md section 2; the slice's narrow checks).
@@ -3063,6 +3125,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect([...LOG_KEYS].sort()).toEqual(
       ["err", "kept", "level", "ms", "msg", "op", "preflight", "reqId", "status", "time", "trouble"].sort(),
     );
+    // pino's keys, which every line has whatever its message, and no others: a key added here would go on every line
+    // (the slice's narrow check of its fourth commit, nit 4).
+    expect([...PINO_KEYS].sort()).toEqual(["level", "msg", "time"]);
   });
 
   it("refuses a line with no message, and a key on a line whose message the API never writes it with, so a count can't ride on another line (the slice's narrow check of its third commit, S1)", () => {
@@ -3104,6 +3169,24 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "a request's id on the failure counts' line",
         { err: { type: "Error" }, kept: 1, msg: "failure not counted" },
         [notWith("failure not counted", "reqId")],
+      ],
+      // An operation on a line that isn't the request's: `op` and `preflight` aren't pino's (the narrow check of the
+      // fourth commit, nit 4).
+      [
+        "an operation on the slow database's line",
+        { op: "getHealth", msg: "database slow" },
+        [notWith("database slow", "op")],
+      ],
+      [
+        "the preflight's operation on the failure counts' line",
+        {
+          err: { type: "Error" },
+          kept: 1,
+          preflight: "previewInvitation",
+          msg: "failure not counted",
+          reqId: undefined,
+        },
+        [notWith("failure not counted", "preflight")],
       ],
     ];
     for (const [what, fields, expected] of refused) expect(logProblems(line(fields), facts), what).toEqual(expected);

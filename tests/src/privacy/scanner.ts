@@ -2010,8 +2010,9 @@ export function scan(answer: Answer, context: ScanContext): Finding[] {
  * The messages a line of the API's log has, and the keys each line with that message may have besides pino's level,
  * time and message: services/api/src/logging.ts says "a line's message is the fixed string our code or Fastify
  * passes". The request line's, with the request's random id, its operation or the preflight's, its status and its
- * milliseconds (logging.ts requestLine); each failure's, with the request's id and the error's class and code or the
- * sign-in keys' trouble (health.ts, session.ts, media/uploads.ts, app.ts `failed`), and the failure counts', written
+ * milliseconds (logging.ts requestLine); each failure's, with the request's id and, where it writes one, the error's
+ * class and code or the sign-in keys' trouble ("database slow" writes neither: health.ts, session.ts, media/uploads.ts,
+ * app.ts `failed`), and the failure counts', written
  * outside a request with the error and how many failures it kept (failure-count.ts, PR #153); logging.ts's own, for
  * a line that passes an error and no message (ERROR_MESSAGE: Fastify's warning of a second `reply.send`, `reply.js`,
  * in a request, and its line for an `onListen` hook that failed, `hooks.js`, outside one) and for Fastify's warning of
@@ -2045,7 +2046,7 @@ export const LOG_LINES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 export const LOG_MESSAGES: ReadonlySet<unknown> = new Set(LOG_LINES.keys());
 
 /** pino's keys, which every line has. */
-const PINO_KEYS: ReadonlySet<string> = new Set(["level", "time", "msg"]);
+export const PINO_KEYS: ReadonlySet<string> = new Set(["level", "time", "msg"]);
 
 /** Every key a line of the API's log has: pino's and each message's own (LOG_LINES). */
 export const LOG_KEYS: ReadonlySet<string> = new Set([
@@ -2067,9 +2068,12 @@ export const TROUBLES: ReadonlySet<unknown> = new Set(["unreachable", "timeout",
 
 /**
  * The classes of the errors a line of the API's log names (services/api/src/logging.ts safeError writes a class's
- * name): safeError's own `unknown`, for a thrown value with no name it keeps; the language's own error classes;
- * postgres.js's `PostgresError` and Fastify's `FastifyError`; and the code's own (@tadayo/domain's Fault, InputFault,
- * RangeFault and Refused, services/api's KeysUnavailable and StorageUnavailable). A class's name is the code's, never a
+ * name, an error's `name`): safeError's own `unknown`, for a thrown value with no name it keeps; the language's own
+ * error classes; Node's and the DOM's `AbortError` and `TimeoutError`, for a call aborted or out of time; postgres.js's
+ * `PostgresError`, and the two names its `Errors.notSupported` gives an error after the protocol message it can't read
+ * (`NegotiateProtocolVersion`, `FunctionCallResponse`); Fastify's `FastifyError`; and the code's own (@tadayo/domain's
+ * Fault, InputFault, RangeFault and Refused, services/api's KeysUnavailable and StorageUnavailable; the slice's narrow
+ * check of its fourth commit, nit 3). A class's name is the code's, never a
  * request's, but safeError keeps any identifier, so a single word (a name) would pass its form; only these pass here
  * (the slice's narrow check of its third commit, S4). A class added to the code that a test logs fails here until it is
  * added.
@@ -2084,7 +2088,12 @@ export const ERROR_CLASSES: ReadonlySet<unknown> = new Set([
   "SyntaxError",
   "TypeError",
   "URIError",
+  "SuppressedError",
+  "AbortError",
+  "TimeoutError",
   "PostgresError",
+  "NegotiateProtocolVersion",
+  "FunctionCallResponse",
   "FastifyError",
   "Fault",
   "InputFault",
@@ -2095,18 +2104,30 @@ export const ERROR_CLASSES: ReadonlySet<unknown> = new Set([
 ]);
 
 /**
- * The forms of the codes a line of the API's log names, each within safeError's 64 characters: Postgres's SQLSTATE,
- * five digits and capital letters (`23505`, `57P01`); a capitals' code of letters, digits and _, from a letter, as
- * Node's, Fastify's and postgres.js's are (`ECONNREFUSED`, `ERR_INVALID_URL`, `FST_ERR_CTP_INVALID_MEDIA_TYPE`,
- * `CONNECTION_CLOSED`); and the code's own site code (packages/domain/src/fault.ts SITE_CODE and its 32 characters:
- * `propose_roster_6`). safeError keeps any code of letters, digits and _, so a phone number as digits, a location
- * with _ for its dot and sign, or a name with _ for its space would pass its form; none of them passes these (the
- * slice's narrow check of its third commit, S4). A capitals' code can still spell a word in capitals.
+ * The forms of the codes a line of the API's log names, each within safeError's 64 characters:
+ * - Postgres's SQLSTATE, five digits and capital letters (`23505`, `57P01`);
+ * - a capitals' code, as Node's, Fastify's, postgres.js's, jose's and the contract's are: words of capital letters
+ *   and digits joined by one _ each, from a letter, with no three digits in a row (`ECONNREFUSED`, `E2BIG`,
+ *   `ERR_INVALID_URL`, `FST_ERR_CTP_INVALID_MEDIA_TYPE`, `CONNECTION_CLOSED`, `VERSION_CONFLICT`). Of the codes those
+ *   libraries and Node hold, the one it refuses is Node's `ERR_HTTP2_STATUS_101`, for an HTTP/2 answer the API never
+ *   gives;
+ * - the code's own site code: words of small letters joined by _, then _ and a number of one to three digits, 32
+ *   characters at most (`propose_roster_6`), as every site code under packages/ and services/ is (247 outside their
+ *   tests, the highest number 13). That is narrower than packages/domain/src/fault.ts SITE_CODE, which also takes a digit in a word, so
+ *   a site code with one fails here until this widens.
+ * safeError keeps any code of letters, digits and _, so a phone number or a location in digits and _ would pass its
+ * form. These refuse three digits in a row but in SQLSTATE's five characters and a site code's number, and a site
+ * code's digits but at its end, so a phone number or a location as the slice's narrow checks spelled them fails
+ * (`tel_15555550100`, `N37_7749_W122_4194`: of its third commit, S4, and of its fourth, findings 1 and 2). What still
+ * passes, as a code of the API's would look: a word or a name in capitals (`DEBBY_OKAFOR`); capitals with digits in
+ * runs of one or two, as a provider's key id can be, or a location cut to two digits a part; a site code that spells
+ * words and a number of up to three digits (`debby_okafor_1`); and five digits or capitals (`94110`, as a ZIP code
+ * is). safeError takes a code from the error thrown, never from a request.
  */
 const ERROR_CODE_FORMS: readonly RegExp[] = [
   /^[0-9A-Z]{5}$/,
-  /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,
-  /^(?=.{1,32}$)[a-z][a-z0-9_]*_[0-9]+$/,
+  /^(?!.*[0-9]{3})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,
+  /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,
 ];
 const isErrorCode = (value: unknown): boolean =>
   typeof value === "string" && value.length <= 64 && ERROR_CODE_FORMS.some((form) => form.test(value));
