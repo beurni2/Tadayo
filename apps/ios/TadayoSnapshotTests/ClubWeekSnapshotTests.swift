@@ -253,6 +253,28 @@ final class ClubWeekSnapshotTests: XCTestCase {
         XCTAssertEqual(own.width, 353, accuracy: 0.5, "\(layout.elements)")
     }
 
+    func testTheSheetsHeadingSitsInItsContentAndWrapsAtTheLargestText() {
+        // Handoff 6's frames: the heading under a bar holding only Done, the club's name 16 under
+        // it, both 20 in.
+        var layout = AccessibilityElements.layout(of: sheet(.loaded(Weeks.atHome)))
+        var heading = frame("Times in your time zone", in: layout)
+        let name = frame("Sunday people", in: layout)
+        let done = frame("Done", in: layout)
+        XCTAssertEqual(heading.minX, 20, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertEqual(name.minX, 20, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertEqual(name.minY - heading.maxY, 16, accuracy: 0.5, "\(layout.elements)")
+        XCTAssertGreaterThan(heading.minY, done.maxY, "\(layout.elements)")
+
+        // At the largest text it wraps, whole, inside the column: a native large title cut it
+        // to "Times in yo…" (`ios` run 46614099436).
+        layout = AccessibilityElements.layout(
+            of: sheet(.loaded(Weeks.atHome)).dynamicTypeSize(.accessibility5))
+        heading = frame("Times in your time zone", in: layout)
+        let line = frame("Sunday people", in: layout).height
+        XCTAssertLessThanOrEqual(heading.maxX, 373.5, "\(layout.elements)")
+        XCTAssertGreaterThan(heading.height, 2 * line, "\(layout.elements)")
+    }
+
     // MARK: Helpers
 
     private func frame(_ label: String, in layout: AccessibilityElements.Layout) -> CGRect {

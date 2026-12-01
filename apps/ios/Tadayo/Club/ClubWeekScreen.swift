@@ -228,9 +228,12 @@ struct ChooseOwnCard: View {
 }
 
 /// G05-local-times, the local-times sheet (`docs/plans/ios-b2-club-week.md` section 3; handoff 6's
-/// frames, in handoff 12's local-first order): a native sheet with its own navigation bar, the
-/// large title "Times in your time zone" and Done at the trailing edge (handoff 6's V-15). Under
-/// the title, the club's name in `metadata` `secondaryText`; 24 under it the blocks
+/// frames, in handoff 12's local-first order): a native sheet with its own inline navigation bar
+/// holding only Done at the trailing edge, and under it "Times in your time zone" as the content's
+/// heading, 25/30 bold `primaryText` (`emptyTitle`, as the club switcher's sheet has its title),
+/// as handoff 6's frames draw it (V-15). It wraps at the largest text, where a native large title
+/// cuts it short ("Times in yo…", `ios` run 46614099436), and scrolls with the blocks. 16 under
+/// the heading, the club's name in `metadata` `secondaryText`; 24 under it the blocks
 /// (`LocalTimesBlock`), the open day first with "Open now", then each other member's next day in
 /// time order, 32 under each block a full-width separator and 12 under that the next. No count,
 /// and nothing for a member with no next day (T15, T49). With no open day and no next day at all
@@ -239,7 +242,8 @@ struct ChooseOwnCard: View {
 /// frame (`docs/design/handoff-7/ios-lane-needs.md`, item 106).
 ///
 /// While the times load, the loading form; after they fail, the failure form with Retry pinned,
-/// with the lane's words (the needs list's item 102).
+/// with the lane's words (the needs list's item 102). Neither carries the sheet's heading: the
+/// failure form's own title names what failed, and the two don't stack.
 struct LocalTimesSheet: View {
     let times: ClubWeekModel.Times
     let club: String
@@ -250,8 +254,7 @@ struct LocalTimesSheet: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(Text("local.title"))
-                .navigationBarTitleDisplayMode(.large)
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(action: done) {
@@ -274,10 +277,16 @@ struct LocalTimesSheet: View {
         case .loaded(let local):
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    Text("local.title")
+                        .textRole(.emptyTitle)
+                        .foregroundStyle(Palette.primaryText)
+                        .accessibilityAddTraits(.isHeader)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: club)
                         .textRole(.metadata)
                         .foregroundStyle(Palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Spacing.l)
                     let words = LocalTimesWords(times: local, labels: DateLabels(locale: locale))
                     if local.blocks.isEmpty {
                         Text("local.empty")
