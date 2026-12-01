@@ -1,0 +1,61 @@
++ /usr/local/bin/python3 -I -m unittest discover -s tools/ci -t tools/ci -p ci_config_guard_test.py
+................
+----------------------------------------------------------------------
+Ran 16 tests in 2.996s
+
+OK
++ /usr/local/bin/python3 -I -m unittest discover -s tools/ci -t tools/ci -p ci_steps_test.py
+...........ci_steps_test: a line on standard error, kept out
+......................................................................ss................................
+----------------------------------------------------------------------
+Ran 115 tests in 3.795s
+
+OK (skipped=2)
++ /usr/local/bin/python3 -I -m unittest discover -s tools/ci -t tools/ci -p deploy_dev_steps_test.py
+.................................................................................
+----------------------------------------------------------------------
+Ran 81 tests in 0.241s
+
+OK
++ /usr/local/bin/python3 -I -m unittest discover -s tools/ci -t tools/ci -p ios_release_steps_test.py
+................................................................./home/user/Tadayo/tools/ci/ios_release_steps.py:709: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  packed.extract(member, self.out, numeric_owner=True, **DATA_ONLY)
+................................
+----------------------------------------------------------------------
+Ran 97 tests in 0.766s
+
+OK
++ /usr/local/bin/python3 -I -m unittest discover -s tools/ci -t tools/ci -p ios_steps_test.py
+............................................................./home/user/Tadayo/tools/ci/ios_steps_test.py:2375: ResourceWarning: unclosed file <_io.TextIOWrapper name=4 encoding='UTF-8'>
+  code = ios_steps.Shell(root).run(cmd, env={"LC_ALL": "C.UTF-8"}, log=log)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..............................To file:///tmp/ios-steps-u3vcjhih/_remote.git
+ ! [rejected]        HEAD -> evidence (non-fast-forward)
+error: failed to push some refs to 'file:///tmp/ios-steps-u3vcjhih/_remote.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+.................................................................................................................................
+----------------------------------------------------------------------
+Ran 220 tests in 11.992s
+
+OK
++ /usr/local/bin/python3 -I -m unittest discover -s tools/ci -t tools/ci -p journal_check_test.py
+................................................
+----------------------------------------------------------------------
+Ran 48 tests in 83.600s
+
+OK
++ /usr/local/bin/python3 -I -m unittest discover -s tools/ci -t tools/ci -p journal_hook_test.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 11.241s
+
+OK
++ /usr/local/bin/python3 -I -m unittest discover -s tools/ci -t tools/ci -p ops_steps_test.py
+........................................
+----------------------------------------------------------------------
+Ran 40 tests in 0.429s
+
+OK

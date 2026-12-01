@@ -1,0 +1,41 @@
+test "writes a key twice in one object" on 3da962a's scanner.ts with the round-1 test file
+3da962a6
+96c417f7a8a27f12f53a34bddd53dfc37c4e19b0da9994fa27b6f0cc79a2b1d4  tests/src/privacy/scanner.ts
+8d8ca573a94867b3f99ca270908012f5336337f547d25bf588527a9c16515cf9  tests/src/privacy/scanner.test.ts
+
+ RUN  v5.0.5 /home/user/tadayo-p9break/tests
+
+ ❯ src/privacy/scanner.test.ts (117 tests | 1 failed | 116 skipped) 88ms
+   ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (9)
+     × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9) 86ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9)
+AssertionError: expected [] to deeply equal [ 'a key written twice at $.op' ]
+
+- Expected
++ Received
+
+- [
+-   "a key written twice at $.op",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2978:47
+    2976|     expect(bound).toContain('"op":"Saturday People"');
+    2977|     expect(JSON.parse(String(bound))).toMatchObject({ op: "getHealth" …
+    2978|     expect(logProblems(String(bound), facts)).toEqual(["a key written …
+       |                                               ^
+    2979|
+    2980|     const id = "q2Zt0b9aXk1vR3mW";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 116 skipped (117)
+   Start at  11:45:11
+   Duration  734ms (import 77%, tests 15%, transform 7%, worker 1%)
+
+exit 1

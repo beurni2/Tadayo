@@ -1,0 +1,24 @@
+Warning: connection to the database failed, disabling startup checks:
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  role "postgres" does not exist
+
+PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.
+11:42
+9b5cddbc
+ tests/src/privacy/scanner.test.ts | 58 +++++++++++++++++++++++++++++++++++++--
+ tests/src/privacy/scanner.ts      | 47 ++++++++++++++++++++++---------
+ 2 files changed, 90 insertions(+), 15 deletions(-)
+11e1dc90471ff2f0550075c4082404736e8f8a76f366fecb3cff32bcd960bf66  -
+ci: privacy: `test:privacy` in tests
++ pnpm -r --workspace-concurrency=1 run test:privacy
+Scope: 7 of 8 workspace projects
+$ vitest run --config vitest.privacy.config.ts
+
+ RUN  v5.0.5 /home/user/Tadayo/tests
+
+
+ Test Files  18 passed (18)
+      Tests  558 passed (558)
+   Start at  11:42:53
+   Duration  1617.82s (tests 100%)
+
+exit 0
