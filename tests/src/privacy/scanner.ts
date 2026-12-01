@@ -2009,7 +2009,8 @@ export function scan(answer: Answer, context: ScanContext): Finding[] {
 /**
  * The keys a line of the API's log has (services/api/src/logging.ts): pino's level, time and message, the
  * request's random id, the request line's operation, preflight, status and milliseconds, an error as its
- * class and code, and the sign-in keys' trouble.
+ * class and code, the sign-in keys' trouble, and how many failures a failed write of their counts kept
+ * (services/api/src/failure-count.ts, PR #153; allowed since docs/plans/api-b2-log-value-types.md section 2).
  */
 export const LOG_KEYS: ReadonlySet<string> = new Set([
   "level",
@@ -2022,6 +2023,52 @@ export const LOG_KEYS: ReadonlySet<string> = new Set([
   "ms",
   "err",
   "trouble",
+  "kept",
+]);
+
+/** A whole number of 0 or more, as pino's time, a duration and a count are. */
+const isCount = (value: unknown): boolean => Number.isSafeInteger(value) && (value as number) >= 0;
+
+/** A string, as the API writes a message, an operation id, a preflight's operation and a trouble. */
+const isText = (value: unknown): boolean => typeof value === "string";
+
+/** pino's levels, as numbers (no `formatters.level` in logging.ts changes them). */
+const PINO_LEVELS: ReadonlySet<unknown> = new Set([10, 20, 30, 40, 50, 60]);
+
+/**
+ * The one kind of value the API writes under each key of LOG_KEYS but `reqId`, whose form is checked instead
+ * (REQUEST_ID): a description, as a problem names it, and its test. A number can't hold text people wrote, but
+ * it can hold what a person gave the app (a photo's location), so a number, object or array goes only where the
+ * API writes one (PR #174's second review; docs/plans/api-b2-log-value-types.md).
+ */
+export const LOG_KINDS: ReadonlyMap<string, readonly [string, (value: unknown) => boolean]> = new Map([
+  ["level", ["one of pino's levels (10, 20, 30, 40, 50 or 60)", (value: unknown) => PINO_LEVELS.has(value)]],
+  ["time", ["a whole number of 0 or more", isCount]],
+  ["msg", ["a string", isText]],
+  ["op", ["a string", isText]],
+  ["preflight", ["a string", isText]],
+  [
+    "status",
+    [
+      "an HTTP status, a whole number from 100 to 599",
+      (value: unknown) => Number.isInteger(value) && (value as number) >= 100 && (value as number) <= 599,
+    ],
+  ],
+  ["ms", ["a whole number of 0 or more", isCount]],
+  [
+    "err",
+    [
+      "an error's class as a string and its code as a string, if it has one, and nothing else",
+      // services/api/src/logging.ts safeError.
+      (value: unknown) =>
+        isObject(value) &&
+        typeof value["type"] === "string" &&
+        (!("code" in value) || typeof value["code"] === "string") &&
+        Object.keys(value).every((key) => key === "type" || key === "code"),
+    ],
+  ],
+  ["trouble", ["a string", isText]],
+  ["kept", ["a whole number of 0 or more", isCount]],
 ]);
 
 /**
@@ -2275,8 +2322,10 @@ function* innerKeys(value: unknown, at = "$", top = true): Generator<[string, st
 
 /**
  * What is wrong with one line of the API's log (T52, T16; the outside audit's A14): it is a JSON object
- * with only LOG_KEYS at its top level and no key written twice in any of its objects (repeatedKey: the check
- * reads the value JSON.parse keeps, so a value it drops would go unread), and no string anywhere in it, a
+ * with only LOG_KEYS at its top level, each value of its key's kind (LOG_KINDS: the API writes a number only
+ * as pino's level and time, a status, a duration and a count, and an object only as an error's class and
+ * code), and no key written twice in any of its objects (repeatedKey: the check reads the value JSON.parse
+ * keeps, so a value it drops would go unread), and no string anywhere in it, a
  * value or a key below its top level (innerKeys), holds text people wrote (whole, one of 6 characters or
  * more inside it, a value of 8 characters or more that is part of one, or a run of 12 of one inside a
  * longer value: Needles), a value a world keeps back, a request's token or
@@ -2298,8 +2347,11 @@ export function logProblems(line: string, facts: LogFacts): string[] {
   const problems: string[] = [];
   const twice = repeatedKey(line);
   if (twice !== undefined) problems.push(`a key written twice at ${twice}`);
-  for (const key of Object.keys(entry))
+  for (const [key, value] of Object.entries(entry)) {
     if (!LOG_KEYS.has(key)) problems.push(`a key the API's log doesn't write: ${key}`);
+    const kind = LOG_KINDS.get(key);
+    if (kind !== undefined && !kind[1](value)) problems.push(`a value at $.${key} that isn't ${kind[0]}`);
+  }
   const id = entry["reqId"];
   const formed = typeof id === "string" && REQUEST_ID.test(id);
   const random = typeof id === "string" && formed && facts.made.has(id);
