@@ -204,8 +204,9 @@ struct TabsView: View {
     /// The club's week last opened from Club details or Friends, which stays drawn while it
     /// slides away.
     @State private var shownWeek: ClubWeekModel?
-    /// Friends' roster for the selected club while it's active or paused: made again when another
-    /// club is selected or the club's state changes.
+    /// Friends' roster for the selected club while it's active or paused, made when Friends shows
+    /// (`showRoster`): made again for another club, or once the club's state changes or the
+    /// roster has closed.
     @State private var roster: FriendsModel?
     /// What VoiceOver has been told of the selected tab, across the screens pushed over it.
     @State private var announcer = TabAnnouncer()
@@ -358,17 +359,21 @@ struct TabsView: View {
         .onChange(of: state.selected?.id) { _, _ in
             closeClubScreens()
         }
-        // Friends' roster is the selected club's, for its state: a new one for another club, or
-        // once it starts, pauses or resumes; read at once if Friends is showing.
-        .onChange(of: rosterKey, initial: true) { _, _ in
-            roster = friends()
-            if selection == .friends { Task { await roster?.refresh() } }
+        // Another club, or the club started, paused or resumed, while Friends shows: its roster,
+        // made again, after this update. The list's answer that changes the key can be the one
+        // that turns a tab's root, as a join does, and a state written in that update kept the
+        // join's pop from showing: "Opening…" stayed up (`docs/LIMITATIONS.md`, 2026-12-01).
+        .onChange(of: rosterKey) { _, _ in
+            guard selection == .friends else { return }
+            Task { showRoster() }
         }
         // The selected club's Home come back (after the day picker, say): Friends' roster, once
         // loaded, is read again quietly too.
         .onChange(of: state.home) { _, now in
-            guard now != .loading, case .loaded? = roster?.roster else { return }
-            Task { await roster?.refresh() }
+            guard now != .loading, let roster, rosterIsCurrent(roster),
+                case .loaded = roster.roster
+            else { return }
+            Task { await roster.refresh() }
         }
         .onChange(of: roster?.closed ?? false) { _, closed in
             if closed { closeClubScreens() }
@@ -392,8 +397,23 @@ struct TabsView: View {
     /// What Friends draws from: the roster of the selected club, while its model is that club's
     /// and hasn't closed.
     private var rosterShown: FriendsModel.Roster? {
-        guard let roster, !roster.closed, roster.club.id == state.selected?.id else { return nil }
+        guard let roster, rosterIsCurrent(roster) else { return nil }
         return roster.roster
+    }
+
+    /// Whether `roster` is the selected club's, for its state, and hasn't closed.
+    private func rosterIsCurrent(_ roster: FriendsModel) -> Bool {
+        !roster.closed && roster.club.id == state.selected?.id
+            && roster.club.state == state.selected?.state
+    }
+
+    /// Friends showing (chosen, back from a screen over it, or its club changed under it): its
+    /// roster, made for the selected club unless it has a current one, is read, quietly once it
+    /// has one. Called only from a task, after the update that asked for it, and only for
+    /// Friends, so no roster is made while Home shows a join.
+    private func showRoster() {
+        if rosterKey != nil, !(roster.map { rosterIsCurrent($0) } ?? false) { roster = friends() }
+        Task { await roster?.refresh() }
     }
 
     /// The selected club and its state, while the list holds it: what Friends' roster is for.
@@ -1022,11 +1042,12 @@ struct TabsView: View {
                 openSchedule: { openFriendsSchedule(on: tab) }
             )
             .toolbar(.hidden, for: .navigationBar)
-            // Friends showing again (chosen, or back from a screen over it): its roster is read
-            // again, quietly once it has one.
+            // Friends showing (chosen, or back from a screen over it): its roster, made if it
+            // has none, is read, quietly once it has one; after this update too, since a join on
+            // Friends turns its root in it.
             .onAppear {
                 guard tab == .friends else { return }
-                Task { await roster?.refresh() }
+                Task { showRoster() }
             }
             .navigationDestination(for: ClubRoute.self) { route in
                 destination(route, on: tab)
