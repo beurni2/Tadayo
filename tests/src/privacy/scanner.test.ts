@@ -2869,7 +2869,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
   });
 
   it("reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its generator made is chance, a longer one or a run of 12 of one isn't, and any other id is refused (main's ci run 46581979738)", () => {
-    const texts = new Needles(["Brunch", "Elevenchars", "Pancakeparty", "Sunsetatthepier", "Saturday People"], {
+    const texts = new Needles(["Ana", "Brunch", "Elevenchars", "Pancakeparty", "Sunsetatthepier", "Saturday People"], {
       cuts: true,
     });
     // The ids the app's generator made while these lines were written, as the matrix records them.
@@ -2884,6 +2884,8 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       "xxnsetatthepiexx",
       "xxElevencharsxxx",
       "1234567890123456",
+      "q2Zt0b9a-k1v_3mW",
+      "q2ZanaXk1vR3mWq2",
     ]);
     const idFacts = { texts, keptBack: new Needles(), secrets: new Needles(), made };
     const withId = (reqId: unknown) =>
@@ -2894,6 +2896,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(withId("q2ZbrUnchXk1vR3m"), idFacts)).toEqual([]);
     expect(logProblems(withId("BRUNCHq2Zt0b9aXk"), idFacts)).toEqual([]);
     expect(logProblems(withId("xxElevencharsxxx"), idFacts)).toEqual([]);
+    // The id's whole alphabet, `-` and `_` too; and a text shorter than 6, looked for only whole anywhere.
+    expect(logProblems(withId("q2Zt0b9a-k1v_3mW"), idFacts)).toEqual([]);
+    expect(logProblems(withId("q2ZanaXk1vR3mWq2"), idFacts)).toEqual([]);
     // Anywhere else in a line, the same text is looked for inside a value: under another key, or under an
     // id nested anywhere but the line's own `reqId`.
     expect(logProblems(line({ msg: "request", trouble: "q2ZbrUnchXk1vR3m" }), idFacts)).toEqual([
@@ -2943,6 +2948,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       null,
       { id: "q" },
       ["q2Zt0b9aXk1vR3mW"],
+      "q2Zt0b9a k1vR3mW",
     ])
       expect(logProblems(withId(reqId), idFacts), JSON.stringify(reqId)).toEqual([unmade]);
     expect(logProblems(withId("Brunch at 10 am!"), idFacts)).toEqual([unmade, "text people wrote at $.reqId (T52)"]);

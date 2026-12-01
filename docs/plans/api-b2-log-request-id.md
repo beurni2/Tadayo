@@ -41,12 +41,12 @@ PR #172 changed only the app and its documents, and the same tree had passed at 
 - **`Needles.holdsInRandom`.** It makes the same lookups as `holds`, but a needle shorter than `SHORTEST_RUN` (12) is looked for only whole, never inside the value. In a 16-character id it still finds:
     - a text of 12 to 16 characters inside the id;
     - with cuts, a run of 12 characters of a longer text;
-    - the id inside a text;
+    - with cuts, the id inside a text;
     - the id itself.
 - **`logProblems`.** It uses `holdsInRandom` for `$.reqId` only when the id has the form and the generator made it. The rest is checked as before:
     - every other value, an id nested anywhere else (`$.err.reqId`) included;
     - the kept-back values and the tokens, everywhere, inside the id too.
-- **`services/api/src/logging.test.ts` (the privacy review's P2).** The test of the id now also sends a header of the id's own form holding a short text (`q2ZbrUnchXk1vR3m`, as `x-request-id` and `request-id`). It checks that no logged id is that header and that the log never holds `brUnch`. Before, the test sent only `evil`, so a generator that used a caller's header of the right form would have passed it.
+- **`services/api/src/logging.test.ts` (the privacy review's P2; the second review's R2).** The test of the id now also sends a header of the id's own form holding a short text (`q2ZbrUnchXk1vR3m`, as `x-request-id` and `request-id`). It checks that no logged id is that header and that the log never holds `brUnch`. Before, the test sent only `evil`, so a generator that used a caller's header of the right form would have passed it. It also checks that the built app's generator is `requestId` itself (`app.genReqId`; Fastify wraps the generator only to read a header first, so this holds for a header of any name), and that the first characters of 200 ids take more than 20 values, about 61 of 64 for random bytes and one for a counter of any width.
 - **The odds left.** A text of 12 characters or more, or a run of 12 of one, lands inside a 16-character id by chance at most about 5 in 32^12 times (roughly 4 in 10^18) per run of 12 per id.
     - The run of section 6 found 13,235 texts that hold a run of 12 base64url characters, most of them a world's 12-character mark, which its texts share. It didn't count their distinct runs.
     - With as many as a million distinct runs and a million ids, a run of the matrix meets fewer than one chance match in about 200,000 runs.
@@ -58,7 +58,7 @@ T58 says checks only get stronger. This change narrows one search, and the PR sa
 
 **What is no longer looked for.** A text of 6 to 11 base64url characters inside a request id that has the form and that the app's own generator made.
 
-**Why that is safe.** The generator builds that id only from random bytes (`requestId`, `genReqId`, `requestIdHeader: false`). `logging.test.ts` pins that the id is random and never a caller's header, of any form. And the matrix checks that each such id came from that generator. So a text inside it can only be there by chance, never as a leak.
+**Why that is safe.** The generator builds that id only from random bytes (`requestId`, `genReqId`, `requestIdHeader: false`). `logging.test.ts` pins this on the built app: its generator is `requestId` itself, which Fastify would wrap if it read a header of any name first; its ids are random, not a counter (the first characters of 200 ids take dozens of values); and a caller's header, of any form, is never the id. And the matrix checks that each such id came from that generator. So a text inside it can only be there by chance, never as a leak.
 
 Everything that could carry a leak is still checked:
 - an id of any other form, and an id of the form that the generator didn't make;
@@ -89,6 +89,8 @@ Each is small. But the generator made the id from random bytes, so any text foun
 - these pass:
     - an id the generator made holding a 6-letter text (`brUnch`, `BRUNCH`);
     - one holding an 11-letter text (`Elevenchars`), the boundary;
+    - one with `-` and `_` (`q2Zt0b9a-k1v_3mW`), the id's whole alphabet;
+    - one holding a text shorter than 6 (`Ana`), which is looked for only whole anywhere;
 - these fail:
     - the same 6-letter text under `trouble`;
     - the same text under an id nested in `err`;
@@ -98,18 +100,18 @@ Each is small. But the generator made the id from random bytes, so any text foun
     - runs of 12 of it cut at the end (`xxxxSUNSETATTHEP`, in capitals), cut at the start (`unsetatthepierxx`), and cut at both ends (`xxnsetatthepiexx`);
 - an id that is a text, or is part of one, fails;
 - a kept-back value or a token inside the id fails. That includes a 16-digit post id, which has the id's form, kept back, and a token equal to the id;
-- these each fail on their form alone: ids of 15 or 17 characters, one with a `.`, an empty one, a number, `null`, an object, and an array holding a well-formed id;
+- these each fail on their form alone: ids of 15 or 17 characters, one with a `.`, one of 16 characters with a space, an empty one, a number, `null`, an object, and an array holding a well-formed id;
 - `Brunch at 10 am!` and `Brunch` fail on their form and on the text;
 - an id of the right form that the generator didn't make fails on its maker, and a text inside it is looked for in full;
 - a line with no id passes.
 
 Every other test of the log in that file gives its facts the ids its lines carry.
 
-`services/api/src/logging.test.ts` "has an id that is random, not a counter, and never the caller's own header" gains the header of the id's own form (section 2).
+`services/api/src/logging.test.ts` "has an id that is random, not a counter, and never the caller's own header" gains the header of the id's own form, the built app's generator, and the spread of 200 ids' first characters (section 2).
 
 ## 5. Planted mistakes
 
-`breakages.py` has 20 entries. Each mistake is planted in `tests/src/privacy/scanner.ts`, or in `services/api/src/logging.ts` for the last, and run against that file's own tests. Then the file is restored and its hash checked. 18 were caught. The 17 caught in the scanner were caught by the new scanner test (`random-for-every-value` also by "catches a caption…"), and the generator's by `logging.test.ts`'s test of the id.
+`breakages.py` has 25 entries. Each mistake is planted in `tests/src/privacy/scanner.ts`, or in `services/api/src/logging.ts` for the last three, and run against that file's own tests. Then the file is restored and its hash checked. 23 were caught. The 20 caught in the scanner were caught by the new scanner test (`random-for-every-value` also by "catches a caption…"), and the generator's three by `logging.test.ts`'s test of the id. Entries 19 to 23 below came from the second review (R2, R4).
 
 1. the random search as before (`SHORTEST_TEXT`);
 2. the random search from 11 (`SHORTEST_RUN - 1`);
@@ -128,7 +130,12 @@ Every other test of the log in that file gives its facts the ids its lines carry
 15. the kept-back values sent through the random search;
 16. the tokens sent through the random search;
 17. the tokens skipped for the id;
-18. a generator that takes a caller's header of the id's own form.
+18. a generator that takes a caller's header of the id's own form;
+19. the form without `-` and `_`;
+20. the form with a space;
+21. the random search looking for texts shorter than 6 inside the id (`shortInside`);
+22. a header of another name read first (`requestIdHeader: "x-trace-id"`);
+23. a counter of the id's form for `requestId`.
 
 2 survive as equivalent:
 - the whole-value lookup left out of the random search;
@@ -138,7 +145,7 @@ In a 16-character id, a text equal to the id is 16 characters long, so the searc
 
 The wrapper in `matrix.test.ts` has no planted mistake, since each would take a whole matrix run of about 21 minutes. If the wrapper didn't record the ids, every request line of the matrix would fail on its maker, and `madeIds.size` would not be `sentTo(app)`.
 
-The script and its output are on `evidence` (section 6). `e5ea2fe`'s 10 entries (8 caught, 2 equivalent) are there too.
+The script and its output are on `evidence` (section 6): the first commit's 20 entries, and the second commit's 25. `e5ea2fe`'s 10 entries (8 caught, 2 equivalent) are there too.
 
 ## 6. The runs behind the numbers
 
@@ -150,9 +157,9 @@ The script and its output are on `evidence` (section 6). `e5ea2fe`'s 10 entries 
 
   This run used `main`'s scanner, not this branch's.
 - **`e5ea2fe` on `ci`.** Run 46599094532: the `postgres` job, with the privacy matrix and `e5ea2fe`'s scanner, passed. `guards` and `tools` failed on the journal's heading (the top of this plan).
-- **This branch's code.** One whole local `privacy` run (the journal's entry gives its result).
+- **This branch's code.** One whole local `privacy` run of the first commit's code: 18 files and 556 tests passed. `ci` at the first commit, `ce6778a` (run 46605095357), passed every job, the privacy matrix with the generator's wrapper among them. The second commit changes only the two unit tests and the records, so `ci` runs the matrix again on it.
 
-On `evidence`, under `api/b2-log-request-id/<the commit's short hash>/`:
+On `evidence`, under `api/b2-log-request-id/ce6778a/` (the first commit) and `api/b2-log-request-id/<the second commit's short hash>/` (its 25 planted mistakes):
 - `probe-of-main/`: the probe's patch, its output and its run's log;
 - `breakages/`: the planted mistakes and their output;
 - `first-commit-breakages/`: `e5ea2fe`'s planted mistakes;
@@ -188,4 +195,14 @@ Two fresh reviewers read `e5ea2fe` with the diff and the sources: one for privac
 - **G14 (nit): the form check was said to cover a header-taken id of any form.** Fixed: section 2 says a header of the same form is `logging.test.ts`'s to catch.
 - **G15 (nit): a comment of 121 columns.** Fixed.
 - **G16 (nit): the journal pointed at step (11) for the push's later PR.** Fixed.
-- **G17 (nit, before this branch): block 1.2's "PRs:" line stops at #151.** Fixed: it now points to the paragraphs that list every merge.
+- **G17 (nit, before this branch): block 1.2's "PRs:" line stops at #151.** Fixed: it now points to the paragraphs that list every merge, and, after the second review's R3, to step 11 (z) (9) for #168.
+
+## 8. The review of PR #173's first commit (`ce6778a`)
+
+A fresh reviewer read `ce6778a` at full depth, with the diff and the sources. It found no way for a real leak to pass that `main`'s check would have caught, and confirmed in Fastify 5.12.7 that every request id goes through the wrapper. Nothing must-fix. Each finding is fixed in the second commit or answered.
+- **R1 (should-fix): the T58 audit row's new sentence sat after the row's closing pipe,** in a sixth cell the rendered table drops. Fixed: it is inside the Notes cell.
+- **R2 (should-fix): section 3's safety claim said more than its test.** A header of another name (`requestIdHeader: "x-trace-id"`) and a counter of the id's form for `requestId` both passed `logging.test.ts`. Fixed: the test checks the built app's generator is `requestId` itself and that its ids are random (section 2), and both are planted mistakes (section 5: 22 and 23).
+- **R3 (nit): block 1.2's "PRs:" line claimed a paragraph for #168, which has none.** Fixed: it points to step 11 (z) (9).
+- **R4 (nit): the id's alphabet and one strictening weren't pinned.** Fixed: an id with `-` and `_`, one with a space, and a short text inside an id (section 4; section 5: 19 to 21).
+- **R5 (nit): the PR was opened 19 seconds after `ci` started on `ce6778a`, before it was green** (CLAUDE.md, "How you work", step 6). Answered: a slip, recorded in the journal's entry for the second commit. `ci` passed at `ce6778a` (run 46605095357), and the founder's card waits for `ci` at the last push.
+- **R6 (nit): wording.** Fixed: the T58 row says the narrowing is to be put to the founder on PR #173's card, since no card existed at the first commit; the PR's description says a short text can no longer fail the check this way, not that it can't fail; section 2 says the id inside a text is found with cuts.
