@@ -1,0 +1,17 @@
+      Tests  116 passed (116)
+3da962a6 B2 · api · log-request-id: the log check reads a request's id as the random value it is (#173)
+tree 48d5caa3bf6f40c06a7bff2a0f3a0a5974c2e50c
+status ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n?? node_modules\n?? packages/contracts/node_modules\n?? packages/domain/node_modules\n?? services/api/node_modules\n?? services/worker/node_modules\n?? tests/node_modules\n?? tools/ops/node_modules\n'
+call-removed: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+raw-spelling: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+escapes-not-skipped: SURVIVED rc=0 by 0: 
+value-read-as-key: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+array-as-object: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+no-pop: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+one-set-for-all: CAUGHT rc=1 by 2: × reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its g | × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+first-key-missed: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+index-not-counted: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+path-without-index: CAUGHT rc=1 by 1: × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+end-guard-removed: SURVIVED rc=0 by 0: 
+caught 9 of 11
+status after ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n?? node_modules\n?? packages/contracts/node_modules\n?? packages/domain/node_modules\n?? services/api/node_modules\n?? services/worker/node_modules\n?? tests/node_modules\n?? tools/ops/node_modules\n'

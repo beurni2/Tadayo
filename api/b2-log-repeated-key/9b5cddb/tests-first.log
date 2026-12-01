@@ -1,0 +1,39 @@
+3da962a6
+ tests/src/privacy/scanner.test.ts | 66 +++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 66 insertions(+)
+
+ RUN  v5.0.5 /home/user/Tadayo/tests
+
+ ❯ src/privacy/scanner.test.ts (116 tests | 1 failed | 115 skipped) 78ms
+   ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (8)
+     × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review, P9) 76ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review, P9)
+AssertionError: expected [] to deeply equal [ 'a key written twice at $.op' ]
+
+- Expected
++ Received
+
+- [
+-   "a key written twice at $.op",
+- ]
++ []
+
+ ❯ src/privacy/scanner.test.ts:2978:47
+    2976|     expect(bound).toContain('"op":"Saturday People"');
+    2977|     expect(JSON.parse(String(bound))).toMatchObject({ op: "getHealth" …
+    2978|     expect(logProblems(String(bound), facts)).toEqual(["a key written …
+       |                                               ^
+    2979|
+    2980|     const id = "q2Zt0b9aXk1vR3mW";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 115 skipped (116)
+   Start at  10:24:49
+   Duration  1.15s (import 78%, tests 13%, transform 7%, setup 2%, worker 1%)
+

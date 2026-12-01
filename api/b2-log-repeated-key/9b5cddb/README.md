@@ -1,0 +1,9 @@
+# api/b2-log-repeated-key at 9b5cddb
+
+The log check refuses a line that writes a key twice (PR #173's first review, P9). Plan: `docs/plans/api-b2-log-repeated-key.md` on the branch, sections 4 and 5.
+
+- `tests-first.log`: `main`'s scanner (`3da962a`) with the branch's new test, `-t "writes a key twice"`: failed, `expected [] to deeply equal [ 'a key written twice at $.op' ]`. A real pino line with a binding under `op` holding a club's name passed `main`'s check with no problem. Its header is the commit and the diff it ran with.
+- `privacy.log`: one whole local `privacy` run of the branch's code (`python3 tools/ci/ci_steps.py privacy`, Postgres 16 made like `ci`'s): 18 files, 557 tests passed. Its header holds the start time, the commit, the diff's files and the diff's hash. That run's `scanner.test.ts` lacked one passed case, "an escaped quote before a comma inside a string", added after `breakages-run1.log`; `scanner.test.ts` alone passed with it (116 tests), and `api-mistake.log`'s run holds it.
+- `breakages-run1.log`: `breakages.py`, 11 planted mistakes in `repeatedKey` or its call, each against `scanner.test.ts`, in a detached scratch worktree of `main` holding the branch's two test files, each file's hash checked after its restore: 9 caught. "escapes-not-skipped" survived: the test's only escaped quotes happened to realign the misread.
+- `breakages.log`: the same after the escaped-quote case was added: 10 caught; "end-guard-removed" survived, as expected (a line `JSON.parse` has read ends every string).
+- `api-mistake.log`: `api-mistake.sh`, one mistake in the API's own code, `requestLine` writing its line through a child bound to `status`, run through the whole `privacy` suite in the same worktree with its own installed packages: 28 of 557 tests failed, all in `matrix.test.ts`, every problem "a key written twice at $.status"; `services/api/src/logging.ts` restored, its hash checked.
