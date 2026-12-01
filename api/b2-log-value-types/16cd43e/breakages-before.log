@@ -1,0 +1,23 @@
+before | tests: src/privacy/scanner.test.ts src/privacy/log-lines.test.ts
+6ca31298 B2 · api · log-value-types: the narrow check of the third commit's fixes (each message's own keys, the error classes and codes the API meets)
+tree 3aa7e108b024a9955307bfefb7212908ee345544
+
+diff sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tests/src/privacy/scanner.ts sha256 6140c283f8ada54608be89c5b7577989f7d6aabe3a4390b19f71cc321a864b8b
+tests/src/privacy/scanner.test.ts sha256 c460d62f1a45090db83eb8c393a4e2d4e8676a3d2a3d0e1fdb6b906e54847a4b
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+status ''
+sqlstate-any-case: SURVIVED rc=0 by 0: 
+site-any-case: SURVIVED rc=0 by 0: 
+capitals-take-dot: SURVIVED rc=0 by 0: 
+site-takes-dot: SURVIVED rc=0 by 0: 
+capitals-take-space: SURVIVED rc=0 by 0: 
+site-takes-space: SURVIVED rc=0 by 0: 
+site-takes-slash: SURVIVED rc=0 by 0: 
+site-takes-colon: SURVIVED rc=0 by 0: 
+capitals-double-or-end-underscore: SURVIVED rc=0 by 0: 
+site-no-underscore-before-number: SURVIVED rc=0 by 0: 
+site-number-optional: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+pino-keys-gain-op: SURVIVED rc=0 by 0: 
+caught 1 of 12
+status after ''

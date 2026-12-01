@@ -1,0 +1,70 @@
+scratch: 6ca31298 B2 · api · log-value-types: the narrow check of the third commit's fixes (each message's own keys, the error classes and codes the API meets)
+203124a28da2ed02ef77c08d6bd8367a76d44df4f5f798b3cc6c90ff23a2e04f  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+
+=== scanner.ts of 6ca3129: 6140c283f8ada54608be89c5b7577989f7d6aabe3a4390b19f71cc321a864b8b
+ ❯ src/privacy/scanner.test.ts (123 tests | 3 failed) 718ms
+   ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (15)
+     × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1) 11ms
+     × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 11ms
+     × names every message the API writes and the keys each line with it has, written out here, so a message or key added to the check fails here (the slice's narrow check of its third commit, S2) 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ src/privacy/scanner.test.ts:2809:27
+ ❯ src/privacy/scanner.test.ts:3071:77
+ ❯ src/privacy/scanner.test.ts:3130:16
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 122 passed (125)
+      1     "TypeError",
+      1 AssertionError: an error whose code is a name in a site code with _ twice: expected [] to deeply equal [ 'err' ]
+      1 AssertionError: expected Set{ 'unknown', 'Error', …(15) } to deeply equal Set{ 'unknown', 'Error', …(20) }
+      1 TypeError: PINO_KEYS is not iterable
+--- the problems log-lines.test.ts printed for the API's real lines:
+
+=== scanner.ts of 563a315: a794d9c4557a5445c8a0537f95f265275177786f415729e48ce12953235c0b30
+ ❯ src/privacy/scanner.test.ts (123 tests | 11 failed) 667ms
+   ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (15)
+     × passes the request line and the warnings the API writes 13ms
+     × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1) 2ms
+     × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 1ms
+     × names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID) 1ms
+     × names every message the API writes and the keys each line with it has, written out here, so a message or key added to the check fails here (the slice's narrow check of its third commit, S2) 0ms
+     × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count can't ride on another line (the slice's narrow check of its third commit, S1) 1ms
+     × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the slice's first review, S1, N3) 0ms
+     × says whether a value holds a needle as `within` finds them, and stops at the first, so a body logged whole costs little against thousands of texts worded alike (the round-4 review) 109ms
+     × reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its generator made is chance, a longer one or a run of 12 of one isn't, and any other id is refused (main's ci run 46581979738) 2ms
+     × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9) 14ms
+     × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's review of 9b5cddb, F2) 1ms
+ ❯ src/privacy/log-lines.test.ts (2 tests | 2 failed) 2146ms
+   ❯ the API's own lines on the paths the matrix never takes, as the log check reads them (T52, T16) (2)
+     × names every trouble the sign-in keys can have, and no other 12ms
+     × writes each failure's line as the check allows it, each pinned whole: its message's keys, values of their kinds, nothing a person wrote 2131ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ src/privacy/log-lines.test.ts:175:49
+ ❯ src/privacy/log-lines.test.ts:249:7
+ ❯ src/privacy/scanner.test.ts:2779:95
+ ❯ src/privacy/scanner.test.ts:2809:27
+ ❯ src/privacy/scanner.test.ts:3071:77
+ ❯ src/privacy/scanner.test.ts:3106:26
+ ❯ src/privacy/scanner.test.ts:3110:24
+ ❯ src/privacy/scanner.test.ts:3192:100
+ ❯ src/privacy/scanner.test.ts:3218:61
+ ❯ src/privacy/scanner.test.ts:3382:46
+ ❯ src/privacy/scanner.test.ts:3426:106
+ ❯ src/privacy/scanner.test.ts:3568:96
+ ❯ src/privacy/scanner.test.ts:3624:109
+ Test Files  2 failed (2)
+      Tests  13 failed | 112 passed (125)
+      1   "TypeError",
+      1 AssertionError: a key twice inside an array's object: expected [ Array(1) ] to deeply equal [ …(2) ]
+      1 AssertionError: a location as a count on the request line: expected [ Array(1) ] to deeply equal [ Array(1) ]
+      1 AssertionError: a location as a duration: expected [] to deeply equal [ 'ms' ]
+      1 AssertionError: expected Set{ 'unreachable', 'timeout', …(3) } to deeply equal undefined
+      3 AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+      2 AssertionError: expected [ Array(1) ] to deeply equal []
+      1 AssertionError: expected undefined to deeply equal Set{ 'unknown', 'Error', …(20) }
+      2 TypeError: Cannot read properties of undefined (reading 'keys')
+      1 TypeError: LOG_LINES is not iterable
+--- the problems log-lines.test.ts printed for the API's real lines:
++   "line 2: a key the API's log doesn't write: kept",
+
+status:  M tests/src/privacy/scanner.test.ts  M tests/src/privacy/scanner.ts 
