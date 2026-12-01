@@ -87,6 +87,9 @@ public enum Size {
     public static let draftsRowMinHeight: CGFloat = 76
     /// An accepted invitation's row, at least (handoff 9's `acceptedInvitations.row.minimumHeight`).
     public static let invitationRowMinHeight: CGFloat = 84
+    /// The club's week's "Choose your day" card, at least, growing with the text: 50 high in
+    /// handoff 6's `G05-schedule-choose-own`, which no contract names.
+    public static let chooseOwnCardMinHeight: CGFloat = 50
     /// The drafts row's folder: the 24-point box handoff 4's `G06-no-club` draws, holding SF Symbol
     /// `folder` at the size whose glyph matches the drawn one, 20 by 15.
     public static let draftsFolderBox: CGFloat = 24

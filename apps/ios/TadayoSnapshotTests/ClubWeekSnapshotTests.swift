@@ -319,10 +319,14 @@ final class ClubWeekSnapshotTests: XCTestCase {
 /// days each, and Kitchen table paused with Ben alone; and the local times at handoff 12's moment,
 /// 2:41 PM on Friday 6 November 2026 in London, Debby's Friday open, and at handoff 6's same-zone
 /// moment, 1:01 AM on Saturday 7 November 2026 in New York, no day open. Ben is the viewer.
+/// Every fixture's `server_now` is handoff 12's moment, 14:41 UTC on 6 November 2026; neither
+/// screen reads it (the week draws `current` as given, and the sheet takes the open day from the
+/// club and each next day from the members, as the server sends them), so the same-zone moment
+/// lives in its fixtures' data.
 private enum Weeks {
     static let newYork = TimeZone(identifier: "America/New_York")!
     static let london = TimeZone(identifier: "Europe/London")!
-    private static let now = Date(timeIntervalSince1970: 1_793_000_000)
+    private static let now = Date(timeIntervalSince1970: 1_793_976_060)
     private static let names = ["Ben", "Maya", "Alex", "Sam", "Debby", "Nina"]
 
     private static func person(_ name: String) -> Person {

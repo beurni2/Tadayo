@@ -174,7 +174,9 @@ struct ClubWeekScreen: View {
             disclosure: row.opensPicker)
         if row.opensPicker {
             Button(action: openPicker) {
-                drawn
+                // The whole row takes the tap, its gaps and padding too, as every row in the app
+                // that opens something does: the row's own layers are text and a clear frame.
+                drawn.contentShape(Rectangle())
             }
             .buttonStyle(.unchangedWhenPressed)
             .accessibilityLabel(Text(verbatim: face.spoken))
@@ -198,9 +200,6 @@ struct ChooseOwnCard: View {
     private var chevronBox = Size.draftsChevronBox
     @ScaledMetric(relativeTo: TypeRole.row.textStyle) private var chevron = Size.draftsChevron
 
-    /// The frame's card: 50 high.
-    static let minHeight: CGFloat = 50
-
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.m) {
@@ -219,7 +218,7 @@ struct ChooseOwnCard: View {
             .padding(.leading, Spacing.l)
             .padding(.trailing, Spacing.m)
             .padding(.vertical, Spacing.m)
-            .frame(maxWidth: .infinity, minHeight: Self.minHeight)
+            .frame(maxWidth: .infinity, minHeight: Size.chooseOwnCardMinHeight)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.surface))
             .contentShape(RoundedRectangle(cornerRadius: Radius.surface))
         }
