@@ -230,14 +230,15 @@ struct ChooseOwnCard: View {
 /// G05-local-times, the local-times sheet (`docs/plans/ios-b2-club-week.md` section 3; handoff 6's
 /// frames, in handoff 12's local-first order): a native sheet with its own inline navigation bar
 /// holding only Done at the trailing edge, and under it "Times in your time zone" as the content's
-/// heading, 25/30 bold `primaryText` (`emptyTitle`, as the club switcher's sheet has its title),
-/// as handoff 6's frames draw it (V-15). It wraps at the largest text, where a native large title
-/// cuts it short ("Times in yo…", `ios` run 46614099436), and scrolls with the blocks. 16 under
-/// the heading, the club's name in `metadata` `secondaryText`; 24 under it the blocks
-/// (`LocalTimesBlock`), the open day first with "Open now", then each other member's next day in
-/// time order, 32 under each block a full-width separator and 12 under that the next. No count,
-/// and nothing for a member with no next day (T15, T49). With no open day and no next day at all
-/// (the first days before anyone has confirmed, say), 24 under the name "No reveal scheduled",
+/// heading, 25/30 bold `primaryText` (`emptyTitle`, as the club switcher's sheet has its title), as
+/// handoff 6's frames draw it (V-15). It wraps at the largest text, where a native large title cuts
+/// it short ("Times in yo…", `ios` run 46614099436), and scrolls with the blocks, under the
+/// system's hard scroll edge once they pass under the bar (`scrollEdgeEffectStyle(.hard, for:
+/// .top)`). 16 under the heading, the club's name in `metadata` `secondaryText`; 24 under it the
+/// blocks (`LocalTimesBlock`), the open day first with "Open now", then each other member's next
+/// day in time order, 32 under each block a full-width separator and 12 under that the next. No
+/// count, and nothing for a member with no next day (T15, T49). With no open day and no next day at
+/// all (the first days before anyone has confirmed, say), 24 under the name "No reveal scheduled",
 /// the week's own words for a day nobody has, in `metadata` `secondaryText`: built from spec, no
 /// frame (`docs/design/handoff-7/ios-lane-needs.md`, item 106).
 ///
@@ -311,6 +312,11 @@ struct LocalTimesSheet: View {
                 .padding(.horizontal, Spacing.inset)
                 .padding(.bottom, Spacing.xxxl)
             }
+            // The system's nearly opaque boundary under the bar once the blocks scroll under Done,
+            // so Done never sits on a line of dates: with no title in the bar, the automatic
+            // effect left the lines running through Done's glass (`G05-local-times-end-xl`, `ios`
+            // run 46626426494), where the bars with a title draw this boundary (iOS 26).
+            .scrollEdgeEffectStyle(.hard, for: .top)
             .background { Palette.canvas.ignoresSafeArea() }
         }
     }
