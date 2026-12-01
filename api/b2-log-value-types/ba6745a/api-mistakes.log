@@ -1,0 +1,21 @@
+563a3152 B2 · api · log-repeated-key: the log check refuses a line that writes a key twice, and reads keys below a line's top level (#174)
+tests/src/privacy/scanner.ts sha256 a99046c23582cd1b15f936c1f6a154ac97049e37c563a381cc2d3a2f7f05e299
+tests/src/privacy/log-lines.test.ts sha256 bfa90c09452223e6285850ea5bad6e6c263b169eb81bea570eb445e785c4311c
+services/api/src/session.ts sha256 374277716f828aae606bbf7d1763fd3b5d92ab8f34ae75c3c1f85f1d7d794a03
+services/api/src/failure-count.ts sha256 9ec16826182fc4b4e1b445d7ed1be51f9329a62f9c0905bfd168d1b7c57ecc98
+services/api/src/app.ts sha256 7bc1fa8e6610b6949f316fe8557c9fb6bbe8ed169be07bd4a7ebfc88ac677ceb
+status ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n?? tests/src/privacy/log-lines.test.ts\n'
+trouble-as-message (services/api/src/session.ts): CAUGHT rc=1, 1 failed
+    line 11: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+    line 3: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+    line 5: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+    line 7: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+    line 9: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+kept-as-codes (services/api/src/failure-count.ts): CAUGHT rc=1, 1 failed
+    line 2: a value at $.kept that isn't a whole number of 0 or more
+op-as-error-message (services/api/src/app.ts): CAUGHT rc=1, 1 failed
+    line 17: a value at $.op that isn't one of the contract's operation ids
+    line 17: text people wrote at $.op (T52)
+    line 21: a value at $.op that isn't one of the contract's operation ids
+caught 3 of 3
+status after ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n?? tests/src/privacy/log-lines.test.ts\n'

@@ -1,0 +1,77 @@
+scratch: 563a3152 B2 · api · log-repeated-key: the log check refuses a line that writes a key twice, and reads keys below a line's top level (#174)
+883848832b9d9ea2fd910557eacdd1ed9cd70631ebed01fa54399abcc0abedf4  tests/src/privacy/scanner.test.ts
+bfa90c09452223e6285850ea5bad6e6c263b169eb81bea570eb445e785c4311c  tests/src/privacy/log-lines.test.ts
+
+=== scanner.ts of 01acf8d: ecd3063cae1424c0ae1cc6c368374a0c7dcc7a828bb2285ce5fb4ff1ddb1c65f
+ ❯ src/privacy/scanner.test.ts (121 tests | 6 failed) 736ms
+   ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (13)
+     × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 21ms
+     × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the slice's first review, S1, N3) 11ms
+     × says whether a value holds a needle as `within` finds them, and stops at the first, so a body logged whole costs little against thousands of texts worded alike (the round-4 review) 104ms
+     × reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its generator made is chance, a longer one or a run of 12 of one isn't, and any other id is refused (main's ci run 46581979738) 1ms
+     × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9) 13ms
+     × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's review of 9b5cddb, F2) 1ms
+ ❯ src/privacy/log-lines.test.ts (2 tests | 2 failed) 2183ms
+   ❯ the API's own lines on the paths the matrix never takes, as the log check reads them (T52, T16) (2)
+     × names every trouble the sign-in keys can have, and no other 10ms
+     × writes each failure's line as the check allows it: keys of its list, values of their kinds, nothing a person wrote 2170ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ src/privacy/log-lines.test.ts:143:49
+ ❯ src/privacy/log-lines.test.ts:239:19
+ ❯ src/privacy/scanner.test.ts:2852:77
+ ❯ src/privacy/scanner.test.ts:2936:17
+ ❯ src/privacy/scanner.test.ts:3046:46
+ ❯ src/privacy/scanner.test.ts:3090:89
+ ❯ src/privacy/scanner.test.ts:3231:96
+ ❯ src/privacy/scanner.test.ts:3286:109
+ Test Files  2 failed (2)
+      Tests  8 failed | 115 passed (123)
+      1 AssertionError: a key twice inside an array's object: expected [ …(2) ] to deeply equal [ …(2) ]
+      1 AssertionError: an error whose class is a location: expected [] to deeply equal [ 'err' ]
+      1 AssertionError: expected Set{ 'unreachable', 'timeout', …(3) } to deeply equal undefined
+      2 AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+      1 AssertionError: expected [ …(186) ] to deeply equal [ …(195) ]
+      1 AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+      1 TypeError: TROUBLES is not iterable
+--- the problems log-lines.test.ts printed for the API's real lines:
+
+=== scanner.ts of 563a315: a794d9c4557a5445c8a0537f95f265275177786f415729e48ce12953235c0b30
+ ❯ src/privacy/scanner.test.ts (121 tests | 9 failed) 782ms
+   ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (13)
+     × passes the request line and the warnings the API writes 13ms
+     × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1) 8ms
+     × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 1ms
+     × names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID) 1ms
+     × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the slice's first review, S1, N3) 1ms
+     × says whether a value holds a needle as `within` finds them, and stops at the first, so a body logged whole costs little against thousands of texts worded alike (the round-4 review) 119ms
+     × reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its generator made is chance, a longer one or a run of 12 of one isn't, and any other id is refused (main's ci run 46581979738) 1ms
+     × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9) 13ms
+     × reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's review of 9b5cddb, F2) 1ms
+ ❯ src/privacy/log-lines.test.ts (2 tests | 2 failed) 2194ms
+   ❯ the API's own lines on the paths the matrix never takes, as the log check reads them (T52, T16) (2)
+     × names every trouble the sign-in keys can have, and no other 14ms
+     × writes each failure's line as the check allows it: keys of its list, values of their kinds, nothing a person wrote 2177ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ src/privacy/log-lines.test.ts:143:49
+ ❯ src/privacy/log-lines.test.ts:209:7
+ ❯ src/privacy/scanner.test.ts:2774:95
+ ❯ src/privacy/scanner.test.ts:2803:7
+ ❯ src/privacy/scanner.test.ts:2852:77
+ ❯ src/privacy/scanner.test.ts:2868:26
+ ❯ src/privacy/scanner.test.ts:2885:61
+ ❯ src/privacy/scanner.test.ts:3046:46
+ ❯ src/privacy/scanner.test.ts:3090:89
+ ❯ src/privacy/scanner.test.ts:3231:96
+ ❯ src/privacy/scanner.test.ts:3286:109
+ Test Files  2 failed (2)
+      Tests  11 failed | 112 passed (123)
+      1 AssertionError: a key twice inside an array's object: expected [ Array(1) ] to deeply equal [ …(2) ]
+      1 AssertionError: a location as a duration: expected [] to deeply equal [ 'ms' ]
+      1 AssertionError: expected Set{ 'unreachable', 'timeout', …(3) } to deeply equal undefined
+      3 AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]
+      3 AssertionError: expected [ Array(1) ] to deeply equal []
+      2 TypeError: Cannot read properties of undefined (reading 'keys')
+--- the problems log-lines.test.ts printed for the API's real lines:
++   "line 2: a key the API's log doesn't write: kept",
+
+status:  M tests/src/privacy/scanner.test.ts ?? tests/src/privacy/log-lines.test.ts 
