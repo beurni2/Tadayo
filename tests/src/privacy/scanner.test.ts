@@ -14,8 +14,10 @@ import { contractOperations, isObject, readDocument, resolve, type Json, type Js
 import {
   BEFORE_REVEAL,
   BEFORE_REVEAL_OPERATIONS,
+  ERROR_CLASSES,
   LOG_KEYS,
   LOG_KINDS,
+  LOG_LINES,
   Needles,
   SERVED_FOR_A_REASON,
   keyWords,
@@ -2746,11 +2748,13 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     JSON.stringify({ level: 30, time: 1_762_499_999_000, reqId: "q2Zt0b9aXk1vR3mW", ...fields });
   // The refusals for a value's kind (LOG_KINDS) that the planted lines below meet besides their own problem: a
   // trouble that isn't one of its five words (an object, an array or another text), and an error of another
-  // shape than safeError's.
+  // shape, class or code than the API's.
   const troubleNotWord =
     "a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)";
   const errNotShaped =
-    "a value at $.err that isn't an error's class as an identifier and its code, if it has one, of letters, digits and _, and nothing else";
+    "a value at $.err that isn't one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else";
+  // The refusal for a key a line with its message never has (LOG_LINES), which planted lines below meet too.
+  const notWith = (msg: string, key: string) => `a key the API doesn't write with the message "${msg}": ${key}`;
 
   it("passes the request line and the warnings the API writes", () => {
     expect(logProblems(line({ op: "getOccurrence", status: 200, ms: 3, msg: "request" }), facts)).toEqual([]);
@@ -2775,16 +2779,54 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
   });
 
   it("passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1)", () => {
+    // The classes of the errors the API meets, and no others: a class added to the check fails here (the slice's
+    // narrow check of its third commit, S2 and S4).
+    const classes = [
+      "unknown",
+      "Error",
+      "AggregateError",
+      "EvalError",
+      "RangeError",
+      "ReferenceError",
+      "SyntaxError",
+      "TypeError",
+      "URIError",
+      "PostgresError",
+      "FastifyError",
+      "Fault",
+      "InputFault",
+      "RangeFault",
+      "Refused",
+      "KeysUnavailable",
+      "StorageUnavailable",
+    ];
+    expect(ERROR_CLASSES).toEqual(new Set(classes));
     const edges: Record<string, unknown>[] = [
       ...[10, 20, 30, 40, 50, 60].map((level) => ({ level, msg: "error" })),
       { time: 0, msg: "error" },
       { op: "getHealth", status: 100, ms: 0, msg: "request" },
       { op: "getHealth", status: 599, ms: 0, msg: "request" },
-      { err: { type: "Error" }, kept: 0, msg: "failure not counted" },
-      // safeError's own fallback, a class of one letter and of 64, and a code of one character and of 64.
-      { err: { type: "unknown" }, msg: "request failed" },
-      { err: { type: "E", code: "0" }, msg: "request failed" },
-      { err: { type: `E${"r".repeat(63)}`, code: "5".repeat(64) }, msg: "request failed" },
+      // The failure counts' line comes outside a request, with no id (an undefined `reqId`, which JSON leaves out).
+      { err: { type: "Error" }, kept: 0, msg: "failure not counted", reqId: undefined },
+      // Every class of the errors the API meets (ERROR_CLASSES), written out here.
+      ...classes.map((type) => ({ err: { type }, msg: "request failed" })),
+      // Each form of their codes at its edges: SQLSTATE's five digits and capitals; a capitals' code of one letter and
+      // of safeError's 64, with digits and _; and a site code at its shortest and at its 32 characters.
+      ...[
+        "00000",
+        "ZZZZZ",
+        "57P01",
+        "E",
+        `E${"R".repeat(63)}`,
+        "E2BIG",
+        "ECONNREFUSED",
+        "ERR_INVALID_URL",
+        "FST_ERR_CTP_INVALID_MEDIA_TYPE",
+        "CONNECTION_CLOSED",
+        "a_0",
+        `${"a".repeat(30)}_1`,
+        "propose_roster_6",
+      ].map((code) => ({ err: { type: "Error", code }, msg: "request failed" })),
       ...["unreachable", "timeout", "malformed", "empty", "paused"].map((trouble) => ({
         trouble,
         msg: "sign-in keys unavailable",
@@ -2802,7 +2844,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "error",
         "Reply was already sent",
         "request aborted - refusing to accept new requests as server is closing",
-      ].map((msg) => ({ msg })),
+      ].map((msg) => (msg === "failure not counted" ? { msg, reqId: undefined } : { msg })),
       // Every operation of the contract, read from its document here, as the operation and as the preflight's.
       ...[...operations.keys()].flatMap((id) => [
         { op: id, status: 200, ms: 1, msg: "request" },
@@ -2821,7 +2863,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     const refused: [string, Record<string, unknown>, string[]][] = [
       // The review's two lines: a photo's location as numbers, at the top level and below it.
       ["a location as a duration", { op: "getHealth", status: 200, ms: 37.7749, msg: "request" }, ["ms"]],
-      ["a location below trouble", { trouble: { lat: 37.7749, lng: -122.4194 }, msg: "error" }, ["trouble"]],
+      [
+        "a location below trouble",
+        { trouble: { lat: 37.7749, lng: -122.4194 }, msg: "sign-in keys unavailable" },
+        ["trouble"],
+      ],
       ["a level that isn't pino's", { level: 35, msg: "error" }, ["level"]],
       ["a level as its name", { level: "info", msg: "error" }, ["level"]],
       ["a time as a string", { time: "2026-11-07T08:00:00Z", msg: "error" }, ["time"]],
@@ -2853,18 +2899,111 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       ["an error with a key besides its type and code", { err: { type: "Error", at: 37.7749 }, msg: "error" }, ["err"]],
       ["an error as an array", { err: [{ type: "Error" }], msg: "error" }, ["err"]],
       ["an error as null", { err: null, msg: "error" }, ["err"]],
-      // safeError's form for a class and a code (services/api/src/logging.ts ERROR_TYPE, ERROR_CODE): a location, a
-      // person's words, a class that starts with a digit, an empty code, and each one character past its length
-      // (the slice's first review, S3).
+      // An error's class that isn't one the API meets (ERROR_CLASSES): a location, a person's words, a class that
+      // starts with a digit, one past safeError's 64 characters (the slice's first review, S3), and a name alone, with
+      // _ or - for its space, a phone number spelled out, and a class of the list in another case (its narrow check of
+      // the third commit, S3 and S4).
       ["an error whose class is a location", { err: { type: "lat37.7749" }, msg: "error" }, ["err"]],
       ["an error whose class is a person's words", { err: { type: "Ana's error" }, msg: "error" }, ["err"]],
       ["an error whose class starts with a digit", { err: { type: "37_7749" }, msg: "error" }, ["err"]],
       ["an error whose class is past 64 characters", { err: { type: `E${"r".repeat(64)}` }, msg: "error" }, ["err"]],
+      ["an error whose class is a name", { err: { type: "Priya" }, msg: "error" }, ["err"]],
+      ["an error whose class is a name with _", { err: { type: "Debby_Okafor" }, msg: "error" }, ["err"]],
+      ["an error whose class is a name with -", { err: { type: "Debby-Okafor" }, msg: "error" }, ["err"]],
+      ["an error whose class spells a phone number", { err: { type: "tel15555550100" }, msg: "error" }, ["err"]],
+      ["an error whose class is the API's in another case", { err: { type: "postgresError" }, msg: "error" }, ["err"]],
+      // An error's code in none of the forms of the API's codes (ERROR_CODE_FORMS): a location, an empty code, one
+      // past safeError's 64 characters, and each character safeError's form refuses (+, -, @), alone and inside a code
+      // that is otherwise of a capitals' code's form or a site code's, so a form that took one of them fails here
+      // (its narrow check of the third commit, S3, and the fourth commit's planted mistakes); digits alone, as a phone number or a date is, and a SQLSTATE a character short
+      // or long; a location with _ for its dot and sign; a name with _ for its space; a key from a provider; a site
+      // code past its 32 characters or with no number; and a capitals' code in small letters.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
         "an error whose code is past 64 characters",
-        { err: { type: "Error", code: "5".repeat(65) }, msg: "error" },
+        { err: { type: "Error", code: `E${"R".repeat(64)}` }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a phone number with +",
+        { err: { type: "Error", code: "+15555550100" }, msg: "error" },
+        ["err"],
+      ],
+      ["an error whose code is a number with -", { err: { type: "Error", code: "-1224194" }, msg: "error" }, ["err"]],
+      ["an error whose code holds @", { err: { type: "Error", code: "debby@example" }, msg: "error" }, ["err"]],
+      [
+        "an error whose code is a name in capitals with -",
+        { err: { type: "Error", code: "DEBBY-OKAFOR" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is an address in capitals",
+        { err: { type: "Error", code: "ANA@EXAMPLE" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code holds + after capitals",
+        { err: { type: "Error", code: "TEL+15555550100" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code with -",
+        { err: { type: "Error", code: "debby-okafor_1990" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code with @",
+        { err: { type: "Error", code: "ana@example_1" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code with +",
+        { err: { type: "Error", code: "tel+1555_1" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is an idempotency key",
+        { err: { type: "Error", code: "5f1c9a1e-3b0a-4a54-9d0e-0a3a7d5f2c11" }, msg: "error" },
+        ["err"],
+      ],
+      ["an error whose code is a phone number", { err: { type: "Error", code: "15555550100" }, msg: "error" }, ["err"]],
+      ["an error whose code is a date", { err: { type: "Error", code: "19900101" }, msg: "error" }, ["err"]],
+      [
+        "an error whose code is 4 of SQLSTATE's characters",
+        { err: { type: "Error", code: "2350" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is 6 of SQLSTATE's characters",
+        { err: { type: "Error", code: "235050" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a location with _",
+        { err: { type: "Error", code: "37_7749__122_4194" }, msg: "error" },
+        ["err"],
+      ],
+      ["an error whose code is a name with _", { err: { type: "Error", code: "Debby_Okafor" }, msg: "error" }, ["err"]],
+      [
+        "an error whose code is a provider's key",
+        // A made-up key, put together here so GitHub's push protection doesn't take it for a real one.
+        { err: { type: "Error", code: ["sk", "live", "51Hx2abcDEF0123456789ghijkl"].join("_") }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code past 32 characters",
+        { err: { type: "Error", code: `${"a".repeat(31)}_1` }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code with no number",
+        { err: { type: "Error", code: "storage_refused" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a capitals' code in small letters",
+        { err: { type: "Error", code: "econnrefused" }, msg: "error" },
         ["err"],
       ],
     ];
@@ -2878,9 +3017,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.7749, msg: "request" }), facts)).toEqual([
       "a value at $.ms that isn't a whole number of 0 or more",
     ]);
-    expect(logProblems(line({ trouble: { lat: 37.7749, lng: -122.4194 }, msg: "error" }), facts)).toEqual([
-      troubleNotWord,
-    ]);
+    expect(
+      logProblems(line({ trouble: { lat: 37.7749, lng: -122.4194 }, msg: "sign-in keys unavailable" }), facts),
+    ).toEqual([troubleNotWord]);
     expect(logProblems(line({ op: "getHealth", status: 600, ms: 1, msg: "request" }), facts)).toEqual([
       "a value at $.status that isn't an HTTP status, a whole number from 100 to 599",
     ]);
@@ -2892,8 +3031,8 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       "a value at $.msg that isn't one of the messages the API writes",
     ]);
     // The one line the API writes that the check refuses: Fastify's for the address it listens on, which holds a URL
-    // and comes only from `listen`, which no test calls (every test injects), so no test collects it
-    // (docs/plans/api-b2-log-value-types.md section 2; the slice's narrow check of its first review's fixes).
+    // and comes only from `listen`, which no test whose lines the check reads calls (they inject), so the check never
+    // meets it (docs/plans/api-b2-log-value-types.md section 2; the slice's narrow checks).
     const listening = { level: 30, time: 1_762_499_999_000, msg: "Server listening at http://127.0.0.1:8080" };
     expect(logProblems(JSON.stringify(listening), facts).map((problem) => problem.split(": ")[0])).toEqual([
       "a value at $.msg that isn't one of the messages the API writes",
@@ -2903,6 +3042,80 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
 
   it("names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID)", () => {
     expect([...LOG_KINDS.keys()].sort()).toEqual([...LOG_KEYS].filter((key) => key !== "reqId").sort());
+  });
+
+  it("names every message the API writes and the keys each line with it has, written out here, so a message or key added to the check fails here (the slice's narrow check of its third commit, S2)", () => {
+    expect(new Map([...LOG_LINES].map(([msg, keys]) => [msg, [...keys].sort()]))).toEqual(
+      new Map([
+        ["request", ["ms", "op", "preflight", "reqId", "status"]],
+        ["failure not counted", ["err", "kept"]],
+        ["database slow", ["reqId"]],
+        ["database unreachable", ["err", "reqId"]],
+        ["sign-in keys unavailable", ["reqId", "trouble"]],
+        ["storage unavailable", ["err", "reqId"]],
+        ["database out of time", ["err", "reqId"]],
+        ["request failed", ["err", "reqId"]],
+        ["error", ["err", "reqId"]],
+        ["Reply was already sent", ["reqId"]],
+        ["request aborted - refusing to accept new requests as server is closing", ["reqId"]],
+      ]),
+    );
+    expect([...LOG_KEYS].sort()).toEqual(
+      ["err", "kept", "level", "ms", "msg", "op", "preflight", "reqId", "status", "time", "trouble"].sort(),
+    );
+  });
+
+  it("refuses a line with no message, and a key on a line whose message the API never writes it with, so a count can't ride on another line (the slice's narrow check of its third commit, S1)", () => {
+    // The review's lines: a count holding a location or a phone number on the request line; a duration, a status
+    // or a count on a failure's line that has none; and the failure counts' line with a request's id.
+    const refused: [string, Record<string, unknown>, string[]][] = [
+      [
+        "a location as a count on the request line",
+        { op: "getHealth", status: 200, ms: 1, kept: 37774900, msg: "request" },
+        [notWith("request", "kept")],
+      ],
+      [
+        "a phone number as a count on the request line",
+        { op: "getHealth", status: 200, ms: 1, kept: 15555550100, msg: "request" },
+        [notWith("request", "kept")],
+      ],
+      [
+        "a status on the sign-in keys' line",
+        { trouble: "unreachable", status: 555, msg: "sign-in keys unavailable" },
+        [notWith("sign-in keys unavailable", "status")],
+      ],
+      ["a count on the slow database's line", { kept: 1, msg: "database slow" }, [notWith("database slow", "kept")]],
+      [
+        "a duration on a failure's line",
+        { err: { type: "Error" }, ms: 15555550100, msg: "request failed" },
+        [notWith("request failed", "ms")],
+      ],
+      [
+        "an error on the request line",
+        { op: "getHealth", status: 500, ms: 1, err: { type: "Error" }, msg: "request" },
+        [notWith("request", "err")],
+      ],
+      [
+        "a trouble on the closing server's line",
+        { trouble: "timeout", msg: "request aborted - refusing to accept new requests as server is closing" },
+        [notWith("request aborted - refusing to accept new requests as server is closing", "trouble")],
+      ],
+      [
+        "a request's id on the failure counts' line",
+        { err: { type: "Error" }, kept: 1, msg: "failure not counted" },
+        [notWith("failure not counted", "reqId")],
+      ],
+    ];
+    for (const [what, fields, expected] of refused) expect(logProblems(line(fields), facts), what).toEqual(expected);
+    // A line with no message, which no line of the API's is: ownMessage gives a line with an error and none its own.
+    expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000 }), facts)).toEqual([
+      "a line with no message",
+    ]);
+    expect(logProblems(line({ op: "getHealth", status: 200, ms: 1 }), facts)).toEqual(["a line with no message"]);
+    // A message off the list is refused for its kind, and its keys only against every key the log writes.
+    expect(logProblems(line({ op: "getHealth", kept: 1, msg: "served" }), facts)).toEqual([
+      "a value at $.msg that isn't one of the messages the API writes",
+    ]);
   });
 
   it("holds every key to its kind against a value of every kind, and names each key's kind in its own words (the slice's first review, S1, N3)", () => {
@@ -2915,7 +3128,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       preflight: "one of the contract's operation ids",
       status: "an HTTP status, a whole number from 100 to 599",
       ms: "a whole number of 0 or more",
-      err: "an error's class as an identifier and its code, if it has one, of letters, digits and _, and nothing else",
+      err: "one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else",
       trouble: "one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)",
       kept: "a whole number of 0 or more",
     };
@@ -3081,7 +3294,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     const body = `${"x ".repeat(100)}${"from ben's pick the ferry at dawn ".repeat(30)}`;
     expect(alike.holds(body, false)).toBe(true);
     expect(alike.holds(`${"x ".repeat(100)}${"r".repeat(1000)}`, false)).toBe(false);
-    const leaking = line({ msg: "request", trouble: body });
+    const leaking = line({ msg: "sign-in keys unavailable", trouble: body });
     const alikeFacts = { ...facts, texts: alike, keptBack: new Needles(), secrets: new Needles() };
     expect(logProblems(leaking, alikeFacts)).toEqual([troubleNotWord, "text people wrote at $.trouble (T52)"]);
     // Every place's run looked up exactly, and a stop at the first: well under a millisecond each, where
@@ -3127,14 +3340,13 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(withId("q2ZanaXk1vR3mWq2"), idFacts)).toEqual([]);
     // Anywhere else in a line, the same text is looked for inside a value: under another key, or under an
     // id nested anywhere but the line's own `reqId`.
-    expect(logProblems(line({ msg: "request", trouble: "q2ZbrUnchXk1vR3m" }), idFacts)).toEqual([
+    expect(logProblems(line({ msg: "sign-in keys unavailable", trouble: "q2ZbrUnchXk1vR3m" }), idFacts)).toEqual([
       troubleNotWord,
       "text people wrote at $.trouble (T52)",
     ]);
-    expect(logProblems(line({ msg: "request", err: { type: "X", reqId: "q2ZbrUnchXk1vR3m" } }), idFacts)).toEqual([
-      errNotShaped,
-      "text people wrote at $.err.reqId (T52)",
-    ]);
+    expect(
+      logProblems(line({ msg: "request failed", err: { type: "X", reqId: "q2ZbrUnchXk1vR3m" } }), idFacts),
+    ).toEqual([errNotShaped, "text people wrote at $.err.reqId (T52)"]);
     // A text of 12 characters or more inside the id, or a run of 12 of a longer one, which chance doesn't make
     // in an id, is still found there.
     const wrote = ["text people wrote at $.reqId (T52)"];
@@ -3239,7 +3451,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "a key twice around an object inside",
         `${head},"op":"Saturday People","err":{"type":"PostgresError"},"op":"getHealth","msg":"request"}`,
-        ["a key written twice at $.op"],
+        ["a key written twice at $.op", notWith("request", "err")],
       ],
       [
         "a key twice in an array's second object",
@@ -3250,12 +3462,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "a key twice after a string that ends in a backslash",
         `${head},"trouble":"x\\\\","op":"Saturday People","op":"getHealth","msg":"request"}`,
-        ["a key written twice at $.op", troubleNotWord],
+        ["a key written twice at $.op", notWith("request", "trouble"), troubleNotWord],
       ],
       [
         "a key twice after an array",
         `${head},"trouble":["unreachable"],"op":"Saturday People","op":"getHealth","msg":"request"}`,
-        ["a key written twice at $.op", troubleNotWord],
+        ["a key written twice at $.op", notWith("request", "trouble"), troubleNotWord],
       ],
       // PR #174's review of 91fc2a5, N1: an object inside an array inside an array.
       [
@@ -3274,7 +3486,8 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
 
     // One key in sibling objects, an array's objects, or text that only looks like keys is no key written twice.
     // A line here that holds an object or array where the API writes a string, or an error of another shape, is
-    // refused for that value's kind alone (LOG_KINDS).
+    // refused for that value's kind (LOG_KINDS), and one with a key its message's line never has, for that key
+    // (LOG_LINES), and for nothing else.
     const once: [string, string, string[]][] = [
       [
         "one key in an array's objects",
@@ -3284,33 +3497,33 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "one key at two depths",
         `${head},"err":{"type":"PostgresError","code":"57014"},"trouble":{"code":"x"},"msg":"error"}`,
-        [troubleNotWord],
+        [notWith("error", "trouble"), troubleNotWord],
       ],
       [
         "keys inside a string, and one that ends in a backslash",
         `${head},"op":"getHealth","trouble":"\\"op\\":\\"x\\",\\"op\\":\\\\","msg":"request"}`,
-        [troubleNotWord],
+        [notWith("request", "trouble"), troubleNotWord],
       ],
       // An escaped quote before a comma and a key's name: read as the string's end, `"op"` would look like a key.
       [
         "an escaped quote before a comma inside a string",
         `${head},"op":"getHealth","trouble":"\\",\\"op","msg":"request"}`,
-        [troubleNotWord],
+        [notWith("request", "trouble"), troubleNotWord],
       ],
       [
         "an empty object and an empty array",
         `${head},"err":{},"trouble":[],"msg":"error"}`,
-        [errNotShaped, troubleNotWord],
+        [errNotShaped, notWith("error", "trouble"), troubleNotWord],
       ],
       [
         "a key in an object and in the object inside it",
         `${head},"op":"getHealth","err":{"op":"x"},"msg":"request"}`,
-        [errNotShaped],
+        [notWith("request", "err"), errNotShaped],
       ],
       [
         "a value spelled as a key of its object",
         `${head},"trouble":"op","op":"getHealth","msg":"request"}`,
-        [troubleNotWord],
+        [notWith("request", "trouble"), troubleNotWord],
       ],
       [
         "one value twice in an array",

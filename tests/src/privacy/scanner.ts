@@ -2007,23 +2007,50 @@ export function scan(answer: Answer, context: ScanContext): Finding[] {
 }
 
 /**
- * The keys a line of the API's log has (services/api/src/logging.ts): pino's level, time and message, the
- * request's random id, the request line's operation, preflight, status and milliseconds, an error as its
- * class and code, the sign-in keys' trouble, and how many failures a failed write of their counts kept
- * (services/api/src/failure-count.ts, PR #153; allowed since docs/plans/api-b2-log-value-types.md section 2).
+ * The messages a line of the API's log has, and the keys each line with that message may have besides pino's level,
+ * time and message: services/api/src/logging.ts says "a line's message is the fixed string our code or Fastify
+ * passes". The request line's, with the request's random id, its operation or the preflight's, its status and its
+ * milliseconds (logging.ts requestLine); each failure's, with the request's id and the error's class and code or the
+ * sign-in keys' trouble (health.ts, session.ts, media/uploads.ts, app.ts `failed`), and the failure counts', written
+ * outside a request with the error and how many failures it kept (failure-count.ts, PR #153); logging.ts's own, for
+ * a line that passes an error and no message (ERROR_MESSAGE: Fastify's warning of a second `reply.send`, `reply.js`,
+ * in a request, and its line for an `onListen` hook that failed, `hooks.js`, outside one) and for Fastify's warning of
+ * an answer sent after one went out (REPLY_SENT_MESSAGE, whose rest quotes the URL and is cut); and Fastify's for a request refused
+ * while the server closes (`log-controller.js` serviceUnavailable, whose `res` the logger's serializer drops). Fastify's
+ * other messages are left out: its request lines are off (`disableRequestLogging`); the line for the address it
+ * listens on holds a URL and comes only from `listen`, which no test whose lines the check reads calls; and the rest
+ * come from paths the API doesn't take: a stream, a HEAD route, an `onRequestAborted` hook, a promise that fails after
+ * its handler answered (`wrap-thenable.js`), a 404 inside the 404 handler, and Fastify's own bugs (`four-oh-four.js`).
+ * A message not on the list fails, so a later line that builds its message from what it handles (a template with a
+ * value in it) fails the check wherever a test meets it (the slice's narrow check of its first review's fixes); and a
+ * key fails on a line whose message the API never writes it with, so `kept`, a number that could hold a phone number
+ * or a location, goes only on the failure counts' line (the slice's narrow check of its third commit, S1). A key left
+ * out writes nothing; log-lines.test.ts pins the real lines whole.
  */
+export const LOG_LINES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ["request", new Set(["reqId", "op", "preflight", "status", "ms"])],
+  ["failure not counted", new Set(["err", "kept"])],
+  ["database slow", new Set(["reqId"])],
+  ["database unreachable", new Set(["reqId", "err"])],
+  ["sign-in keys unavailable", new Set(["reqId", "trouble"])],
+  ["storage unavailable", new Set(["reqId", "err"])],
+  ["database out of time", new Set(["reqId", "err"])],
+  ["request failed", new Set(["reqId", "err"])],
+  ["error", new Set(["reqId", "err"])],
+  ["Reply was already sent", new Set(["reqId"])],
+  ["request aborted - refusing to accept new requests as server is closing", new Set(["reqId"])],
+]);
+
+/** Every message of LOG_LINES. */
+export const LOG_MESSAGES: ReadonlySet<unknown> = new Set(LOG_LINES.keys());
+
+/** pino's keys, which every line has. */
+const PINO_KEYS: ReadonlySet<string> = new Set(["level", "time", "msg"]);
+
+/** Every key a line of the API's log has: pino's and each message's own (LOG_LINES). */
 export const LOG_KEYS: ReadonlySet<string> = new Set([
-  "level",
-  "time",
-  "msg",
-  "reqId",
-  "op",
-  "preflight",
-  "status",
-  "ms",
-  "err",
-  "trouble",
-  "kept",
+  ...PINO_KEYS,
+  ...[...LOG_LINES.values()].flatMap((keys) => [...keys]),
 ]);
 
 /** A whole number of 0 or more, as pino's time, a duration and a count are. */
@@ -2039,46 +2066,59 @@ const OPERATION_IDS: ReadonlySet<unknown> = new Set(OPERATIONS.map((operation) =
 export const TROUBLES: ReadonlySet<unknown> = new Set(["unreachable", "timeout", "malformed", "empty", "paused"]);
 
 /**
- * The messages a line of the API's log has: services/api/src/logging.ts says "a line's message is the fixed string
- * our code or Fastify passes". The request line's (logging.ts requestLine); each failure's (failure-count.ts,
- * health.ts, session.ts, media/uploads.ts, app.ts `failed`); logging.ts's own, for a line that passes an error and
- * no message (ERROR_MESSAGE) and for Fastify's warning of an answer sent after one went out (REPLY_SENT_MESSAGE,
- * whose rest quotes the URL and is cut); and Fastify's for a request refused while the server closes. Fastify's
- * other messages are left out: its request lines are off (`disableRequestLogging`), the line for the address it
- * listens on holds a URL and comes only from `listen`, which no test calls, and the rest come from paths the API
- * doesn't take (a stream, an `onRequestAborted` hook, a second answer from a handler). A message not on the list
- * fails, so a later line that builds its message from what it handles (a template with a value in it) fails the
- * check wherever a test meets it (the slice's narrow check of its first review's fixes).
+ * The classes of the errors a line of the API's log names (services/api/src/logging.ts safeError writes a class's
+ * name): safeError's own `unknown`, for a thrown value with no name it keeps; the language's own error classes;
+ * postgres.js's `PostgresError` and Fastify's `FastifyError`; and the code's own (@tadayo/domain's Fault, InputFault,
+ * RangeFault and Refused, services/api's KeysUnavailable and StorageUnavailable). A class's name is the code's, never a
+ * request's, but safeError keeps any identifier, so a single word (a name) would pass its form; only these pass here
+ * (the slice's narrow check of its third commit, S4). A class added to the code that a test logs fails here until it is
+ * added.
  */
-export const LOG_MESSAGES: ReadonlySet<unknown> = new Set([
-  "request",
-  "failure not counted",
-  "database slow",
-  "database unreachable",
-  "sign-in keys unavailable",
-  "storage unavailable",
-  "database out of time",
-  "request failed",
-  "error",
-  "Reply was already sent",
-  "request aborted - refusing to accept new requests as server is closing",
+export const ERROR_CLASSES: ReadonlySet<unknown> = new Set([
+  "unknown",
+  "Error",
+  "AggregateError",
+  "EvalError",
+  "RangeError",
+  "ReferenceError",
+  "SyntaxError",
+  "TypeError",
+  "URIError",
+  "PostgresError",
+  "FastifyError",
+  "Fault",
+  "InputFault",
+  "RangeFault",
+  "Refused",
+  "KeysUnavailable",
+  "StorageUnavailable",
 ]);
 
-/** An error's class and code as services/api/src/logging.ts safeError lets a line show them (its ERROR_TYPE and ERROR_CODE). */
-const ERROR_TYPE = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
-const ERROR_CODE = /^[A-Za-z0-9_]{1,64}$/;
+/**
+ * The forms of the codes a line of the API's log names, each within safeError's 64 characters: Postgres's SQLSTATE,
+ * five digits and capital letters (`23505`, `57P01`); a capitals' code of letters, digits and _, from a letter, as
+ * Node's, Fastify's and postgres.js's are (`ECONNREFUSED`, `ERR_INVALID_URL`, `FST_ERR_CTP_INVALID_MEDIA_TYPE`,
+ * `CONNECTION_CLOSED`); and the code's own site code (packages/domain/src/fault.ts SITE_CODE and its 32 characters:
+ * `propose_roster_6`). safeError keeps any code of letters, digits and _, so a phone number as digits, a location
+ * with _ for its dot and sign, or a name with _ for its space would pass its form; none of them passes these (the
+ * slice's narrow check of its third commit, S4). A capitals' code can still spell a word in capitals.
+ */
+const ERROR_CODE_FORMS: readonly RegExp[] = [
+  /^[0-9A-Z]{5}$/,
+  /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,
+  /^(?=.{1,32}$)[a-z][a-z0-9_]*_[0-9]+$/,
+];
+const isErrorCode = (value: unknown): boolean =>
+  typeof value === "string" && value.length <= 64 && ERROR_CODE_FORMS.some((form) => form.test(value));
 
 /**
  * The one kind of value the API writes under each key of LOG_KEYS but `reqId`, whose form is checked instead
  * (REQUEST_ID): a description, as a problem names it, and its test. A number can't hold text people wrote, but
  * it can hold what a person gave the app (a photo's location), so a number, object or array goes only where the
  * API writes one (PR #174's second review; docs/plans/api-b2-log-value-types.md); and where the API writes a
- * word of a fixed list (an operation id, a trouble, a message), only such a word goes, so a location or a phone
- * number written as text can't pass there either (the slice's first review, S3, and its narrow check). An error's
- * class and code are held to safeError's form, not a list: an identifier and letters, digits and _, so a dotted
- * or signed number fails there, but digits alone pass, as SQLSTATE's codes are (`23505`), and so does a class or
- * code that spells a number in that form (`tel15550100`, `37_7749__122_4194`): safeError takes both from the error
- * the code threw, never from a request.
+ * word of a fixed list (an operation id, a trouble, a message, an error's class), only such a word goes, so a
+ * location or a phone number written as text can't pass there either (the slice's first review, S3, and its narrow
+ * checks). An error's code is held to the forms of the codes the API meets (ERROR_CODE_FORMS).
  */
 export const LOG_KINDS: ReadonlyMap<string, readonly [string, (value: unknown) => boolean]> = new Map([
   ["level", ["one of pino's levels (10, 20, 30, 40, 50 or 60)", (value: unknown) => PINO_LEVELS.has(value)]],
@@ -2097,13 +2137,12 @@ export const LOG_KINDS: ReadonlyMap<string, readonly [string, (value: unknown) =
   [
     "err",
     [
-      "an error's class as an identifier and its code, if it has one, of letters, digits and _, and nothing else",
-      // services/api/src/logging.ts safeError.
+      "one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else",
+      // services/api/src/logging.ts safeError, held to the classes and codes the API meets.
       (value: unknown) =>
         isObject(value) &&
-        typeof value["type"] === "string" &&
-        ERROR_TYPE.test(value["type"]) &&
-        (!("code" in value) || (typeof value["code"] === "string" && ERROR_CODE.test(value["code"]))) &&
+        ERROR_CLASSES.has(value["type"]) &&
+        (!("code" in value) || isErrorCode(value["code"])) &&
         Object.keys(value).every((key) => key === "type" || key === "code"),
     ],
   ],
@@ -2368,9 +2407,10 @@ function* innerKeys(value: unknown, at = "$", top = true): Generator<[string, st
 
 /**
  * What is wrong with one line of the API's log (T52, T16; the outside audit's A14): it is a JSON object
- * with only LOG_KEYS at its top level, each value of its key's kind (LOG_KINDS: the API writes a number only
- * as pino's level and time, a status, a duration and a count, an object only as an error's class and code in
- * safeError's form, and an operation id, a trouble or a message only as a word of its list), and no key written twice
+ * with a message, only LOG_KEYS at its top level and only those its message's line has (LOG_LINES), each value of its
+ * key's kind (LOG_KINDS: the API writes a number only as pino's level and time, a status, a duration and a count, an
+ * object only as an error's class and code, and an operation id, a trouble, a message or an error's class only as a
+ * word of its list), and no key written twice
  * in any of its objects (repeatedKey: the check reads the value JSON.parse keeps, so a value it drops would go
  * unread), and no string anywhere in it, a value or a key below its top level (innerKeys), holds text people wrote
  * (whole, one of 6 characters or more inside it, a value of 8 characters or more that is part of one, or a
@@ -2393,8 +2433,14 @@ export function logProblems(line: string, facts: LogFacts): string[] {
   const problems: string[] = [];
   const twice = repeatedKey(line);
   if (twice !== undefined) problems.push(`a key written twice at ${twice}`);
+  if (!("msg" in entry)) problems.push("a line with no message");
+  // The keys a line with this message may have, when it is one the API writes; any other message is refused below.
+  const message = entry["msg"];
+  const own = typeof message === "string" ? LOG_LINES.get(message) : undefined;
   for (const [key, value] of Object.entries(entry)) {
     if (!LOG_KEYS.has(key)) problems.push(`a key the API's log doesn't write: ${key}`);
+    else if (own !== undefined && !own.has(key) && !PINO_KEYS.has(key))
+      problems.push(`a key the API doesn't write with the message ${JSON.stringify(message)}: ${key}`);
     const kind = LOG_KINDS.get(key);
     if (kind !== undefined && !kind[1](value)) problems.push(`a value at $.${key} that isn't ${kind[0]}`);
   }
