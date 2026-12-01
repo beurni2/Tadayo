@@ -1,0 +1,66 @@
+--- 09:54:48 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-12-01-095448.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-12-01 09:54:48.00 +0000
+pid: 20347
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.4BCE856A-BC1D-40E2-B55A-303A1E3A0C9C
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 20347, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 09:56:30 UTC, /Library/Logs/DiagnosticReports/JetsamEvent-2026-12-01-095626.ips
+bug_type: 298
+timestamp: 2026-12-01 09:56:26.00 +0000
+largestProcess: SimMetalHost (iPhone 17: default
+killed: AudioConverterHardenedService, pid 552 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 598 (idle-exit)
+killed: AssetCacheTetheratorService, pid 604 (idle-exit)
+killed: com.apple.Virtualization.AppleVi, pid 597 (idle-exit)
+killed: assessmentagent, pid 621 (idle-exit)
+killed: com.apple.StreamingUnzipService., pid 606 (idle-exit)
+killed: corerepaird, pid 145 (idle-exit)
+killed: localspeechrecognition, pid 556 (idle-exit)
+killed: contactsdonationagent, pid 537 (idle-exit)
+killed: MTLCompilerService, pid 381 (idle-exit)
+killed: commerce, pid 627 (idle-exit)
+killed: SetStoreUpdateService, pid 280 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 672 (idle-exit)
+killed: com.apple.MobileInstallationHelp, pid 690 (idle-exit)
+killed: com.apple.AppStoreDaemon.StorePr, pid 695 (idle-exit)
+killed: mobiletimerd, pid 441 (idle-exit)
+killed: intelligentroutingd, pid 468 (idle-exit)
+killed: UARPUpdaterServiceHID, pid 688 (idle-exit)
+killed: UARPUpdaterServiceAFU, pid 689 (idle-exit)
+killed: communicationtrustd, pid 501 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 751 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 761 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 762 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 763 (idle-exit)
+killed: com.apple.audio.SandboxHelper, pid 764 (idle-exit)
+killed: wifip2pd, pid 397 (idle-exit)
+killed: WiFiCloudAssetsXPCService, pid 765 (idle-exit)
+killed: AUCrashHandlerService, pid 754 (idle-exit)
+killed: maild, pid 770 (idle-exit)
+killed: com.apple.Virtualization.AppleVi, pid 548 (idle-exit)
+--- 10:00:26 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-12-01-095708_sjc22-bm206-586f07b1-f8d3-4ea7-9a6b-e740eb8bbd15-227FE6CD389E.diag
+Date/Time:        2026-12-01 09:11:56.485 +0000
+End time:         2026-12-01 09:54:47.728 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: F5BD6DFF-1C5E-4622-AB5F-90EA92518948
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x185df4000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x188ef4000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(836)
+On Behalf Of:     161 samples UNKNOWN [2243, 19476, 20479, 28906, 28946] (161 samples originated by UNKNOWN [245, 19476, 20479, 28906, 28946])
+Architecture:     arm64e
+Parent:           UNKNOWN [1]
+PID:              703
