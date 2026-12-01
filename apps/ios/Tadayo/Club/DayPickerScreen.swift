@@ -35,7 +35,8 @@ struct DayPickerDestination: View {
 
 /// G04, the day picker (`docs/plans/ios-b2-choose-days.md` section 3; handoff 6's redraws of
 /// `G04-one-day` and `G04-two-days` and handoff 12's frames 1 to 6, 19 and 20), pushed over Home
-/// with the inline title "Your day" or "Your days", the system's Back and no tab bar.
+/// or the club's week with the inline title "Your day" or "Your days", the system's Back and no
+/// tab bar.
 ///
 /// Choosing (`DayPickerModel.Phase.choosing`), under the bar as the frames draw it:
 /// - "Choose your day" (or days) in `utilityTitle` 32/35, as a heading;

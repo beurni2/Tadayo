@@ -3277,6 +3277,234 @@
         }
       }
     },
+    "load.schedule.loading" : {
+      "comment" : "the club's week while it loads: no delivery words it (handoff 8's loadStates has none), so the lane's, in the delivered pattern (load.members.loading) (docs/design/handoff-7/ios-lane-needs.md, item 102) (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the club’s week…"
+          }
+        }
+      }
+    },
+    "load.schedule.retryHint" : {
+      "comment" : "the club's week's Retry hint: no delivery words it, so the lane's, in handoff 8's pattern (load.members.retryHint) (docs/design/handoff-7/ios-lane-needs.md, item 102) (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try loading the club’s week again."
+          }
+        }
+      }
+    },
+    "load.schedule.title" : {
+      "comment" : "the club's week's failure title: no delivery words it, so the lane's, in handoff 8's pattern (load.members.title) (docs/design/handoff-7/ios-lane-needs.md, item 102) (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load the club’s week."
+          }
+        }
+      }
+    },
+    "load.times.loading" : {
+      "comment" : "the local-times sheet while it loads: no delivery words it, so the lane's, in handoff 8's pattern (load.members.loading) (docs/design/handoff-7/ios-lane-needs.md, item 102) (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading times…"
+          }
+        }
+      }
+    },
+    "load.times.retryHint" : {
+      "comment" : "the local-times sheet's Retry hint: no delivery words it, so the lane's, in handoff 8's pattern (load.members.retryHint) (docs/design/handoff-7/ios-lane-needs.md, item 102) (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try loading times again."
+          }
+        }
+      }
+    },
+    "load.times.title" : {
+      "comment" : "the local-times sheet's failure title: no delivery words it, so the lane's, in handoff 8's pattern (load.members.title) (docs/design/handoff-7/ios-lane-needs.md, item 102) (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load times."
+          }
+        }
+      }
+    },
+    "local.closes" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.local.closes: %1$@ is the closing's full date with its year in the zone and %2$@ its time there; the middle dot bound to the word before it by a no-break space (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closes %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "local.clubZone" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.local.clubZone: a block's club-zone label, after the phone's; %@ is the club's zone's city; the middle dot bound to the word before it by a no-break space (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Club time · %@"
+          }
+        }
+      }
+    },
+    "local.done" : {
+      "comment" : "handoff 6 screen-copy, G05-local-times: the sheet's Done at the trailing edge of its bar (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "local.empty" : {
+      "comment" : "The local-times sheet with no open day and no member's next day: the week's own words for a day nobody has. Built from spec, no frame (docs/design/handoff-7/ios-lane-needs.md, item 106).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reveal scheduled"
+          }
+        }
+      }
+    },
+    "local.occasion.self" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.occasion.self: a block for the viewer's own day; %@ is the weekday (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@"
+          }
+        }
+      }
+    },
+    "local.open" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.local.open (handoff 12's local.acknowledgement): at the trailing edge of the open day's block (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open now"
+          }
+        }
+      }
+    },
+    "local.openStatus.vo" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.local.openStatus.vo: the open day's block as VoiceOver reads it; %1$@ is local.open and %2$@ the block's own reading (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@"
+          }
+        }
+      }
+    },
+    "local.opens" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.local.opens: %1$@ is the opening's full date with its year in the zone and %2$@ its time there; the middle dot bound to the word before it by a no-break space (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "local.sameZone" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.local.sameZone: a block's one label while the phone is in the club's zone; %@ is the zone's city; the middle dot bound to the word before it by a no-break space (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Club and your time · %@"
+          }
+        }
+      }
+    },
+    "local.sameZone.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.local.sameZone.vo, its {openStatus} put first by local.openStatus.vo: %1$@ is the block's title, %2$@ the zone's city, %3$@ and %4$@ the opening and closing, each a full date with its year and a time (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Club and your time, %2$@. Opens %3$@. Closes %4$@."
+          }
+        }
+      }
+    },
+    "local.title" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.local.title: the local-times sheet's heading, in its content under the bar holding Done, as handoff 6's frames draw it (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Times in your time zone"
+          }
+        }
+      }
+    },
+    "local.travelling.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.local.travelling.vo, its {openStatus} put first by local.openStatus.vo: %1$@ is the block's title, %2$@ the phone's zone's city, %3$@ and %4$@ the opening and closing there, %5$@ the club's zone's city, %6$@ and %7$@ the opening and closing there, each a full date with its year and a time (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. Your time, %2$@. Opens %3$@. Closes %4$@. Club time, %5$@. Opens %6$@. Closes %7$@."
+          }
+        }
+      }
+    },
+    "local.yourZone" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.local.yourZone: a block's phone-zone label, first; %@ is the phone's zone's city; the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19) (LocalTimesSheet)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your time · %@"
+          }
+        }
+      }
+    },
     "memberInvite.body" : {
       "comment" : "handoff 8 screen-copy G05-members-invite (frame 14): the page's words under the link's card; %@ is the person's name (FQ20)",
       "extractionState" : "manual",
@@ -4941,6 +5169,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove the sign-in from this iPhone again."
+          }
+        }
+      }
+    },
+    "schedule.localAction" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.a11y.localTimes (handoff 12's copy-replacements for handoff5.schedule.localAction): the club's week's text action (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View local times"
+          }
+        }
+      }
+    },
+    "schedule.localAction.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.schedule.localAction.hint: View local times while the phone is in another zone; %@ is the zones, the phone's first as handoff 12 puts local time first (\"London and New York\") (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show dated opening and closing times in %@."
+          }
+        }
+      }
+    },
+    "schedule.localAction.sameZone.hint" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.schedule.localAction.sameZone.hint: View local times while the phone is in the club's zone; %@ is the club's zone's city (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show dated opening and closing times in %@."
+          }
+        }
+      }
+    },
+    "schedule.paused" : {
+      "comment" : "handoff 3 copy-contracts, handoff3.G05.schedule.paused: under the hours of a paused club's week, which no frame draws (docs/design/handoff-7/ios-lane-needs.md, item 103) (ClubWeekScreen; FQ16)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New days are paused."
+          }
+        }
+      }
+    },
+    "schedule.title" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.schedule.title (handoff 3's G05.schedule.title): the club's week's heading (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The club’s week"
+          }
+        }
+      }
+    },
+    "schedule.week.assigned.vo" : {
+      "comment" : "handoff 6 copy-contracts, handoff6.calendar.week.assigned.vo, which handoff 12's copy-replacements maps every G05 row reading to: a member's day in the club's week; %1$@ is the weekday and %2$@ the member's name, the viewer's as picker.person.self.vo says it (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Confirmed."
+          }
+        }
+      }
+    },
+    "schedule.week.own.hint" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.calendar.week.own.hint: the viewer's own confirmed row in the club's week, which opens the reopened picker (G04-own-confirmed); %@ is the weekday (ClubWeekScreen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View your confirmed %@."
           }
         }
       }

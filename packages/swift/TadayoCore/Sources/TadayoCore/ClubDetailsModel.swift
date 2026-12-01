@@ -371,9 +371,11 @@ import Observation
     }
 
     /// Club details' Invite someone (handoff 8's `activeInvitationManagement`, frame 16): an
-    /// active club whose details say the server takes a proposal (`can_propose`: a place is free
-    /// and the caller may propose; A01, T6), on a phone that keeps the account's links. A club
-    /// that hasn't started keeps its setup list instead (`G01-invite-people`). It's held back
+    /// active or paused club whose details say the server takes a proposal (`can_propose`: a
+    /// place is free and the caller may propose; A01, T6; handoff 5's
+    /// `pausedOwnAnnounced.invitationControl`, `G05-club-details-paused`), on a phone that keeps
+    /// the account's links. A club that hasn't started keeps its setup list instead
+    /// (`G01-invite-people`). It's held back
     /// while a removal from Members is out (handoff 11's `busy.concurrency`: one roster change in
     /// flight per club), or from the person's invitation page (`removalOut`), and comes back once
     /// the details read after the answer says a place is free.
@@ -381,7 +383,15 @@ import Observation
         guard links != nil, removalOut == nil, case .loaded(let detail) = details else {
             return false
         }
-        return detail.club.state == .active && detail.canPropose
+        return Self.managesInvitations(detail.club.state) && detail.canPropose
+    }
+
+    /// An active club, or a paused one, whose person-by-person invitations are managed from Club
+    /// details and Members (handoff 8's `activeInvitationManagement`; handoff 5's
+    /// `pausedOwnAnnounced.invitationRoute`: "the contextual per-person invitation-name flow for
+    /// this club").
+    static func managesInvitations(_ state: ClubState) -> Bool {
+        state == .active || state == .paused
     }
 
     /// The name step for Invite someone, from the details' roster version. Club details doesn't
@@ -408,14 +418,15 @@ import Observation
         return model
     }
 
-    /// Whether the person's invitation page opens here: for an active club, on a phone that
-    /// keeps the account's links (handoff 8's `activeInvitationManagement`). A club in setup keeps
-    /// its setup list (`G01-invite-people`, "remains a setup destination"), and a paused club's
-    /// waits for B2's paused states. The club's state is the details' once read.
+    /// Whether the person's invitation page opens here: for an active or paused club, on a phone
+    /// that keeps the account's links (handoff 8's `activeInvitationManagement`; handoff 5's
+    /// `pausedOwnAnnounced.invitationRoute`). A club in setup keeps its setup list
+    /// (`G01-invite-people`, "remains a setup destination"). The club's state is the details'
+    /// once read.
     public var opensInvitations: Bool {
         guard links != nil else { return false }
-        if case .loaded(let detail) = details { return detail.club.state == .active }
-        return club.state == .active
+        if case .loaded(let detail) = details { return Self.managesInvitations(detail.club.state) }
+        return Self.managesInvitations(club.state)
     }
 
     /// The person's invitation page (`G05-members-invite`) for a candidate, asked in the same
