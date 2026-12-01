@@ -2029,24 +2029,34 @@ export const LOG_KEYS: ReadonlySet<string> = new Set([
 /** A whole number of 0 or more, as pino's time, a duration and a count are. */
 const isCount = (value: unknown): boolean => Number.isSafeInteger(value) && (value as number) >= 0;
 
-/** A string, as the API writes a message, an operation id, a preflight's operation and a trouble. */
-const isText = (value: unknown): boolean => typeof value === "string";
-
 /** pino's levels, as numbers (no `formatters.level` in logging.ts changes them). */
 const PINO_LEVELS: ReadonlySet<unknown> = new Set([10, 20, 30, 40, 50, 60]);
+
+/** The contract's operation ids: the only `op` and `preflight` a route's config gives (services/api/src/app.ts buildApp). */
+const OPERATION_IDS: ReadonlySet<unknown> = new Set(OPERATIONS.map((operation) => operation.id));
+
+/** The five words of the sign-in keys' trouble (services/api/src/identity/token.ts `Trouble`; session.ts logs it). */
+export const TROUBLES: ReadonlySet<unknown> = new Set(["unreachable", "timeout", "malformed", "empty", "paused"]);
+
+/** An error's class and code as services/api/src/logging.ts safeError lets a line show them (its ERROR_TYPE and ERROR_CODE). */
+const ERROR_TYPE = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+const ERROR_CODE = /^[A-Za-z0-9_]{1,64}$/;
 
 /**
  * The one kind of value the API writes under each key of LOG_KEYS but `reqId`, whose form is checked instead
  * (REQUEST_ID): a description, as a problem names it, and its test. A number can't hold text people wrote, but
  * it can hold what a person gave the app (a photo's location), so a number, object or array goes only where the
- * API writes one (PR #174's second review; docs/plans/api-b2-log-value-types.md).
+ * API writes one (PR #174's second review; docs/plans/api-b2-log-value-types.md); and where the API writes a
+ * word of a fixed list or form (an operation id, a trouble, an error's class and code), only such a word goes,
+ * so a location or a number written as text can't pass there either (the slice's first review, S3). `msg` stays
+ * any string: Fastify writes messages of its own, and a message is read for what people wrote as any value is.
  */
 export const LOG_KINDS: ReadonlyMap<string, readonly [string, (value: unknown) => boolean]> = new Map([
   ["level", ["one of pino's levels (10, 20, 30, 40, 50 or 60)", (value: unknown) => PINO_LEVELS.has(value)]],
   ["time", ["a whole number of 0 or more", isCount]],
-  ["msg", ["a string", isText]],
-  ["op", ["a string", isText]],
-  ["preflight", ["a string", isText]],
+  ["msg", ["a string", (value: unknown) => typeof value === "string"]],
+  ["op", ["one of the contract's operation ids", (value: unknown) => OPERATION_IDS.has(value)]],
+  ["preflight", ["one of the contract's operation ids", (value: unknown) => OPERATION_IDS.has(value)]],
   [
     "status",
     [
@@ -2058,16 +2068,23 @@ export const LOG_KINDS: ReadonlyMap<string, readonly [string, (value: unknown) =
   [
     "err",
     [
-      "an error's class as a string and its code as a string, if it has one, and nothing else",
+      "an error's class as an identifier and its code, if it has one, of letters, digits and _, and nothing else",
       // services/api/src/logging.ts safeError.
       (value: unknown) =>
         isObject(value) &&
         typeof value["type"] === "string" &&
-        (!("code" in value) || typeof value["code"] === "string") &&
+        ERROR_TYPE.test(value["type"]) &&
+        (!("code" in value) || (typeof value["code"] === "string" && ERROR_CODE.test(value["code"]))) &&
         Object.keys(value).every((key) => key === "type" || key === "code"),
     ],
   ],
-  ["trouble", ["a string", isText]],
+  [
+    "trouble",
+    [
+      "one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)",
+      (value: unknown) => TROUBLES.has(value),
+    ],
+  ],
   ["kept", ["a whole number of 0 or more", isCount]],
 ]);
 
@@ -2323,14 +2340,14 @@ function* innerKeys(value: unknown, at = "$", top = true): Generator<[string, st
 /**
  * What is wrong with one line of the API's log (T52, T16; the outside audit's A14): it is a JSON object
  * with only LOG_KEYS at its top level, each value of its key's kind (LOG_KINDS: the API writes a number only
- * as pino's level and time, a status, a duration and a count, and an object only as an error's class and
- * code), and no key written twice in any of its objects (repeatedKey: the check reads the value JSON.parse
- * keeps, so a value it drops would go unread), and no string anywhere in it, a
- * value or a key below its top level (innerKeys), holds text people wrote (whole, one of 6 characters or
- * more inside it, a value of 8 characters or more that is part of one, or a run of 12 of one inside a
- * longer value: Needles), a value a world keeps back, a request's token or
- * any JSON Web Token, a URL, a storage path or a provider's host (NEVER_VALUE, the values check's own
- * marks), in any case and as JSON escapes them. Its `reqId`, when it has one, has the form the API makes
+ * as pino's level and time, a status, a duration and a count, an object only as an error's class and code in
+ * safeError's form, and an operation id or a trouble only as a word of its list), and no key written twice
+ * in any of its objects (repeatedKey: the check reads the value JSON.parse keeps, so a value it drops would go
+ * unread), and no string anywhere in it, a value or a key below its top level (innerKeys), holds text people wrote
+ * (whole, one of 6 characters or more inside it, a value of 8 characters or more that is part of one, or a
+ * run of 12 of one inside a longer value: Needles), a value a world keeps back, a request's token or any
+ * JSON Web Token, a URL, a storage path or a provider's host (NEVER_VALUE, the values check's own marks),
+ * in any case and as JSON escapes them. Its `reqId`, when it has one, has the form the API makes
  * (REQUEST_ID) and is one the app's own generator made (`facts.made`), so it came from random bytes and
  * nowhere else; only then is a text shorter than 12 characters, which chance can put inside a random id,
  * looked for in it only whole (Needles.holdsInRandom). Any other `reqId`, whatever wrote it, is refused and

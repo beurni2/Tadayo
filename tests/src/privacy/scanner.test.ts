@@ -2744,28 +2744,63 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
   };
   const line = (fields: Record<string, unknown>) =>
     JSON.stringify({ level: 30, time: 1_762_499_999_000, reqId: "q2Zt0b9aXk1vR3mW", ...fields });
-  // The refusals for a value's kind (LOG_KINDS) that the planted lines below meet besides their own problem: an
-  // object or array where the API writes a string, and an error of another shape than safeError's.
-  const troubleNotText = "a value at $.trouble that isn't a string";
+  // The refusals for a value's kind (LOG_KINDS) that the planted lines below meet besides their own problem: a
+  // trouble that isn't one of its five words (an object, an array or another text), and an error of another
+  // shape than safeError's.
+  const troubleNotWord =
+    "a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)";
   const errNotShaped =
-    "a value at $.err that isn't an error's class as a string and its code as a string, if it has one, and nothing else";
+    "a value at $.err that isn't an error's class as an identifier and its code, if it has one, of letters, digits and _, and nothing else";
 
   it("passes the request line and the warnings the API writes", () => {
     expect(logProblems(line({ op: "getOccurrence", status: 200, ms: 3, msg: "request" }), facts)).toEqual([]);
     expect(logProblems(line({ op: "getHealth", status: 503, ms: 2001, msg: "request" }), facts)).toEqual([]);
     expect(
-      logProblems(line({ err: { type: "PostgresError", code: "57014" }, msg: "database out of time" }), facts),
+      logProblems(
+        line({ level: 40, err: { type: "PostgresError", code: "57014" }, msg: "database out of time" }),
+        facts,
+      ),
     ).toEqual([]);
-    expect(logProblems(line({ trouble: "unreachable", msg: "sign-in keys unavailable" }), facts)).toEqual([]);
+    expect(logProblems(line({ level: 50, trouble: "unreachable", msg: "sign-in keys unavailable" }), facts)).toEqual(
+      [],
+    );
     // The browser's preflight: the operation it is for, and no `op` (logging.ts requestLine; app.ts).
     expect(logProblems(line({ preflight: "previewInvitation", status: 204, ms: 1, msg: "request" }), facts)).toEqual(
       [],
     );
-    expect(logProblems(line({ err: { type: "Error" }, msg: "request failed" }), facts)).toEqual([]);
-    // services/api/src/failure-count.ts, as services/api/src/app.test.ts "still answers the 500 when its count
-    // fails, and logs that by the error's class and code alone" pins it: outside a request, so with no id.
+    expect(logProblems(line({ level: 50, err: { type: "Error" }, msg: "request failed" }), facts)).toEqual([]);
+    // services/api/src/failure-count.ts: outside a request, so with no id (log-lines.test.ts drives the real line).
     const notCounted = { level: 40, time: 1_762_499_999_000, err: { type: "Error", code: "57P01" }, kept: 1 };
     expect(logProblems(JSON.stringify({ ...notCounted, msg: "failure not counted" }), facts)).toEqual([]);
+  });
+
+  it("passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1)", () => {
+    const edges: Record<string, unknown>[] = [
+      ...[10, 20, 30, 40, 50, 60].map((level) => ({ level, msg: "x" })),
+      { time: 0, msg: "x" },
+      { op: "getHealth", status: 100, ms: 0, msg: "request" },
+      { op: "getHealth", status: 599, ms: 0, msg: "request" },
+      { err: { type: "Error" }, kept: 0, msg: "failure not counted" },
+      // safeError's own fallback, a class of one letter and of 64, and a code of one character and of 64.
+      { err: { type: "unknown" }, msg: "request failed" },
+      { err: { type: "E", code: "0" }, msg: "request failed" },
+      { err: { type: `E${"r".repeat(63)}`, code: "5".repeat(64) }, msg: "request failed" },
+      ...["unreachable", "timeout", "malformed", "empty", "paused"].map((trouble) => ({
+        trouble,
+        msg: "sign-in keys unavailable",
+      })),
+      // Every operation of the contract, read from its document here, as the operation and as the preflight's.
+      ...[...operations.keys()].flatMap((id) => [
+        { op: id, status: 200, ms: 1, msg: "request" },
+        { preflight: id, status: 204, ms: 1, msg: "request" },
+      ]),
+    ];
+    expect(edges.length).toBeGreaterThan(100);
+    expect(
+      edges.flatMap((fields) =>
+        logProblems(line(fields), facts).map((problem) => `${JSON.stringify(fields)}: ${problem}`),
+      ),
+    ).toEqual([]);
   });
 
   it("refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)", () => {
@@ -2794,6 +2829,20 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       ["an error with a key besides its type and code", { err: { type: "Error", at: 37.7749 }, msg: "x" }, ["err"]],
       ["an error as an array", { err: [{ type: "Error" }], msg: "x" }, ["err"]],
       ["an error as null", { err: null, msg: "x" }, ["err"]],
+      // safeError's form for a class and a code (services/api/src/logging.ts ERROR_TYPE, ERROR_CODE): a location, a
+      // person's words, a class that starts with a digit, an empty code, and each one character past its length
+      // (the slice's first review, S3).
+      ["an error whose class is a location", { err: { type: "lat37.7749" }, msg: "x" }, ["err"]],
+      ["an error whose class is a person's words", { err: { type: "Ana's error" }, msg: "x" }, ["err"]],
+      ["an error whose class starts with a digit", { err: { type: "37_7749" }, msg: "x" }, ["err"]],
+      ["an error whose class is past 64 characters", { err: { type: `E${"r".repeat(64)}` }, msg: "x" }, ["err"]],
+      ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "x" }, ["err"]],
+      ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "x" }, ["err"]],
+      [
+        "an error whose code is past 64 characters",
+        { err: { type: "Error", code: "5".repeat(65) }, msg: "x" },
+        ["err"],
+      ],
     ];
     // The key each refusal for a kind names; the words of each are pinned below.
     const named = (fields: Record<string, unknown>): string[] =>
@@ -2805,22 +2854,88 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.7749, msg: "request" }), facts)).toEqual([
       "a value at $.ms that isn't a whole number of 0 or more",
     ]);
-    expect(logProblems(line({ trouble: { lat: 37.7749, lng: -122.4194 }, msg: "x" }), facts)).toEqual([
-      "a value at $.trouble that isn't a string",
-    ]);
+    expect(logProblems(line({ trouble: { lat: 37.7749, lng: -122.4194 }, msg: "x" }), facts)).toEqual([troubleNotWord]);
     expect(logProblems(line({ op: "getHealth", status: 600, ms: 1, msg: "request" }), facts)).toEqual([
       "a value at $.status that isn't an HTTP status, a whole number from 100 to 599",
     ]);
     expect(logProblems(line({ level: 35, msg: "x" }), facts)).toEqual([
       "a value at $.level that isn't one of pino's levels (10, 20, 30, 40, 50 or 60)",
     ]);
-    expect(logProblems(line({ err: { type: "Error", at: 37.7749 }, msg: "x" }), facts)).toEqual([
-      "a value at $.err that isn't an error's class as a string and its code as a string, if it has one, and nothing else",
-    ]);
+    expect(logProblems(line({ err: { type: "Error", at: 37.7749 }, msg: "x" }), facts)).toEqual([errNotShaped]);
   });
 
   it("names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID)", () => {
     expect([...LOG_KINDS.keys()].sort()).toEqual([...LOG_KEYS].filter((key) => key !== "reqId").sort());
+  });
+
+  it("holds every key to its kind against a value of every kind, and names each key's kind in its own words (the slice's first review, S1, N3)", () => {
+    // Each key's kind as its refusal names it, written out here rather than taken from LOG_KINDS.
+    const kinds: Record<string, string> = {
+      level: "one of pino's levels (10, 20, 30, 40, 50 or 60)",
+      time: "a whole number of 0 or more",
+      msg: "a string",
+      op: "one of the contract's operation ids",
+      preflight: "one of the contract's operation ids",
+      status: "an HTTP status, a whole number from 100 to 599",
+      ms: "a whole number of 0 or more",
+      err: "an error's class as an identifier and its code, if it has one, of letters, digits and _, and nothing else",
+      trouble: "one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)",
+      kept: "a whole number of 0 or more",
+    };
+    expect(Object.keys(kinds).sort()).toEqual([...LOG_KINDS.keys()].sort());
+    const anError = { type: "Error" };
+    // A value of every kind JSON has, and numbers at and past the kinds' edges: a fraction (a coordinate among
+    // them), below 0, past the safe whole numbers, a level, a status, past HTTP's; and text a location can be.
+    const samples: unknown[] = [
+      0,
+      1.5,
+      -1,
+      30,
+      37,
+      200,
+      600,
+      122.4194,
+      -122.4194,
+      2 ** 53,
+      "x",
+      "getHealth",
+      "timeout",
+      "37.7749,-122.4194",
+      true,
+      false,
+      null,
+      {},
+      [],
+      anError,
+      [anError],
+      { type: "Error", lat: 37.7749 },
+    ];
+    // What each key takes of the samples; it refuses every other for its kind.
+    const takes: Record<string, unknown[]> = {
+      level: [30],
+      time: [0, 30, 37, 200, 600],
+      ms: [0, 30, 37, 200, 600],
+      kept: [0, 30, 37, 200, 600],
+      status: [200],
+      msg: ["x", "getHealth", "timeout", "37.7749,-122.4194"],
+      op: ["getHealth"],
+      preflight: ["getHealth"],
+      trouble: ["timeout"],
+      err: [anError],
+    };
+    const got: string[] = [];
+    const expected: string[] = [];
+    for (const [key, kind] of Object.entries(kinds))
+      for (const sample of samples) {
+        const where = `${key}: ${JSON.stringify(sample)}`;
+        const fields = key === "msg" ? { msg: sample } : { [key]: sample, msg: "x" };
+        for (const problem of logProblems(line(fields), facts))
+          if (problem.startsWith("a value at $.")) got.push(`${where}: ${problem}`);
+        if (!(takes[key] ?? []).includes(sample)) expected.push(`${where}: a value at $.${key} that isn't ${kind}`);
+      }
+    expect(got).toEqual(expected);
+    // 10 keys, 22 samples, and 25 taken.
+    expect(expected).toHaveLength(10 * 22 - 25);
   });
 
   it("holds every text people wrote in the world: captions, comments, names, a club's name and labels, an invitation's names", () => {
@@ -2928,7 +3043,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(alike.holds(`${"x ".repeat(100)}${"r".repeat(1000)}`, false)).toBe(false);
     const leaking = line({ msg: "request", trouble: body });
     const alikeFacts = { ...facts, texts: alike, keptBack: new Needles(), secrets: new Needles() };
-    expect(logProblems(leaking, alikeFacts)).toEqual(["text people wrote at $.trouble (T52)"]);
+    expect(logProblems(leaking, alikeFacts)).toEqual([troubleNotWord, "text people wrote at $.trouble (T52)"]);
     // Every place's run looked up exactly, and a stop at the first: well under a millisecond each, where
     // collecting every text it holds takes tens of milliseconds and more.
     const started = performance.now();
@@ -2973,6 +3088,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // Anywhere else in a line, the same text is looked for inside a value: under another key, or under an
     // id nested anywhere but the line's own `reqId`.
     expect(logProblems(line({ msg: "request", trouble: "q2ZbrUnchXk1vR3m" }), idFacts)).toEqual([
+      troubleNotWord,
       "text people wrote at $.trouble (T52)",
     ]);
     expect(logProblems(line({ msg: "request", err: { type: "X", reqId: "q2ZbrUnchXk1vR3m" } }), idFacts)).toEqual([
@@ -3066,7 +3182,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "a key twice inside an array's object",
         `${head},"trouble":[{"code":"Saturday People","code":"unreachable"}],"msg":"sign-in keys unavailable"}`,
-        ["a key written twice at $.trouble[0].code", troubleNotText],
+        ["a key written twice at $.trouble[0].code", troubleNotWord],
       ],
       [
         "a key twice, once as JSON escapes it",
@@ -3086,30 +3202,30 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "a key twice in an array's second object",
         `${head},"trouble":[{"code":"a"},{"code":"Saturday People","code":"unreachable"}],"msg":"sign-in keys unavailable"}`,
-        ["a key written twice at $.trouble[1].code", troubleNotText],
+        ["a key written twice at $.trouble[1].code", troubleNotWord],
       ],
       // PR #174's review of 9b5cddb, F1: a backslash escapes whatever follows it, and `]` ends a container as `}` does.
       [
         "a key twice after a string that ends in a backslash",
         `${head},"trouble":"x\\\\","op":"Saturday People","op":"getHealth","msg":"request"}`,
-        ["a key written twice at $.op"],
+        ["a key written twice at $.op", troubleNotWord],
       ],
       [
         "a key twice after an array",
         `${head},"trouble":["unreachable"],"op":"Saturday People","op":"getHealth","msg":"request"}`,
-        ["a key written twice at $.op", troubleNotText],
+        ["a key written twice at $.op", troubleNotWord],
       ],
       // PR #174's review of 91fc2a5, N1: an object inside an array inside an array.
       [
         "a key twice in an object inside an array inside an array",
         `${head},"trouble":[[{"a":1,"a":2}]],"msg":"sign-in keys unavailable"}`,
-        ["a key written twice at $.trouble[0][0].a", troubleNotText],
+        ["a key written twice at $.trouble[0][0].a", troubleNotWord],
       ],
       // The fresh check of aede47f: the places of an array and of an array inside it, each counted.
       [
         "a key twice in an object at an inner array's second place, the inner array at the second place",
         `${head},"trouble":[[1],[2,{"a":1,"a":2}]],"msg":"sign-in keys unavailable"}`,
-        ["a key written twice at $.trouble[1][1].a", troubleNotText],
+        ["a key written twice at $.trouble[1][1].a", troubleNotWord],
       ],
     ];
     for (const [what, planted, expected] of refused) expect(logProblems(planted, facts), what).toEqual(expected);
@@ -3121,39 +3237,43 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "one key in an array's objects",
         `${head},"trouble":[{"code":"a"},{"code":"b"}],"msg":"sign-in keys unavailable"}`,
-        [troubleNotText],
+        [troubleNotWord],
       ],
       [
         "one key at two depths",
         `${head},"err":{"type":"PostgresError","code":"57014"},"trouble":{"code":"x"},"msg":"error"}`,
-        [troubleNotText],
+        [troubleNotWord],
       ],
       [
         "keys inside a string, and one that ends in a backslash",
         `${head},"op":"getHealth","trouble":"\\"op\\":\\"x\\",\\"op\\":\\\\","msg":"request"}`,
-        [],
+        [troubleNotWord],
       ],
       // An escaped quote before a comma and a key's name: read as the string's end, `"op"` would look like a key.
       [
         "an escaped quote before a comma inside a string",
         `${head},"op":"getHealth","trouble":"\\",\\"op","msg":"request"}`,
-        [],
+        [troubleNotWord],
       ],
       [
         "an empty object and an empty array",
         `${head},"err":{},"trouble":[],"msg":"error"}`,
-        [errNotShaped, troubleNotText],
+        [errNotShaped, troubleNotWord],
       ],
       [
         "a key in an object and in the object inside it",
         `${head},"op":"getHealth","err":{"op":"x"},"msg":"request"}`,
         [errNotShaped],
       ],
-      ["a value spelled as a key of its object", `${head},"trouble":"op","op":"getHealth","msg":"request"}`, []],
+      [
+        "a value spelled as a key of its object",
+        `${head},"trouble":"op","op":"getHealth","msg":"request"}`,
+        [troubleNotWord],
+      ],
       [
         "one value twice in an array",
         `${head},"trouble":["unreachable","unreachable"],"msg":"sign-in keys unavailable"}`,
-        [troubleNotText],
+        [troubleNotWord],
       ],
     ];
     for (const [what, line, expected] of once) expect(logProblems(line, facts), what).toEqual(expected);
@@ -3164,7 +3284,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     const head = `{"level":30,"time":1762499999000,"reqId":"q2Zt0b9aXk1vR3mW"`;
     // A key holding a club's name, in an object and deeper inside an array's object.
     expect(logProblems(`${head},"trouble":{"Saturday People":1},"msg":"sign-in keys unavailable"}`, facts)).toEqual([
-      troubleNotText,
+      troubleNotWord,
       "text people wrote in a key of $.trouble (T52)",
     ]);
     expect(
@@ -3176,28 +3296,28 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "a key holding an object",
         `${head},"trouble":{"Saturday People":{"n":1}},"msg":"sign-in keys unavailable"}`,
-        [troubleNotText, "text people wrote in a key of $.trouble (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble (T52)"],
       ],
       [
         "a caption of 8 characters inside a longer key",
         `${head},"trouble":{"seen From Ben today":1},"msg":"sign-in keys unavailable"}`,
-        [troubleNotText, "text people wrote in a key of $.trouble (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble (T52)"],
       ],
       [
         "a key in an object inside an array inside an array",
         `${head},"trouble":[[{"Saturday People":1}]],"msg":"sign-in keys unavailable"}`,
-        [troubleNotText, "text people wrote in a key of $.trouble[0][0] (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble[0][0] (T52)"],
       ],
       // The fresh check of aede47f: a key whose value is an array, and an object in an array's second place.
       [
         "a key holding an array",
         `${head},"trouble":{"Saturday People":[1]},"msg":"sign-in keys unavailable"}`,
-        [troubleNotText, "text people wrote in a key of $.trouble (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble (T52)"],
       ],
       [
         "a key in an array's second object",
         `${head},"trouble":[1,{"Saturday People":1}],"msg":"sign-in keys unavailable"}`,
-        [troubleNotText, "text people wrote in a key of $.trouble[1] (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble[1] (T52)"],
       ],
     ];
     for (const [what, planted, expected] of keyed) expect(logProblems(planted, facts), what).toEqual(expected);
