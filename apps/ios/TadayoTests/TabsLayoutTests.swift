@@ -295,7 +295,7 @@ final class TabsLayoutTests: XCTestCase {
         let homes: [RootModel.Home] = [
             .loading, .awaiting(review: true), .failed(.network), .notInThisBuild,
             ClubFixtures.waitingFriday, ClubFixtures.quietFriday, .paused,
-            .confirmDays(daysPerMember: 1), ClubFixtures.noDaysMonday,
+            ClubFixtures.confirmDays(1), ClubFixtures.noDaysMonday,
             ClubFixtures.noDaysMondayWithPast,
         ]
         for home in homes {

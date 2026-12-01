@@ -194,6 +194,21 @@ public enum Size {
     /// The waiting card's least height at the default text size, which grows with the text
     /// (handoff 12's `waitingCard.geometry.minimumHeight`).
     public static let waitingCardMinHeight: CGFloat = 216
+    /// A day picker's row, and a row of the club's week, on one line (handoff 6's
+    /// `dayChoiceRow.oneLineMinimumHeight`, `weekRows.ordinaryMinimumHeight`).
+    public static let dayChoiceRowMinHeight: CGFloat = 48
+    /// The weekday's column in those rows (`dayChoiceRow.firstColumn`).
+    public static let dayChoiceWeekdayColumn: CGFloat = 112
+    /// The selection circle, and the confirmed day's check in its place
+    /// (`handoff12.dayChoiceRow.darkOwnSelection.circleDefaultSize`).
+    public static let dayChoiceAccessory: CGFloat = 24
+    /// The check inside the selected circle, at the size whose glyph is the frames' 12.
+    public static let dayChoiceCheckInCircle: CGFloat = 12
+    /// A confirmed day's check, at the size whose glyph is the frames' 15 (handoff 12's frames).
+    public static let dayChoiceCheck: CGFloat = 17
+    /// The ring round the viewer's selected circle on `cover2` in dark
+    /// (`handoff12.dayChoiceRow.darkOwnSelection.outerStrokeWidth`).
+    public static let dayChoiceDarkRing: CGFloat = 2
 }
 
 /// The avatar's sizes (1.1: 68 on the profile, 36 in rows, 28 on cards, 18 on the rail), and the

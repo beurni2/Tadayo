@@ -257,7 +257,8 @@ enum TabShown: Equatable {
             case .waiting(let waiting): self = .waiting(waiting)
             case .quiet(let quiet): self = .quiet(quiet)
             case .paused: self = .paused
-            case .confirmDays(let days): self = .confirmDays(daysPerMember: days)
+            case .confirmDays(let choosing):
+                self = .confirmDays(daysPerMember: choosing.daysPerMember)
             case .noDays(let home): self = .noDays(home)
             case .lost: self = .lost
             }
@@ -307,6 +308,8 @@ struct TabContent: View {
     let openDetails: () -> Void
     /// The Memories tab, from a paused club's View Memories and a quiet day's Browse Memories.
     let goMemories: () -> Void
+    /// Choose your day (or days), on H01-confirm-days: the day picker.
+    let chooseDays: () -> Void
     @AccessibilityFocusState private var focus: TabFocus?
     @State private var labelHadFocus = false
 
@@ -319,7 +322,7 @@ struct TabContent: View {
         openInvite: @escaping () -> Void = {},
         openAccepted: @escaping (MyInvitation) -> Void = { _ in }, goHome: @escaping () -> Void,
         reviewMembers: @escaping () -> Void = {}, openDetails: @escaping () -> Void = {},
-        goMemories: @escaping () -> Void = {}
+        goMemories: @escaping () -> Void = {}, chooseDays: @escaping () -> Void = {}
     ) {
         self.tab = tab
         self.clubs = clubs
@@ -337,6 +340,7 @@ struct TabContent: View {
         self.reviewMembers = reviewMembers
         self.openDetails = openDetails
         self.goMemories = goMemories
+        self.chooseDays = chooseDays
     }
 
     private var shown: TabShown {
@@ -402,7 +406,7 @@ struct TabContent: View {
             }
         case .confirmDays(let days):
             SetupFooter(bottom: TabGap.footer) {
-                ChooseDaysButton(daysPerMember: days)
+                ChooseDaysButton(daysPerMember: days, action: chooseDays)
             }
         case .lost:
             SetupFooter(bottom: TabGap.footer) {

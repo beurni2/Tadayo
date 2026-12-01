@@ -79,6 +79,14 @@ import TadayoDesign
 /// action, once the root has read the list again and let it go (`acceptedAnswered`); the root
 /// letting it go any other way takes it off too (`rootInvitationChanged`;
 /// `docs/plans/ios-b1-invitation.md` section 6, `docs/plans/ios-b1-accepted-join-pop.md`).
+///
+/// Choose your day (or days), on H01-confirm-days, pushes the day picker (G04) onto Home, once
+/// however fast it's tapped, with the model `dayPicker` gives (the last one while it knows more
+/// than Home or has something to settle, otherwise a new one on the proposal Home last read;
+/// `docs/plans/ios-b2-choose-days.md` section 1). Once it's off every tab, by Back, Not now, Done,
+/// the model closing or a screen put in its place, Home reads again, keeping what shows until it
+/// answers (`refreshHome`); so does each answer that lands once the picker has left, since Home
+/// keeps the proposal it read.
 struct TabsView: View {
     enum Selection: Hashable {
         case home, friends, memories, lab
@@ -134,6 +142,10 @@ struct TabsView: View {
     let invitation: InvitationModel?
     let openAccepted: @MainActor (MyInvitation) async -> InvitationModel?
     let closeInvitation: @MainActor () -> Void
+    /// The day picker on the proposal H01-confirm-days shows, or nil
+    /// (`RootModel.dayPicker()`), and Home's quiet read again (`RootModel.refreshHome()`).
+    let dayPicker: @MainActor () -> DayPickerModel?
+    let refreshHome: @MainActor () async -> Void
     @State private var selection: Selection
     @State private var switching = false
     /// Each club tab's pushed screens.
@@ -170,6 +182,8 @@ struct TabsView: View {
     @State private var acceptedOn: ClubTab?
     @State private var acceptedChosen: MyInvitation?
     @State private var shownAccepted: InvitationModel?
+    /// The day picker last opened, which stays drawn while it slides away.
+    @State private var picking: DayPickerModel?
     /// What VoiceOver has been told of the selected tab, across the screens pushed over it.
     @State private var announcer = TabAnnouncer()
 
@@ -189,6 +203,8 @@ struct TabsView: View {
         invitation: InvitationModel? = nil,
         openAccepted: @escaping @MainActor (MyInvitation) async -> InvitationModel? = { _ in nil },
         closeInvitation: @escaping @MainActor () -> Void = {},
+        dayPicker: @escaping @MainActor () -> DayPickerModel? = { nil },
+        refreshHome: @escaping @MainActor () async -> Void = {},
         logOut: @escaping @MainActor () async -> Void
     ) {
         self.state = Values(
@@ -207,11 +223,40 @@ struct TabsView: View {
         self.invitation = invitation
         self.openAccepted = openAccepted
         self.closeInvitation = closeInvitation
+        self.dayPicker = dayPicker
+        self.refreshHome = refreshHome
         self.logOut = logOut
         _selection = State(initialValue: selection)
     }
 
     var body: some View {
+        watched
+            // The picker off every tab, however it went (Back, Not now, Done, the model closing,
+            // or a screen put in its place): Home reads again.
+            .onChange(of: showsDayPicker) { _, shows in dayPickerShownChanged(shows) }
+            .onChange(of: proposing?.asksDecision) { _, _ in proposedRosterAnsweredAfterBack() }
+            // `initial`: a held link the root presented before the tabs first drew is pushed too.
+            .onChange(of: invitation.map(ObjectIdentifier.init), initial: true) { _, _ in
+                rootInvitationChanged()
+            }
+            .sheet(isPresented: $switching, onDismiss: openChosen) {
+                if case .listed(let list) = state.clubs {
+                    ClubSwitcher(
+                        clubs: list.clubs, selectedID: state.selected?.id,
+                        invitations: state.accepted,
+                        select: { club in Task { await select(club) } },
+                        openAccepted: { acceptedChosen = $0 },
+                        openDetails: { detailsChosen = true },
+                        createClub: { createChosen = true }
+                    )
+                    .fittedSheet()
+                }
+            }
+    }
+
+    /// The tabs, with what they watch of the screens pushed over them. A part of `body` of its
+    /// own, so the compiler checks each half in reasonable time.
+    private var watched: some View {
         tabs
             // Welcome's Create a club: G01-create on Home, once, as the tabs first show.
             .onAppear {
@@ -244,24 +289,7 @@ struct TabsView: View {
             // again after it: what was under the roster reads again (handoff 10's
             // `decisionBusy.Back`: "refresh parent when its authoritative outcome arrives").
             .onChange(of: proposing?.changes ?? 0) { _, _ in proposedRosterAnsweredAfterBack() }
-            .onChange(of: proposing?.asksDecision) { _, _ in proposedRosterAnsweredAfterBack() }
-            // `initial`: a held link the root presented before the tabs first drew is pushed too.
-            .onChange(of: invitation.map(ObjectIdentifier.init), initial: true) { _, _ in
-                rootInvitationChanged()
-            }
-            .sheet(isPresented: $switching, onDismiss: openChosen) {
-                if case .listed(let list) = state.clubs {
-                    ClubSwitcher(
-                        clubs: list.clubs, selectedID: state.selected?.id,
-                        invitations: state.accepted,
-                        select: { club in Task { await select(club) } },
-                        openAccepted: { acceptedChosen = $0 },
-                        openDetails: { detailsChosen = true },
-                        createClub: { createChosen = true }
-                    )
-                    .fittedSheet()
-                }
-            }
+            .onChange(of: picking?.changes ?? 0) { _, _ in dayPickerAnsweredAfterLeaving() }
     }
 
     /// The three tabs (and the Lab's), with what VoiceOver is told of the selected one, and the
@@ -701,6 +729,37 @@ struct TabsView: View {
         proposedRosterLeft(from: onPending ? .pending : nil)
     }
 
+    /// Choose your day: the day picker over Home, once however fast it's tapped, with the model
+    /// the root gives: the last one while it has something to settle or a later answer, otherwise
+    /// a new one on the proposal Home last read.
+    private func openDayPicker(on tab: ClubTab) {
+        guard (paths[tab] ?? []).isEmpty, let model = dayPicker() else { return }
+        picking = model
+        paths[tab] = [.dayPicker]
+    }
+
+    /// Whether the day picker is on any tab's stack.
+    private var showsDayPicker: Bool { paths.values.contains { $0.contains(.dayPicker) } }
+
+    /// The picker gone from every tab: Home reads again.
+    private func dayPickerShownChanged(_ shows: Bool) {
+        guard !shows else { return }
+        Task { await refreshHome() }
+    }
+
+    /// A choice or confirmation that answered after the picker was left: Home reads again.
+    private func dayPickerAnsweredAfterLeaving() {
+        guard picking != nil, !showsDayPicker else { return }
+        Task { await refreshHome() }
+    }
+
+    /// Not now, Done, or the model closing: the picker comes off (and Home reads again,
+    /// `dayPickerShownChanged`).
+    private func closeDayPicker(on tab: ClubTab) {
+        guard paths[tab]?.last == .dayPicker else { return }
+        paths[tab]?.removeLast()
+    }
+
     private func path(for tab: ClubTab) -> Binding<[ClubRoute]> {
         Binding(
             get: { paths[tab] ?? [] },
@@ -821,6 +880,10 @@ struct TabsView: View {
                 )
                 .onDisappear { forgetInvitationScreensIfGone() }
             }
+        case .dayPicker:
+            if let picking {
+                DayPickerDestination(model: picking) { closeDayPicker(on: tab) }
+            }
         }
     }
 
@@ -833,7 +896,8 @@ struct TabsView: View {
                 openInvite: { openLinkEntry(on: tab) },
                 openAccepted: { open($0, on: tab) }, goHome: { selection = .home },
                 reviewMembers: { openProposedRoster(state.selected?.ref, on: tab) },
-                openDetails: { openDetails(on: tab) }, goMemories: { selection = .memories }
+                openDetails: { openDetails(on: tab) }, goMemories: { selection = .memories },
+                chooseDays: { openDayPicker(on: tab) }
             )
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ClubRoute.self) { route in

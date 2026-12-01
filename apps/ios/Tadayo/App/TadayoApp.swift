@@ -76,7 +76,8 @@ struct RoutedView: View {
                 proposedRoster: { root.proposedRoster(of: $0) },
                 linkEntry: { root.linkEntry() }, invitation: root.invitation,
                 openAccepted: { await root.openAccepted($0) },
-                closeInvitation: { root.closeInvitation() }, logOut: { await root.leave() }
+                closeInvitation: { root.closeInvitation() }, dayPicker: { root.dayPicker() },
+                refreshHome: { await root.refreshHome() }, logOut: { await root.leave() }
             )
             .onChange(of: scenePhase) { _, new in
                 // Back in the app from the background: Home is read again, keeping what shows

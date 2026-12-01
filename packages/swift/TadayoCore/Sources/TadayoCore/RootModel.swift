@@ -81,11 +81,11 @@ import Observation
         /// Fewer than two members and no announced day left: H01-paused (FQ16).
         case paused
         /// Active with no confirmed day, and the caller still choosing in the open proposal:
-        /// H01-confirm-days, asking for `daysPerMember` days. No past day: handoff 12's
-        /// `pastDayCard.scope` names no-days Home, whose frame 7 has no own choice, so where this
-        /// Home would put one waits for the next brief (`docs/design/handoff-7/ios-lane-needs.md`,
-        /// item 88).
-        case confirmDays(daysPerMember: Int)
+        /// H01-confirm-days, asking for the proposal's `daysPerMember` days, with the proposal the
+        /// day picker opens on (`dayPicker()`). No past day: handoff 12's `pastDayCard.scope`
+        /// names no-days Home, whose frame 7 has no own choice, so where this Home would put one
+        /// waits for the next brief (`docs/design/handoff-7/ios-lane-needs.md`, item 88).
+        case confirmDays(ChoosingHome)
         /// Active with no day coming and nothing for the caller to choose: H01-no-days (FQ134),
         /// with its newest past day, if any (H01-no-days-past).
         case noDays(ClubDaysHome)
@@ -143,6 +143,22 @@ import Observation
             self.club = club
             self.pastDay = pastDay
         }
+    }
+
+    /// H01-confirm-days: the club, and the open proposal its schedule read gave, in which the
+    /// caller still chooses (`docs/plans/ios-b2-choose-days.md` section 1). The day picker opens
+    /// on it at once, with no read of its own; once the picker has left, Home reads again.
+    public struct ChoosingHome: Sendable, Equatable {
+        public let club: ClubRef
+        public let proposal: ScheduleProposal
+
+        public init(club: ClubRef, proposal: ScheduleProposal) {
+            self.club = club
+            self.proposal = proposal
+        }
+
+        /// How many days Choose your day (or days) asks for.
+        public var daysPerMember: Int { proposal.daysPerMember }
     }
 
     /// An open day with nothing added (`getHome`'s `day`, its page empty): which day, whether it
@@ -233,6 +249,14 @@ import Observation
     /// The proposed rosters made in this session, by club (`proposedRoster(of:)`), forgotten with
     /// the session's clubs.
     private var proposing: (models: [String: ProposedRosterModel], epoch: Int) = ([:], 0)
+    /// The day picker last made for each club in this session (`dayPicker()`), which opens again
+    /// while it has something to settle or knows more than Home: by club, as the proposed rosters
+    /// are, so opening another club's picker never loses a command still to settle (T19).
+    private var pickers: (models: [String: DayPickerModel], epoch: Int) = ([:], 0)
+    /// The selected club's last picker and how many answers had changed it when the read that
+    /// gave the Home shown started: a picker that has changed since knows more than Home, whose
+    /// proposal's `version` doesn't move on a choice or a confirmation (T33).
+    private var homeSawPicker: (picker: DayPickerModel, changes: Int)?
     /// A link held in memory until the tabs show, never written anywhere (book p9,
     /// `linkEntry.retention`; FQ135's default): one opened before any account showed, for the
     /// first account that shows; or one opened while an incomplete account's age or profile step
@@ -592,6 +616,47 @@ import Observation
         return model
     }
 
+    /// The day picker (`G04`) on the proposal H01-confirm-days holds, while Home shows it for the
+    /// selected club, or nil. Its answers count only while the session it was made in lasts and
+    /// the club is still the selected one; a `signedOut` answer ends the session. Each opening is
+    /// a new picker on Home's last read, which is read again once the picker leaves
+    /// (`docs/plans/ios-b2-choose-days.md` section 1), except that the last picker opens again,
+    /// in whatever form it shows, while it is still current and open and either an answer has
+    /// changed it since the read that gave Home started (so it never goes back to an older
+    /// proposal, nor from a receipt to the choices), or it has a command out or one to settle in
+    /// the proposal Home shows (one command at a time, T19).
+    public func dayPicker() -> DayPickerModel? {
+        guard route == .tabs, let account, case .confirmDays(let choosing) = home,
+            selectedClubID == choosing.club.id
+        else { return nil }
+        if let last = lastPicker(of: choosing.club.id), last.current(), last.phase != .closed {
+            let seen = homeSawPicker?.picker === last ? homeSawPicker?.changes : nil
+            if last.changes > (seen ?? 0)
+                || (!last.isSettled && last.proposal.id == choosing.proposal.id)
+            {
+                return last
+            }
+        }
+        let made = epoch
+        let club = choosing.club
+        let picker = DayPickerModel(
+            club: club, viewerName: account.displayName ?? "", proposal: choosing.proposal,
+            service: calendar, makeKey: makeKey,
+            current: { [weak self] in
+                guard let self else { return false }
+                return epoch == made && selectedClubID == club.id
+            },
+            signedOut: { [weak self] in await self?.endedByServer() })
+        if pickers.epoch != epoch { pickers = ([:], epoch) }
+        pickers.models[club.id] = picker
+        return picker
+    }
+
+    /// The day picker last made for the club in this session, if any.
+    private func lastPicker(of clubID: String) -> DayPickerModel? {
+        pickers.epoch == epoch ? pickers.models[clubID] : nil
+    }
+
     /// An invitation link, from the link handler. While the tabs show an account it's presented at
     /// once, checking, in place of any shown before: a newer link wins. Otherwise it's held in
     /// memory and presented once the tabs show, after the club list's read, so nothing of the
@@ -874,6 +939,8 @@ import Observation
     private func loadDays(
         of club: ClubSummary, relisting: Bool, asked: (Int, Int), keeping shown: Home?
     ) async {
+        // What the day picker had answered as this read started (`homeSawPicker`).
+        let saw = lastPicker(of: club.id).map { (picker: $0, changes: $0.changes) }
         // Nil when the club is no longer active or paused.
         let answer: Result<Home?, APIFailure>
         // Whether Home answered `no_days`, so that a failure after it is the schedule's.
@@ -911,7 +978,8 @@ import Observation
                 noDays = days
                 let proposal = try await calendar.clubSchedule(of: club.id).proposal
                 if let proposal, proposal.state == .open, proposal.myState == .choosing {
-                    answer = .success(.confirmDays(daysPerMember: proposal.daysPerMember))
+                    answer = .success(
+                        .confirmDays(ChoosingHome(club: read.club, proposal: proposal)))
                 } else {
                     answer = .success(.noDays(days))
                 }
@@ -923,6 +991,7 @@ import Observation
         switch answer {
         case .success(let shown?):
             home = shown
+            homeSawPicker = saw
             scheduleHomeRead(after: shown, asked: asked)
         case .success(nil), .failure(.notFound):
             guard !relisting else {
@@ -933,6 +1002,7 @@ import Observation
         case .failure(.signedOut):
             await endedByServer()
         case .failure(let failure):
+            // Kept, the Home shown keeps what its own read saw.
             if let shown, stillTrue(shown, noDays: noDays != nil) {
                 // A no-days Home takes the past day this answer sent, so a day the server has
                 // dropped never stays on its card (T24, T49).
@@ -1013,6 +1083,8 @@ import Observation
         homeTimer = nil
         lostClubID = nil
         proposing = ([:], epoch)
+        pickers = ([:], epoch)
+        homeSawPicker = nil
         createsClubOnArrival = false
     }
 

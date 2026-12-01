@@ -85,19 +85,26 @@ enum ScreenSnapshot {
     /// (`Spinners.check`); the comparison with its reference shows it drawn. `variants` and
     /// `width` draw some of them at another width, 320 points say, named for it
     /// (`A02-code-error-320-xl`), as docs/TECH-DESIGN.md section 2 asks of the representative
-    /// `-dark` and `-xl` states.
+    /// `-dark` and `-xl` states. `endXL` draws one more, `state-end-xl`: the largest text with
+    /// the screen's column scrolled to its end, for a column taller than the `-xl` image, which
+    /// can't be drawn taller (`docs/LIMITATIONS.md`, 2026-11-07 and 2026-11-30).
     static func assert(
         _ view: some View, named state: String, busy: Bool = false,
-        variants: [Variant] = Variant.allCases, width: CGFloat = 393,
+        variants: [Variant] = Variant.allCases, width: CGFloat = 393, endXL: Bool = false,
         file: StaticString = #filePath, testName: String = #function, line: UInt = #line
     ) {
-        for variant in variants {
-            let name = state + variant.suffix
+        var images = variants.map { (variant: $0, name: state + $0.suffix, atEnd: false) }
+        if endXL { images.append((variant: .xl, name: state + "-end-xl", atEnd: true)) }
+        for (variant, name, atEnd) in images {
             let screen = shown(view, in: variant)
             let (drawn, problem) = settled(
-                { FramedHost(rootView: screen) }, variant: variant, width: width, name: name)
+                { FramedHost(rootView: screen, atEnd: atEnd) }, variant: variant, width: width,
+                name: name)
             if let problem { XCTFail("\(name): \(problem)", file: file, line: line) }
             guard let drawn else { continue }
+            if atEnd, !scrolledToEnd(drawn.host.view) {
+                XCTFail("\(name): the column wasn't drawn at its end", file: file, line: line)
+            }
             let reference = referenceURL(file: "\(file)", testName: testName, name: name)
             assertSnapshot(
                 of: glassMatched(
@@ -108,6 +115,32 @@ enum ScreenSnapshot {
                 named: name, file: file, testName: testName, line: line)
             Spinners.check(drawn.host.view, busy: busy, name, file: file, line: line)
         }
+    }
+
+    /// The screen's column in `view`: its tallest scroll view, if it has one.
+    static func column(in view: UIView) -> UIScrollView? {
+        var scrolls: [UIScrollView] = []
+        func gather(_ view: UIView) {
+            if let scroll = view as? UIScrollView { scrolls.append(scroll) }
+            view.subviews.forEach(gather)
+        }
+        gather(view)
+        return scrolls.max { $0.contentSize.height < $1.contentSize.height }
+    }
+
+    /// How far down `scroll` goes: its content's end at the foot of what's left above its
+    /// bottom inset (a pinned footer's), or its top when its content fits.
+    static func endOffset(of scroll: UIScrollView) -> CGFloat {
+        max(
+            -scroll.adjustedContentInset.top,
+            scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height)
+    }
+
+    /// Whether `view` holds a column and it was drawn scrolled to its end, so an `-end-xl` image
+    /// can't pass for its `-xl` image by not having scrolled.
+    static func scrolledToEnd(_ view: UIView) -> Bool {
+        guard let column = column(in: view) else { return false }
+        return abs(column.contentOffset.y - endOffset(of: column)) <= 0.5
     }
 
     /// `view` as `assert` draws it in `variant`: its colour scheme and text size, in English, the
@@ -479,9 +512,30 @@ class StillHost<Content: View>: UIHostingController<Content> {
 
 /// A still hosting controller whose bottom safe area is the frames' 34 points, whatever its
 /// window gives it: a 393 by 852 window on the iPhone 17 simulator's 874-point screen gets 12,
-/// and the tall `-xl` window none.
+/// and the tall `-xl` window none. With `atEnd`, each layout puts the screen's column at its end
+/// (`ScreenSnapshot.assert`'s `endXL`).
 final class FramedHost<Content: View>: StillHost<Content> {
     private let bottom: CGFloat = 34
+    private let atEnd: Bool
+
+    init(rootView: Content, atEnd: Bool = false) {
+        self.atEnd = atEnd
+        super.init(rootView: rootView)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("not used")
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard atEnd, let column = ScreenSnapshot.column(in: view) else { return }
+        let end = ScreenSnapshot.endOffset(of: column)
+        if abs(column.contentOffset.y - end) > 0.25 {
+            column.setContentOffset(CGPoint(x: column.contentOffset.x, y: end), animated: false)
+        }
+    }
 
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()

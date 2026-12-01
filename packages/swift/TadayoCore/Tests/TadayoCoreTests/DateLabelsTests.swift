@@ -147,6 +147,13 @@ import Testing
         #expect(DateLabels(locale: Locale(identifier: "fr_FR")).weekday(.monday) == "lundi")
     }
 
+    /// Sunday's row in the day picker and the club's week, which is never a member's day: its
+    /// own name, standalone, in the phone's language.
+    @Test func sundayIsItsStandaloneName() {
+        #expect(us.sunday == "Sunday")
+        #expect(DateLabels(locale: Locale(identifier: "fr_FR")).sunday == "dimanche")
+    }
+
     @Test func fullDateTimeIsTheRegionsOwnForm() {
         let seven = Date(timeIntervalSince1970: 1_794_571_200)
         #expect(us.fullDateTime(seven, in: newYork) == "Friday, November 13, 2026 at 7\(space)AM")
