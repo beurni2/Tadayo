@@ -12,6 +12,10 @@ import XCTest
 /// - Home's See captions and Nina's row on Friends each push Nina's Saturday, its own date, by
 ///   the occurrence's id (T4; `TabsView.openUpcoming(_:on:)`, `UpcomingDayScreen`), and Back
 ///   returns to the tab as it was (#177's round 2, finding S4).
+/// - The header's + Add opens the picker over the tab (C01, `AddPicker`): Private draft, Open my
+///   drafts, the club, Nina's dated row a button and the members with no day names alone, never
+///   choosable (T49); Cancel closes it on the tab it was opened from
+///   (`docs/plans/ios-b2-add-picker.md` section 6).
 final class FriendsUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -75,6 +79,32 @@ final class FriendsUITests: XCTestCase {
         XCTAssertTrue(eventually { shows(nina) && tabBarShows(app) }, "Friends as it was")
         XCTAssertTrue(app.tabBars.buttons["Friends"].isSelected)
         XCTAssertTrue(element("Ben, you", in: app).exists)
+    }
+
+    @MainActor func testAddOffersTheDatedMembersAndCancelReturnsToTheTab() {
+        let app = signedIn()
+        let seeCaptions = app.buttons["See captions"]
+        XCTAssertTrue(seeCaptions.waitForExistence(timeout: 10), "Home waiting for Nina's day")
+
+        app.buttons["+ Add"].tap()
+        XCTAssertTrue(app.navigationBars["Add a drop"].waitForExistence(timeout: 5), "the picker")
+        XCTAssertTrue(app.staticTexts["Who is it for?"].exists)
+        XCTAssertTrue(app.buttons["Private draft"].exists)
+        XCTAssertTrue(app.buttons["Open my drafts"].exists)
+        XCTAssertTrue(app.buttons["Sunday people"].exists, "the club panel")
+        // Nina's Saturday, by its date, the one row to choose; Ben and Debby, with no day, by
+        // name alone with nothing to tap (handoff 12's frame 18; T49).
+        XCTAssertTrue(button(beginning: "Nina.", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("Ben, you", in: app).exists)
+        XCTAssertTrue(element("Debby", in: app).exists)
+        XCTAssertFalse(button(beginning: "Ben, you", in: app).exists, "Ben's row isn't a button")
+        XCTAssertFalse(button(beginning: "Debby", in: app).exists, "Debby's row isn't a button")
+
+        app.navigationBars["Add a drop"].buttons["Cancel"].tap()
+        XCTAssertTrue(
+            eventually { !app.navigationBars["Add a drop"].exists }, "the picker closed")
+        XCTAssertTrue(eventually { shows(seeCaptions) && tabBarShows(app) }, "Home as it was")
+        XCTAssertTrue(app.tabBars.buttons["Home"].isSelected)
     }
 
     // MARK: Helpers

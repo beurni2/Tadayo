@@ -208,6 +208,12 @@ struct TabsView: View {
     /// chosen (`showRoster`): made again for another club, or once the club's state changes or
     /// the roster has closed.
     @State private var roster: FriendsModel?
+    /// + Add's picker shows (`AddPicker`), with its own read of the selected club's roster, made
+    /// as it opens and again for another club or state while it shows (`makeAddRoster`), and the
+    /// club switcher its club panel opens over it.
+    @State private var adding = false
+    @State private var addRoster: FriendsModel?
+    @State private var addSwitching = false
     /// What VoiceOver has been told of the selected tab, across the screens pushed over it.
     @State private var announcer = TabAnnouncer()
 
@@ -282,6 +288,26 @@ struct TabsView: View {
                     .fittedSheet()
                 }
             }
+            .sheet(isPresented: $adding, onDismiss: addClosed) {
+                AddPicker(
+                    destinations: addDestinations, club: addClub?.name,
+                    retry: { await addRoster?.load() }, chooseClub: { addSwitching = true },
+                    cancel: { adding = false }
+                )
+                .sheet(isPresented: $addSwitching, onDismiss: addSwitcherClosed) {
+                    if case .listed(let list) = state.clubs {
+                        ClubSwitcher(
+                            clubs: list.clubs, selectedID: state.selected?.id,
+                            invitations: state.accepted,
+                            select: { club in Task { await select(club) } },
+                            openAccepted: { acceptedChosen = $0 },
+                            openDetails: { detailsChosen = true },
+                            createClub: { createChosen = true }
+                        )
+                        .fittedSheet()
+                    }
+                }
+            }
     }
 
     /// The tabs, with what they watch of the screens pushed over them. A part of `body` of its
@@ -353,11 +379,19 @@ struct TabsView: View {
             if case .listed = now {
             } else {
                 switching = false
+                addSwitching = false
                 closeClubScreens()
             }
         }
         .onChange(of: state.selected?.id) { _, _ in
             closeClubScreens()
+        }
+        // The picker, while it shows, offers the members of the club it now offers: another
+        // club, the club started, paused or resumed, or the tabs showing it lost or back, from a
+        // task after the update, as Friends' roster is made.
+        .onChange(of: addKey) { _, _ in
+            guard adding else { return }
+            Task { makeAddRoster() }
         }
         // Another club, or the club started, paused or resumed, while Friends shows: its roster,
         // made again, after this update. The list's answer that changes the key can be the one
@@ -429,6 +463,65 @@ struct TabsView: View {
         if !(roster.map { rosterIsCurrent($0) } ?? false) { roster = friends() }
         guard let roster, rosterIsCurrent(roster) else { return }
         Task { await roster.refresh() }
+    }
+
+    /// + Add: the picker, with a new read of the selected club's roster when it has members to
+    /// offer (`docs/plans/ios-b2-add-picker.md` section 3). A tap, so no stack's root turns in
+    /// this update.
+    private func openAdd() {
+        makeAddRoster()
+        adding = true
+    }
+
+    /// The picker's roster for the club it offers members of, read at once; none for a club with
+    /// no roster to read (`AddDestinations.readsRoster`).
+    private func makeAddRoster() {
+        guard AddDestinations.readsRoster(of: addClub), let model = friends() else {
+            addRoster = nil
+            return
+        }
+        addRoster = model
+        Task { await model.load() }
+    }
+
+    /// The club the picker offers members of: the selected one, unless every tab shows it lost
+    /// or unavailable (`TabShown`), when + Add offers only the drafts (handoff 6's
+    /// `deniedHeader.Add`).
+    private var addClub: ClubSummary? {
+        guard case .listed = state.clubs, let selected = state.selected,
+            selected.state != .suspended, state.home != .unavailable
+        else { return nil }
+        if case .lost = state.home { return nil }
+        return selected
+    }
+
+    /// The club the picker offers and its state: what its roster is for.
+    private var addKey: String? {
+        addClub.map { "\($0.id) \($0.state.rawValue)" }
+    }
+
+    /// What the picker offers: its roster while it's the offered club's, for its state, and
+    /// hasn't closed.
+    private var addDestinations: AddDestinations {
+        let club = addClub
+        let roster: FriendsModel.Roster? = addRoster.flatMap { model in
+            !model.closed && model.club.id == club?.id && model.club.state == club?.state
+                ? model.roster : nil
+        }
+        return AddDestinations(club: club, roster: roster)
+    }
+
+    /// The picker's switcher closed: after Club details, Create a club or an accepted invitation,
+    /// the picker closes too, and what was chosen opens on the selected tab once it has
+    /// (`openChosen`), as from the header's switcher.
+    private func addSwitcherClosed() {
+        if detailsChosen || createChosen || acceptedChosen != nil { adding = false }
+    }
+
+    /// The picker closed, by Cancel, a swipe or a choice in its switcher: its roster goes.
+    private func addClosed() {
+        addRoster = nil
+        openChosen()
     }
 
     /// The selected club and its state, while the list holds it: what Friends' roster is for.
@@ -1045,7 +1138,8 @@ struct TabsView: View {
             TabContent(
                 tab: tab, clubs: state.clubs, selected: state.selected, home: state.home,
                 invitations: state.accepted, name: name, retry: retry, retryHome: retryHome,
-                switchClub: { switching = true }, createClub: { startCreating(on: tab) },
+                switchClub: { switching = true }, add: { openAdd() },
+                createClub: { startCreating(on: tab) },
                 openInvite: { openLinkEntry(on: tab) },
                 openAccepted: { open($0, on: tab) }, goHome: { selection = .home },
                 reviewMembers: { openProposedRoster(state.selected?.ref, on: tab) },
