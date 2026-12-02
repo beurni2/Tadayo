@@ -70,13 +70,17 @@ extension RootModel.Failure {
 /// selector opens the switcher (handoff 3's `selectedClubHeader`, with handoff 8's); otherwise
 /// the no-club header with the wordmark (handoff 7's `noClubRootHeader`), which is also the
 /// denied header a suspended club's tabs take, with nothing of the club (handoff 6's
-/// `deniedHeader`). Both have the account's initial. + Add and Account show and do nothing yet
-/// (FQ85, ADR-029): Add's picker and the account screen come in later stages.
+/// `deniedHeader`). Both have the account's initial. + Add opens the picker (`AddPicker`), hinted
+/// "Choose a person and day, or save a private draft." under the selected club's header, as every
+/// handoff 12 frame with it says (handoff 5's `a11y.add.hint`), and "Save a private draft or open
+/// private drafts." under the no-club or denied header (`a11y.addPrivate.hint`). Account shows and
+/// does nothing yet (FQ85, ADR-029): the account screen comes in a later stage.
 struct TabHeader: View {
     let name: String
     /// The selected club's name, or nil for the wordmark.
     var club: String?
     var switchClub: () -> Void = {}
+    var add: () -> Void = {}
 
     var body: some View {
         if let club {
@@ -84,15 +88,15 @@ struct TabHeader: View {
                 clubName: club,
                 selectorLabel: Text(
                     verbatim: String(format: String(localized: "header.club.label"), club)),
-                add: Text("header.add"), addHint: Text("header.add.hint"),
+                add: Text("header.add"), addHint: Text("header.add.club.hint"),
                 account: Text("header.account"), accountHint: Text("header.account.hint"),
-                name: name, onSelector: switchClub, onAdd: {}, onAccount: {})
+                name: name, onSelector: switchClub, onAdd: add, onAccount: {})
         } else {
             NoClubHeader(
                 wordmark: Image("Wordmark"), wordmarkLabel: Text("brand.wordmark"),
                 add: Text("header.add"), addHint: Text("header.add.hint"),
                 account: Text("header.account"), accountHint: Text("header.account.hint"),
-                name: name, onAdd: {}, onAccount: {})
+                name: name, onAdd: add, onAccount: {})
         }
     }
 }
@@ -346,6 +350,8 @@ struct TabContent: View {
     let retry: @MainActor () async -> Void
     let retryHome: @MainActor () async -> Void
     let switchClub: () -> Void
+    /// The header's + Add: the picker.
+    let add: () -> Void
     let createClub: () -> Void
     let openInvite: () -> Void
     let openAccepted: (MyInvitation) -> Void
@@ -373,8 +379,8 @@ struct TabContent: View {
         home: RootModel.Home = .loading, invitations: [AcceptedInvitation] = [], name: String,
         retry: @escaping @MainActor () async -> Void,
         retryHome: @escaping @MainActor () async -> Void = {},
-        switchClub: @escaping () -> Void = {}, createClub: @escaping () -> Void = {},
-        openInvite: @escaping () -> Void = {},
+        switchClub: @escaping () -> Void = {}, add: @escaping () -> Void = {},
+        createClub: @escaping () -> Void = {}, openInvite: @escaping () -> Void = {},
         openAccepted: @escaping (MyInvitation) -> Void = { _ in }, goHome: @escaping () -> Void,
         reviewMembers: @escaping () -> Void = {}, openDetails: @escaping () -> Void = {},
         goMemories: @escaping () -> Void = {}, chooseDays: @escaping () -> Void = {},
@@ -392,6 +398,7 @@ struct TabContent: View {
         self.retry = retry
         self.retryHome = retryHome
         self.switchClub = switchClub
+        self.add = add
         self.createClub = createClub
         self.openInvite = openInvite
         self.openAccepted = openAccepted
@@ -419,7 +426,7 @@ struct TabContent: View {
 
     var body: some View {
         TabScroll(
-            header: TabHeader(name: name, club: club, switchClub: switchClub),
+            header: TabHeader(name: name, club: club, switchClub: switchClub, add: add),
             fills: shown == .loading
         ) {
             state

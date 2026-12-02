@@ -113,13 +113,20 @@ final class PersonRowTests: XCTestCase {
         XCTAssertEqual(
             fields(member.day!),
             ["date: LocalDate", "opensAt: Date", "zone: TimeZone", "includingYear: Bool"])
-        // The view holds the member, the phone's zone, the date labels and the action, and no
-        // field of its own (the underscored ones are its environment and scaled metrics).
+        // The view holds the member, the phone's zone, the date labels, what the row is for and
+        // the action, and no field of its own (the underscored ones are its environment and
+        // scaled metrics). `purpose` is Friends' row or + Add's recipient row (handoff 12's frame
+        // 18), a two-case choice of words, never data about the member or a drop.
         let view = PersonRow(
             member, device: FixtureCast.zone, labels: FixtureCast.labels, action: {})
         XCTAssertEqual(
             fields(view).filter { !$0.hasPrefix("_") },
-            ["member: Member", "device: TimeZone", "labels: DateLabels", "action: () -> ()"])
+            [
+                "member: Member", "device: TimeZone", "labels: DateLabels", "purpose: Purpose",
+                "action: () -> ()",
+            ])
+        XCTAssertEqual(
+            fields(PersonRow.Purpose.friends), [], "a purpose carries nothing but its case")
     }
 
     private func row(

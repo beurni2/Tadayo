@@ -426,9 +426,12 @@ final class TabsSnapshotTests: XCTestCase {
         // The name isn't read again on its own, nor the wordmark, which the header doesn't show.
         XCTAssertFalse(elements.contains { $0.label == "Sunday people" }, "\(elements)")
         XCTAssertFalse(elements.contains { $0.label == "Tadayo" }, "\(elements)")
+        // Handoff 12's words for + Add under a selected club, in every frame that draws one, a
+        // club that hasn't started included (`F01-not-started`, `M01-not-started`): + Add opens
+        // the picker (`AddPicker`), where it offered nothing before.
         XCTAssertEqual(
             elements.first { $0.label == "+ Add" }?.hint,
-            "Save a private draft or open private drafts.", "\(elements)")
+            "Choose a person and day, or save a private draft.", "\(elements)")
         XCTAssertTrue(elements.contains { $0.label == "Account" }, "\(elements)")
     }
 
