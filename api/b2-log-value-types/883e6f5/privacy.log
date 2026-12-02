@@ -1,0 +1,22 @@
+02:03
+cb40dc55
+ M tests/src/privacy/scanner.test.ts
+ M tests/src/privacy/scanner.ts
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+7f0462344647898ac06eaba09f8109498d377958544ea95928307d4ff38d1e88  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+ci: privacy: `test:privacy` in tests
++ pnpm -r --workspace-concurrency=1 run test:privacy
+Scope: 7 of 8 workspace projects
+$ vitest run --config vitest.privacy.config.ts
+
+ RUN  v5.0.5 /home/user/Tadayo/tests
+
+
+ Test Files  19 passed (19)
+      Tests  567 passed (567)
+   Start at  02:03:31
+   Duration  1261.19s (tests 100%)
+
+exit 0
+02:24

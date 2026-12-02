@@ -1,0 +1,130 @@
+after | tests: src/privacy/scanner.test.ts src/privacy/log-lines.test.ts
+cb40dc55 B2 · api · log-value-types: the narrow check of the seventh commit's fixes (the three long OpenSSL codes written out whole, the whole list of real codes)
+tree a81f784cced44e6510ec15fa91efb744e475d020
+ tests/src/privacy/scanner.test.ts | 36 ++++++++++++++++++---------
+ tests/src/privacy/scanner.ts      | 52 +++++++++++++++++++++++++--------------
+ 2 files changed, 57 insertions(+), 31 deletions(-)
+diff sha256 d4a8d7ddbaa6f0e6dbe758fba5df122caf51888629f2c3f909ac8d314507335c
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 7f0462344647898ac06eaba09f8109498d377958544ea95928307d4ff38d1e88
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+status ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n'
+call-removed: CAUGHT rc=1 by 7: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+level-any: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+time-any: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+msg-any: CAUGHT rc=1 by 4: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+op-any: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+preflight-any: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+status-any: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+ms-any: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+err-any: CAUGHT rc=1 by 5: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s | × reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its g
+trouble-any: CAUGHT rc=1 by 6: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s | × says whether a value holds a needle as `within` finds them, and stops at the first, so a body logged whole c
+kept-any: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+ms-fraction: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+kept-negative: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+status-no-range: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+level-any-number: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+err-extra-keys: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+err-code-unchecked: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+err-type-optional: CAUGHT rc=1 by 3: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s | × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+kept-not-a-key: CAUGHT rc=1 by 6: × passes the request line and the warnings the API writes 13ms | × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID) 1ms
+problem-names-value: CAUGHT rc=1 by 7: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+status-fraction: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+time-any-number: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+op-objects: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+msg-objects: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+preflight-numbers: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+kept-strings: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+op-any-string: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+preflight-any-string: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+trouble-any-string: CAUGHT rc=1 by 4: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s | × says whether a value holds a needle as `within` finds them, and stops at the first, so a body logged whole c | × reads the request's id as the random value the API makes: a text shorter than 12 characters inside one its g
+err-type-any-string: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+err-code-any-string: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+count-above-zero: CAUGHT rc=1 by 3: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s | × writes each failure's line as the check allows it, each pinned whole: its message's keys, values of their ki
+level-50-dropped: CAUGHT rc=1 by 3: × passes the request line and the warnings the API writes 11ms | × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × writes each failure's line as the check allows it, each pinned whole: its message's keys, values of their ki
+status-from-101: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+status-to-598: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+trouble-word-dropped: CAUGHT rc=1 by 3: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × names every trouble the sign-in keys can have, and no other 7ms | × writes each failure's line as the check allows it, each pinned whole: its message's keys, values of their ki
+msg-any-string: CAUGHT rc=1 by 4: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c | × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+msg-any-case: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+msg-starts-with: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+closing-message-dropped: CAUGHT rc=1 by 4: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × names every message the API writes and the keys each line with it has, written out here, so a message or key | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c
+error-message-dropped: CAUGHT rc=1 by 5: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × names every message the API writes and the keys each line with it has, written out here, so a message or key
+op-ids-with-paths: CAUGHT rc=1 by 1: × holds every key to its kind against a value of every kind, and names each key's kind in its own words (the s
+message-added: CAUGHT rc=1 by 1: × names every message the API writes and the keys each line with it has, written out here, so a message or key
+keys-not-tied: CAUGHT rc=1 by 2: × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c | × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+kept-on-the-request-line: CAUGHT rc=1 by 2: × names every message the API writes and the keys each line with it has, written out here, so a message or key | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c
+reqid-on-the-counts-line: CAUGHT rc=1 by 2: × names every message the API writes and the keys each line with it has, written out here, so a message or key | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c
+no-message-allowed: CAUGHT rc=1 by 1: × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c
+class-added: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+class-name-added: CAUGHT rc=1 by 2: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+postgres-class-dropped: CAUGHT rc=1 by 5: × passes the request line and the warnings the API writes 10ms | × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+code-takes-dash: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+code-takes-plus: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+code-takes-at: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+code-takes-small-letters: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+code-from-a-digit: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+sqlstate-4-to-6: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+sqlstate-dropped: CAUGHT rc=1 by 5: × passes the request line and the warnings the API writes 12ms | × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse kee
+site-code-33: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-code-31: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+site-code-no-number: CAUGHT rc=1 by 4: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × passes the site code at every site the server's own code makes an error, read from the sites, so a site code | × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-code-takes-dash: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-code-takes-at: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-code-takes-plus: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+sqlstate-any-case: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-any-case: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-any-case: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-take-dot: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-takes-dot: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-take-space: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-takes-space: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-takes-slash: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-takes-colon: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-double-or-end-underscore: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-double-underscore: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-no-underscore-before-number: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-number-optional: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-digit-in-a-word: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-number-4-digits: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-number-any-length: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-number-2-digits: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+capitals-any-digits: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-3-digits: CAUGHT rc=1 by 2: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-1-digit: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+capitals-word-from-a-letter: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+suppressed-class-dropped: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+abort-class-dropped: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+timeout-class-dropped: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+negotiate-class-dropped: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+function-call-class-dropped: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+pino-keys-gain-op: CAUGHT rc=1 by 2: × names every message the API writes and the keys each line with it has, written out here, so a message or key | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c
+pino-keys-gain-preflight: CAUGHT rc=1 by 2: × names every message the API writes and the keys each line with it has, written out here, so a message or key | × refuses a line with no message, and a key on a line whose message the API never writes it with, so a count c
+capitals-first-letter-either-case: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-later-words-either-case: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-later-words-either-case: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-7-digits: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+capitals-5-digits: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+capitals-no-three-in-a-row: CAUGHT rc=1 by 2: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-at-four-digits: CAUGHT rc=1 by 1: × passes the site code at every site the server's own code makes an error, read from the sites, so a site code
+site-digit-in-a-word: CAUGHT rc=1 by 1: × passes the site code at every site the server's own code makes an error, read from the sites, so a site code
+site-not-written-out: CAUGHT rc=1 by 1: × passes the site code at every site the server's own code makes an error, read from the sites, so a site code
+site-later-words-digits: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+site-put-together: CAUGHT rc=1 by 1: × passes the site code at every site the server's own code makes an error, read from the sites, so a site code
+long-dropped-x509-x509v3: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+long-dropped-x509v3-x509: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+long-dropped-x509v3-x509v3: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+long-dropped-routines: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+long-added: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+long-unread: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+long-any-from-x509: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+long-and-library-any-v: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+long-and-reason-any-v: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+long-and-library-any-digits: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+long-and-any-word-for-lib: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+long-and-word-after-lib: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+long-and-seventh-form: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+code-65: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+code-63: CAUGHT rc=1 by 2: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × writes each failure's line as the check allows it, each pinned whole: its message's keys, values of their ki
+caught 117 of 117
+status after ' M tests/src/privacy/scanner.test.ts\n M tests/src/privacy/scanner.ts\n'
