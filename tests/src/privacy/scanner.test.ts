@@ -3016,8 +3016,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // eight digits with words before or after them, or other words in their places. Then the narrow check of the
       // eighth commit's (finding 1): a phone number in place of V3 or of X509's digits, in place of LIB, and as one
       // word after LIB. Then the narrow check of the tenth commit's (an aside to finding 1): a phone number in two runs
-      // of five joined by _, as two SQLSTATE codes would be. The narrow checks of the ninth and tenth commits' codes
-      // around each of the four codes of LONG_OPENSSL_CODES are made after this list.
+      // of five joined by _, as two SQLSTATE codes would be. Then the narrow check of the eleventh commit's (finding 3):
+      // a site code ending in two, three or four numbers. The narrow checks of the ninth and tenth commits' codes
+      // around each of the four codes of LONG_OPENSSL_CODES are made after this list, and the next test holds every
+      // form to its digits over codes made at random.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3170,6 +3172,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           ["a phone number in place of an OpenSSL code's LIB", "ERR_OSSL_X509V3_X509V3_15555550100"],
           ["a phone number as one word after an OpenSSL code's LIB", "ERR_OSSL_X509V3_X509V3_LIB_15555550100"],
           ["a phone number in two runs of five, as two SQLSTATE codes joined by _", "15555_50100"],
+          ["a phone number's last seven digits as two numbers at a site code's end", "tel_555_0100"],
+          ["nine digits of a phone number as three numbers at a site code's end", "tel_155_555_501"],
+          ["a phone number as four numbers at a site code's end", "tel_155_555_501_00"],
+          ["a location as four numbers at a site code's end", "lat_37_774_122_419"],
         ] as const
       ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
         `an error whose code is ${what}`,
@@ -3181,11 +3187,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // checks of its ninth and tenth commits, finding 1 of each): a phone number or a location, whole or split in runs
     // of other lengths (persons, below), in place of each of its words and of each run of its digits, as words in each
     // gap between its words and at either end, joined to the end of each of its words, and in place of every word
-    // between its ERR_OSSL and its last word; and the code in small letters. So a check that took a code made from one
-    // of the four by any of these, as a form beside the set, as the set read loosely, or as a count of digits over
-    // codes ending as the four do, fails here. What this doesn't reach: a code changed in two places at once, digits
-    // in other shapes, and words, which the capitals' form passes as it passes any words. Each is named by its place;
-    // a code listed above is left out.
+    // between its ERR_OSSL and its last word; and the code in small letters. So a check that took one of these codes,
+    // as a form beside the set or as the set read loosely, fails here. They are fixed places and shapes: a loosening
+    // drawn just below them (a count over codes of another number of words, runs of three digits, one-digit words,
+    // digits joined to the start of a word, a few of the code's words replaced) passes them, and the next test, over
+    // codes made at random, is what reaches it (the slice's narrow check of its eleventh commit, finding 1). Words
+    // pass, as the capitals' form passes any words. Each is named by its place; a code listed above is left out.
     const persons = [
       ["a phone number", "15555550100"],
       ["a phone number in runs of two", "15_55_55_50_10_0"],
@@ -3260,6 +3267,122 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       "a value at $.msg that isn't one of the messages the API writes",
       "a URL, storage path or provider host at $.msg",
     ]);
+  });
+
+  it("refuses every code holding more digits than its form takes, made at random from real codes with a person's digits added in any shape, so a form widened past its digits fails here (the slice's narrow check of its eleventh commit)", () => {
+    // The forms take six digits at most in capitals, five in SQLSTATE's and three in a site code, and none beside the
+    // four codes of LONG_OPENSSL_CODES written out, which hold seven and eight. So no code with seven digits or more
+    // passes but those four, and no code in small letters with four or more: the rule a widening of any form breaks,
+    // whatever the shape it was drawn for. The codes are made from real codes the API meets (the four half the time,
+    // as a fifth long code would be widened near them), each with runs of digits, some with a letter or a word before
+    // them, in place of any run of the code's words or of one of its runs of digits, all at its end or start, as words
+    // in any gap, or joined to the start or end of any word: 1 to 12 more digits in a code that keeps the four's, and
+    // 7 to 20 in all in any other (4 to 12 in a site code), half the time just past the limit. A seeded generator makes
+    // the same 20,000 codes on every run, so a failure names the code it passed and the seed it came from, and can be
+    // run again.
+    const seeds = {
+      long: longCodes,
+      capitals: [
+        "ERR_OSSL_EC_ELLIPTIC_CURVE_ROUTINES",
+        "ERR_OSSL_X509_X509_CERTIFICATE_ROUTINES",
+        "ERR_OSSL_X509_KEY_VALUES_MISMATCH",
+        "ERR_OSSL_PKCS12_X509V3_LIB",
+        "ERR_OSSL_X509_BAD_X509_FILETYPE",
+        "ERR_OSSL_X509V3_BAD_IP_ADDRESS",
+        "ERR_HTTP2_STATUS_INVALID",
+        "ERR_SSL_WRONG_VERSION_NUMBER",
+        "ERR_TLS_CERT_ALTNAME_INVALID",
+        "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+        "UND_ERR_CONNECT_TIMEOUT",
+        "FST_ERR_CTP_BODY_TOO_LARGE",
+        "ECONNREFUSED",
+        "23505",
+        "40P01",
+      ],
+      site: ["accept_invitation_1", "clock_8", "decide_roster_1", "leave_club_5", "release_2", "update_me_2"],
+    };
+    let state = 20_261_202;
+    const next = (): number => {
+      state = (state + 0x6d2b79f5) | 0;
+      let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+      mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
+    };
+    const between = (low: number, high: number): number => low + Math.floor(next() * (high - low + 1));
+    const pick = <T>(items: readonly T[]): T => items[between(0, items.length - 1)] as T;
+    const digitsIn = (value: string): number => value.replace(/[^0-9]/g, "").length;
+    const made = new Map<string, string>();
+    const letters = { capitals: ["N", "W", "TEL", "LAT", "V", "X"], small: ["n", "w", "tel", "lat", "v", "x"] };
+    let tries = 0;
+    while (made.size < 20_000 && tries < 200_000) {
+      tries += 1;
+      const kind = next() < 0.5 ? "long" : next() < 0.6 ? "capitals" : "site";
+      const seed = pick(seeds[kind]);
+      const small = kind === "site";
+      const least = small ? 4 : 7;
+      // The runs are placed first, each as a mark (<A> to <H>), some with a letter or a word before it: in place of a
+      // run of the seed's words or of one of its runs of digits, all at its end or start, or each in a gap or joined
+      // to a word. Then the digits are drawn and cut among the marks.
+      const marks = Array.from({ length: next() < 0.5 ? between(1, 3) : between(1, 8) }, (_, i) => {
+        const mark = `<${String.fromCharCode(65 + i)}>`;
+        const before = next();
+        const letter = pick(small ? letters.small : letters.capitals);
+        return before < 0.15 ? [letter + mark] : before < 0.25 ? [letter, mark] : [mark];
+      }).flat();
+      let words = seed.split("_");
+      const place = next();
+      if (place < 0.25) {
+        const from = between(0, words.length - 1);
+        words = [...words.slice(0, from), ...marks, ...words.slice(between(from + 1, words.length))];
+      } else if (place < 0.35 && /[0-9]/.test(seed)) {
+        const run = pick([...seed.matchAll(/[0-9]+/g)]);
+        words = (seed.slice(0, run.index) + marks.join("_") + seed.slice(run.index + run[0].length)).split("_");
+      } else if (place < 0.5) {
+        words = next() < 0.7 ? [...words, ...marks] : [...marks, ...words];
+      } else {
+        for (const mark of marks) {
+          const where = next();
+          const word = between(0, words.length - 1);
+          if (where < 0.5) words.splice(between(0, words.length), 0, mark);
+          else if (where < 0.75) words[word] = `${words[word] ?? ""}${mark}`;
+          else words[word] = `${mark}${words[word] ?? ""}`;
+        }
+      }
+      const placed = words.join("_");
+      const runs = [...placed.matchAll(/<[A-H]>/g)].length;
+      // A code that keeps its seed's digits past the limit (the four) takes 1 to 12 more; any other is brought to
+      // 7 to 20 in all (4 to 12 in a site code), half the time just past the limit.
+      const kept = digitsIn(placed.replace(/<[A-H]>/g, ""));
+      const total = next() < 0.5 ? between(least, least + 1) : between(least, small ? 12 : 20);
+      const size = Math.max(runs, kept >= least ? between(1, 12) : total - kept);
+      const digits = Array.from({ length: size }, () => String(between(0, 9))).join("");
+      const at = new Set<number>();
+      while (at.size < runs - 1) at.add(between(1, size - 1));
+      const ends = [0, ...[...at].sort((a, b) => a - b), size];
+      const cut = ends.slice(1).map((end, i) => digits.slice(ends[i], end));
+      const code = placed.replace(/<([A-H])>/g, (_, mark: string) => cut[mark.charCodeAt(0) - 65] ?? "");
+      if (code.length > (small ? 32 : 64) || made.has(code) || (small && !/[a-z]/.test(code))) continue;
+      if (digitsIn(code) < least || longCodes.includes(code)) continue;
+      made.set(code, `${seed} with ${cut.join(" ")}`);
+    }
+    // The rule holds of every code made, and the codes reach every kind of seed.
+    expect(made.size).toBe(20_000);
+    const codes = [...made.keys()];
+    expect(codes.filter((code) => longCodes.includes(code) || digitsIn(code) < (/[a-z]/.test(code) ? 4 : 7))).toEqual(
+      [],
+    );
+    for (const seed of [...seeds.long, ...seeds.capitals, ...seeds.site])
+      expect(
+        [...made.values()].some((how) => how.startsWith(`${seed} with`)),
+        seed,
+      ).toBe(true);
+    expect(
+      codes
+        .filter(
+          (code) => !logProblems(line({ err: { type: "Error", code }, msg: "error" }), facts).includes(errNotShaped),
+        )
+        .map((code) => `${code}: ${made.get(code) ?? ""}`),
+    ).toEqual([]);
   });
 
   it("names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID)", () => {
