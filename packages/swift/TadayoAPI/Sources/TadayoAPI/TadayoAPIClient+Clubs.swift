@@ -53,10 +53,15 @@ extension TadayoAPIClient: ClubService {
             switch try await client.listMembers(path: .init(clubId: clubID)) {
             case .ok(let answer):
                 let list = try MemberList(answer.body.json, receivedAt: now())
-                // The members of the club asked for, each next day that club's and no other's: a
-                // Friends row opens its day by id (T4).
+                // The members of the club asked for, each next day that club's and that member's,
+                // no other's: a Friends row opens its day by id (T4).
                 guard list.club.id == clubID,
-                    list.members.allSatisfy({ $0.nextDay.map { $0.clubID == clubID } ?? true })
+                    list.members.allSatisfy({ member in
+                        member.nextDay.map {
+                            $0.clubID == clubID
+                                && $0.star.membershipID == member.person.membershipID
+                        } ?? true
+                    })
                 else { throw APIFailure.unreadable }
                 return list
             case .unauthorized: throw APIFailure.signedOut

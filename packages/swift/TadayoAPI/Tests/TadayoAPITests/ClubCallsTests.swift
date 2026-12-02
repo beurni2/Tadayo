@@ -162,7 +162,7 @@ import Testing
 
     /// Another club's members, or a next day of another club among them, is no answer to this
     /// club's read: a Friends row would open that day (T4, T9).
-    @Test func theMembersOfAnotherClubOrWithAnotherClubsDayAreUnreadable() async throws {
+    @Test func theMembersOfAnotherClubOrWithAnotherClubsOrMembersDayAreUnreadable() async throws {
         await #expect(throws: APIFailure.unreadable) {
             try await api(CannedTransport([example("listMembers.sunday_people")]))
                 .members(of: "club_kitchen_table")
@@ -174,6 +174,20 @@ import Testing
             in: day, with: #""id":"occ_sp_nina_2026_11_07","club_id":"club_other""#)
         await #expect(throws: APIFailure.unreadable) {
             try await api(CannedTransport([.json(200, strayDay)])).members(
+                of: "club_sunday_people")
+        }
+        // Nina's row holding a day whose star is another member: a row opens its own member's
+        // day, never another's (T4).
+        let star = try #require(
+            body.range(
+                of: #""id":"occ_sp_nina_2026_11_07","club_id":"club_sunday_people","#
+                    + #""star":{"membership_id":"mem_sp_nina""#))
+        let otherStar = body.replacingCharacters(
+            in: star,
+            with: #""id":"occ_sp_nina_2026_11_07","club_id":"club_sunday_people","#
+                + #""star":{"membership_id":"mem_sp_maya""#)
+        await #expect(throws: APIFailure.unreadable) {
+            try await api(CannedTransport([.json(200, otherStar)])).members(
                 of: "club_sunday_people")
         }
     }

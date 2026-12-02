@@ -1,13 +1,17 @@
 import XCTest
 
-/// The club's week as Friends and Club details push it (`TabsView`), on the stand-in services'
-/// first days (`UITestLaunch.firstDays`: Sunday people has started and Ben still chooses a day,
-/// `UITestLaunch.FirstDaysCalendar`): Friends' rows have no dates and its See schedule pushes the
-/// week over the tab, with the tab bar hidden; the week's Choose your day pushes the day picker;
-/// Back returns to the week, loaded, and Back again to the tab as it was. Club details' Schedule
-/// does the same (`docs/plans/ios-b2-friends.md` section 7; #175's round 2, finding 4). The week
-/// reads again as Back shows it (`ClubWeekDestination`'s task, `ClubWeekModel.refresh`, tested in
-/// `ClubWeekModelTests`); the read is quiet, so nothing here can tell it from the week kept.
+/// The club's week and Nina's Saturday as Friends, Club details and Home push them (`TabsView`), on
+/// the stand-in services' first days (`UITestLaunch.firstDays`: Sunday people has started, Ben
+/// still chooses a day and Nina's Saturday is coming, `UITestLaunch.FirstDaysCalendar`):
+/// - Friends' rows with no date are names alone, and its See schedule pushes the week over the
+///   tab, with the tab bar hidden; the week's Choose your day pushes the day picker; Back returns
+///   to the week, loaded, and Back again to the tab as it was. Club details' Schedule does the
+///   same (`docs/plans/ios-b2-friends.md` section 7; #175's round 2, finding 4). The week reads
+///   again as Back shows it (`ClubWeekDestination`'s task, `ClubWeekModel.refresh`, tested in
+///   `ClubWeekModelTests`); the read is quiet, so nothing here can tell it from the week kept.
+/// - Home's See captions and Nina's row on Friends each push Nina's Saturday, its own date, by
+///   the occurrence's id (T4; `TabsView.openUpcoming(_:on:)`, `UpcomingDayScreen`), and Back
+///   returns to the tab as it was (#177's round 2, finding S4).
 final class FriendsUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
@@ -17,10 +21,12 @@ final class FriendsUITests: XCTestCase {
         let app = signedIn()
         app.tabBars.buttons["Friends"].tap()
         XCTAssertTrue(app.staticTexts["Choose who it’s for."].waitForExistence(timeout: 5))
-        // The first days: each member by name alone, with nothing to tap (T49).
+        // The first days: each member with no day by name alone, with nothing to tap (T49);
+        // Nina's row, dated, is `testHomesSeeCaptionsAndNinasRowOpenNinasSaturday`'s.
         XCTAssertTrue(element("Ben, you", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(element("Nina", in: app).exists)
-        XCTAssertFalse(button(beginning: "Ben, you", in: app).exists, "no row is a button")
+        XCTAssertTrue(element("Debby", in: app).exists)
+        XCTAssertFalse(button(beginning: "Ben, you", in: app).exists, "Ben's row isn't a button")
+        XCTAssertFalse(button(beginning: "Debby", in: app).exists, "Debby's row isn't a button")
         let seeSchedule = app.buttons["See schedule"]
         XCTAssertTrue(seeSchedule.exists)
 
@@ -51,7 +57,57 @@ final class FriendsUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Home"].isSelected)
     }
 
+    @MainActor func testHomesSeeCaptionsAndNinasRowOpenNinasSaturday() {
+        let app = signedIn()
+        let seeCaptions = app.buttons["See captions"]
+        XCTAssertTrue(seeCaptions.waitForExistence(timeout: 10), "Home waiting for Nina's day")
+
+        seeCaptions.tap()
+        walkNinasSaturday(app)
+        XCTAssertTrue(eventually { shows(seeCaptions) && tabBarShows(app) }, "Home as it was")
+        XCTAssertTrue(app.tabBars.buttons["Home"].isSelected)
+
+        app.tabBars.buttons["Friends"].tap()
+        let nina = button(beginning: "Nina.", in: app)
+        XCTAssertTrue(nina.waitForExistence(timeout: 5), "Nina's row, dated, a button")
+        nina.tap()
+        walkNinasSaturday(app)
+        XCTAssertTrue(eventually { shows(nina) && tabBarShows(app) }, "Friends as it was")
+        XCTAssertTrue(app.tabBars.buttons["Friends"].isSelected)
+        XCTAssertTrue(element("Ben, you", in: app).exists)
+    }
+
     // MARK: Helpers
+
+    /// From Nina's Saturday as it's pushed: its title, its own date (21 November, in whichever
+    /// order the phone's region writes it) and Add for Nina on the pushed screen, the tab bar
+    /// hidden; Back closes it. Home holds an Add for Nina and its own date line too, and Friends
+    /// Nina's dated row, so each is looked for where a tap reaches it.
+    @MainActor private func walkNinasSaturday(
+        _ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let bar = app.navigationBars["Nina’s Saturday"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), "Nina's Saturday", file: file, line: line)
+        XCTAssertTrue(
+            eventually { anyShows(labelled: ["November", "21"], in: app) }, "21 November",
+            file: file, line: line)
+        XCTAssertTrue(
+            eventually { anyShows(labelled: ["Add for Nina"], in: app) }, "Add for Nina",
+            file: file, line: line)
+        XCTAssertTrue(
+            eventually { !tabBarShows(app) }, "the tab bar hidden", file: file, line: line)
+
+        back(in: app)
+        XCTAssertTrue(eventually { !bar.exists }, "Nina's Saturday closed", file: file, line: line)
+    }
+
+    /// Whether any element whose label holds each of `parts` is on screen where a tap reaches it.
+    @MainActor private func anyShows(labelled parts: [String], in app: XCUIApplication) -> Bool {
+        let each = parts.map { NSPredicate(format: "label CONTAINS %@", $0) }
+        let all = NSCompoundPredicate(andPredicateWithSubpredicates: each)
+        return app.descendants(matching: .any).matching(all).allElementsBoundByIndex
+            .contains { $0.isHittable }
+    }
 
     /// From the week as it's pushed: the week loaded with its Choose your day and the tab bar
     /// hidden; Choose your day pushes the picker; Back returns to the week, loaded.

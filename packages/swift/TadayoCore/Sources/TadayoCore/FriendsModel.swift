@@ -151,13 +151,18 @@ public struct FriendDates: Sendable, Equatable {
     let gone: @MainActor () async -> Void
     let signedOut: @MainActor () async -> Void
     private var reads = 0
+    /// Made once the list, read again for a not found, still held the club, and no read has
+    /// answered since: a not found then fails rather than reading the list again, as Home does
+    /// when relisting (`RootModel.loadHome(relisting:)`), so the two can't take turns for ever.
+    private var relisting: Bool
 
     public init(
         club: ClubSummary, clubs: any ClubService, deviceZone: TimeZone = .autoupdatingCurrent,
-        current: @escaping @MainActor () -> Bool = { true },
+        current: @escaping @MainActor () -> Bool = { true }, relisting: Bool = false,
         gone: @escaping @MainActor () async -> Void = {},
         signedOut: @escaping @MainActor () async -> Void = {}
     ) {
+        self.relisting = relisting
         self.club = club
         self.clubs = clubs
         self.deviceZone = deviceZone
@@ -196,6 +201,7 @@ public struct FriendDates: Sendable, Equatable {
         guard !Task.isCancelled, current(), asked == reads else { return }
         switch answer {
         case .success(let members):
+            relisting = false
             roster = .loaded(FriendsShown(members, state: club.state, deviceZone: deviceZone))
         case .failure(let failure):
             if let failed = await settle(failure), !quiet { roster = .failed(failed) }
@@ -204,9 +210,12 @@ public struct FriendDates: Sendable, Equatable {
 
     /// What a failed read leads to, as the club's week has it: the model closed and the list read
     /// again for a club no longer the caller's, the session ended for a `signedOut` answer
-    /// (neither shows a failure), or the failure the tab shows.
+    /// (neither shows a failure), or the failure the tab shows; a not found while `relisting`,
+    /// the refused form.
     private func settle(_ failure: APIFailure) async -> Failure? {
         switch failure {
+        case .notFound where relisting:
+            return .refused
         case .notFound:
             closed = true
             await gone()

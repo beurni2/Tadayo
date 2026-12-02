@@ -382,16 +382,14 @@ struct TabsView: View {
                 await roster.refresh()
             }
         }
-        // The selected club's Home come back (after the day picker, say): Friends' roster, once
-        // loaded, is read again quietly too.
+        // When the selected club's Home comes back while Friends shows (after the day picker,
+        // say), Friends' roster, once loaded, is read again quietly too. On another tab,
+        // choosing Friends reads it.
         .onChange(of: state.home) { _, now in
-            guard now != .loading, let roster, rosterIsCurrent(roster),
+            guard now != .loading, selection == .friends, let roster, rosterIsCurrent(roster),
                 case .loaded = roster.roster
             else { return }
             Task { await roster.refresh() }
-        }
-        .onChange(of: roster?.closed ?? false) { _, closed in
-            if closed { closeClubScreens() }
         }
         .onChange(of: shownDetails?.closed ?? false) { _, closed in
             if closed { closeClubScreens() }
@@ -427,8 +425,10 @@ struct TabsView: View {
     /// made while Home shows a join; and, for a change of the club, from a task after the update,
     /// which can be a join's on Friends.
     private func showRoster() {
-        if rosterKey != nil, !(roster.map { rosterIsCurrent($0) } ?? false) { roster = friends() }
-        Task { await roster?.refresh() }
+        guard rosterKey != nil else { return }
+        if !(roster.map { rosterIsCurrent($0) } ?? false) { roster = friends() }
+        guard let roster, rosterIsCurrent(roster) else { return }
+        Task { await roster.refresh() }
     }
 
     /// The selected club and its state, while the list holds it: what Friends' roster is for.

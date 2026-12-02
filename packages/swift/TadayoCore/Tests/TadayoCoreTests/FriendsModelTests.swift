@@ -176,12 +176,13 @@ enum FriendsRoster {
     func model(
         _ clubs: FakeClubs, state: ClubState = .active,
         current: @escaping @MainActor () -> Bool = { true },
+        relisting: Bool = false,
         gone: @escaping @MainActor () async -> Void = {},
         signedOut: @escaping @MainActor () async -> Void = {}
     ) -> FriendsModel {
         FriendsModel(
             club: Week.summary(state), clubs: clubs, deviceZone: Week.london, current: current,
-            gone: gone, signedOut: signedOut)
+            relisting: relisting, gone: gone, signedOut: signedOut)
     }
 
     func shown(_ members: MemberList, _ state: ClubState = .active) -> FriendsShown {
@@ -224,6 +225,52 @@ enum FriendsRoster {
         #expect(friends.closed)
         #expect(listed == 1)
         #expect(friends.roster == .loading)
+    }
+
+    /// Made once the list, read again for a not found, still held the club: a second not found
+    /// shows a failure, reads nothing else and keeps the roster open, as Home does when relisting
+    /// (`RootModel.loadHome(relisting:)`), until a read answers.
+    @Test func aRelistingRostersNotFoundFailsRatherThanReadingTheListAgain() async {
+        var listed = 0
+        let clubs = FakeClubs(
+            members: [
+                .failure(.notFound), .failure(.notFound), .success(FriendsRoster.firstDays),
+                .failure(.notFound),
+            ])
+        let friends = model(clubs, relisting: true, gone: { listed += 1 })
+        await friends.load()
+        #expect(friends.roster == .failed(.refused))
+        #expect(!friends.closed)
+        await friends.load()
+        #expect(friends.roster == .failed(.refused))
+        #expect(listed == 0)
+        // Once a read answers, a later not found is a new one: closed, the list read again.
+        await friends.load()
+        #expect(friends.roster == .loaded(shown(FriendsRoster.firstDays)))
+        await friends.refresh()
+        #expect(friends.closed)
+        #expect(listed == 1)
+    }
+
+    /// The quiet read's own not found and signed out: closed with the list read again, and the
+    /// session ended, as a first read's are.
+    @Test func theQuietReadsNotFoundClosesItAndItsSignedOutEndsTheSession() async {
+        var listed = 0
+        let gone = model(
+            FakeClubs(members: [.success(FriendsRoster.firstDays), .failure(.notFound)]),
+            gone: { listed += 1 })
+        await gone.load()
+        await gone.refresh()
+        #expect(gone.closed)
+        #expect(listed == 1)
+        var ended = 0
+        let signedOut = model(
+            FakeClubs(members: [.success(FriendsRoster.firstDays), .failure(.signedOut)]),
+            signedOut: { ended += 1 })
+        await signedOut.load()
+        await signedOut.refresh()
+        #expect(ended == 1)
+        #expect(!signedOut.closed)
     }
 
     @Test func aSignedOutAnswerEndsTheSession() async {
@@ -382,20 +429,36 @@ extension RootModelHomeTests {
 
     @Test func friendsNotFoundHasTheListReadAgainAndItsSignedOutEndsTheSession() async {
         let accounts = FakeAccounts(
-            me: [.success(ben)], clubs: [.success(list(kitchen)), .success(list(kitchen))])
+            me: [.success(ben)],
+            clubs: [.success(list(kitchen)), .success(list(kitchen)), .success(list(kitchen))])
         let root = root(
             accounts,
             calendar: FakeCalendar(
                 home: [
                     .success(home(.noDays(recentDays: []))),
                     .success(home(.noDays(recentDays: []))),
+                    .success(home(.noDays(recentDays: []))),
                 ]),
-            clubs: FakeClubs(members: [.failure(.notFound)]))
+            clubs: FakeClubs(
+                members: [.failure(.notFound), .failure(.notFound), .failure(.notFound)]))
         await root.start()
         let friends = root.friends()!
         await friends.load()
         #expect(friends.closed)
         #expect(accounts.calls.filter { $0 == "clubs" }.count == 2)
+
+        // The list still holds the club: the next roster made for it is relisting, so a second
+        // not found fails rather than reading the list again (no loop); one for another club, or
+        // made after it, isn't.
+        let again = root.friends()!
+        await again.load()
+        #expect(again.roster == .failed(.refused))
+        #expect(!again.closed)
+        #expect(accounts.calls.filter { $0 == "clubs" }.count == 2)
+        let after = root.friends()!
+        await after.load()
+        #expect(after.closed)
+        #expect(accounts.calls.filter { $0 == "clubs" }.count == 3)
 
         let other = self.root(
             FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]),

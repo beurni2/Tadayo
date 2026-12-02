@@ -60,9 +60,10 @@
         /// from Members. A test seam, not product.
         static let inviteLater = "-TadayoUITestInviteLater"
         /// The stand-in services' two clubs (`clubs`), with Sunday people in its first days, where
-        /// Ben still chooses a day (`FirstDaysCalendar`): a test can open the club's week from
-        /// Friends' See schedule or Club details' Schedule, and its Choose your day. A test seam,
-        /// not product.
+        /// Ben still chooses a day and Nina's Saturday is coming (`FirstDaysCalendar`): a test can
+        /// open the club's week from Friends' See schedule or Club details' Schedule, and its
+        /// Choose your day, and Nina's Saturday from Home's See captions or Nina's row on Friends.
+        /// A test seam, not product.
         static let firstDays = "-TadayoUITestFirstDays"
         /// Debby's link `Invited` knows: made up, no server made it.
         static let invitedLink = "https://tadayo.app/i#" + String(repeating: "D", count: 43)
@@ -92,7 +93,7 @@
             let session = SessionManager(auth: auth, store: InMemorySessionStore())
             let clubs: any ClubService
             if inClubs {
-                clubs = TwoClubs()
+                clubs = TwoClubs(firstDays: firstDays)
             } else if approving {
                 clubs = Approving()
             } else if invitingLater {
@@ -483,7 +484,9 @@
         /// six members and their days answer, and Kitchen table, whose details answer not found
         /// after `notFoundAfter`, as for a club the caller is no longer in (T9, T14), so a test
         /// sees its Club details loading first; the list read again then holds Sunday people
-        /// alone (`relisted`). Every other call is `NoClubs`'.
+        /// alone (`relisted`). No member has a next day, except on `firstDays`' first days, where
+        /// Nina's is `FirstDaysCalendar.ninasSaturday`, Next up, at that calendar's time. Every
+        /// other call is `NoClubs`'.
         struct TwoClubs: ClubService {
             private static let sunday = ClubRef(
                 id: "club_sunday", name: "Sunday people", timezone: "America/New_York",
@@ -514,7 +517,13 @@
             /// for the tab to come back, which must stay longer than this.
             static let notFoundAfter = Duration.seconds(20)
 
+            /// `FirstDaysCalendar`'s first days: Nina's Saturday on Nina's row.
+            let firstDays: Bool
             private let none = NoClubs()
+
+            init(firstDays: Bool = false) {
+                self.firstDays = firstDays
+            }
 
             private var clock: ServerClock { ServerClock(serverNow: Date(), receivedAt: .now) }
 
@@ -536,12 +545,17 @@
 
             func members(of clubID: String) async throws(APIFailure) -> MemberList {
                 guard clubID == Self.sunday.id else { throw .notFound }
+                let dated = firstDays ? FirstDaysCalendar.ninasSaturday : nil
                 return MemberList(
-                    serverClock: clock, club: Self.sunday,
+                    serverClock: firstDays
+                        ? ServerClock(serverNow: FirstDaysCalendar.serverNow, receivedAt: .now)
+                        : clock,
+                    club: Self.sunday,
                     members: Self.six.enumerated().map { index, member in
-                        Member(
+                        let next = member.name == dated?.star.displayName ? dated : nil
+                        return Member(
                             person: Self.person(member.name), position: index + 1, cover: nil,
-                            nextDay: nil, nextUp: false)
+                            nextDay: next, nextUp: next != nil)
                     },
                     openRevision: nil)
             }
