@@ -31,11 +31,12 @@ A `NavigationStack` with an inline bar titled "Add a drop" and Cancel at the lea
 
 The gaps the handoff names none of are the scale's step nearest frame 18's, listed in `AddGap`. The selected club's header hints + Add "Choose a person and day, or save a private draft." (handoff 12's words in every frame with that header: item 116); the no-club and denied headers keep "Save a private draft or open private drafts." (handoff 3's, which handoff 7 kept), since there + Add offers only the drafts.
 
-## 4. Readings this PR takes (`docs/design/handoff-7/ios-lane-needs.md` section 26, items 114 to 116, for the next brief)
+## 4. Readings this PR takes (`docs/design/handoff-7/ios-lane-needs.md` section 26, items 114 to 117, for the next brief)
 
 1. **The club panel's route** (item 114): frame 18's control routes to the "Authorized club picker"; built as the club switcher (`ClubSwitcher`) over the picker. Choosing a club there selects it everywhere, as the header's switcher does ("The selected club leads", book p13), and the picker then offers that club; Club details, Create a club or an invitation chosen there closes the picker and opens on the tab, as from the header.
 2. **The picker loading and failed** (item 115): no frame. Built with Friends' words under the drafts, which stay usable: "Loading Friends…" under the native indicator, 32 under Open my drafts; "Couldn’t load Friends." with "Check your connection and try again." (or "Try again." for a refusal), and Retry pinned at the foot, hinted "Load Friends again.", the failure said to VoiceOver once as it shows. No club panel in either.
 3. **The header's hint under a selected club** (item 116): handoff 12 gives + Add "Choose a person and day, or save a private draft." in every frame with a selected club, frames 11, 12 and 14 too, where + Add offers only the drafts (a club that hasn't started, the first days before anyone confirms). Built as delivered.
+4. **Private draft's inset** (item 117): frames 17 and 18 draw its folder 13 in, level with the title, and the title from 71; built as Private drafts' row (`PrivateDraftsEntry`: the folder 16 in and centred, the title from 76.5), as Friends keeps it under handoff 12's frames 11 to 13.
 
 ## 5. Tests first, on Linux (`packages/swift/TadayoCore/Tests/TadayoCoreTests/AddDestinationsTests.swift`)
 

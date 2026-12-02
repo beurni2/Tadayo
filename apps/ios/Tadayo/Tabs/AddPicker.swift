@@ -120,7 +120,9 @@ struct AddPicker: View {
                     .foregroundStyle(Palette.secondaryText)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
+            // One spoken group, read as Friends reads its failure: the title, a space, the line.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: failureWords ?? ""))
             .padding(.top, AddGap.draftsToClub)
         case .people(let shown):
             if let club {

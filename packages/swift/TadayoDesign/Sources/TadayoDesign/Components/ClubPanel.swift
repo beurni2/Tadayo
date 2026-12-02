@@ -50,9 +50,7 @@ public struct ClubPanel: View {
             .contentShape(RoundedRectangle(cornerRadius: Radius.surface))
         }
         .buttonStyle(UnchangedWhenPressed())
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: club))
         .accessibilityHint(hint)
-        .accessibilityAddTraits(.isButton)
     }
 }
