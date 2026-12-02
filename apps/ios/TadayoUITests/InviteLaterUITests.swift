@@ -246,7 +246,7 @@ final class InviteLaterUITests: XCTestCase {
         app.leaveWelcome()
         XCTAssertTrue(app.textFields["Email address"].waitForExistence(timeout: 10))
         app.typeText("ben@example.com")
-        app.buttons["Send a code"].tap()
+        app.sendACode()
         XCTAssertTrue(app.codeFieldCame())
         app.typeText("123456")
         app.buttons["Verify code"].tap()

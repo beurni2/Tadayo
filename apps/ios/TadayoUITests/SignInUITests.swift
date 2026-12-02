@@ -109,7 +109,7 @@ final class SignInUITests: XCTestCase {
         let email = app.textFields["Email address"]
         XCTAssertTrue(email.waitForExistence(timeout: 10))
         app.typeText("ben@example.com")
-        app.buttons["Send a code"].tap()
+        app.sendACode()
 
         let code = app.textFields["Six-digit code"]
         XCTAssertTrue(app.codeFieldCame())
@@ -117,12 +117,12 @@ final class SignInUITests: XCTestCase {
         app.navigationBars["Sign in"].buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.staticTexts["What’s your email?"].waitForExistence(timeout: 5))
         XCTAssertEqual(email.value as? String, "ben@example.com")
-        app.buttons["Send a code"].tap()
+        app.sendACode()
         XCTAssertTrue(app.codeFieldCame())
         app.buttons["Change email address"].tap()
         XCTAssertTrue(app.staticTexts["What’s your email?"].waitForExistence(timeout: 5))
         XCTAssertEqual(email.value as? String, "ben@example.com")
-        app.buttons["Send a code"].tap()
+        app.sendACode()
 
         XCTAssertTrue(app.staticTexts["Enter your code"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Sent to ben@example.com"].exists)
@@ -660,7 +660,7 @@ final class SignInUITests: XCTestCase {
         app.leaveWelcome()
         XCTAssertTrue(app.textFields["Email address"].waitForExistence(timeout: 10))
         app.typeText("ben@example.com")
-        app.buttons["Send a code"].tap()
+        app.sendACode()
         XCTAssertTrue(app.codeFieldCame())
         app.typeText("123456")
         app.buttons["Verify code"].tap()

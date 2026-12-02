@@ -107,7 +107,7 @@ final class WelcomeUITests: XCTestCase {
         XCTAssertTrue(email.waitForExistence(timeout: 10))
         email.tap()
         email.typeText("ben@example.com")
-        app.buttons["Send a code"].tap()
+        app.sendACode()
         XCTAssertTrue(app.codeFieldCame())
         app.typeText("123456")
         app.buttons["Verify code"].tap()
