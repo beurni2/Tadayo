@@ -3019,9 +3019,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // of five joined by _, as two SQLSTATE codes would be. Then the narrow check of the eleventh commit's (finding 3):
       // a site code ending in two, three or four numbers. Then the narrow check of the twelfth commit's (finding 2): a
       // phone number in runs of three, three and four at a site code's end. Then the narrow check of the thirteenth
-      // commit's (finding 2): three codes only codes made at random met, written out so a change of seeds can't drop
-      // them: the routines code changed in two places, a location south and east after a LIB code, and a phone number
-      // after an E after the routines code. The narrow checks of the ninth and tenth commits' codes around each of the
+      // commit's (finding 2): three codes no code written out held, so a change of seeds can't drop them: the routines
+      // code changed in two places (which the twelfth commit's codes made at random met and the thirteenth's didn't),
+      // a location south and east after a LIB code, and a phone number after an E after the routines code (each met by
+      // a few of the thirteenth's). The narrow checks of the ninth and tenth commits' codes around each of the
       // four codes of LONG_OPENSSL_CODES are made after this list; the next test refuses codes made at random from real
       // codes, and the one after pins scanner.ts and the forms as it writes them.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
@@ -3426,7 +3427,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     ).toEqual([]);
   });
 
-  it("pins scanner.ts whole by its sha256, and shows the code forms, what isErrorCode takes beside them and the err kind's reading of a code as it writes them, so a change anywhere in the check is a change here, where a review sees it (T58; the slice's narrow checks of its twelfth and thirteenth commits)", () => {
+  it("pins scanner.ts whole by its sha256, and shows the code forms, what isErrorCode takes beside them and the err kind's reading of a code as it writes them, so a change anywhere in the check is a change here, where a review sees it (T58; the slice's narrow checks of its twelfth to fourteenth commits)", () => {
     // Codes made reach a form widened past its digits only where they hold the shape it was drawn for: a count scoped
     // to a family of codes none of the seeds is from (ERR_OSSL_CMS_ with eight digits), or a form taking exactly a
     // phone number's groups after one of the four, passes every code the tests make, and no list of codes reaches
@@ -3437,9 +3438,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // scanner.ts is pinned whole by its sha256: any change to it changes this test, where a review sees it, and a
     // widening is the founder's to approve (T58). Change the hash only with the change to scanner.ts, reviewed as a
     // change to the check. The forms, isErrorCode and the err kind are written out below as well, so the test shows
-    // what they are. What scanner.ts imports is held elsewhere: isObject (operations.ts) only lets an object on to
-    // the checks of its keys, and an operation id is the contract's, which its own tests pin. The next test names the
-    // files that name what scanner.ts exports to the check.
+    // what they are. The pin covers the whole file, the pre-reveal scanner (T10) too: a change to either updates the
+    // hash in the same commit (sha256sum tests/src/privacy/scanner.ts). What scanner.ts imports isn't held here:
+    // isObject (operations.ts) can't widen the check, as it only lets an object on to the checks of its keys, but the
+    // contract's OPERATIONS is a mutable array, read once as scanner.ts loads. The next test names the scripts that
+    // name what scanner.ts exports to the check, and says what else neither test holds.
     const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
     expect(createHash("sha256").update(source).digest("hex")).toBe(
       "13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f",
@@ -3485,35 +3488,54 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     );
   });
 
-  it("names the files that name what scanner.ts exports to the log check, and the names each holds, so a file that could change the check's sets, kinds or needles at run time is seen here (the slice's narrow check of its thirteenth commit)", () => {
-    // A file that imports a set, a map or a class of the log check could change it at run time (an add through a
-    // cast, a prototype's method), in its own process, outside scanner.ts's pin (the slice's narrow check of its
+  it("names the scripts under tests/ that name what scanner.ts exports to the log check, and the names each holds, so a script that names a set, map or class of the check is seen here (the slice's narrow checks of its thirteenth and fourteenth commits)", () => {
+    // A script that imports a set, a map or a class of the log check could change it at run time (an add through a
+    // cast, a method on a class), in its own process, outside scanner.ts's pin (the slice's narrow check of its
     // thirteenth commit, finding 1). The names: what scanner.ts exports from LOG_LINES on, the log check, and
-    // NEVER_VALUE, which the check reads from before it. Only tests/src can import scanner.ts. What a file listed
-    // here does with the names it holds is its own review's.
+    // NEVER_VALUE, which the check reads from before it; every line there that starts with export must be one of them.
+    // The scripts: every .ts, .mts, .cts, .js, .mjs, .cjs, .tsx and .jsx file under tests/ but node_modules, the
+    // vitest configs among them. Neither this test nor the pin holds (the slice's narrow check of its fourteenth
+    // commit, finding 1): a name put together at run time (a namespace import read by a computed key); a global or a
+    // built-in's prototype changed anywhere (Set.prototype.has, RegExp.prototype.test, reached also through a set a
+    // listed script holds); what a listed script does with the names it holds; a setup file, an equality tester or a
+    // vi.mock that names none of them; and the contract's OPERATIONS, a mutable array a script loaded first could push
+    // onto. Each is a change to the tests' code that a review reads. The result is compared as text, with toBe, so no
+    // equality tester a setup file adds can make it pass (finding 2).
     const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
     const start = "/**\n * The messages a line of the API's log has";
     expect(source.split(start).length - 1).toBe(1);
-    const names = [
-      ...[
-        ...source.slice(source.indexOf(start)).matchAll(/^export (?:const|function\*?|class|interface|type) (\w+)/gm),
-      ].map((found) => found[1] ?? ""),
-      "NEVER_VALUE",
-    ];
-    expect(names.length).toBe(14);
-    const root = join(import.meta.dirname, "..");
-    const naming = new Map<string, string[]>();
-    for (const name of readdirSync(root, { recursive: true, encoding: "utf8" }).sort()) {
-      if (!name.endsWith(".ts") || ["privacy/scanner.ts", "privacy/scanner.test.ts"].includes(name)) continue;
-      const text = readFileSync(join(root, name), "utf8");
+    const check = source.slice(source.indexOf(start));
+    const exported = [
+      ...check.matchAll(
+        /^export (?:declare )?(?:async )?(?:abstract )?(?:const|let|var|enum|function\*?|class|interface|type) (\w+)/gm,
+      ),
+    ].map((found) => found[1] ?? "");
+    expect(exported.length).toBe(check.split("\n").filter((line) => line.startsWith("export")).length);
+    expect(exported.length).toBe(13);
+    const names = [...exported, "NEVER_VALUE"];
+    const root = join(import.meta.dirname, "..", "..");
+    const scripts: string[] = [];
+    const walk = (folder: string): void => {
+      for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+        const path = folder === "" ? entry.name : `${folder}/${entry.name}`;
+        if (entry.isDirectory() && entry.name !== "node_modules") walk(path);
+        else if (entry.isFile() && /\.(?:[cm]?[jt]s|[jt]sx)$/.test(entry.name)) scripts.push(path);
+      }
+    };
+    walk("");
+    expect(scripts).toContain("vitest.privacy.config.ts");
+    const naming: string[] = [];
+    for (const path of scripts.sort()) {
+      if (path === "src/privacy/scanner.ts" || path === "src/privacy/scanner.test.ts") continue;
+      const text = readFileSync(join(root, path), "utf8");
       const held = names.filter((each) => new RegExp(`\\b${each}\\b`).test(text)).sort();
-      if (held.length > 0) naming.set(name, held);
+      if (held.length > 0) naming.push(`${path}: ${held.join(" ")}`);
     }
-    expect(naming).toEqual(
-      new Map([
-        ["privacy/log-lines.test.ts", ["LogFacts", "Needles", "TROUBLES", "logProblems"]],
-        ["privacy/matrix.test.ts", ["Needles", "logProblems", "worldTexts"]],
-      ]),
+    expect(naming.join("\n")).toBe(
+      [
+        "src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems",
+        "src/privacy/matrix.test.ts: Needles logProblems worldTexts",
+      ].join("\n"),
     );
   });
 
