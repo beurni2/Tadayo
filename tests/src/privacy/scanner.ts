@@ -2110,13 +2110,12 @@ export const ERROR_CLASSES: ReadonlySet<unknown> = new Set([
  *   letters and digits joined by one _ each, from a letter, holding six digits at most (`ECONNREFUSED`, `E2BIG`,
  *   `ERR_INVALID_URL`, `ERR_OSSL_X509_KEY_VALUES_MISMATCH`, `FST_ERR_CTP_INVALID_MEDIA_TYPE`, `CONNECTION_CLOSED`,
  *   `VERSION_CONFLICT`);
- * - the codes Node gives OpenSSL's general reasons "X509 lib" and "X509V3 lib" raised in the X509 or X509V3 library,
- *   written out whole (`ERR_OSSL_X509V3_X509V3_LIB`): of 4,204 real codes (Node's, its OpenSSL 3.5.9's and its
- *   certificate checks' as Node's src/crypto/crypto_util.cc names them, the libraries' and the contract's), the only
- *   three holding more than six digits, seven and eight (`ERR_OSSL_X509V3_X509_LIB`, `ERR_OSSL_X509_X509V3_LIB`,
- *   `ERR_OSSL_X509V3_X509V3_LIB`), so these forms refuse none of them. Whole, because a library's name read beside
- *   digits joins them: `ERR_OSSL_X509V3_550100` spells a whole phone number (docs/plans/api-b2-log-value-types.md
- *   sections 11 to 13);
+ * - the four codes Node gives OpenSSL's errors that hold more than six digits, written out whole in
+ *   LONG_OPENSSL_CODES (below): of 5,532 real codes (Node's, the libraries' and the contract's; Node 26's names for
+ *   its OpenSSL 3.5.9's errors, as src/crypto/crypto_util.cc and src/crypto/crypto_tls.cc make them, and for its
+ *   certificate checks, as deps/ncrypto/ncrypto.cc does), the only four, so these forms refuse none of them. Whole,
+ *   because a library's name read beside digits joins them: `ERR_OSSL_X509V3_550100` spells a whole phone number
+ *   (docs/plans/api-b2-log-value-types.md sections 11 to 14);
  * - the code's own site code: words of small letters joined by _, then _ and a number of one to three digits, 32
  *   characters at most (`propose_roster_6`), as every site code the API, the worker and the domain write is (the walk
  *   of their sites in scanner.test.ts). That is narrower than packages/domain/src/fault.ts SITE_CODE, which also takes
@@ -2124,24 +2123,39 @@ export const ERROR_CLASSES: ReadonlySet<unknown> = new Set([
  *   widens.
  * safeError keeps any code of letters, digits and _, so a phone number or a location in digits and _ would pass its
  * form. These take six digits at most in a capitals' code, five in SQLSTATE's, three in a site code's number and
- * none of a value in the three OpenSSL codes, so a whole phone number, or a location written with seven digits or
- * more, fails however its digits are split (`TEL_15_55_55_50_10_0`, `N37_7_W122_4`, `tel_15_55_55_50_10_0`,
- * `ERR_OSSL_X509V3_550100`: the slice's narrow checks of its third to seventh commits). What still passes, as a code of the API's would look: any words in capitals or as a site code,
- * a name, a place, an email spelled out or a text of the world in capitals among them (`DEBBY_OKAFOR`,
- * `debby_okafor_1`, `ANA_AT_EXAMPLE_DOT_INVALID`), and so a provider's key id or a one-time password's secret in
- * capitals, which hold few digits; up to six digits in capitals, as part of a phone number (`TEL_550100`) or a
- * location written with six digits or fewer (`N37_W122` to the whole degree, `N48_8_E2_3` to a tenth, `N6_45_E3_39`
- * to a hundredth); and five digits or capitals (`94110`, as a ZIP code is). safeError takes a code from the error
- * thrown, never from a request.
+ * none beside the four OpenSSL codes written out, so a whole phone number, or a location written with seven digits
+ * or more, fails however its digits are split (`TEL_15_55_55_50_10_0`, `N37_7_W122_4`, `tel_15_55_55_50_10_0`,
+ * `ERR_OSSL_X509V3_550100`: the slice's narrow checks of its third to eighth commits). What still passes, as a code of
+ * the API's would look: any words in capitals or as a site code, a name, a place, an email spelled out or a text of
+ * the world in capitals among them (`DEBBY_OKAFOR`, `debby_okafor_1`, `ANA_AT_EXAMPLE_DOT_INVALID`), and so a
+ * provider's key id or a one-time password's secret in capitals, which hold few digits; up to six digits in capitals,
+ * as part of a phone number (`TEL_550100`) or a location written with six digits or fewer (`N37_W122` to the whole
+ * degree, `N48_8_E2_3` to a tenth, `N6_45_E3_39` to a hundredth); and five digits or capitals (`94110`, as a ZIP code
+ * is). safeError takes a code from the error thrown, never from a request.
  */
 const ERROR_CODE_FORMS: readonly RegExp[] = [
   /^[0-9A-Z]{5}$/,
   /^(?!(?:[^0-9]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,
-  /^ERR_OSSL_X509(?:V3)?_X509(?:V3)?_LIB$/,
   /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,
 ];
+
+/**
+ * The four real codes that hold more than six digits, seven and eight, so the capitals' form refuses them: Node's
+ * names for OpenSSL's general reasons "X509 lib" and "X509V3 lib" raised in the X509 or X509V3 library, and for an
+ * error the X509V3 library raises with no reason, which OpenSSL names by the library itself, "X509 V3 routines"
+ * (crypto/err/err.c ERR_reason_error_string). Written out, so no value rides in them, and pinned whole in
+ * scanner.test.ts (the slice's narrow check of its eighth commit).
+ */
+export const LONG_OPENSSL_CODES: ReadonlySet<string> = new Set([
+  "ERR_OSSL_X509_X509V3_LIB",
+  "ERR_OSSL_X509V3_X509_LIB",
+  "ERR_OSSL_X509V3_X509V3_LIB",
+  "ERR_OSSL_X509V3_X509_V3_ROUTINES",
+]);
 const isErrorCode = (value: unknown): boolean =>
-  typeof value === "string" && value.length <= 64 && ERROR_CODE_FORMS.some((form) => form.test(value));
+  typeof value === "string" &&
+  value.length <= 64 &&
+  (LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS.some((form) => form.test(value)));
 
 /**
  * The one kind of value the API writes under each key of LOG_KEYS but `reqId`, whose form is checked instead
@@ -2150,7 +2164,7 @@ const isErrorCode = (value: unknown): boolean =>
  * API writes one (PR #174's second review; docs/plans/api-b2-log-value-types.md); and where the API writes a
  * word of a fixed list (an operation id, a trouble, a message, an error's class), only such a word goes, so a
  * location or a phone number written as text can't pass there either (the slice's first review, S3, and its narrow
- * checks). An error's code is held to the forms of the codes the API meets (ERROR_CODE_FORMS).
+ * checks). An error's code is held to the forms of the codes the API meets (ERROR_CODE_FORMS, LONG_OPENSSL_CODES).
  */
 export const LOG_KINDS: ReadonlyMap<string, readonly [string, (value: unknown) => boolean]> = new Map([
   ["level", ["one of pino's levels (10, 20, 30, 40, 50 or 60)", (value: unknown) => PINO_LEVELS.has(value)]],

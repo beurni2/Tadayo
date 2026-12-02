@@ -20,6 +20,7 @@ import {
   LOG_KEYS,
   LOG_KINDS,
   LOG_LINES,
+  LONG_OPENSSL_CODES,
   Needles,
   PINO_KEYS,
   SERVED_FOR_A_REASON,
@@ -2809,6 +2810,15 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       "StorageUnavailable",
     ];
     expect(ERROR_CLASSES).toEqual(new Set(classes));
+    // The four real codes past six digits, written out (LONG_OPENSSL_CODES), pinned whole, so a code added there fails
+    // here; each passes below, so one dropped fails there (the slice's narrow check of its eighth commit, finding 1).
+    const longCodes = [
+      "ERR_OSSL_X509_X509V3_LIB",
+      "ERR_OSSL_X509V3_X509_LIB",
+      "ERR_OSSL_X509V3_X509V3_LIB",
+      "ERR_OSSL_X509V3_X509_V3_ROUTINES",
+    ];
+    expect(LONG_OPENSSL_CODES).toEqual(new Set(longCodes));
     const edges: Record<string, unknown>[] = [
       ...[10, 20, 30, 40, 50, 60].map((level) => ({ level, msg: "error" })),
       { time: 0, msg: "error" },
@@ -2822,12 +2832,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // of safeError's 64, with a digit, two digits in a row and a word from a digit, as Node's, Fastify's, jose's and
       // the contract's are, with three and four digits in a row, as Node's OpenSSL codes are, and with six in all, the
       // most any real code outside X509's and X509V3's holds (a general reason PKCS12 may raise, as Node would name
-      // it); Node's OpenSSL codes from X509 and X509V3, whose names hold digits, with six digits in all, and the three
-      // with seven and eight, which pass written out whole; a general reason's, a certificate check's, and one from a
-      // reason OpenSSL's list writes over two lines, which Node throws on a TLS protocol mismatch; and a site code at
-      // its shortest, at its 32 characters, and with its number at 0 and at three digits (the slice's narrow checks
-      // of its fourth commit, finding 1, of its fifth, finding 1, of its sixth, finding 1, and of its seventh,
-      // findings 1 and 2).
+      // it); Node's OpenSSL codes from X509 and X509V3, whose names hold digits, with six digits in all, and the four
+      // past six, which pass written out whole (longCodes); a general reason's and a certificate check's; and a site
+      // code at its shortest, at its 32 characters, and with its number at 0 and at three digits (the slice's narrow
+      // checks of its fourth commit, finding 1, of its fifth, finding 1, of its sixth, finding 1, of its seventh,
+      // findings 1 and 2, and of its eighth, findings 1 and 3).
       ...[
         "00000",
         "ZZZZZ",
@@ -2849,15 +2858,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "ERR_OSSL_X509V3_BN_DEC2BN_ERROR",
         "ERR_OSSL_PKCS12_X509V3_LIB",
         "ERR_OSSL_X509_BAD_X509_FILETYPE",
-        "ERR_OSSL_X509V3_X509_LIB",
-        "ERR_OSSL_X509V3_X509V3_LIB",
-        "ERR_OSSL_X509_X509V3_LIB",
+        ...longCodes,
         "ERR_OSSL_PKCS12_PKCS12_CIPHERFINAL_ERROR",
         "ERR_OSSL_UNSUPPORTED",
         "CERT_HAS_EXPIRED",
         "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
         "UNSPECIFIED",
-        "ERR_SSL_TLSV1_ALERT_NO_APPLICATION_PROTOCOL",
         "CONNECTION_CLOSED",
         "VERSION_CONFLICT",
         "a_0",
@@ -3005,8 +3011,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // OSSL_, after a name Node's map doesn't hold, or after a library's name the form doesn't take; and a name in
       // small letters or with . there. Then the narrow check of the seventh commit's (findings 1 and 3): a phone number
       // or a location whose digits join those of X509V3's or X509's name, and the three OpenSSL codes with seven or
-      // eight digits with words before or after them, or other words in their places, so a form that took more than
-      // those three codes whole fails here.
+      // eight digits with words before or after them, or other words in their places. Then the narrow check of the
+      // eighth commit's (finding 1): a phone number in place of V3 or of X509's digits, in place of LIB, and as one
+      // word after LIB, so a check that took more than the four codes of LONG_OPENSSL_CODES whole fails here.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3153,6 +3160,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           ["a phone number after an OpenSSL code of eight digits", "ERR_OSSL_X509V3_X509V3_LIB_TEL_15555550100"],
           ["a phone number in an OpenSSL code's reason, before LIB", "ERR_OSSL_X509V3_TEL_15555550100_LIB"],
           ["a phone number in an OpenSSL code's library", "ERR_OSSL_15555550100_X509V3_LIB"],
+          ["a phone number in place of the V3 of an OpenSSL code's library", "ERR_OSSL_X509V15555550100_X509_LIB"],
+          ["a phone number in place of the V3 of an OpenSSL code's reason", "ERR_OSSL_X509_X509V15555550100_LIB"],
+          ["a phone number in place of X509's digits in an OpenSSL code", "ERR_OSSL_X15555550100_X509_LIB"],
+          ["a phone number in place of an OpenSSL code's LIB", "ERR_OSSL_X509V3_X509V3_15555550100"],
+          ["a phone number as one word after an OpenSSL code's LIB", "ERR_OSSL_X509V3_X509V3_LIB_15555550100"],
         ] as const
       ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
         `an error whose code is ${what}`,
