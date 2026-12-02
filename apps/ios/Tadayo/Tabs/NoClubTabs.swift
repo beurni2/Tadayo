@@ -166,7 +166,7 @@ private struct NoClubActions: View {
 }
 
 /// Friends' and Memories' page title, `utilityTitle` 32/35, as a heading.
-private struct PageTitle: View {
+struct PageTitle: View {
     let words: LocalizedStringKey
 
     var body: some View {

@@ -575,6 +575,39 @@ import Observation
             lastPicker: { [weak self] in self?.lastPicker(of: club.id) })
     }
 
+    /// The club whose roster last answered not found and had the list read again, until the next
+    /// roster is made: that one, if it's for the same club, is relisting (`FriendsModel`).
+    @ObservationIgnored private var friendsRelisting: String?
+
+    /// Friends' roster for the selected club (`docs/plans/ios-b2-friends.md` section 2), while
+    /// the tabs show it and it is active or paused, or nil: a club that hasn't started has no
+    /// roster to read (handoff 12's frame 12), and a suspended one shows every tab's denial. Its
+    /// answers count only while the session it was made in lasts and the club is still the
+    /// selected one; a not found has the list read again, which decides, and if the list still
+    /// holds the club, the roster made next for it fails on another not found instead of reading
+    /// the list again, as Home does (`loadHome(relisting:)`); a `signedOut` answer ends the
+    /// session.
+    public func friends(deviceZone: TimeZone = .autoupdatingCurrent) -> FriendsModel? {
+        let relisting = friendsRelisting
+        friendsRelisting = nil
+        guard route == .tabs, let club = selectedClub,
+            club.state == .active || club.state == .paused
+        else { return nil }
+        let made = epoch
+        return FriendsModel(
+            club: club, clubs: clubService, deviceZone: deviceZone,
+            current: { [weak self] in
+                guard let self else { return false }
+                return epoch == made && selectedClubID == club.id
+            },
+            relisting: relisting == club.id,
+            gone: { [weak self] in
+                self?.friendsRelisting = club.id
+                await self?.loadClubs()
+            },
+            signedOut: { [weak self] in await self?.endedByServer() })
+    }
+
     /// `G01-create` as the tabs first show, once, after Welcome's Create a club
     /// (`createsClubOnArrival`), or nil.
     public func arrivalCreate() -> CreateClubModel? {

@@ -127,8 +127,8 @@ struct TabsView: View {
         var home: RootModel.Home
         var accepted: [AcceptedInvitation] = []
 
-        func shown(on tab: ClubTab) -> TabShown {
-            TabShown(clubs, selected: selected, home: home, on: tab)
+        func shown(on tab: ClubTab, friends: FriendsModel.Roster? = nil) -> TabShown {
+            TabShown(clubs, selected: selected, home: home, on: tab, friends: friends)
         }
     }
 
@@ -161,6 +161,8 @@ struct TabsView: View {
     /// (`RootModel.dayPicker(from:)`).
     let clubWeek: @MainActor (ClubSummary?) -> ClubWeekModel?
     let weekPicker: @MainActor (ClubWeekModel) -> DayPickerModel?
+    /// Friends' roster for the selected club, or nil (`RootModel.friends(deviceZone:)`).
+    let friends: @MainActor () -> FriendsModel?
     @State private var selection: Selection
     @State private var switching = false
     /// Each club tab's pushed screens.
@@ -199,8 +201,13 @@ struct TabsView: View {
     @State private var shownAccepted: InvitationModel?
     /// The day picker last opened, which stays drawn while it slides away.
     @State private var picking: DayPickerModel?
-    /// The club's week last opened from Club details, which stays drawn while it slides away.
+    /// The club's week last opened from Club details or Friends, which stays drawn while it
+    /// slides away.
     @State private var shownWeek: ClubWeekModel?
+    /// Friends' roster for the selected club while it's active or paused, made when Friends is
+    /// chosen (`showRoster`): made again for another club, or once the club's state changes or
+    /// the roster has closed.
+    @State private var roster: FriendsModel?
     /// What VoiceOver has been told of the selected tab, across the screens pushed over it.
     @State private var announcer = TabAnnouncer()
 
@@ -224,6 +231,7 @@ struct TabsView: View {
         refreshHome: @escaping @MainActor () async -> Void = {},
         clubWeek: @escaping @MainActor (ClubSummary?) -> ClubWeekModel? = { _ in nil },
         weekPicker: @escaping @MainActor (ClubWeekModel) -> DayPickerModel? = { _ in nil },
+        friends: @escaping @MainActor () -> FriendsModel? = { nil },
         logOut: @escaping @MainActor () async -> Void
     ) {
         self.state = Values(
@@ -246,6 +254,7 @@ struct TabsView: View {
         self.refreshHome = refreshHome
         self.clubWeek = clubWeek
         self.weekPicker = weekPicker
+        self.friends = friends
         self.logOut = logOut
         _selection = State(initialValue: selection)
     }
@@ -350,6 +359,38 @@ struct TabsView: View {
         .onChange(of: state.selected?.id) { _, _ in
             closeClubScreens()
         }
+        // Another club, or the club started, paused or resumed, while Friends shows: its roster,
+        // made again, after this update. The list's answer that changes the key can be the one
+        // that turns a tab's root, as a join does, and a state written in that update kept the
+        // join's pop from showing: "Opening…" stayed up (`docs/LIMITATIONS.md`, 2026-12-01).
+        .onChange(of: rosterKey) { _, _ in
+            guard selection == .friends else { return }
+            Task { showRoster() }
+        }
+        // Friends chosen, or the tabs first drawn on it: its roster at once, in this update, which
+        // a tap on the tab bar makes and which turns no stack's root.
+        .onChange(of: selection, initial: true) { _, now in
+            if now == .friends { showRoster() }
+        }
+        // Back on Friends from a screen over it: a roster it already has, if still current, is
+        // read again quietly, from a task; a join on Friends empties this path too, and makes its
+        // roster through the key's change.
+        .onChange(of: paths[.friends]?.isEmpty ?? true) { _, empty in
+            guard empty, selection == .friends else { return }
+            Task {
+                guard let roster, rosterIsCurrent(roster) else { return }
+                await roster.refresh()
+            }
+        }
+        // When the selected club's Home comes back while Friends shows (after the day picker,
+        // say), Friends' roster, once loaded, is read again quietly too. On another tab,
+        // choosing Friends reads it.
+        .onChange(of: state.home) { _, now in
+            guard now != .loading, selection == .friends, let roster, rosterIsCurrent(roster),
+                case .loaded = roster.roster
+            else { return }
+            Task { await roster.refresh() }
+        }
         .onChange(of: shownDetails?.closed ?? false) { _, closed in
             if closed { closeClubScreens() }
         }
@@ -362,8 +403,52 @@ struct TabsView: View {
     private var seen: TabAnnouncer.Seen {
         let tab = selection.tab
         return TabAnnouncer.Seen(
-            tab: tab, shown: state.shown(on: tab ?? .home),
+            tab: tab, shown: state.shown(on: tab ?? .home, friends: rosterShown),
             covered: tab.map { !(paths[$0]?.isEmpty ?? true) } ?? false)
+    }
+
+    /// What Friends draws from: the roster of the selected club, while its model is that club's
+    /// and hasn't closed.
+    private var rosterShown: FriendsModel.Roster? {
+        guard let roster, rosterIsCurrent(roster) else { return nil }
+        return roster.roster
+    }
+
+    /// Whether `roster` is the selected club's, for its state, and hasn't closed.
+    private func rosterIsCurrent(_ roster: FriendsModel) -> Bool {
+        !roster.closed && roster.club.id == state.selected?.id
+            && roster.club.state == state.selected?.state
+    }
+
+    /// Friends chosen, or its club changed under it: its roster, made for the selected club unless
+    /// it has a current one, is read, quietly once it has one. Only for Friends, so no roster is
+    /// made while Home shows a join; and, for a change of the club, from a task after the update,
+    /// which can be a join's on Friends.
+    private func showRoster() {
+        guard rosterKey != nil else { return }
+        if !(roster.map { rosterIsCurrent($0) } ?? false) { roster = friends() }
+        guard let roster, rosterIsCurrent(roster) else { return }
+        Task { await roster.refresh() }
+    }
+
+    /// The selected club and its state, while the list holds it: what Friends' roster is for.
+    private var rosterKey: String? {
+        guard case .listed = state.clubs, let selected = state.selected else { return nil }
+        return "\(selected.id) \(selected.state.rawValue)"
+    }
+
+    /// Friends' See schedule: the club's week on Friends, once however fast it's tapped.
+    private func openFriendsSchedule(on tab: ClubTab) {
+        guard paths[tab]?.isEmpty ?? true, let model = clubWeek(nil) else { return }
+        shownWeek = model
+        paths[tab] = [.schedule]
+    }
+
+    /// A Friends row, or Home's See captions: the upcoming day for that occurrence, once however
+    /// fast it's tapped.
+    private func openUpcoming(_ day: UpcomingDay, on tab: ClubTab) {
+        guard paths[tab]?.isEmpty ?? true else { return }
+        paths[tab] = [.upcoming(day)]
     }
 
     /// Club details for the selected club, or G01-create, on the selected tab, once the switcher
@@ -950,6 +1035,8 @@ struct TabsView: View {
             if let picking {
                 DayPickerDestination(model: picking) { closeDayPicker(on: tab) }
             }
+        case .upcoming(let day):
+            UpcomingDayScreen(day: day)
         }
     }
 
@@ -963,7 +1050,11 @@ struct TabsView: View {
                 openAccepted: { open($0, on: tab) }, goHome: { selection = .home },
                 reviewMembers: { openProposedRoster(state.selected?.ref, on: tab) },
                 openDetails: { openDetails(on: tab) }, goMemories: { selection = .memories },
-                chooseDays: { openDayPicker(on: tab) }
+                chooseDays: { openDayPicker(on: tab) },
+                friends: tab == .friends ? rosterShown : nil,
+                retryFriends: { await roster?.load() },
+                openUpcoming: { openUpcoming($0, on: tab) },
+                openSchedule: { openFriendsSchedule(on: tab) }
             )
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ClubRoute.self) { route in
@@ -1001,10 +1092,11 @@ struct TabsView: View {
         switch new {
         case .loading:
             return (String(localized: tab.loading), true)
-        case .noClub, .awaiting, .waiting, .quiet, .paused, .confirmDays, .noDays:
+        case .noClub, .awaiting, .waiting, .quiet, .paused, .confirmDays, .noDays, .friends,
+            .friendsNotStarted, .memories:
             guard tab == .home, old == .loading else { return nil }
             return (String(localized: "tabs.updated.home"), true)
-        case .failed(let failure), .homeFailed(let failure):
+        case .failed(let failure), .homeFailed(let failure), .friendsFailed(let failure):
             return (tab.spoken(failure), false)
         case .notInThisBuild:
             return (String(localized: "tabs.notInThisBuild"), false)

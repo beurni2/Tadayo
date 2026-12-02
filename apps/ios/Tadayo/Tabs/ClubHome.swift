@@ -26,8 +26,9 @@ extension ClubRef {
 /// (`PastDayCard`), when the server sends one, last on every waiting Home, a paused club's
 /// included (`handoff12.home.pastDayCard.scope`; frame 8's fixture has none).
 ///
-/// Add, See captions and Revisit show and do nothing yet: Add's composer is B4's, the captions
-/// PR 6's and the past day B5's (FQ85). Each names its exact occurrence in its hint (T4).
+/// See captions pushes the upcoming day's header for its exact occurrence (`UpcomingDayScreen`;
+/// `docs/plans/ios-b2-friends.md` section 1); Add and Revisit show and do nothing yet: Add's
+/// composer is B4's and the past day B5's (FQ85). Each names its exact occurrence in its hint (T4).
 ///
 /// The countdown runs from the server's time when Home answered and the time that has really
 /// passed since (`ServerClock`), and changes once a minute (`Countdown.nextChange`); the
@@ -36,6 +37,7 @@ struct HomeWaiting: View {
     let home: RootModel.WaitingHome
     let heading: AccessibilityFocusState<TabFocus?>.Binding
     let openDetails: () -> Void
+    var seeCaptions: () -> Void = {}
     @Environment(\.deviceZone) private var device
     @Environment(\.locale) private var locale
     /// The server's time as of the last minute the countdown changed, by the clock it was read
@@ -72,8 +74,7 @@ struct HomeWaiting: View {
             .buttonStyle(.tadayoPrimary)
             .accessibilityHint(Text(verbatim: addHint(labels)))
             .padding(.top, Spacing.l)
-            Button {
-            } label: {
+            Button(action: seeCaptions) {
                 Text("home.captions")
             }
             .buttonStyle(.tadayoText)

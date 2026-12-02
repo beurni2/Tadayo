@@ -130,8 +130,8 @@ final class ProposedRosterUITests: XCTestCase {
         XCTAssertTrue(review.waitForExistence(timeout: 10))
         review.tap()
         XCTAssertTrue(app.staticTexts["Proposed roster"].waitForExistence(timeout: 5))
-        XCTAssertTrue(element("Ben, you.", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(element("Debby.", in: app).exists)
+        XCTAssertTrue(element("Ben, you", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("Debby", in: app).exists)
         XCTAssertTrue(app.buttons["Approve roster for Sunday people."].exists)
     }
 

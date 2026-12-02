@@ -28,6 +28,27 @@ final class DayHeaderTests: XCTestCase {
         XCTAssertEqual(AccessibilityElements.of(header).map(\.isHeader), [true])
     }
 
+    /// Away from the club's zone the phone's opening is read first, then the club's, each in full
+    /// with its year (`opens.travelling.vo`; `docs/plans/ios-b2-friends.md`, reading 3): Debby's
+    /// Friday opens at 1 AM on Saturday in Auckland. In the club's own zone, compared by its
+    /// identifier, it reads as at home.
+    func testAwayTheCollectingHeaderReadsThePhonesOpeningThenTheClubs() {
+        assertReads(
+            DayHeader(
+                collecting: FixtureCast.collectingDay, device: FixtureCast.auckland,
+                labels: FixtureCast.labels),
+            [
+                Read(
+                    "Opens Saturday, November 14, 2026 at 1\u{202F}AM, Auckland; Friday, "
+                        + "November 13, 2026 at \(seven), New York.")
+            ])
+        assertReads(
+            DayHeader(
+                collecting: FixtureCast.collectingDay, device: FixtureCast.zone,
+                labels: FixtureCast.labels),
+            [Read(opening)])
+    }
+
     /// A screen in the current year writes the date without its year; VoiceOver still reads it.
     func testTheCurrentYearsFormStillSpeaksTheYear() {
         assertReads(

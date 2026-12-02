@@ -219,6 +219,36 @@ final class TabsSnapshotTests: XCTestCase {
         snapHome(ClubFixtures.noDaysMondayWithPast, named: "H01-no-days-past")
     }
 
+    // MARK: Friends and Memories before the club starts, in its first days and paused
+
+    func testF01NotStarted() {
+        snap(
+            ClubFixtures.listed(ClubFixtures.sunday), selected: ClubFixtures.sunday,
+            home: .awaiting(review: false), on: .friends, named: "F01-not-started",
+            variants: [.light, .dark])
+    }
+
+    func testM01NotStarted() {
+        snap(
+            ClubFixtures.listed(ClubFixtures.sunday), selected: ClubFixtures.sunday,
+            home: .awaiting(review: false), on: .memories, named: "M01-not-started",
+            variants: [.light, .dark])
+    }
+
+    func testM01FirstDays() {
+        snap(
+            ClubFixtures.listed(ClubFixtures.sundayActive, ClubFixtures.kitchen),
+            selected: ClubFixtures.sundayActive, home: ClubFixtures.confirmDays(1),
+            on: .memories, named: "M01-first-days", variants: [.light, .xl])
+    }
+
+    func testM01Paused() {
+        snap(
+            ClubFixtures.listed(ClubFixtures.kitchenPaused, ClubFixtures.sundayActive),
+            selected: ClubFixtures.kitchenPaused, home: .paused, on: .memories,
+            named: "M01-paused", variants: [.light])
+    }
+
     func testH01AccessLost() {
         snapLost(on: .home, named: "H01-access-lost")
     }
@@ -460,12 +490,56 @@ final class TabsSnapshotTests: XCTestCase {
         }
     }
 
-    func testFriendsAndMemoriesOfAClubThatHasntStartedAreThisBuildsTitle() {
-        for tab in [ClubTab.friends, .memories] {
-            let view = club(ClubFixtures.sunday, home: .awaiting(review: false), on: tab)
-            heading("This version of Tadayo can’t show clubs yet.", in: view)
+    func testFriendsAndMemoriesOfAClubThatHasntStartedSayWhenTheyllAppear() {
+        // Handoff 12's frames 12 and 14: the page title and its line, with no roster, footer or
+        // Review members (Home keeps the setup review, `rootTabs.friends.notStarted`).
+        let friends = club(ClubFixtures.sunday, home: .awaiting(review: true), on: .friends)
+        heading("Friends", in: friends)
+        var elements = AccessibilityElements.of(friends)
+        XCTAssertTrue(
+            elements.contains { $0.label == "Friends will appear after the club starts." },
+            "\(elements)")
+        XCTAssertTrue(elements.contains { $0.label == "Private drafts" }, "\(elements)")
+        for absent in ["Review members", "See schedule", "Choose who it’s for."] {
+            XCTAssertFalse(elements.contains { $0.label == absent }, "\(absent): \(elements)")
+        }
+        let memories = club(ClubFixtures.sunday, home: .awaiting(review: true), on: .memories)
+        heading("Memories", in: memories)
+        elements = AccessibilityElements.of(memories)
+        XCTAssertTrue(
+            elements.contains {
+                $0.label == "Memories will appear after the club starts and a day opens."
+            }, "\(elements)")
+        XCTAssertFalse(elements.contains { $0.label == "Review members" }, "\(elements)")
+    }
+
+    func testMemoriesInTheFirstDaysIsOneHeadingWithNoNextLine() {
+        // Handoff 12's frame 15, for a Home that asks the viewer to choose and for one with no
+        // day coming and nothing kept (handoff 6's C-01, T49).
+        for home in [ClubFixtures.confirmDays(1), ClubFixtures.noDaysMonday] {
+            let view = club(ClubFixtures.sundayActive, home: home, on: .memories)
+            heading("Your first memories are ahead.", in: view)
             let elements = AccessibilityElements.of(view)
-            XCTAssertFalse(elements.contains { $0.label == "Review members" }, "\(elements)")
+            XCTAssertFalse(elements.contains { $0.label.hasPrefix("Next") }, "\(elements)")
+            XCTAssertFalse(elements.contains { $0.label == "Memories" }, "\(elements)")
+        }
+    }
+
+    func testMemoriesOfAPausedClubSaysNewDaysArePaused() {
+        let view = club(ClubFixtures.kitchenPaused, home: .paused, on: .memories)
+        heading("Memories", in: view)
+        let elements = AccessibilityElements.of(view)
+        XCTAssertTrue(elements.contains { $0.label == "New days are paused." }, "\(elements)")
+    }
+
+    func testEveryOtherActiveMemoriesKeepsThisBuildsTitleUntilPastDaysAreRead() {
+        // Reading 5: M01-empty's Next line and frame 16's archive need B5's and B6's reads.
+        for home in [
+            ClubFixtures.waitingFriday, ClubFixtures.quietFriday, ClubFixtures.noDaysMondayWithPast,
+        ] {
+            heading(
+                "This version of Tadayo can’t show clubs yet.",
+                in: club(ClubFixtures.sundayActive, home: home, on: .memories))
         }
     }
 
@@ -806,8 +880,9 @@ final class TabsSnapshotTests: XCTestCase {
     private func snap(
         _ clubs: RootModel.Clubs, selected: ClubSummary? = nil, home: RootModel.Home = .loading,
         invitations: [AcceptedInvitation] = [], on tab: TabsView.Selection,
-        device: TimeZone = Zones.newYork, named state: String, testName: String = #function,
-        line: UInt = #line
+        device: TimeZone = Zones.newYork, named state: String,
+        variants: [ScreenSnapshot.Variant] = ScreenSnapshot.Variant.allCases,
+        testName: String = #function, line: UInt = #line
     ) {
         let shown = tab.tab.map { TabShown(clubs, selected: selected, home: home, on: $0) }
         ScreenSnapshot.assert(
@@ -817,7 +892,7 @@ final class TabsSnapshotTests: XCTestCase {
             )
             // The simulator's own zone isn't the frames': each frame names the phone's.
             .environment(\.deviceZone, device),
-            named: state, busy: shown == .loading, testName: testName,
+            named: state, busy: shown == .loading, variants: variants, testName: testName,
             line: line)
     }
 }

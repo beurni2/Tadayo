@@ -109,6 +109,30 @@
         }
       }
     },
+    "day.opens.club" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.upcoming.club: {clubOpenFullDate} then {clubOpenTime} then {clubZoneName}, under day.opens.travelling (DayHeader, F02)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "day.opens.travelling" : {
+      "comment" : "handoff 5 copy-contracts, handoff5.upcoming.local: {fullDate} then {localOpenTime} then {deviceZoneName}, the day header's first opening line away from the club's zone (DayHeader, F02; docs/plans/ios-b2-friends.md, reading 3); the year shows only where VisibleYear asks",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens %1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
     "day.until" : {
       "comment" : "the open day header's line, {closeTime}, as handoff 0's H01-open and 2.1's H01-open and H01-your-day draw it (\"Until 1 AM · Kept in Memories\"); no copy contract words it; the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19)",
       "extractionState" : "manual",
@@ -278,7 +302,7 @@
       }
     },
     "friends.date" : {
-      "comment" : "handoff 5 copy-contracts, handoff5.friends.date: {fullDate} then {openTime}; the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19)",
+      "comment" : "handoff 5 copy-contracts, handoff5.friends.date: {fullDate} then {openTime}, a Friends row's date line in the club's zone (PersonRow), which handoff 12's copy replacements name for every F01 date line (handoff3.F01.date.*; handoff12.friends.date, with Opens at, is the C01 picker's, frames 18 and 22); the year shows only where VisibleYear asks; the middle dot bound to the word before it by a no-break space, so no line starts with it (the check of handoff 7, V-19)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -338,7 +362,7 @@
       }
     },
     "friends.nextUp.vo" : {
-      "comment" : "handoff 5 copy-contracts, handoff5.friends.nextUp.vo: {nextUpText} in friends.row.vo, with its space",
+      "comment" : "handoff 5 copy-contracts, handoff5.friends.nextUp.vo: {nextUpText} in friends.row.travelling.vo, with its space; handoff 12 replaced only the reading at home (PersonRow)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -350,25 +374,37 @@
       }
     },
     "friends.row.hint" : {
-      "comment" : "handoff 6 copy-contracts, handoff6.friends.row.hint: {occasionInSentence}",
+      "comment" : "handoff 12 copy-contracts, handoff12.friends.row.hint: {namedOccasion}, \"Nina’s Saturday\" or occasion.self.inSentence (PersonRow)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open %@."
+            "value" : "Open captions for %@."
+          }
+        }
+      }
+    },
+    "friends.row.next.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.friends.row.next.vo: the same for the member the server marks Next up (PersonRow)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Opens at %3$@, %4$@. Next up."
           }
         }
       }
     },
     "friends.row.noDate.vo" : {
-      "comment" : "handoff 6 copy-contracts, handoff6.friends.row.noDate.vo: {personSpeech}",
+      "comment" : "handoff 12 copy-contracts, handoff12.friends.row.noDate.vo: {personLabel} alone, for a member with no next day, with no hint (PersonRow)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@."
+            "value" : "%@"
           }
         }
       }
@@ -386,13 +422,13 @@
       }
     },
     "friends.row.vo" : {
-      "comment" : "handoff 5 copy-contracts, handoff5.friends.row.vo: {personSpeech}, {nextUpText}, {fullDateTime}, {clubZoneName}",
+      "comment" : "handoff 12 copy-contracts, handoff12.friends.row.vo: {personLabel} (the name, or person.self.vo), {fullDateWithYear}, {time}, {clubZoneName} (PersonRow)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@. %2$@%3$@, %4$@."
+            "value" : "%1$@. %2$@. Opens at %3$@, %4$@."
           }
         }
       }
@@ -429,6 +465,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "your %@"
+          }
+        }
+      }
+    },
+    "opens.travelling.vo" : {
+      "comment" : "the day header's opening away from the club's zone as VoiceOver reads it, in handoff 5's card.status.travelling.vo form without its hidden-content sentence, as opens.vo is card.status.vo's: {localFullDateTime}, {deviceZoneName}, {clubFullDateTime}, {clubZoneName} (DayHeader, F02)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens %1$@, %2$@; %3$@, %4$@."
           }
         }
       }

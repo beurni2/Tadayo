@@ -5,13 +5,14 @@ import XCTest
 
 @testable import Tadayo
 
-/// What VoiceOver reads for each roster row, exactly as handoff 6's `screen-copy.json` gives it
-/// (handoff 5's `friends.row.vo` and `friends.row.travelling.vo`, handoff 6's `friends.row.hint`
-/// and `friends.row.noDate.vo`), with ICU's narrow space before AM; and what a row's input can
-/// hold. The rows are the live roster's, in the current year, so their visible dates have no
-/// year: each spoken date still has it (FQ44). The avatar and the chevron are never read. A
-/// member with no day is read by name alone, with no hint and nothing to tap (FQ48: nothing says
-/// whether they've confirmed).
+/// What VoiceOver reads for each roster row, exactly as the delivered copy gives it: at home,
+/// handoff 12's `friends.row.vo` and `.row.next.vo` (Next up last), `friends.row.hint` and
+/// `friends.row.noDate.vo`; away, handoff 5's `friends.row.travelling.vo` (Next up first), which
+/// handoff 12 left as it was (`docs/plans/ios-b2-friends.md`, readings 1 and 2); with ICU's
+/// narrow space before AM; and what a row's input can hold. The rows are the live roster's, in
+/// the current year, so their visible dates have no year: each spoken date still has it (FQ44).
+/// The avatar and the chevron are never read. A member with no day is read by name alone, with
+/// no hint and nothing to tap (FQ48: nothing says whether they've confirmed).
 @MainActor
 final class PersonRowTests: XCTestCase {
     func testTheViewersRowSaysYouAndHintsTheirOwnDay() {
@@ -19,18 +20,19 @@ final class PersonRowTests: XCTestCase {
             row(FixtureCast.member(FixtureCast.ben)),
             [
                 Read(
-                    "Ben, you. Monday, November 9, 2026 at \(seven), New York.",
-                    hint: "Open your Monday.", isButton: true)
+                    "Ben, you. Monday, November 9, 2026. Opens at \(seven), New York.",
+                    hint: "Open captions for your Monday.", isButton: true)
             ])
     }
 
-    func testNextUpIsReadBeforeTheDate() {
+    /// At home, handoff 12 reads Next up last, after the opening (`friends.row.next.vo`).
+    func testNextUpIsReadAfterTheOpening() {
         assertReads(
             row(FixtureCast.member(FixtureCast.nina)),
             [
                 Read(
-                    "Nina. Next up. Saturday, November 7, 2026 at \(seven), New York.",
-                    hint: "Open Nina’s Saturday.", isButton: true)
+                    "Nina. Saturday, November 7, 2026. Opens at \(seven), New York. Next up.",
+                    hint: "Open captions for Nina’s Saturday.", isButton: true)
             ])
     }
 
@@ -39,13 +41,14 @@ final class PersonRowTests: XCTestCase {
             row(FixtureCast.member(FixtureCast.maya)),
             [
                 Read(
-                    "Maya. Tuesday, November 10, 2026 at \(seven), New York.",
-                    hint: "Open Maya’s Tuesday.", isButton: true)
+                    "Maya. Tuesday, November 10, 2026. Opens at \(seven), New York.",
+                    hint: "Open captions for Maya’s Tuesday.", isButton: true)
             ])
     }
 
     /// In Auckland, Ben's Monday opens on Tuesday at 1 AM: read there first, then in the club's
-    /// zone, and the hint keeps the club's weekday (handoff 6's `F01-friends-travelling`).
+    /// zone, and the hint keeps the club's weekday (handoff 6's `F01-friends-travelling`). Away,
+    /// handoff 5's reading stands, Next up first.
     func testTravellingReadsThePhonesZoneThenTheClubs() {
         assertReads(
             row(FixtureCast.member(FixtureCast.ben), device: FixtureCast.auckland),
@@ -53,7 +56,7 @@ final class PersonRowTests: XCTestCase {
                 Read(
                     "Ben, you. Tuesday, November 10, 2026 at 1\u{202F}AM, Auckland; Monday, "
                         + "November 9, 2026 at \(seven), New York.",
-                    hint: "Open your Monday.", isButton: true)
+                    hint: "Open captions for your Monday.", isButton: true)
             ])
         assertReads(
             row(FixtureCast.member(FixtureCast.nina), device: FixtureCast.london),
@@ -61,13 +64,14 @@ final class PersonRowTests: XCTestCase {
                 Read(
                     "Nina. Next up. Saturday, November 7, 2026 at 12\u{202F}PM, London; Saturday, "
                         + "November 7, 2026 at \(seven), New York.",
-                    hint: "Open Nina’s Saturday.", isButton: true)
+                    hint: "Open captions for Nina’s Saturday.", isButton: true)
             ])
     }
 
+    /// Handoff 12's `friends.row.noDate.vo` is the name alone, with no full stop.
     func testAMemberWithNoDayIsTheirNameAlone() {
-        assertReads(row(FixtureCast.member(FixtureCast.ben, dated: false)), [Read("Ben, you.")])
-        assertReads(row(FixtureCast.member(FixtureCast.debby, dated: false)), [Read("Debby.")])
+        assertReads(row(FixtureCast.member(FixtureCast.ben, dated: false)), [Read("Ben, you")])
+        assertReads(row(FixtureCast.member(FixtureCast.debby, dated: false)), [Read("Debby")])
     }
 
     /// A row with no day says nothing but the name, and VoiceOver reads it as the name alone,
@@ -79,7 +83,7 @@ final class PersonRowTests: XCTestCase {
         XCTAssertTrue(marked.isNextUp, "the fixture marks Nina Next up")
         XCTAssertNil(marked.day)
         XCTAssertFalse(marked.showsNextUp)
-        assertReads(row(marked), [Read("Nina.")])
+        assertReads(row(marked), [Read("Nina")])
         XCTAssertTrue(FixtureCast.member(FixtureCast.nina).showsNextUp)
         XCTAssertFalse(FixtureCast.member(FixtureCast.ben).showsNextUp)
         XCTAssertFalse(FixtureCast.member(FixtureCast.ben, dated: false).showsNextUp)
@@ -91,8 +95,8 @@ final class PersonRowTests: XCTestCase {
             row(FixtureCast.member(FixtureCast.nina, includingYear: true)),
             [
                 Read(
-                    "Nina. Next up. Saturday, November 7, 2026 at \(seven), New York.",
-                    hint: "Open Nina’s Saturday.", isButton: true)
+                    "Nina. Saturday, November 7, 2026. Opens at \(seven), New York. Next up.",
+                    hint: "Open captions for Nina’s Saturday.", isButton: true)
             ])
     }
 

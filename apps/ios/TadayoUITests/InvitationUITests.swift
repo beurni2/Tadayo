@@ -38,7 +38,7 @@ final class InvitationUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Join Sunday people"].waitForExistence(timeout: 10))
         XCTAssertTrue(element("Debby invited you.", in: app).exists)
         let ben = element("Ben. You. Proposed by Debby. Proposed.", in: app)
-        let maya = element("Maya.", in: app)
+        let maya = element("Maya", in: app)
         XCTAssertTrue(ben.exists && maya.exists)
         XCTAssertLessThan(ben.frame.minY, maya.frame.minY, "the viewer first")
 
