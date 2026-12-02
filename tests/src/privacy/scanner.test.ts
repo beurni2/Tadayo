@@ -3492,71 +3492,97 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     );
   });
 
-  it("names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from scanner.ts alone, and refuses a link, so such a file is seen here (the slice's narrow checks of its thirteenth to sixteenth commits)", () => {
+  it("names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module it takes whole, and refuses a link, so such a file is seen here (the slice's narrow checks of its thirteenth to seventeenth commits)", () => {
     // A script that imports a set, a map or a class of the log check could change it at run time (an add through a
     // cast, a method on a class), in its own process, outside scanner.ts's pin (the slice's narrow check of its
-    // thirteenth commit, finding 1). The names, found by the TypeScript parser, not by a pattern: every name
-    // scanner.ts exports from LOG_LINES on, the log check, in any form (each declarator, an export list); and every
-    // value it exports before LOG_LINES that the check's code reaches, through any chain of the file's own
-    // declarations (a helper, a spread), comments not read (NEVER_VALUE), so a set added there and read by the check
-    // fails here until it is named (the slice's narrow checks of its fifteenth and sixteenth commits). A re-export or
-    // an export * in scanner.ts fails here, its names unknown. The files: every file under tests/ but tests/node_modules,
-    // of any extension, the vitest configs among them, but scanner.ts and scanner.test.ts, which name them all; a link
-    // under tests/, whatever its name, fails here, as the walk doesn't follow it. Files left under tests/ on a machine
-    // (a merge's .orig, an editor's swap file, a coverage folder) are read too and fail it, named; CI makes none. For
-    // each name a file holds, the parser reads the file's imports and re-exports: a name it doesn't import from
-    // scanner.ts, or binds from any other module too, is marked, so a file that takes one from a wrapper fails here.
-    // The result is compared as text, with toBe, so an equality tester a setup file adds can't make it pass.
+    // thirteenth commit, finding 1). So this test reads scanner.ts with the TypeScript parser, each statement on its
+    // own: the names a variable, function, class, enum, interface or type statement declares (a type and a value may
+    // share one), and the names an export modifier or an export list exports, by the name other files import (an
+    // alias is a name of its own). Any other export fails here, its names unknown: a default export, a re-export, an
+    // export *, an export =, a string name, an exported statement of another kind. The names held: every name
+    // exported from LOG_LINES on, the log check; and every value exported before LOG_LINES that the check's code
+    // reaches through any chain of the file's own declarations, comments not read (NEVER_VALUE). Every declaration
+    // before LOG_LINES that the check reaches is pinned too, values and types, and so is every other exported value
+    // that reaches a value the check reaches, the check's own among them (scan, whose code the pin holds): a set
+    // added there and read by the check, or a new way of handing one out (a holder, a getter), fails here until it
+    // is named (the slice's narrow checks of its fifteenth to seventeenth commits).
+    // The files: every file under tests/ but the folder tests/node_modules, of any extension, the vitest configs
+    // among them, but scanner.ts and scanner.test.ts, which name them all; a link under tests/, whatever its name,
+    // fails here, as the walk doesn't follow it. Files left under tests/ on a machine (a merge's .orig, an editor's
+    // swap file, a coverage folder) are read too and fail it, named; CI makes none. A file holds a name when the name
+    // stands in it as a whole word, or, in a script (.js, .ts, .jsx, .tsx, .mjs, .cjs, .mts, .cts), in an identifier
+    // or a string as the parser reads them, an escape spelled out; and it holds a value the pin above names as
+    // handing out what the check reaches (scan) when it imports or re-exports it by name, from any module, as the
+    // word is too common to look for. A script is listed too when it takes scanner.ts whole by a path written
+    // relative to it or ending in its file's name (a default, namespace, side-effect, dynamic, import = or require
+    // import, an export *, a vi.mock or a vi.doMock), when it calls import.meta.glob, whatever its pattern, or when a
+    // string in it, other than a path it imports, names scanner.ts's file (a config's plugin matching "./scanner.ts",
+    // a path joined to "scanner.ts", an alias's path); and any other file is listed when its text names it
+    // ("scanner.ts", or a path ending in "/scanner", as in a package.json's imports or a tsconfig's paths). Each
+    // listed file is parsed as its extension says and its imports and re-exports read: a name it doesn't import from
+    // scanner.ts, or binds from any other module too, is marked; so is each module it takes whole or mocks, and each
+    // such string. So a file that takes the check whole or names its file, or holds a name and reaches the check
+    // through a wrapper or a script it loads in any of those forms, fails here. The result is compared as text, with
+    // toBe, so an equality tester a setup file adds can't make it pass.
     // What this test and the pin hold is that list and scanner.ts's bytes. Neither holds what the tests' code or
-    // config does at run time without spelling a name out in a file under tests/: a review reads that. Among it,
-    // what the slice's narrow checks of its fourteenth to sixteenth commits found: a name put together, read or
-    // written another way at run time (a namespace import read by a computed key or by Object.values, a name written
-    // with an escape); a global or a built-in's prototype changed anywhere (Set.prototype.has, RegExp.prototype.test,
-    // reached also through a set a listed file holds); what a listed file, or scanner.test.ts itself, does with the
-    // names it holds (a vi.mock of scanner.ts, a name bound by a dynamic import, and in other files' processes too
-    // when a config turns isolate off); a setup file, an equality tester, a vi.mock, or a vitest config's plugin,
-    // alias or transform that names none of them; a script outside tests/ that a test loads; what scanner.ts
-    // imports (./operations.ts, the contract's OPERATIONS, a mutable array a script loaded first could push onto).
+    // config does at run time otherwise: a review reads that. Among it, what the slice's narrow checks of its
+    // fourteenth to seventeenth commits found: a name or scanner.ts's path put together at run time (a key built
+    // from pieces, a path built by code); a module outside tests/ (a wrapper or a re-export there, or a config, taken
+    // by a file that holds no name, or by a listed file under a name it doesn't hold); a global or a built-in's
+    // prototype changed anywhere (Set.prototype.has, RegExp.prototype.test, reached also through a set a listed file
+    // holds); what a listed file, or scanner.test.ts itself, does with the names it holds or with a named import of
+    // another module (a function of a wrapper under another name, a name bound by destructuring a dynamic import, and
+    // in other files' processes too when a config turns isolate off); a setup file, an equality tester, a vi.mock,
+    // or a vitest config's plugin, alias or transform that names none of them and neither takes scanner.ts whole nor
+    // names its file; and what scanner.ts imports (./operations.ts, the contract's OPERATIONS, a mutable array a
+    // script loaded first could push onto).
     const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
     const start = "/**\n * The messages a line of the API's log has";
     expect(source.split(start).length - 1).toBe(1);
     const at = source.indexOf(start);
     const parsed = ts.createSourceFile("scanner.ts", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-    const declared = new Map<string, ts.Statement>();
-    const exported = new Set<string>();
+    const declared = new Map<string, ts.Statement[]>();
+    const exported = new Map<string, string>();
     const values = new Set<string>();
     const unknown: string[] = [];
-    const bind = (name: ts.BindingName, statement: ts.Statement): void => {
-      if (ts.isIdentifier(name)) declared.set(name.text, statement);
-      else for (const element of name.elements) if (!ts.isOmittedExpression(element)) bind(element.name, statement);
-    };
+    const namesOf = (name: ts.BindingName): string[] =>
+      ts.isIdentifier(name)
+        ? [name.text]
+        : name.elements.flatMap((element) => (ts.isOmittedExpression(element) ? [] : namesOf(element.name)));
     for (const statement of parsed.statements) {
-      const before = new Set(declared.keys());
-      if (ts.isVariableStatement(statement))
-        for (const declaration of statement.declarationList.declarations) bind(declaration.name, statement);
-      else if (
-        (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) || ts.isEnumDeclaration(statement)) &&
-        statement.name
-      )
-        declared.set(statement.name.text, statement);
-      else if (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement))
-        declared.set(statement.name.text, statement);
-      else if (ts.isExportDeclaration(statement)) {
-        if (statement.moduleSpecifier !== undefined || statement.exportClause === undefined)
-          unknown.push(statement.getText());
-        else if (ts.isNamedExports(statement.exportClause))
-          for (const element of statement.exportClause.elements)
-            exported.add((element.propertyName ?? element.name).text);
-      } else if (ts.isExportAssignment(statement)) unknown.push(statement.getText());
-      const added = [...declared.keys()].filter((name) => !before.has(name));
+      const own = ts.isVariableStatement(statement)
+        ? statement.declarationList.declarations.flatMap((declaration) => namesOf(declaration.name))
+        : (ts.isFunctionDeclaration(statement) ||
+              ts.isClassDeclaration(statement) ||
+              ts.isEnumDeclaration(statement) ||
+              ts.isInterfaceDeclaration(statement) ||
+              ts.isTypeAliasDeclaration(statement)) &&
+            statement.name !== undefined
+          ? [statement.name.text]
+          : [];
+      for (const name of own) declared.set(name, [...(declared.get(name) ?? []), statement]);
       if (!ts.isInterfaceDeclaration(statement) && !ts.isTypeAliasDeclaration(statement))
-        for (const name of added) values.add(name);
-      if (
-        ts.canHaveModifiers(statement) &&
-        (ts.getModifiers(statement) ?? []).some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
-      )
-        for (const name of added) exported.add(name);
+        for (const name of own) values.add(name);
+      const modifiers = ts.canHaveModifiers(statement) ? (ts.getModifiers(statement) ?? []) : [];
+      if (modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)) {
+        if (own.length === 0 || modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword))
+          unknown.push(statement.getText());
+        else for (const name of own) exported.set(name, name);
+      }
+      if (ts.isExportDeclaration(statement)) {
+        if (
+          statement.moduleSpecifier !== undefined ||
+          statement.exportClause === undefined ||
+          !ts.isNamedExports(statement.exportClause)
+        )
+          unknown.push(statement.getText());
+        else
+          for (const element of statement.exportClause.elements)
+            if (!ts.isIdentifier(element.name) || element.name.text === "default") unknown.push(element.getText());
+            else exported.set(element.name.text, (element.propertyName ?? element.name).text);
+      } else if (ts.isExportAssignment(statement)) unknown.push(statement.getText());
     }
+    for (const [name, local] of exported) if (!declared.has(local)) unknown.push(`${name} (${local})`);
     expect(unknown.join("\n")).toBe("");
     const isName = (node: ts.Identifier): boolean => {
       const parent = node.parent;
@@ -3574,33 +3600,54 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           parent.name === node)
       );
     };
-    const reached = new Set(parsed.statements.filter((statement) => statement.getStart() >= at));
-    const queue = [...reached];
-    for (let statement = queue.pop(); statement !== undefined; statement = queue.pop()) {
-      const visit = (node: ts.Node): void => {
-        if (ts.isIdentifier(node) && isName(node)) {
-          const found = declared.get(node.text);
-          if (found !== undefined && !reached.has(found)) {
-            reached.add(found);
-            queue.push(found);
-          }
-        }
-        ts.forEachChild(node, visit);
-      };
-      visit(statement);
-    }
-    const inCheck = [...declared]
-      .filter(([name, statement]) => exported.has(name) && statement.getStart() >= at)
-      .map(([name]) => name);
+    const reach = (from: readonly ts.Statement[]): Set<ts.Statement> => {
+      const reached = new Set(from);
+      const queue = [...reached];
+      for (let statement = queue.pop(); statement !== undefined; statement = queue.pop()) {
+        const visit = (node: ts.Node): void => {
+          if (ts.isIdentifier(node) && isName(node))
+            for (const found of declared.get(node.text) ?? [])
+              if (!reached.has(found)) {
+                reached.add(found);
+                queue.push(found);
+              }
+          ts.forEachChild(node, visit);
+        };
+        visit(statement);
+      }
+      return reached;
+    };
+    const reached = reach(parsed.statements.filter((statement) => statement.getStart() >= at));
+    const statementsOf = (name: string): ts.Statement[] => declared.get(exported.get(name) ?? name) ?? [];
+    const inCheck = [...exported.keys()].filter((name) =>
+      statementsOf(name).some((statement) => statement.getStart() >= at),
+    );
     expect(inCheck.join(" ")).toBe(
       "LOG_LINES LOG_MESSAGES PINO_KEYS LOG_KEYS TROUBLES ERROR_CLASSES LONG_OPENSSL_CODES LOG_KINDS REQUEST_ID worldTexts Needles LogFacts logProblems",
     );
-    const before = [...declared]
-      .filter(
-        ([name, statement]) =>
-          exported.has(name) && values.has(name) && reached.has(statement) && statement.getStart() < at,
-      )
+    const reachedBefore = [...declared]
+      .filter(([, statements]) => statements.some((statement) => reached.has(statement) && statement.getStart() < at))
       .map(([name]) => name);
+    expect(reachedBefore.join(" ")).toBe(
+      "MediaClass WorldDrop WorldDay WorldMember WorldReservation WorldUpload WorldClub WorldAccount WorldInvitation WorldFacts NEVER_VALUE SHORTEST_TEXT strings",
+    );
+    const reachedValues = new Set(
+      [...reached].filter(
+        (statement) => !ts.isInterfaceDeclaration(statement) && !ts.isTypeAliasDeclaration(statement),
+      ),
+    );
+    const handing = [...exported.keys()].filter((name) => {
+      const own = statementsOf(name);
+      return (
+        values.has(exported.get(name) ?? name) &&
+        !inCheck.includes(name) &&
+        [...reach(own)].some((statement) => reachedValues.has(statement) && !own.includes(statement))
+      );
+    });
+    expect(handing.join(" ")).toBe("scan");
+    const before = [...exported.keys()].filter(
+      (name) => !inCheck.includes(name) && statementsOf(name).some((statement) => reachedValues.has(statement)),
+    );
     expect(before.join(" ")).toBe("NEVER_VALUE");
     const names = [...inCheck, ...before];
     const root = join(import.meta.dirname, "..", "..");
@@ -3619,36 +3666,133 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     walk("");
     expect(links.join("\n")).toBe("");
     expect(files).toContain("vitest.privacy.config.ts");
+    const scanner = "src/privacy/scanner";
+    const scannerFile = /(?:^|[\\/])scanner\.[cm]?[jt]sx?$|[\\/]scanner$/;
+    const scannerText =
+      /(?:^|[^\p{ID_Continue}$.])scanner\.[cm]?[jt]sx?(?![\p{ID_Continue}$])|[\\/]scanner(?![\p{ID_Continue}$.])/u;
+    const words = names.map(
+      (each) =>
+        [
+          each,
+          new RegExp(`(?<![\\p{ID_Continue}$])${each.replaceAll("$", "\\$")}(?![\\p{ID_Continue}$])`, "u"),
+        ] as const,
+    );
     const naming: string[] = [];
     for (const path of files.sort()) {
-      if (path === "src/privacy/scanner.ts" || path === "src/privacy/scanner.test.ts") continue;
+      if (path === `${scanner}.ts` || path === `${scanner}.test.ts`) continue;
       const text = readFileSync(join(root, path), "utf8");
-      const held = names.filter((each) => new RegExp(`\\b${each}\\b`).test(text)).sort();
-      if (held.length === 0) continue;
-      const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      const code = /\.[cm]?[jt]sx?$/.test(path);
+      const raw = words.filter(([, pattern]) => pattern.test(text)).map(([each]) => each);
+      const namesFile = !code && scannerText.test(text);
+      if (raw.length === 0 && !code && !namesFile) continue;
+      const kind = path.endsWith(".tsx")
+        ? ts.ScriptKind.TSX
+        : path.endsWith(".jsx")
+          ? ts.ScriptKind.JSX
+          : /\.[cm]?js$/.test(path)
+            ? ts.ScriptKind.JS
+            : ts.ScriptKind.TS;
+      const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, kind);
+      const target = (spec: string): string =>
+        spec.startsWith(".") ? posix.join(posix.dirname(path), spec).replace(/\.[cm]?[jt]sx?$/, "") : spec;
       const fromScanner = new Set<string>();
       const elsewhere = new Map<string, string[]>();
+      const whole: string[] = namesFile ? ["text naming scanner.ts's file"] : [];
+      const spelled = new Set(raw);
+      const scannerTaken: string[] = [...whole];
+      const loads = (call: ts.CallExpression): string | undefined =>
+        call.expression.kind === ts.SyntaxKind.ImportKeyword
+          ? "dynamic import"
+          : ts.isIdentifier(call.expression) && call.expression.text === "require"
+            ? "require"
+            : ts.isPropertyAccessExpression(call.expression) &&
+                call.expression.expression.getText() === "vi" &&
+                ["mock", "doMock"].includes(call.expression.name.text)
+              ? `vi.${call.expression.name.text}`
+              : ts.isPropertyAccessExpression(call.expression) &&
+                  ts.isMetaProperty(call.expression.expression) &&
+                  call.expression.name.text === "glob"
+                ? "import.meta.glob"
+                : undefined;
+      const takes = (how: string, spec: string): void => {
+        whole.push(`${how} of ${spec}`);
+        if (how === "import.meta.glob" || target(spec) === scanner || scannerFile.test(spec)) scannerTaken.push(how);
+      };
       for (const statement of file.statements) {
+        if (ts.isImportEqualsDeclaration(statement)) {
+          const reference = statement.moduleReference;
+          if (ts.isExternalModuleReference(reference) && ts.isStringLiteralLike(reference.expression))
+            takes("import = require", reference.expression.text);
+          else whole.push(`import = ${reference.getText()}`);
+        }
         if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
         const from = statement.moduleSpecifier;
         if (from === undefined || !ts.isStringLiteral(from)) continue;
         const bound: [string, string][] = [];
         if (ts.isImportDeclaration(statement)) {
           const clause = statement.importClause;
-          if (clause?.name !== undefined) bound.push(["default", clause.name.text]);
+          if (clause === undefined) takes("side-effect import", from.text);
+          else if (clause.phaseModifier !== ts.SyntaxKind.TypeKeyword) {
+            if (clause.name !== undefined) takes("default import", from.text);
+            if (clause.namedBindings !== undefined && ts.isNamespaceImport(clause.namedBindings))
+              takes("namespace import", from.text);
+          }
           if (clause?.namedBindings !== undefined && ts.isNamedImports(clause.namedBindings))
             for (const element of clause.namedBindings.elements)
               bound.push([(element.propertyName ?? element.name).text, element.name.text]);
         } else if (statement.exportClause !== undefined && ts.isNamedExports(statement.exportClause))
           for (const element of statement.exportClause.elements)
             bound.push([(element.propertyName ?? element.name).text, element.name.text]);
-        const target = from.text.startsWith(".") ? posix.join(posix.dirname(path), from.text) : from.text;
-        for (const [imported, local] of bound)
-          if (target === "src/privacy/scanner.ts") fromScanner.add(imported);
+        else takes("export *", from.text);
+        for (const [imported, local] of bound) {
+          for (const each of [imported, local]) if (handing.includes(each)) spelled.add(each);
+          if (target(from.text) === scanner) fromScanner.add(imported);
           else
             for (const each of new Set([imported, local]))
-              if (names.includes(each)) elsewhere.set(each, [...(elsewhere.get(each) ?? []), from.text]);
+              if (names.includes(each) || handing.includes(each))
+                elsewhere.set(each, [...(elsewhere.get(each) ?? []), from.text]);
+        }
       }
+      const visit = (node: ts.Node): void => {
+        if (
+          ts.isIdentifier(node) ||
+          ts.isPrivateIdentifier(node) ||
+          ts.isStringLiteralLike(node) ||
+          ts.isTemplateHead(node) ||
+          ts.isTemplateMiddle(node) ||
+          ts.isTemplateTail(node)
+        )
+          for (const [each, pattern] of words) if (pattern.test(node.text)) spelled.add(each);
+        if (ts.isCallExpression(node)) {
+          const how = loads(node);
+          const [first] = node.arguments;
+          if (how !== undefined)
+            takes(how, first !== undefined && ts.isStringLiteralLike(first) ? first.text : "a module put together");
+        }
+        if (
+          code &&
+          (ts.isStringLiteralLike(node) ||
+            ts.isTemplateHead(node) ||
+            ts.isTemplateMiddle(node) ||
+            ts.isTemplateTail(node)) &&
+          !ts.isImportDeclaration(node.parent) &&
+          !ts.isExportDeclaration(node.parent) &&
+          !ts.isExternalModuleReference(node.parent) &&
+          !(
+            ts.isCallExpression(node.parent) &&
+            node.parent.arguments[0] === node &&
+            loads(node.parent) !== undefined
+          ) &&
+          scannerFile.test(node.text)
+        ) {
+          whole.push(`a string naming ${node.text}`);
+          scannerTaken.push("a string");
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(file);
+      const held = [...names, ...handing].filter((each) => spelled.has(each)).sort();
+      if (held.length === 0 && scannerTaken.length === 0) continue;
       const marked = held.map((each) => {
         const marks = [
           ...(fromScanner.has(each) ? [] : ["not imported from scanner.ts"]),
@@ -3656,12 +3800,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         ];
         return marks.length === 0 ? each : `${each} (${marks.join("; ")})`;
       });
-      naming.push(`${path}: ${marked.join(" ")}`);
+      naming.push(`${path}: ${[...marked, ...whole.map((each) => `[${each}]`)].join(" ")}`);
     }
     expect(naming.join("\n")).toBe(
       [
         "src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems",
-        "src/privacy/matrix.test.ts: Needles logProblems worldTexts",
+        "src/privacy/matrix.test.ts: Needles logProblems scan worldTexts",
       ].join("\n"),
     );
   });
