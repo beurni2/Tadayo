@@ -15,9 +15,16 @@ import SwiftUI
 ///
 /// VoiceOver finds one button, its title as its label and its subtitle as its hint (handoff 5's
 /// `a11y.drafts` and `a11y.drafts.hint`).
+///
+/// + Add's Private draft, which starts one (handoff 12's frames 17 and 18), is the same row with
+/// its own words and hint ("Start a private draft. Only you can see this.", `add.private.hint`),
+/// no chevron, as the frames draw it, and at least 80 high (their `[20, 190, 353, 80]`).
 public struct PrivateDraftsEntry: View {
     let title: Text
     let subtitle: Text
+    let hint: Text?
+    let disclosure: Bool
+    let minHeight: CGFloat
     let action: () -> Void
 
     @ScaledMetric(relativeTo: TypeRole.row.textStyle) private var folderBox = Size.draftsFolderBox
@@ -26,9 +33,19 @@ public struct PrivateDraftsEntry: View {
     private var chevronBox = Size.draftsChevronBox
     @ScaledMetric(relativeTo: TypeRole.row.textStyle) private var chevron = Size.draftsChevron
 
-    public init(title: Text, subtitle: Text, action: @escaping () -> Void) {
+    /// - Parameters:
+    ///   - hint: what VoiceOver hints, when not the subtitle.
+    ///   - disclosure: whether the row ends in its chevron.
+    ///   - minHeight: its least height at the default text size.
+    public init(
+        title: Text, subtitle: Text, hint: Text? = nil, disclosure: Bool = true,
+        minHeight: CGFloat = Size.draftsRowMinHeight, action: @escaping () -> Void
+    ) {
         self.title = title
         self.subtitle = subtitle
+        self.hint = hint
+        self.disclosure = disclosure
+        self.minHeight = minHeight
         self.action = action
     }
 
@@ -49,21 +66,23 @@ public struct PrivateDraftsEntry: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: chevron))
-                    .foregroundStyle(Palette.secondaryText)
-                    .frame(width: chevronBox)
+                if disclosure {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: chevron))
+                        .foregroundStyle(Palette.secondaryText)
+                        .frame(width: chevronBox)
+                }
             }
             .padding(.leading, Size.draftsLeadingInset)
-            .padding(.trailing, Spacing.m)
+            .padding(.trailing, disclosure ? Spacing.m : Size.draftsLeadingInset)
             .padding(.vertical, Spacing.m)
-            .frame(maxWidth: .infinity, minHeight: Size.draftsRowMinHeight)
+            .frame(maxWidth: .infinity, minHeight: minHeight)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.surface))
             .contentShape(RoundedRectangle(cornerRadius: Radius.surface))
         }
         .buttonStyle(UnchangedWhenPressed())
         .accessibilityLabel(title)
-        .accessibilityHint(subtitle)
+        .accessibilityHint(hint ?? subtitle)
     }
 }
 

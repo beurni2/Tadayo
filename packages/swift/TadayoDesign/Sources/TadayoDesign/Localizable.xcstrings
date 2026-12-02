@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "add.row.date" : {
+      "comment" : "handoff 12 screen-copy, C01-picker-first-days (frame 18) visible copy \"Tuesday 10 November · Opens at 7 AM\": {fullDate} then {openTime}, + Add's dated row's date line at home (PersonRow, Purpose.recipient); away it keeps friends.date.travelling and .club",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Opens at %2$@"
+          }
+        }
+      }
+    },
+    "add.row.hint" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.add.row.hint: + Add's dated row's hint (PersonRow, Purpose.recipient)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose this person and date."
+          }
+        }
+      }
+    },
+    "add.row.next.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.add.row.next.vo: the same for the member the server marks Next up (PersonRow, Purpose.recipient)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Opens at %3$@, %4$@. Next up."
+          }
+        }
+      }
+    },
+    "add.row.vo" : {
+      "comment" : "handoff 12 copy-contracts, handoff12.add.row.vo: {personLabel} (the name, or person.self.vo), {fullDateWithYear}, {time}, {clubZoneName} (PersonRow, Purpose.recipient)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. Opens at %3$@, %4$@."
+          }
+        }
+      }
+    },
     "busy.value.vo" : {
       "comment" : "handoff 7 copy-contracts, handoff7.vo.busy.value: the busy primary button's accessibility value while its request is on its way, its label unchanged (PrimaryButton); never a visible word, so the indicator is hidden from VoiceOver and this is the only 'In progress' it finds",
       "extractionState" : "manual",

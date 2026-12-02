@@ -575,9 +575,15 @@ import Observation
             lastPicker: { [weak self] in self?.lastPicker(of: club.id) })
     }
 
-    /// The club whose roster last answered not found and had the list read again, until the next
-    /// roster is made: that one, if it's for the same club, is relisting (`FriendsModel`).
-    @ObservationIgnored private var friendsRelisting: String?
+    /// Who reads a club's roster: Friends, or + Add's picker, each with its own models.
+    private enum RosterReader: Hashable, Sendable {
+        case friends, add
+    }
+
+    /// For each reader, the club whose roster last answered not found and had the list read
+    /// again, until that reader's next roster is made: that one, if it's for the same club, is
+    /// relisting (`FriendsModel`). Kept per reader, so neither takes the mark the other needs.
+    @ObservationIgnored private var rosterRelisting: [RosterReader: String] = [:]
 
     /// Friends' roster for the selected club (`docs/plans/ios-b2-friends.md` section 2), while
     /// the tabs show it and it is active or paused, or nil: a club that hasn't started has no
@@ -588,8 +594,19 @@ import Observation
     /// the list again, as Home does (`loadHome(relisting:)`); a `signedOut` answer ends the
     /// session.
     public func friends(deviceZone: TimeZone = .autoupdatingCurrent) -> FriendsModel? {
-        let relisting = friendsRelisting
-        friendsRelisting = nil
+        roster(for: .friends, deviceZone: deviceZone)
+    }
+
+    /// + Add's own read of the selected club's roster (`docs/plans/ios-b2-add-picker.md` section
+    /// 2): Friends' roster, made the same way and on the same terms, with its own relisting mark,
+    /// so the picker's not found never takes the mark Friends' next roster needs, nor Friends'
+    /// the picker's.
+    public func addRoster(deviceZone: TimeZone = .autoupdatingCurrent) -> FriendsModel? {
+        roster(for: .add, deviceZone: deviceZone)
+    }
+
+    private func roster(for reader: RosterReader, deviceZone: TimeZone) -> FriendsModel? {
+        let relisting = rosterRelisting.removeValue(forKey: reader)
         guard route == .tabs, let club = selectedClub,
             club.state == .active || club.state == .paused
         else { return nil }
@@ -602,7 +619,7 @@ import Observation
             },
             relisting: relisting == club.id,
             gone: { [weak self] in
-                self?.friendsRelisting = club.id
+                self?.rosterRelisting[reader] = club.id
                 await self?.loadClubs()
             },
             signedOut: { [weak self] in await self?.endedByServer() })

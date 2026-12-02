@@ -85,6 +85,20 @@ public enum Size {
     /// The Private drafts row's least height, which grows with the text (handoff 2's
     /// `privateDraftsEntry.minimumHeight`).
     public static let draftsRowMinHeight: CGFloat = 76
+    /// + Add's Private draft row's least height (handoff 12's frames 17 and 18, its target
+    /// `[20, 190, 353, 80]`).
+    public static let newDraftRowMinHeight: CGFloat = 80
+    /// + Add's Open my drafts: a centred text action in a row at least 46 high (frames 17 and 18,
+    /// `[20, 278, 353, 46]`).
+    public static let openDraftsRowHeight: CGFloat = 46
+    /// + Add's club panel's least height (frame 18, `[20, 356, 353, 72]`).
+    public static let clubPanelMinHeight: CGFloat = 72
+    /// The club panel's `chevron.down`: the frame's 16-point box, 16 in from the trailing edge and
+    /// 20 under the panel's top at every size (frames 18 and 22), holding the glyph at the size
+    /// whose glyph matches the drawn one, 8 by 4.
+    public static let clubPanelChevronBox: CGFloat = 16
+    public static let clubPanelChevron: CGFloat = 9
+    public static let clubPanelChevronTop: CGFloat = 20
     /// An accepted invitation's row, at least (handoff 9's `acceptedInvitations.row.minimumHeight`).
     public static let invitationRowMinHeight: CGFloat = 84
     /// The club's week's "Choose your day" card, at least, growing with the text: 50 high in

@@ -39,7 +39,21 @@ import TadayoCore
 /// "Nina. Saturday, November 7, 2026. Opens at 7 AM, New York. Next up.", hinted "Open captions
 /// for Nina’s Saturday.", a button; away, handoff 5's `friends.row.travelling.vo`; a member with
 /// no day reads "Debby" alone (`.row.noDate.vo`), with no hint and no trait.
+///
+/// The same row lists + Add's recipients (`Purpose.recipient`; handoff 12's frame 18, "the same
+/// roster order as Friends"), where a dated row chooses its member's next day rather than opening
+/// it: its date line says when the day opens, "Tuesday, November 10 · Opens at 7 AM" (frame 18's
+/// words), and VoiceOver reads it with handoff 12's `add.row.vo` (or `.next.vo`), the same words as
+/// Friends', hinted "Choose this person and date." (`add.row.hint`). Away from the club's zone it
+/// keeps Friends' lines and reading, local first (handoff 12: "When travelling, local time comes
+/// first on Home, Friends, Add/F02/composer"), which no delivery words for + Add.
 public struct PersonRow: View {
+    /// What a dated row does: open its member's next day (Friends), or choose it as + Add's target.
+    public enum Purpose: Sendable {
+        case friends
+        case recipient
+    }
+
     /// The member's next collecting occurrence, from the server (`Member.next_day`): its date
     /// and its opening in the club's zone (T1).
     public struct Day: Sendable {
@@ -88,6 +102,7 @@ public struct PersonRow: View {
     let member: Member
     let device: TimeZone
     let labels: DateLabels
+    let purpose: Purpose
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: TypeRole.row.textStyle) private var nameSize = TypeRole.row.size
@@ -95,14 +110,19 @@ public struct PersonRow: View {
     private var chevronBox = Size.personRowChevronBox
     @ScaledMetric(relativeTo: TypeRole.row.textStyle) private var chevron = Size.personRowChevron
 
-    /// - Parameter device: the phone's zone, which decides whether the member's day is read
-    ///   where the phone is as well as in the club's zone.
+    /// - Parameters:
+    ///   - device: the phone's zone, which decides whether the member's day is read where the
+    ///     phone is as well as in the club's zone.
+    ///   - purpose: what a dated row does, which decides its date line at home and what VoiceOver
+    ///     says of it.
     public init(
-        _ member: Member, device: TimeZone, labels: DateLabels, action: @escaping () -> Void
+        _ member: Member, device: TimeZone, labels: DateLabels, purpose: Purpose = .friends,
+        action: @escaping () -> Void
     ) {
         self.member = member
         self.device = device
         self.labels = labels
+        self.purpose = purpose
         self.action = action
     }
 
@@ -243,11 +263,11 @@ public struct PersonRow: View {
     private func lines(_ day: Day) -> [String] {
         let dates = dates(day)
         guard let local = dates.local else {
-            return [
-                String(
-                    format: String(localized: "friends.date", bundle: .module),
-                    dates.clubDate ?? "", dates.clubTime)
-            ]
+            let format =
+                purpose == .recipient
+                ? String(localized: "add.row.date", bundle: .module)
+                : String(localized: "friends.date", bundle: .module)
+            return [String(format: format, dates.clubDate ?? "", dates.clubTime)]
         }
         let first = String(
             format: String(localized: "friends.date.travelling", bundle: .module), local.date,
@@ -264,15 +284,19 @@ public struct PersonRow: View {
         return [first, second]
     }
 
-    /// Handoff 12's `friends.row.vo` (or `.next.vo`, Next up last) at home; away, handoff 5's
-    /// `friends.row.travelling.vo`, which handoff 12 left as it was (Next up first).
+    /// Handoff 12's `friends.row.vo` (or `.next.vo`, Next up last), or for + Add its `add.row.vo`
+    /// (`.next.vo`), at home; away, handoff 5's `friends.row.travelling.vo`, which handoff 12 left
+    /// as it was (Next up first).
     private func spoken(_ day: Day) -> String {
         let dates = dates(day)
         guard let local = dates.local else {
             let format =
-                member.showsNextUp
-                ? String(localized: "friends.row.next.vo", bundle: .module)
-                : String(localized: "friends.row.vo", bundle: .module)
+                switch (purpose, member.showsNextUp) {
+                case (.friends, true): String(localized: "friends.row.next.vo", bundle: .module)
+                case (.friends, false): String(localized: "friends.row.vo", bundle: .module)
+                case (.recipient, true): String(localized: "add.row.next.vo", bundle: .module)
+                case (.recipient, false): String(localized: "add.row.vo", bundle: .module)
+                }
             return String(
                 format: format, personSpeech, dates.clubSpokenDate, dates.clubTime,
                 dates.clubZoneName)
@@ -287,8 +311,11 @@ public struct PersonRow: View {
 
     /// "Open captions for your Monday." or "Open captions for Nina’s Saturday.": the occurrence's
     /// own weekday, in the club's zone, wherever the phone is (handoff 6's `selfName`, handoff
-    /// 12's `friends.row.hint`).
+    /// 12's `friends.row.hint`); for + Add, "Choose this person and date." (`add.row.hint`).
     private func hint(_ day: Day) -> String {
+        guard purpose == .friends else {
+            return String(localized: "add.row.hint", bundle: .module)
+        }
         let occasion =
             member.isViewer
             ? String(

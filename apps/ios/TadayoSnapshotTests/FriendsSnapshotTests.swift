@@ -6,7 +6,7 @@ import XCTest
 
 /// Friends for an active or paused club and the upcoming day's header (`FriendsClub`,
 /// `UpcomingDayScreen`; `docs/plans/ios-b2-friends.md` section 6), each state its frame's own
-/// fixture (`Rosters`): handoff 6's `F01-friends` (and handoff 3's `-dark`), 2.1's
+/// fixture (`FriendsRosters`): handoff 6's `F01-friends` (and handoff 3's `-dark`), 2.1's
 /// `F01-friends-xl` and `F01-long-names`, handoff 6's `F01-friends-travelling` and
 /// `F01-friends-first-days`, handoff 12's `F01-friends-unconfirmed` (frame 11) and `F01-paused`
 /// (frame 13), and, built from spec, Friends loading and failed. Friends is the tab view the app
@@ -16,31 +16,31 @@ import XCTest
 @MainActor
 final class FriendsSnapshotTests: XCTestCase {
     func testF01Friends() async {
-        await snap(Rosters.book, named: "F01-friends", endXL: true)
+        await snap(FriendsRosters.book, named: "F01-friends", endXL: true)
     }
 
     func testF01LongNames() async {
-        await snap(Rosters.longNames, named: "F01-long-names", variants: [.light, .xl])
+        await snap(FriendsRosters.longNames, named: "F01-long-names", variants: [.light, .xl])
     }
 
     func testF01FriendsTravelling() async {
         // Ben in Auckland, 18 hours ahead of New York.
         await snap(
-            Rosters.book, device: Rosters.auckland, named: "F01-friends-travelling",
+            FriendsRosters.book, device: FriendsRosters.auckland, named: "F01-friends-travelling",
             variants: [.light, .xl])
     }
 
     func testF01FriendsFirstDays() async {
-        await snap(Rosters.firstDays, named: "F01-friends-first-days", variants: [.light])
+        await snap(FriendsRosters.firstDays, named: "F01-friends-first-days", variants: [.light])
     }
 
     func testF01FriendsUnconfirmed() async {
-        await snap(Rosters.unconfirmed, named: "F01-friends-unconfirmed", variants: [.light])
+        await snap(FriendsRosters.unconfirmed, named: "F01-friends-unconfirmed", variants: [.light])
     }
 
     func testF01Paused() async {
         await snap(
-            Rosters.paused, club: ClubFixtures.kitchenPaused, home: .paused,
+            FriendsRosters.paused, club: ClubFixtures.kitchenPaused, home: .paused,
             named: "F01-paused", variants: [.light, .dark])
     }
 
@@ -48,7 +48,7 @@ final class FriendsSnapshotTests: XCTestCase {
         // The roster's read never answers: the tab's loading form, Friends' words.
         let model = FriendsModel(
             club: ClubFixtures.sundayActive, clubs: RosterOnly(.hangs),
-            deviceZone: Rosters.newYork)
+            deviceZone: FriendsRosters.newYork)
         ScreenSnapshot.assert(
             tabs(model, club: ClubFixtures.sundayActive, home: ClubFixtures.waitingSaturday),
             named: "F01-loading", busy: true, variants: [.light])
@@ -64,25 +64,26 @@ final class FriendsSnapshotTests: XCTestCase {
 
     func testF02UpcomingHeader() {
         // `F02-upcoming`'s top: Debby's Friday 13 November, from Debby's row on `F01-friends`.
-        ScreenSnapshot.assert(upcoming(Rosters.debbysFriday), named: "F02-upcoming-header")
+        ScreenSnapshot.assert(upcoming(FriendsRosters.debbysFriday), named: "F02-upcoming-header")
     }
 
     func testF02UpcomingOwnHeader() {
         ScreenSnapshot.assert(
-            upcoming(Rosters.bensMonday), named: "F02-upcoming-own-header", variants: [.light])
+            upcoming(FriendsRosters.bensMonday), named: "F02-upcoming-own-header",
+            variants: [.light])
     }
 
     func testF02UpcomingTravellingHeader() {
         // In Auckland, Debby's Friday opens at 1 AM on Saturday 14 November.
         ScreenSnapshot.assert(
-            upcoming(Rosters.debbysFriday, device: Rosters.auckland),
+            upcoming(FriendsRosters.debbysFriday, device: FriendsRosters.auckland),
             named: "F02-upcoming-travelling-header", variants: [.light, .xl])
     }
 
     // MARK: What VoiceOver finds on Friends
 
     func testEachDatedRowIsOneButtonReadInFullAndHintedWithItsOccasion() {
-        let elements = AccessibilityElements.of(content(Rosters.book))
+        let elements = AccessibilityElements.of(content(FriendsRosters.book))
         XCTAssertTrue(elements.contains { $0.label == "Friends" && $0.isHeader }, "\(elements)")
         XCTAssertTrue(elements.contains { $0.label == "Choose who it’s for." }, "\(elements)")
         let rows: [(String, String)] = [
@@ -125,7 +126,7 @@ final class FriendsSnapshotTests: XCTestCase {
     }
 
     func testTheFooterNamesTheClubsZoneAndSeeScheduleSaysWhereItLeads() {
-        let elements = AccessibilityElements.of(content(Rosters.book))
+        let elements = AccessibilityElements.of(content(FriendsRosters.book))
         XCTAssertTrue(elements.contains { $0.label == "New York" }, "\(elements)")
         let schedule = elements.first { $0.label == "See schedule" }
         XCTAssertTrue(schedule?.traits.contains(.button) ?? false, "\(elements)")
@@ -133,7 +134,8 @@ final class FriendsSnapshotTests: XCTestCase {
     }
 
     func testTravellingRowsReadThePhonesOpeningFirstThenTheClubs() {
-        let elements = AccessibilityElements.of(content(Rosters.book, device: Rosters.auckland))
+        let elements = AccessibilityElements.of(
+            content(FriendsRosters.book, device: FriendsRosters.auckland))
         XCTAssertTrue(
             elements.contains {
                 $0.label
@@ -152,7 +154,7 @@ final class FriendsSnapshotTests: XCTestCase {
 
     func testAMemberWithNoDateIsTheirNameAloneWithNothingToTap() {
         // T15, T49: no date, no reason, no hint and no button; Nina still Next up on Nina's row.
-        let elements = AccessibilityElements.of(content(Rosters.firstDays))
+        let elements = AccessibilityElements.of(content(FriendsRosters.firstDays))
         for name in ["Ben, you", "Debby"] {
             let row = elements.first { $0.label == name }
             XCTAssertNotNil(row, "\(name): \(elements)")
@@ -171,7 +173,7 @@ final class FriendsSnapshotTests: XCTestCase {
 
     func testAPausedClubSaysNewDaysArePausedInTheSubtitlesPlace() {
         let elements = AccessibilityElements.of(
-            content(Rosters.paused, club: ClubFixtures.kitchenPaused, home: .paused))
+            content(FriendsRosters.paused, club: ClubFixtures.kitchenPaused, home: .paused))
         XCTAssertTrue(elements.contains { $0.label == "New days are paused." }, "\(elements)")
         XCTAssertFalse(elements.contains { $0.label == "Choose who it’s for." }, "\(elements)")
         XCTAssertTrue(elements.contains { $0.label == "Ben, you" }, "\(elements)")
@@ -201,7 +203,7 @@ final class FriendsSnapshotTests: XCTestCase {
         var opened: [UpcomingDay] = []
         var schedules = 0
         let view = content(
-            Rosters.book, open: { opened.append($0) }, openSchedule: { schedules += 1 })
+            FriendsRosters.book, open: { opened.append($0) }, openSchedule: { schedules += 1 })
         XCTAssertTrue(
             AccessibilityElements.activate(
                 "Nina. Saturday, November 7, 2026. Opens at 7\u{202F}AM, New York. Next up.",
@@ -211,7 +213,7 @@ final class FriendsSnapshotTests: XCTestCase {
         XCTAssertTrue(AccessibilityElements.activate("See schedule", in: view))
         XCTAssertEqual(schedules, 1)
         // A row with no date opens nothing.
-        let firstDays = content(Rosters.firstDays, open: { opened.append($0) })
+        let firstDays = content(FriendsRosters.firstDays, open: { opened.append($0) })
         _ = AccessibilityElements.activate("Debby", in: firstDays)
         XCTAssertEqual(opened.count, 1)
     }
@@ -226,7 +228,7 @@ final class FriendsSnapshotTests: XCTestCase {
             selected: ClubFixtures.sundayActive, home: ClubFixtures.waitingSaturday, name: "Ben",
             retry: {}, goHome: {}, openUpcoming: { opened.append($0) }
         )
-        .environment(\.deviceZone, Rosters.newYork)
+        .environment(\.deviceZone, FriendsRosters.newYork)
         .environment(\.locale, Locale(identifier: "en_US"))
         XCTAssertTrue(AccessibilityElements.activate("See captions", in: view))
         XCTAssertEqual(opened.map(\.occurrence.id), ["occ_club_sunday_2026-11-07"])
@@ -240,7 +242,7 @@ final class FriendsSnapshotTests: XCTestCase {
     // MARK: What VoiceOver finds on the upcoming day
 
     func testTheUpcomingDayReadsItsOpeningAndNamesWhatShowsWhen() {
-        let elements = AccessibilityElements.of(upcoming(Rosters.debbysFriday))
+        let elements = AccessibilityElements.of(upcoming(FriendsRosters.debbysFriday))
         XCTAssertTrue(
             elements.contains {
                 $0.label == "Opens Friday, November 13, 2026 at 7\u{202F}AM, New York."
@@ -266,7 +268,7 @@ final class FriendsSnapshotTests: XCTestCase {
     }
 
     func testTheViewersOwnUpcomingDayIsYourMonday() {
-        let elements = AccessibilityElements.of(upcoming(Rosters.bensMonday))
+        let elements = AccessibilityElements.of(upcoming(FriendsRosters.bensMonday))
         // Handoff 6's `selfName`: the viewer's own day is theirs, never a name or a pronoun.
         XCTAssertTrue(elements.contains { $0.label == "Add to your Monday" }, "\(elements)")
         XCTAssertFalse(elements.contains { $0.label.contains("Ben") }, "\(elements)")
@@ -274,7 +276,7 @@ final class FriendsSnapshotTests: XCTestCase {
 
     func testTheUpcomingDayAwayReadsThePhonesOpeningThenTheClubs() {
         let elements = AccessibilityElements.of(
-            upcoming(Rosters.debbysFriday, device: Rosters.auckland))
+            upcoming(FriendsRosters.debbysFriday, device: FriendsRosters.auckland))
         XCTAssertTrue(
             elements.contains {
                 $0.label
@@ -293,7 +295,7 @@ final class FriendsSnapshotTests: XCTestCase {
     func testTheRowsSitUnderPrivateDraftsAcrossTheColumn() {
         // Handoff 6's `friendsRow`: 353 wide, 20 in, at least 68 high, one under another; a row
         // with no date at least 52 high (`friendsRow.noOccurrence`).
-        var layout = AccessibilityElements.layout(of: content(Rosters.book))
+        var layout = AccessibilityElements.layout(of: content(FriendsRosters.book))
         let ben = frame(
             "Ben, you. Monday, November 9, 2026. Opens at 7\u{202F}AM, New York.", in: layout)
         let maya = frame(
@@ -303,7 +305,7 @@ final class FriendsSnapshotTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(ben.height, 68, "\(layout.elements)")
         XCTAssertEqual(maya.minY, ben.maxY, accuracy: 0.5, "\(layout.elements)")
 
-        layout = AccessibilityElements.layout(of: content(Rosters.unconfirmed))
+        layout = AccessibilityElements.layout(of: content(FriendsRosters.unconfirmed))
         let named = frame("Ben, you", in: layout)
         XCTAssertGreaterThanOrEqual(named.height, 52, "\(layout.elements)")
         XCTAssertEqual(named.width, 353, accuracy: 0.5, "\(layout.elements)")
@@ -322,7 +324,8 @@ final class FriendsSnapshotTests: XCTestCase {
     /// Friends as the tab draws `list`'s roster, without the tab bar, for VoiceOver's reading.
     private func content(
         _ list: MemberList, club: ClubSummary = ClubFixtures.sundayActive,
-        home: RootModel.Home = ClubFixtures.waitingSaturday, device: TimeZone = Rosters.newYork,
+        home: RootModel.Home = ClubFixtures.waitingSaturday,
+        device: TimeZone = FriendsRosters.newYork,
         open: @escaping (UpcomingDay) -> Void = { _ in }, openSchedule: @escaping () -> Void = {}
     ) -> some View {
         TabContent(
@@ -338,7 +341,7 @@ final class FriendsSnapshotTests: XCTestCase {
     /// The tab view the app shows, on Friends, with `model` the roster the tabs hold.
     private func tabs(
         _ model: FriendsModel, club: ClubSummary, home: RootModel.Home,
-        device: TimeZone = Rosters.newYork
+        device: TimeZone = FriendsRosters.newYork
     ) -> some View {
         TabsView(
             clubs: ClubFixtures.listed(club), selected: club, home: home, name: "Ben",
@@ -351,7 +354,8 @@ final class FriendsSnapshotTests: XCTestCase {
     /// `list`'s roster, read by the model before it's drawn, on the tab view.
     private func snap(
         _ list: MemberList, club: ClubSummary = ClubFixtures.sundayActive,
-        home: RootModel.Home = ClubFixtures.waitingSaturday, device: TimeZone = Rosters.newYork,
+        home: RootModel.Home = ClubFixtures.waitingSaturday,
+        device: TimeZone = FriendsRosters.newYork,
         named state: String, variants: [ScreenSnapshot.Variant] = ScreenSnapshot.Variant.allCases,
         endXL: Bool = false, testName: String = #function, line: UInt = #line
     ) async {
@@ -374,7 +378,7 @@ final class FriendsSnapshotTests: XCTestCase {
     ) async {
         let model = FriendsModel(
             club: ClubFixtures.sundayActive, clubs: RosterOnly(.fails(failure)),
-            deviceZone: Rosters.newYork)
+            deviceZone: FriendsRosters.newYork)
         await model.load()
         guard case .failed = model.roster else {
             return XCTFail("the roster didn't fail: \(model.roster)", line: line)
@@ -385,7 +389,9 @@ final class FriendsSnapshotTests: XCTestCase {
     }
 
     /// The upcoming day pushed onto a stack, as a Friends row pushes it.
-    private func upcoming(_ day: UpcomingDay, device: TimeZone = Rosters.newYork) -> some View {
+    private func upcoming(_ day: UpcomingDay, device: TimeZone = FriendsRosters.newYork)
+        -> some View
+    {
         NavigationStack(path: .constant([ClubRoute.upcoming(day)])) {
             Color.clear
                 .navigationDestination(for: ClubRoute.self) { _ in
@@ -406,7 +412,7 @@ final class FriendsSnapshotTests: XCTestCase {
 /// before anyone has confirmed, everyone by name alone (`F01-friends-unconfirmed`); and Kitchen
 /// table paused with Ben alone and no day announced, at 9:41 AM on Monday 16 November
 /// (`F01-paused`). Each day opens at 7 AM in New York (noon UTC in November).
-private enum Rosters {
+enum FriendsRosters {
     static let newYork = TimeZone(identifier: "America/New_York")!
     static let auckland = TimeZone(identifier: "Pacific/Auckland")!
     private static let saturday = Date(timeIntervalSince1970: 1_794_031_260)

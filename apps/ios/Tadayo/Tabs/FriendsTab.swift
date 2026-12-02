@@ -59,7 +59,9 @@ struct FriendsClub: View {
             .padding(.top, FriendsGap.subtitleToDrafts)
             VStack(spacing: 0) {
                 ForEach(shown.rows) { row in
-                    PersonRow(member(row), device: shown.deviceZone, labels: labels) {
+                    PersonRow(
+                        Self.member(row, in: shown), device: shown.deviceZone, labels: labels
+                    ) {
                         guard let next = row.next else { return }
                         open(
                             UpcomingDay(
@@ -71,10 +73,10 @@ struct FriendsClub: View {
         }
     }
 
-    /// A row as the roster component draws it: the member's name, whether they're the viewer,
-    /// the server's Next up and next day, and nothing else. No photograph is read yet: the
-    /// avatar route is B3's, so every row shows its initial (FQ74).
-    private func member(_ row: FriendsShown.Row) -> PersonRow.Member {
+    /// A row as the roster component draws it, on Friends and in + Add's picker: the member's
+    /// name, whether they're the viewer, the server's Next up and next day, and nothing else. No
+    /// photograph is read yet: the avatar route is B3's, so every row shows its initial (FQ74).
+    static func member(_ row: FriendsShown.Row, in shown: FriendsShown) -> PersonRow.Member {
         PersonRow.Member(
             name: row.person.displayName, photo: nil, isViewer: row.isViewer,
             isNextUp: row.nextUp,
