@@ -2110,24 +2110,23 @@ export const ERROR_CLASSES: ReadonlySet<unknown> = new Set([
  *   letters and digits joined by one _ each, from a letter, holding six digits at most (`ECONNREFUSED`, `E2BIG`,
  *   `ERR_INVALID_URL`, `ERR_OSSL_X509_KEY_VALUES_MISMATCH`, `FST_ERR_CTP_INVALID_MEDIA_TYPE`, `CONNECTION_CLOSED`,
  *   `VERSION_CONFLICT`);
- * - the code Node gives an OpenSSL error raised in the X509 or X509V3 library: `ERR_OSSL_`, the library's name as
- *   Node's src/crypto/crypto_util.cc spells it, _, and the reason in words of capital letters and digits holding six
- *   digits at most (`ERR_OSSL_X509V3_X509V3_LIB`). The library's name is a fixed word, so its digits carry nothing.
- *   Of 4,137 real codes (Node's, its OpenSSL 3.5.9's and its certificate checks' as Node names them, the libraries'
- *   and the contract's), three hold more than six digits, seven and eight, all from these two libraries and with
- *   four at most in their reasons (`ERR_OSSL_X509V3_X509_LIB`, `ERR_OSSL_X509_X509V3_LIB`,
- *   `ERR_OSSL_X509V3_X509V3_LIB`), so these two forms refuse none of them (docs/plans/api-b2-log-value-types.md
- *   sections 11 and 12);
+ * - the codes Node gives OpenSSL's general reasons "X509 lib" and "X509V3 lib" raised in the X509 or X509V3 library,
+ *   written out whole (`ERR_OSSL_X509V3_X509V3_LIB`): of 4,204 real codes (Node's, its OpenSSL 3.5.9's and its
+ *   certificate checks' as Node's src/crypto/crypto_util.cc names them, the libraries' and the contract's), the only
+ *   three holding more than six digits, seven and eight (`ERR_OSSL_X509V3_X509_LIB`, `ERR_OSSL_X509_X509V3_LIB`,
+ *   `ERR_OSSL_X509V3_X509V3_LIB`), so these forms refuse none of them. Whole, because a library's name read beside
+ *   digits joins them: `ERR_OSSL_X509V3_550100` spells a whole phone number (docs/plans/api-b2-log-value-types.md
+ *   sections 11 to 13);
  * - the code's own site code: words of small letters joined by _, then _ and a number of one to three digits, 32
  *   characters at most (`propose_roster_6`), as every site code the API, the worker and the domain write is (the walk
  *   of their sites in scanner.test.ts). That is narrower than packages/domain/src/fault.ts SITE_CODE, which also takes
  *   a digit in a word, _ twice and a longer number, so a site code with one fails here, and in that walk, until this
  *   widens.
  * safeError keeps any code of letters, digits and _, so a phone number or a location in digits and _ would pass its
- * form. These take six digits at most in a capitals' code or an OpenSSL reason, five in SQLSTATE's and three in a site
- * code's number, so a whole phone number, or a location written with seven digits or more, fails however its digits
- * are split (`TEL_15_55_55_50_10_0`, `N37_7_W122_4`, `tel_15_55_55_50_10_0`: the slice's narrow checks of its third
- * to sixth commits). What still passes, as a code of the API's would look: any words in capitals or as a site code,
+ * form. These take six digits at most in a capitals' code, five in SQLSTATE's, three in a site code's number and
+ * none of a value in the three OpenSSL codes, so a whole phone number, or a location written with seven digits or
+ * more, fails however its digits are split (`TEL_15_55_55_50_10_0`, `N37_7_W122_4`, `tel_15_55_55_50_10_0`,
+ * `ERR_OSSL_X509V3_550100`: the slice's narrow checks of its third to seventh commits). What still passes, as a code of the API's would look: any words in capitals or as a site code,
  * a name, a place, an email spelled out or a text of the world in capitals among them (`DEBBY_OKAFOR`,
  * `debby_okafor_1`, `ANA_AT_EXAMPLE_DOT_INVALID`), and so a provider's key id or a one-time password's secret in
  * capitals, which hold few digits; up to six digits in capitals, as part of a phone number (`TEL_550100`) or a
@@ -2138,7 +2137,7 @@ export const ERROR_CLASSES: ReadonlySet<unknown> = new Set([
 const ERROR_CODE_FORMS: readonly RegExp[] = [
   /^[0-9A-Z]{5}$/,
   /^(?!(?:[^0-9]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,
-  /^ERR_OSSL_X509(?:V3)?_(?!(?:[^0-9]*[0-9]){7})[A-Z0-9]+(?:_[A-Z0-9]+)*$/,
+  /^ERR_OSSL_X509(?:V3)?_X509(?:V3)?_LIB$/,
   /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,
 ];
 const isErrorCode = (value: unknown): boolean =>

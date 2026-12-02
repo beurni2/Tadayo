@@ -2822,10 +2822,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // of safeError's 64, with a digit, two digits in a row and a word from a digit, as Node's, Fastify's, jose's and
       // the contract's are, with three and four digits in a row, as Node's OpenSSL codes are, and with six in all, the
       // most any real code outside X509's and X509V3's holds (a general reason PKCS12 may raise, as Node would name
-      // it); Node's OpenSSL codes from X509 and X509V3, whose names hold digits, with six, seven and eight digits in
-      // all, and one whose reason holds six, at that form's edge; a general reason's and a certificate check's; and a
-      // site code at its shortest, at its 32 characters, and with its number at 0 and at three digits (the slice's
-      // narrow checks of its fourth commit, finding 1, of its fifth, finding 1, and of its sixth, finding 1).
+      // it); Node's OpenSSL codes from X509 and X509V3, whose names hold digits, with six digits in all, and the three
+      // with seven and eight, which pass written out whole; a general reason's, a certificate check's, and one from a
+      // reason OpenSSL's list writes over two lines, which Node throws on a TLS protocol mismatch; and a site code at
+      // its shortest, at its 32 characters, and with its number at 0 and at three digits (the slice's narrow checks
+      // of its fourth commit, finding 1, of its fifth, finding 1, of its sixth, finding 1, and of its seventh,
+      // findings 1 and 2).
       ...[
         "00000",
         "ZZZZZ",
@@ -2850,12 +2852,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "ERR_OSSL_X509V3_X509_LIB",
         "ERR_OSSL_X509V3_X509V3_LIB",
         "ERR_OSSL_X509_X509V3_LIB",
-        "ERR_OSSL_X509V3_X509_X509_LIB",
         "ERR_OSSL_PKCS12_PKCS12_CIPHERFINAL_ERROR",
         "ERR_OSSL_UNSUPPORTED",
         "CERT_HAS_EXPIRED",
         "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
         "UNSPECIFIED",
+        "ERR_SSL_TLSV1_ALERT_NO_APPLICATION_PROTOCOL",
         "CONNECTION_CLOSED",
         "VERSION_CONFLICT",
         "a_0",
@@ -3001,7 +3003,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // location in a site code's later words, so a site form that took digits there fails here; and a phone number or
       // a location after an OpenSSL library's name: past six digits in the reason, without Node's ERR_OSSL_ or its
       // OSSL_, after a name Node's map doesn't hold, or after a library's name the form doesn't take; and a name in
-      // small letters or with . there.
+      // small letters or with . there. Then the narrow check of the seventh commit's (findings 1 and 3): a phone number
+      // or a location whose digits join those of X509V3's or X509's name, and the three OpenSSL codes with seven or
+      // eight digits with words before or after them, or other words in their places, so a form that took more than
+      // those three codes whole fails here.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3141,6 +3146,13 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           ["six digits after the name of an OpenSSL library holding two", "ERR_OSSL_PKCS12_TEL_550100"],
           ["a name in small letters after an OpenSSL library's name", "ERR_OSSL_X509_NAME_debby_okafor"],
           ["a name with . after an OpenSSL library's name", "ERR_OSSL_X509_DEBBY.OKAFOR"],
+          ["a phone number whose digits join X509V3's", "ERR_OSSL_X509V3_550100"],
+          ["a phone number in runs of two whose digits join X509V3's", "ERR_OSSL_X509V3_TEL_55_01_00"],
+          ["a location whose digits join X509's, seven digits", "ERR_OSSL_X509_4_E6_96"],
+          ["a phone number before an OpenSSL code of eight digits", "TEL_15555550100_ERR_OSSL_X509V3_X509V3_LIB"],
+          ["a phone number after an OpenSSL code of eight digits", "ERR_OSSL_X509V3_X509V3_LIB_TEL_15555550100"],
+          ["a phone number in an OpenSSL code's reason, before LIB", "ERR_OSSL_X509V3_TEL_15555550100_LIB"],
+          ["a phone number in an OpenSSL code's library", "ERR_OSSL_15555550100_X509V3_LIB"],
         ] as const
       ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
         `an error whose code is ${what}`,
