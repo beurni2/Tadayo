@@ -1,0 +1,20 @@
+10290e84
+129e9cc44b58bd1dc55e3685ebddf2cb84742be7711fb6cbd64503ef66569d2b  tests/src/privacy/scanner.ts
+dae7594f0ab1d3cb831b9d038e8dcc62cb5b2d1dc79abd37238b808271a75f19  tests/src/privacy/scanner.test.ts
++ pnpm run typecheck
+$ pnpm -r --if-present typecheck
+apps/web typecheck$ tsc -p tsconfig.json
+packages/contracts typecheck$ tsc -p tsconfig.json
+packages/domain typecheck$ tsc -p tsconfig.json
+apps/web typecheck: Done
+packages/domain typecheck: Done
+tools/ops typecheck$ tsc -p tsconfig.json
+services/worker typecheck$ tsc -p tsconfig.json
+packages/contracts typecheck: Done
+services/api typecheck$ tsc -p tsconfig.json
+services/worker typecheck: Done
+tools/ops typecheck: Done
+services/api typecheck: Done
+tests typecheck$ tsc -p tsconfig.json
+tests typecheck: Done
+exit 0
