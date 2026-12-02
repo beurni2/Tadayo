@@ -1,0 +1,38 @@
+before | tests: src/privacy/scanner.test.ts src/privacy/log-lines.test.ts
+697f9e64 B2 · api · log-value-types: the narrow check of the tenth commit's fixes (a person's digits in eight shapes around each long OpenSSL code)
+tree 6894d05d517c156a10fde9899c0b5b2478d01c00
+
+diff sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 3f1ff4036a5d352f3a54156de3189c128626f5632dc3d0f58f876f4e5e4a0fea
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+status ''
+r11-A1: SURVIVED rc=0 by 0: 
+r11-A2: SURVIVED rc=0 by 0: 
+r11-B1: SURVIVED rc=0 by 0: 
+r11-B2: SURVIVED rc=0 by 0: 
+r11-B3: SURVIVED rc=0 by 0: 
+r11-B4: SURVIVED rc=0 by 0: 
+r11-B5: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-C1: SURVIVED rc=0 by 0: 
+r11-C2: SURVIVED rc=0 by 0: 
+r11-D1: SURVIVED rc=0 by 0: 
+r11-D2: SURVIVED rc=0 by 0: 
+r11-D3: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-D4: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-D5: SURVIVED rc=0 by 0: 
+r11-E1: CAUGHT rc=1 by 2: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-E2: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-F1: SURVIVED rc=0 by 0: 
+r11-F2: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-F3: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-F4: SURVIVED rc=0 by 0: 
+r11-F5: SURVIVED rc=0 by 0: 
+r11-F6: SURVIVED rc=0 by 0: 
+r11-F7: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-A3: SURVIVED rc=0 by 0: 
+r11-D8: SURVIVED rc=0 by 0: 
+r11-E3: CAUGHT rc=1 by 2: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r11-B6: SURVIVED rc=0 by 0: 
+caught 9 of 27
+status after ''

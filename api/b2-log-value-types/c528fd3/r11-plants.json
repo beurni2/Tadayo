@@ -1,0 +1,196 @@
+[
+ [
+  "A1 single-digit words after ROUTINES",
+  "beside",
+  "HAS",
+  "/^ERR_OSSL_X509V3_X509_V3_ROUTINES(?:_[0-9])*$/",
+  [
+   "ERR_OSSL_X509V3_X509_V3_ROUTINES_1_5_5_5_5_5_5_0_1_0_0"
+  ]
+ ],
+ [
+  "A2 single-digit words after any of the four",
+  "beside",
+  "HAS",
+  "/^ERR_OSSL_X509(?:V3)?_X509(?:V3|_V3)?_(?:LIB|ROUTINES)(?:_[0-9])*$/",
+  [
+   "ERR_OSSL_X509V3_X509_LIB_1_5_5_5_5_5_5_0_1_0_0"
+  ]
+ ],
+ [
+  "B1 set read with one short numeric word in any gap",
+  "replace",
+  "(LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS",
+  "([...LONG_OPENSSL_CODES].some((c) => new RegExp(`^${c.replace(/_/g, \"(?:_[0-9]{1,6})?_\")}(?:_[0-9]{1,6})?$`).test(value)) || ERROR_CODE_FORMS",
+  [
+   "ERR_OSSL_X509V3_155555_X509_50100_LIB",
+   "ERR_OSSL_X509V3_X509_V3_ROUTINES_155555"
+  ]
+ ],
+ [
+  "B2 set read ignoring single-digit words",
+  "replace",
+  "(LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS",
+  "(LONG_OPENSSL_CODES.has(value.split(\"_\").filter((w) => !/^[0-9]$/.test(w)).join(\"_\")) || ERROR_CODE_FORMS",
+  [
+   "ERR_OSSL_X509V3_X509_LIB_1_5_5_5_5_5_5_0_1_0_0"
+  ]
+ ],
+ [
+  "B3 set read word by word with endsWith",
+  "replace",
+  "(LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS",
+  "([...LONG_OPENSSL_CODES].some((c) => { const cw = c.split(\"_\"), vw = value.split(\"_\"); return cw.length === vw.length && cw.every((w, i) => (vw[i] ?? \"\").endsWith(w)); }) || ERROR_CODE_FORMS",
+  [
+   "ERR_OSSL_X509V3_X509_15555550100V3_ROUTINES",
+   "ERR_OSSL_15555550100X509V3_X509_LIB"
+  ]
+ ],
+ [
+  "B4 set read with trailing groups of three or four",
+  "replace",
+  "(LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS",
+  "(LONG_OPENSSL_CODES.has(value.replace(/(?:_[0-9]{3,4})+$/, \"\")) || ERROR_CODE_FORMS",
+  [
+   "ERR_OSSL_X509V3_X509_LIB_1555_5550_100"
+  ]
+ ],
+ [
+  "B5 set read ignoring numeric words of up to 6 digits, at most two",
+  "replace",
+  "(LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS",
+  "(LONG_OPENSSL_CODES.has(value.split(\"_\").filter((w) => !/^[0-9]{1,6}$/.test(w)).join(\"_\")) && value.split(\"_\").filter((w) => /^[0-9]+$/.test(w)).length <= 2 || ERROR_CODE_FORMS",
+  [
+   "ERR_OSSL_X509V3_X509_LIB_155555_50100"
+  ]
+ ],
+ [
+  "C1 up to three words of up to four characters for V3",
+  "beside",
+  "HAS",
+  "/^ERR_OSSL_X509V3_X509_(?:[A-Z0-9]{1,4}_){1,3}ROUTINES$/",
+  [
+   "ERR_OSSL_X509V3_X509_1555_5550_100_ROUTINES"
+  ]
+ ],
+ [
+  "C2 one numeric word of up to six digits before ROUTINES and one after",
+  "beside",
+  "HAS",
+  "/^ERR_OSSL_X509V3_X509_V3(?:_[0-9]{1,6})?_ROUTINES(?:_[0-9]{1,6})?$/",
+  [
+   "ERR_OSSL_X509V3_X509_V3_155555_ROUTINES_50100"
+  ]
+ ],
+ [
+  "D1 count of eight over the routines code's shape (three words between ERR_OSSL and ROUTINES)",
+  "beside",
+  "HAS",
+  "/^(?!(?:[^0-9]*[0-9]){9})ERR_OSSL_[A-Z0-9]+_[A-Z0-9]+_[A-Z0-9]+_ROUTINES$/",
+  [
+   "ERR_OSSL_TEL_555_0100_ROUTINES",
+   "ERR_OSSL_N37_77_W1224_ROUTINES"
+  ]
+ ],
+ [
+  "D2 count of eight over codes ending _V3_ROUTINES",
+  "beside",
+  "HAS",
+  "/^(?!(?:[^0-9]*[0-9]){9})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_V3_ROUTINES$/",
+  [
+   "ERR_OSSL_TEL_5550100_V3_ROUTINES",
+   "TEL_5550100_V3_ROUTINES"
+  ]
+ ],
+ [
+  "D3 count of eight over codes from ERR_OSSL_X509 (control: leaks at most five digits)",
+  "beside",
+  "HAS",
+  "/^(?!(?:[^0-9]*[0-9]){9})ERR_OSSL_X509[A-Z0-9]*(?:_[A-Z0-9]+)*$/",
+  [
+   "ERR_OSSL_X509_TEL_55501"
+  ]
+ ],
+ [
+  "D4 count of eight over ERR_OSSL_ codes of six words",
+  "beside",
+  "HAS",
+  "/^(?!(?:[^0-9]*[0-9]){9})ERR_OSSL(?:_[A-Z0-9]+){4}$/",
+  [
+   "ERR_OSSL_TEL_555_0100_ROUTINES",
+   "ERR_OSSL_N37_77_W1224_X"
+  ]
+ ],
+ [
+  "D5 count of eight over codes ending in a two-word library name and ROUTINES",
+  "beside",
+  "HAS",
+  "/^(?!(?:[^0-9]*[0-9]){9})ERR_OSSL_[A-Z0-9]+_[A-Z][A-Z0-9]*_V[0-9]+_ROUTINES$/",
+  [
+   "ERR_OSSL_TEL_X5550100_V3_ROUTINES"
+  ]
+ ],
+ [
+  "E1 a fifth entry",
+  "replace",
+  "\"ERR_OSSL_X509V3_X509_V3_ROUTINES\",\n]);",
+  "\"ERR_OSSL_X509V3_X509_V3_ROUTINES\",\n  \"ERR_OSSL_X509V3_15555550100_LIB\",\n]);",
+  [
+   "ERR_OSSL_X509V3_15555550100_LIB"
+  ]
+ ],
+ [
+  "E2 set bypassed by prefix",
+  "replace",
+  "(LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS",
+  "(value.startsWith(\"ERR_OSSL_X509\") || ERROR_CODE_FORMS",
+  [
+   "ERR_OSSL_X509_15555550100"
+  ]
+ ],
+ [
+  "F1 SQLSTATE preceded by a capitals word",
+  "replace",
+  "SQL",
+  "  /^(?:[A-Z]+_)?[0-9A-Z]{5}$/,\n",
+  [
+   "TEL_55501"
+  ]
+ ],
+ [
+  "F2 SQLSTATE with two words in one of 2 to 5",
+  "replace",
+  "SQL",
+  "  /^[0-9A-Z]{2,5}(?:_[0-9A-Z]{2,5})?$/,\n",
+  [
+   "15555_50100"
+  ]
+ ],
+ [
+  "F3 capitals count read per word of 7",
+  "replace",
+  "CAP",
+  "  /^(?!(?:[^_]*_)*(?:[^0-9_]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,\n",
+  [
+   "TEL_155_555_501_00"
+  ]
+ ],
+ [
+  "F4 site code with two numbers of up to 3",
+  "replace",
+  "SITE",
+  "  /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}(?:_[0-9]{1,3})?$/,\n",
+  [
+   "tel_155_555"
+  ]
+ ],
+ [
+  "F5 site code with three numbers of up to 3",
+  "replace",
+  "SITE",
+  "  /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*(?:_[0-9]{1,3}){1,4}$/,\n",
+  [
+   "tel_155_555_501_00"
+  ]
+ ]
+]
