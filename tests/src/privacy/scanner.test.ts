@@ -2759,6 +2759,14 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     "a value at $.err that isn't one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else";
   // The refusal for a key a line with its message never has (LOG_LINES), which planted lines below meet too.
   const notWith = (msg: string, key: string) => `a key the API doesn't write with the message "${msg}": ${key}`;
+  // The four real codes past six digits, written out (LONG_OPENSSL_CODES): pinned whole and passed in the edges test,
+  // and each with a phone number in each of its places refused in the refused-values test.
+  const longCodes = [
+    "ERR_OSSL_X509_X509V3_LIB",
+    "ERR_OSSL_X509V3_X509_LIB",
+    "ERR_OSSL_X509V3_X509V3_LIB",
+    "ERR_OSSL_X509V3_X509_V3_ROUTINES",
+  ];
 
   it("passes the request line and the warnings the API writes", () => {
     expect(logProblems(line({ op: "getOccurrence", status: 200, ms: 3, msg: "request" }), facts)).toEqual([]);
@@ -2812,12 +2820,6 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(ERROR_CLASSES).toEqual(new Set(classes));
     // The four real codes past six digits, written out (LONG_OPENSSL_CODES), pinned whole, so a code added there fails
     // here; each passes below, so one dropped fails there (the slice's narrow check of its eighth commit, finding 1).
-    const longCodes = [
-      "ERR_OSSL_X509_X509V3_LIB",
-      "ERR_OSSL_X509V3_X509_LIB",
-      "ERR_OSSL_X509V3_X509V3_LIB",
-      "ERR_OSSL_X509V3_X509_V3_ROUTINES",
-    ];
     expect(LONG_OPENSSL_CODES).toEqual(new Set(longCodes));
     const edges: Record<string, unknown>[] = [
       ...[10, 20, 30, 40, 50, 60].map((level) => ({ level, msg: "error" })),
@@ -3013,7 +3015,8 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // or a location whose digits join those of X509V3's or X509's name, and the three OpenSSL codes with seven or
       // eight digits with words before or after them, or other words in their places. Then the narrow check of the
       // eighth commit's (finding 1): a phone number in place of V3 or of X509's digits, in place of LIB, and as one
-      // word after LIB, so a check that took more than the four codes of LONG_OPENSSL_CODES whole fails here.
+      // word after LIB. Then the narrow check of the ninth commit's (finding 1), made from each of the four codes of
+      // LONG_OPENSSL_CODES at the end of this list.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3171,6 +3174,35 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         { err: { type: "Error", code }, msg: "error" },
         ["err"],
       ]),
+      // Each of the four codes of LONG_OPENSSL_CODES with a phone number in place of each of its words and of each run
+      // of its digits, as a word in each gap between its words and at either end, and joined to its end; and the code
+      // in small letters. So a check that took a code made from one of the four by any of these, as a form beside the
+      // set or as the set read loosely, fails here (the slice's narrow check of its ninth commit, finding 1).
+      ...longCodes.flatMap((code): [string, Record<string, unknown>, string[]][] => {
+        const phone = "15555550100";
+        const words = code.split("_");
+        const near: [string, string][] = [
+          ...words.map((word, at): [string, string] => [
+            `${code} with a phone number for its word ${word}`,
+            words.map((other, i) => (i === at ? phone : other)).join("_"),
+          ]),
+          ...[...code.matchAll(/[0-9]+/g)].map((digits): [string, string] => [
+            `${code} with a phone number for its digits ${digits[0]} at ${String(digits.index)}`,
+            code.slice(0, digits.index) + phone + code.slice(digits.index + digits[0].length),
+          ]),
+          ...[...words.keys(), words.length].map((at): [string, string] => [
+            `${code} with a phone number as a word ${at < words.length ? `before its word ${String(at + 1)}` : "at its end"}`,
+            [...words.slice(0, at), phone, ...words.slice(at)].join("_"),
+          ]),
+          [`${code} with a phone number joined to its end`, `${code}${phone}`],
+          [`${code} in small letters`, code.toLowerCase()],
+        ];
+        return near.map(([what, value]) => [
+          `an error whose code is ${what}`,
+          { err: { type: "Error", code: value }, msg: "error" },
+          ["err"],
+        ]);
+      }),
     ];
     // The key each refusal for a kind names; the words of each are pinned below.
     const named = (fields: Record<string, unknown>): string[] =>
