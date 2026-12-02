@@ -2820,9 +2820,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       ...classes.map((type) => ({ err: { type }, msg: "request failed" })),
       // Each form of their codes at its edges: SQLSTATE's five digits and capitals; a capitals' code of one letter and
       // of safeError's 64, with a digit, two digits in a row and a word from a digit, as Node's, Fastify's, jose's and
-      // the contract's are, and with three and four digits in a row and six in all, as Node's OpenSSL codes are (six
-      // the most any holds); and a site code at its shortest, at its 32 characters, and with its number at 0 and at
-      // three digits (the slice's narrow checks of its fourth commit, finding 1, and of its fifth, finding 1).
+      // the contract's are, with three and four digits in a row, as Node's OpenSSL codes are, and with six in all, the
+      // most any real code outside X509's and X509V3's holds (a general reason PKCS12 may raise, as Node would name
+      // it); Node's OpenSSL codes from X509 and X509V3, whose names hold digits, with six, seven and eight digits in
+      // all, and one whose reason holds six, at that form's edge; a general reason's and a certificate check's; and a
+      // site code at its shortest, at its 32 characters, and with its number at 0 and at three digits (the slice's
+      // narrow checks of its fourth commit, finding 1, of its fifth, finding 1, and of its sixth, finding 1).
       ...[
         "00000",
         "ZZZZZ",
@@ -2842,7 +2845,17 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "ERR_SSL_X509_VERIFICATION_SETUP_PROBLEMS",
         "ERR_OSSL_EVP_EXPECTING_A_POLY1305_KEY",
         "ERR_OSSL_X509V3_BN_DEC2BN_ERROR",
+        "ERR_OSSL_PKCS12_X509V3_LIB",
         "ERR_OSSL_X509_BAD_X509_FILETYPE",
+        "ERR_OSSL_X509V3_X509_LIB",
+        "ERR_OSSL_X509V3_X509V3_LIB",
+        "ERR_OSSL_X509_X509V3_LIB",
+        "ERR_OSSL_X509V3_X509_X509_LIB",
+        "ERR_OSSL_PKCS12_PKCS12_CIPHERFINAL_ERROR",
+        "ERR_OSSL_UNSUPPORTED",
+        "CERT_HAS_EXPIRED",
+        "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+        "UNSPECIFIED",
         "CONNECTION_CLOSED",
         "VERSION_CONFLICT",
         "a_0",
@@ -2885,10 +2898,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
   it("passes the site code at every site the server's own code makes an error, read from the sites, so a site code the form refuses fails here, beside its site (the slice's narrow check of its fifth commit)", () => {
     // The sites packages/domain/src/fault.test.ts holds to a code written out: each Fault, InputFault, RangeFault and
     // the worker's PrivilegeFault made in the API, the worker and the domain, outside their tests. Each site's code is
-    // read from the text after `new <class>(`, and every site must give one, so a site this reading missed fails too.
+    // read as its first argument written out whole, a string and then , or ), and every site must give one, so a site
+    // whose code is put together (`"a_1" + n`) fails here too. A class made from one of these is outside this walk;
+    // packages/domain/src/fault.test.ts holds its sites (the slice's narrow check of its sixth commit, finding 5).
     const root = join(import.meta.dirname, "..", "..", "..");
     const made = /new (?:Fault|InputFault|RangeFault|PrivilegeFault)\(/g;
-    const written = /new (?:Fault|InputFault|RangeFault|PrivilegeFault)\(\s*"([^"]*)"/g;
+    const written = /new (?:Fault|InputFault|RangeFault|PrivilegeFault)\(\s*"([^"]*)"\s*[,)]/g;
     let sites = 0;
     const codes: string[] = [];
     for (const folder of [
@@ -2980,9 +2995,13 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // here; _ twice or at the end; a site code with no _ before its number, with a digit in a word, with a number of
       // four digits, or with no number; and a phone number or a location spelled with a word, in either case. Then the
       // narrow check of the fifth commit's (findings 2 and 3): a phone number or a location in capitals with its digits
-      // split in runs of two, and a location to a tenth of a degree, each past six digits; and a name in the other case
-      // in part of a code (its first letter, or a word after the first), so a form that took either case in one part
-      // fails here too.
+      // split in runs of two, and a location to a tenth of a degree written with seven digits; and a name in the other
+      // case in part of a code (its first letter, or a word after the first), so a form that took either case in one
+      // part fails here too. Then the narrow check of the sixth commit's (findings 1 and 3): a phone number or a
+      // location in a site code's later words, so a site form that took digits there fails here; and a phone number or
+      // a location after an OpenSSL library's name: past six digits in the reason, without Node's ERR_OSSL_ or its
+      // OSSL_, after a name Node's map doesn't hold, or after a library's name the form doesn't take; and a name in
+      // small letters or with . there.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3107,10 +3126,21 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           ["a phone number in runs of two after a letter", "P1_55_55_55_01_00"],
           ["a location in capitals in runs of two", "N37_77_49_W1_22_41_94"],
           ["a location with words in runs of two", "LAT_37_77_49_LNG_M1_22_41_94"],
-          ["a location to a tenth of a degree in capitals", "N37_7_W122_4"],
+          ["a location to a tenth of a degree, seven digits, in capitals", "N37_7_W122_4"],
           ["a name in capitals from a small letter", "dEBBY_OKAFOR"],
           ["a name in small letters after a word in capitals", "NAME_debby_okafor"],
           ["a name in a site code with a capital in a later word", "debby_Okafor_1"],
+          ["a phone number in a site code's later words", "tel_15_55_55_50_10_0"],
+          ["a phone number whole in a site code's later word", "tel_15555550100_1"],
+          ["a location in a site code's later words", "lat_37_7749_lng_122_419"],
+          ["a location after an OpenSSL library's name, seven digits", "ERR_OSSL_X509V3_N37_7_W122_4"],
+          ["a phone number after an OpenSSL library's name", "ERR_OSSL_X509_TEL_15_55_55_50_10_0"],
+          ["six digits after an OpenSSL library's name, with no ERR_OSSL_", "X509V3_TEL_550100"],
+          ["six digits after an OpenSSL library's name, with no OSSL_", "ERR_X509V3_TEL_550100"],
+          ["six digits after a name Node's map doesn't hold", "ERR_OSSL_X509V4_TEL_550100"],
+          ["six digits after the name of an OpenSSL library holding two", "ERR_OSSL_PKCS12_TEL_550100"],
+          ["a name in small letters after an OpenSSL library's name", "ERR_OSSL_X509_NAME_debby_okafor"],
+          ["a name with . after an OpenSSL library's name", "ERR_OSSL_X509_DEBBY.OKAFOR"],
         ] as const
       ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
         `an error whose code is ${what}`,
