@@ -3017,9 +3017,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // eighth commit's (finding 1): a phone number in place of V3 or of X509's digits, in place of LIB, and as one
       // word after LIB. Then the narrow check of the tenth commit's (an aside to finding 1): a phone number in two runs
       // of five joined by _, as two SQLSTATE codes would be. Then the narrow check of the eleventh commit's (finding 3):
-      // a site code ending in two, three or four numbers. The narrow checks of the ninth and tenth commits' codes
-      // around each of the four codes of LONG_OPENSSL_CODES are made after this list, and the next test holds every
-      // form to its digits over codes made at random.
+      // a site code ending in two, three or four numbers. Then the narrow check of the twelfth commit's (finding 2): a
+      // phone number in runs of three, three and four at a site code's end. The narrow checks of the ninth and tenth
+      // commits' codes around each of the four codes of LONG_OPENSSL_CODES are made after this list; the next test
+      // refuses codes made at random from real codes, and the one after pins the forms as scanner.ts writes them.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3176,6 +3177,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           ["nine digits of a phone number as three numbers at a site code's end", "tel_155_555_501"],
           ["a phone number as four numbers at a site code's end", "tel_155_555_501_00"],
           ["a location as four numbers at a site code's end", "lat_37_774_122_419"],
+          ["a ten-digit phone number as three numbers at a site code's end", "tel_555_555_0100"],
         ] as const
       ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
         `an error whose code is ${what}`,
@@ -3187,12 +3189,13 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // checks of its ninth and tenth commits, finding 1 of each): a phone number or a location, whole or split in runs
     // of other lengths (persons, below), in place of each of its words and of each run of its digits, as words in each
     // gap between its words and at either end, joined to the end of each of its words, and in place of every word
-    // between its ERR_OSSL and its last word; and the code in small letters. So a check that took one of these codes,
-    // as a form beside the set or as the set read loosely, fails here. They are fixed places and shapes: a loosening
-    // drawn just below them (a count over codes of another number of words, runs of three digits, one-digit words,
-    // digits joined to the start of a word, a few of the code's words replaced) passes them, and the next test, over
-    // codes made at random, is what reaches it (the slice's narrow check of its eleventh commit, finding 1). Words
-    // pass, as the capitals' form passes any words. Each is named by its place; a code listed above is left out.
+    // between its ERR_OSSL and its last word; and the code in small letters, alone and with each shape after it (the
+    // twelfth commit's, finding 2). So a check that took one of these codes, as a form beside the set or as the set
+    // read loosely, fails here. They are fixed places and shapes: a loosening drawn just below them (a count over codes
+    // of another number of words, one-digit words, digits joined to the start of a word, a few of the code's words
+    // replaced) passes them (the slice's narrow check of its eleventh commit, finding 1); the next test, over codes
+    // made at random, reaches some such loosenings, and the pin after it holds the forms as written. Words pass, as the
+    // capitals' form passes any words. Each is named by its place; a code listed above is left out.
     const persons = [
       ["a phone number", "15555550100"],
       ["a phone number in runs of two", "15_55_55_50_10_0"],
@@ -3202,6 +3205,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       ["a phone number's last seven digits after a word", "TEL_5550100"],
       ["a location to a tenth of a degree", "N37_7_W122_4"],
       ["a location to a ten-thousandth of a degree", "N37_7749_W122_4194"],
+      ["a phone number's last seven digits in runs of three and four", "555_0100"],
+      ["a ten-digit phone number in runs of three, three and four", "555_555_0100"],
+      ["a phone number in runs of one, three, three and four", "1_555_555_0100"],
+      ["a location to a ten-thousandth of a degree without its points", "N377749_W1224194"],
+      ["a location south and east to a ten-thousandth of a degree", "S33_8688_E151_2093"],
     ] as const;
     const listedCodes = new Set(refused.map(([, fields]) => (fields.err as { code?: unknown } | undefined)?.code));
     const nearLong = new Map<string, string>();
@@ -3233,6 +3241,11 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       }
       const small = code.toLowerCase();
       if (!listedCodes.has(small) && !nearLong.has(small)) nearLong.set(small, `${code} in small letters`);
+      for (const [person, digits] of persons) {
+        const after = `${small}_${digits.toLowerCase()}`;
+        if (!listedCodes.has(after) && !nearLong.has(after))
+          nearLong.set(after, `${code} in small letters with ${person} at its end`);
+      }
     }
     for (const [value, what] of nearLong)
       refused.push([`an error whose code is ${what}`, { err: { type: "Error", code: value }, msg: "error" }, ["err"]]);
@@ -3269,17 +3282,20 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     ]);
   });
 
-  it("refuses every code holding more digits than its form takes, made at random from real codes with a person's digits added in any shape, so a form widened past its digits fails here (the slice's narrow check of its eleventh commit)", () => {
+  it("refuses codes made at random from real codes with a person's digits added, each holding more digits than its form takes (the slice's narrow checks of its eleventh and twelfth commits)", () => {
     // The forms take six digits at most in capitals, five in SQLSTATE's and three in a site code, and none beside the
     // four codes of LONG_OPENSSL_CODES written out, which hold seven and eight. So no code with seven digits or more
-    // passes but those four, and no code in small letters with four or more: the rule a widening of any form breaks,
-    // whatever the shape it was drawn for. The codes are made from real codes the API meets (the four half the time,
-    // as a fifth long code would be widened near them), each with runs of digits, some with a letter or a word before
-    // them, in place of any run of the code's words or of one of its runs of digits, all at its end or start, as words
-    // in any gap, or joined to the start or end of any word: 1 to 12 more digits in a code that keeps the four's, and
-    // 7 to 20 in all in any other (4 to 12 in a site code), half the time just past the limit. A seeded generator makes
-    // the same 20,000 codes on every run, so a failure names the code it passed and the seed it came from, and can be
-    // run again.
+    // passes but those four, and no code in small letters with four or more. The codes are made from real codes the
+    // API meets (the four half the time), each with runs of digits, some with a letter or a word before them, in place
+    // of any run of the code's words or of one of its runs of digits, all at its end or start, as words in any gap, or
+    // joined to the start or end of any word: 1 to 12 more digits in a code that keeps the four's, and 7 to 20 in all
+    // in any other (4 to 12 in a site code), half the time just past the limit; the generator keeps only codes that
+    // break the rule. A form widened past its digits fails here where these codes hold the shape it was drawn for, not
+    // wherever it was widened: a count scoped to a family of codes none of the seeds is from, a form taking exactly a
+    // phone number's groups after one of the four, or SQLSTATE's form taking six digits (the rule stops at seven)
+    // passes them all (the slice's narrow check of its twelfth commit, findings 1 to 3), and the next test pins the
+    // forms as written. A seeded generator makes the same 20,000 codes on every run, so a failure names the code it
+    // passed and the seed it came from, and can be run again.
     const seeds = {
       long: longCodes,
       capitals: [
@@ -3298,8 +3314,21 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "ECONNREFUSED",
         "23505",
         "40P01",
+        "ERR_OSSL_EVP_EXPECTING_A_POLY1305_KEY",
+        "ERR_OSSL_ASN1_ASN1_LIB",
+        "ERR_CRYPTO_ARGON2_NOT_SUPPORTED",
+        "ERR_JWE_DECRYPTION_FAILED",
+        "CONNECTION_CLOSED",
       ],
-      site: ["accept_invitation_1", "clock_8", "decide_roster_1", "leave_club_5", "release_2", "update_me_2"],
+      site: [
+        "accept_invitation_1",
+        "clock_8",
+        "decide_roster_1",
+        "leave_club_5",
+        "propose_roster_1",
+        "release_2",
+        "update_me_2",
+      ],
     };
     let state = 20_261_202;
     const next = (): number => {
@@ -3312,7 +3341,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     const pick = <T>(items: readonly T[]): T => items[between(0, items.length - 1)] as T;
     const digitsIn = (value: string): number => value.replace(/[^0-9]/g, "").length;
     const made = new Map<string, string>();
-    const letters = { capitals: ["N", "W", "TEL", "LAT", "V", "X"], small: ["n", "w", "tel", "lat", "v", "x"] };
+    const letters = {
+      capitals: ["N", "S", "E", "W", "TEL", "LAT", "V", "X"],
+      small: ["n", "s", "e", "w", "tel", "lat", "v", "x"],
+    };
     let tries = 0;
     while (made.size < 20_000 && tries < 200_000) {
       tries += 1;
@@ -3365,12 +3397,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       if (digitsIn(code) < least || longCodes.includes(code)) continue;
       made.set(code, `${seed} with ${cut.join(" ")}`);
     }
-    // The rule holds of every code made, and the codes reach every kind of seed.
+    // The codes reach every seed, and the check refuses each.
     expect(made.size).toBe(20_000);
     const codes = [...made.keys()];
-    expect(codes.filter((code) => longCodes.includes(code) || digitsIn(code) < (/[a-z]/.test(code) ? 4 : 7))).toEqual(
-      [],
-    );
     for (const seed of [...seeds.long, ...seeds.capitals, ...seeds.site])
       expect(
         [...made.values()].some((how) => how.startsWith(`${seed} with`)),
@@ -3383,6 +3412,56 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         )
         .map((code) => `${code}: ${made.get(code) ?? ""}`),
     ).toEqual([]);
+  });
+
+  it("pins the code forms, what isErrorCode takes beside them and the err kind's reading of a code as scanner.ts writes them, so a change to any of them is a change here, where a review sees it (T58; the slice's narrow check of its twelfth commit)", () => {
+    // Codes made reach a form widened past its digits only where they hold the shape it was drawn for: a count scoped
+    // to a family of codes none of the seeds is from (ERR_OSSL_CMS_ with eight digits), or a form taking exactly a
+    // phone number's groups after one of the four, passes every code the tests make, and no list of codes reaches
+    // every such form (the slice's narrow check of its twelfth commit, findings 1 and 2). So the forms, what isErrorCode
+    // takes beside them, and the err kind's reading of a code are pinned as scanner.ts writes them: changing any of
+    // them changes this test, where a review sees it, and a widening is the founder's to approve (T58). The tests above
+    // show what the forms as written refuse and pass; this one holds them as written.
+    const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
+    const written = (start: string, end: string): string => {
+      expect(source.split(start).length - 1, start).toBe(1);
+      const from = source.indexOf(start);
+      return source.slice(from, source.indexOf(end, from) + end.length);
+    };
+    expect(written("const ERROR_CODE_FORMS", "];")).toBe(
+      [
+        "const ERROR_CODE_FORMS: readonly RegExp[] = [",
+        "  /^[0-9A-Z]{5}$/,",
+        "  /^(?!(?:[^0-9]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,",
+        "  /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,",
+        "];",
+      ].join("\n"),
+    );
+    expect(written("const isErrorCode", ";\n")).toBe(
+      [
+        "const isErrorCode = (value: unknown): boolean =>",
+        '  typeof value === "string" &&',
+        "  value.length <= 64 &&",
+        "  (LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS.some((form) => form.test(value)));",
+        "",
+      ].join("\n"),
+    );
+    expect(written('    "err",\n', "    ],\n  ],\n")).toBe(
+      [
+        '    "err",',
+        "    [",
+        '      "one of the error classes the API meets and its code, if it has one, in one of their codes\' forms, and nothing else",',
+        "      // services/api/src/logging.ts safeError, held to the classes and codes the API meets.",
+        "      (value: unknown) =>",
+        "        isObject(value) &&",
+        '        ERROR_CLASSES.has(value["type"]) &&',
+        '        (!("code" in value) || isErrorCode(value["code"])) &&',
+        '        Object.keys(value).every((key) => key === "type" || key === "code"),',
+        "    ],",
+        "  ],",
+        "",
+      ].join("\n"),
+    );
   });
 
   it("names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID)", () => {
