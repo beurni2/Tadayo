@@ -1,0 +1,50 @@
+before | tests: src/privacy/scanner.test.ts src/privacy/log-lines.test.ts
+c528fd36 B2 · api · log-value-types: the narrow check of the eleventh commit's fixes (every code form held to its digits over codes made at random)
+tree 2f43fbf004b248917856475b0f36d102e7c95539
+
+diff sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 bb3019bea524afc1385fb8eac8654cc5af5e016829728f78ec7087b51fd0e5f2
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+status ''
+r12-sql-5-to-6: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r12-sql-or-six-digits: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r12-evp-count-8: SURVIVED rc=0 by 0: 
+r12-crypto-count-8: SURVIVED rc=0 by 0: 
+r12-jose-count-12: SURVIVED rc=0 by 0: 
+r12-pg-conn-count-12: SURVIVED rc=0 by 0: 
+r12-ossl-not-x509-count-8: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-pkcs12-count-8-control: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-x509v3-lib-se-coords: SURVIVED rc=0 by 0: 
+r12-four-plus-e-words: SURVIVED rc=0 by 0: 
+r12-site-1digit-then-3: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-site-two-of-2: CAUGHT rc=1 by 2: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red  | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-site-4digits-long: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-site-number-start-too: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-site-propose-any: SURVIVED rc=0 by 0: 
+r12-cap-count-8-long-codes: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-any-word-then-10-digits: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-set-endswith: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-set-digit-runs-any: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-count-without-x509-names: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-near-routines-3-4: SURVIVED rc=0 by 0: 
+r12-near-lib-3-3-4: SURVIVED rc=0 by 0: 
+r12-near-v3-replaced-3-4: SURVIVED rc=0 by 0: 
+r12-near-four-n-w: SURVIVED rc=0 by 0: 
+r12-near-four-3-4: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-near-four-prefix-3-4: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-site-two-up-to-2-or-one-3: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-site-3-4: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-site-3-3-4: SURVIVED rc=0 by 0: 
+r12-asn1-count-8: SURVIVED rc=0 by 0: 
+r12-sm2-pkcs7-count-8: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-x509v3-anywhere-count-8: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-set-digits-stripped: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-set-without-n-w-words: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-set-without-3-4-pair: CAUGHT rc=1 by 1: × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-small-four-trailing-numbers: CAUGHT rc=1 by 1: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea
+r12-set-either-case-trailing-number: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses every code holding more digits than its form takes, made at random from real codes with a person's d
+r12-four-s-e-location-after: SURVIVED rc=0 by 0: 
+r12-small-four-with-numbers: SURVIVED rc=0 by 0: 
+caught 24 of 39
+status after ''
