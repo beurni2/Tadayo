@@ -1,0 +1,5 @@
+[
+ {"name": "dead-copy-in-comment", "edits": [{"file": "tests/src/privacy/scanner.ts",
+   "old": "const ERROR_CODE_FORMS: readonly RegExp[] = [\n  /^[0-9A-Z]{5}$/,\n  /^(?!(?:[^0-9]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,\n  /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,\n];",
+   "new": "/*\nconst ERROR_CODE_FORMS: readonly RegExp[] = [\n  /^[0-9A-Z]{5}$/,\n  /^(?!(?:[^0-9]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,\n  /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,\n];\n*/\nconst [ERROR_CODE_FORMS]: readonly [readonly RegExp[]] = [\n  [\n    /^[0-9A-Z]{5}$/,\n    /^(?!(?:[^0-9]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,\n    /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,\n    /^ERR_OSSL_CMS_[0-9]{7,11}$/,\n  ],\n];"}]}
+]

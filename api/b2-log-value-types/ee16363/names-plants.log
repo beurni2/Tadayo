@@ -1,0 +1,57 @@
+dd3bd606 B2 · api · log-value-types: the narrow check of the fourteenth commit's fixes (what the tests don't hold named)
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 f2ba2693d6d12de2f42f598a49194bc593436c720b69fc5330e1d3e96ae8a348
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+tests/src/temporal-equality.ts sha256 81d412b22a29a3481a57dd1e0d12802169eb1bfc1184bcb548ca06d53e13ea11
+status ' M tests/src/privacy/scanner.test.ts\n'
+== control: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== control-op: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== control-config: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== control-site: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== control-trouble: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== ns-import: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== mts-file: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== js-file: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== outside-src: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== setup-named: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== listed-prototype: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== global-regexp: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== vimock-contracts: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × writes each failure's line as the check allows it, each pinned whole: its message's keys, values of their kinds, nothing a person wrote 103ms
+== config-setup: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== setup-tester: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== tester-bug: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== named-file: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== ops-push: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== config-plugin: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== config-plugin-real: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== wrapper: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== outside-tests: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== outside-tests-js: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== symlink: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== symlink-dir: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== symlink-same-depth: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== other-extension: INERT (its probe fails: the widening never reaches the check) rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== es-through-js: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+== escaped-name: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== escaped-string-name: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== ns-values: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== isolate-false: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== export-before: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen
+caught 13 of 27 live: mts-file js-file outside-src setup-named vimock-contracts tester-bug named-file wrapper symlink symlink-dir symlink-same-depth es-through-js export-before
+survived 14 of 27 live: ns-import listed-prototype global-regexp config-setup setup-tester ops-push config-plugin config-plugin-real outside-tests outside-tests-js escaped-name escaped-string-name ns-values isolate-false
+inert 1 of 28: other-extension
+status after ' M tests/src/privacy/scanner.test.ts\n'
