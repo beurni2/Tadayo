@@ -3439,14 +3439,17 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // widening is the founder's to approve (T58). Change the hash only with the change to scanner.ts, reviewed as a
     // change to the check. The forms, isErrorCode and the err kind are written out below as well, so the test shows
     // what they are. The pin covers the whole file, the pre-reveal scanner (T10) too: a change to either updates the
-    // hash in the same commit (sha256sum tests/src/privacy/scanner.ts). What scanner.ts imports isn't held here:
-    // isObject (operations.ts) can't widen the check, as it only lets an object on to the checks of its keys, but the
-    // contract's OPERATIONS is a mutable array, read once as scanner.ts loads. The next test names the scripts that
-    // name what scanner.ts exports to the check, and says what else neither test holds.
+    // hash in the same commit (sha256sum tests/src/privacy/scanner.ts). The pin holds the file's bytes as this test
+    // reads them, not the module another test runs: a vitest config's plugin, alias or transform could hand another
+    // test an edited copy (the slice's narrow check of its fifteenth commit, finding 1). What scanner.ts imports isn't
+    // held here either: isObject (operations.ts) can't widen the check, as it only lets an object on to the checks of
+    // its keys, but the contract's OPERATIONS is a mutable array, read once as scanner.ts loads. The next test names
+    // the files that name what scanner.ts exports to the check, and says what else neither test holds.
     const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
-    expect(createHash("sha256").update(source).digest("hex")).toBe(
-      "13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f",
-    );
+    expect(
+      createHash("sha256").update(source).digest("hex"),
+      "scanner.ts changed: review the change as a change to the log check and the pre-reveal scanner (T58, T10), then put its sha256sum here",
+    ).toBe("13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f");
     const written = (start: string, end: string): string => {
       expect(source.split(start).length - 1, start).toBe(1);
       const from = source.indexOf(start);
@@ -3488,48 +3491,84 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     );
   });
 
-  it("names the scripts under tests/ that name what scanner.ts exports to the log check, and the names each holds, so a script that names a set, map or class of the check is seen here (the slice's narrow checks of its thirteenth and fourteenth commits)", () => {
+  it("names every file under tests/ that spells out a name scanner.ts exports to the log check, the names each holds and whether it imports each from ./scanner.ts, and refuses a link, so such a file is seen here (the slice's narrow checks of its thirteenth to fifteenth commits)", () => {
     // A script that imports a set, a map or a class of the log check could change it at run time (an add through a
     // cast, a method on a class), in its own process, outside scanner.ts's pin (the slice's narrow check of its
-    // thirteenth commit, finding 1). The names: what scanner.ts exports from LOG_LINES on, the log check, and
-    // NEVER_VALUE, which the check reads from before it; every line there that starts with export must be one of them.
-    // The scripts: every .ts, .mts, .cts, .js, .mjs, .cjs, .tsx and .jsx file under tests/ but node_modules, the
-    // vitest configs among them. Neither this test nor the pin holds (the slice's narrow check of its fourteenth
-    // commit, finding 1): a name put together at run time (a namespace import read by a computed key); a global or a
-    // built-in's prototype changed anywhere (Set.prototype.has, RegExp.prototype.test, reached also through a set a
-    // listed script holds); what a listed script does with the names it holds; a setup file, an equality tester or a
-    // vi.mock that names none of them; and the contract's OPERATIONS, a mutable array a script loaded first could push
-    // onto. Each is a change to the tests' code that a review reads. The result is compared as text, with toBe, so no
-    // equality tester a setup file adds can make it pass (finding 2).
+    // thirteenth commit, finding 1). The names: what scanner.ts exports from LOG_LINES on, the log check, every line
+    // there that starts with export being one of them; and the values it exports before LOG_LINES that the check's
+    // code names (NEVER_VALUE), so a set added there and read by the check fails here until it is named (the slice's
+    // narrow check of its fifteenth commit, finding 3). The files: every file under tests/ but node_modules, of any
+    // extension, the vitest configs among them, but scanner.ts and scanner.test.ts, which name them all; a link under
+    // tests/ fails here, as the walk doesn't follow it. A name a file holds that it doesn't import from ./scanner.ts
+    // is marked, so a file that takes one from a wrapper fails here. The result is compared as text, with toBe, so an
+    // equality tester a setup file adds can't make it pass.
+    // What this test and the pin hold is that list and scanner.ts's bytes. Neither holds what the tests' code or
+    // config does at run time without spelling a name out in a file under tests/: a review reads that. Among it,
+    // what the slice's narrow checks of its fourteenth and fifteenth commits found (findings 1 and 2): a name put
+    // together, read or written another way at run time (a namespace import read by a computed key or by
+    // Object.values, a name written with an escape); a global or a built-in's prototype changed anywhere
+    // (Set.prototype.has, RegExp.prototype.test, reached also through a set a listed file holds); what a listed file,
+    // or scanner.test.ts itself, does with the names it holds (in other files' processes too, when a config turns
+    // isolate off); a setup file, an equality tester, a vi.mock, or a vitest config's plugin, alias or transform that
+    // names none of them; a script outside tests/ that a test loads; and the contract's OPERATIONS, a mutable array a
+    // script loaded first could push onto.
     const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
     const start = "/**\n * The messages a line of the API's log has";
     expect(source.split(start).length - 1).toBe(1);
     const check = source.slice(source.indexOf(start));
-    const exported = [
-      ...check.matchAll(
-        /^export (?:declare )?(?:async )?(?:abstract )?(?:const|let|var|enum|function\*?|class|interface|type) (\w+)/gm,
-      ),
-    ].map((found) => found[1] ?? "");
+    const exportsOf = (text: string): string[] =>
+      [
+        ...text.matchAll(
+          /^export (?:declare )?(?:async )?(?:abstract )?(?:const|let|var|enum|function\*?|class|interface|type) (\w+)/gm,
+        ),
+      ].map((found) => found[1] ?? "");
+    const exported = exportsOf(check);
     expect(exported.length).toBe(check.split("\n").filter((line) => line.startsWith("export")).length);
     expect(exported.length).toBe(13);
-    const names = [...exported, "NEVER_VALUE"];
+    const before = [
+      ...source
+        .slice(0, source.indexOf(start))
+        .matchAll(/^export (?:declare )?(?:async )?(?:abstract )?(?:const|let|var|enum|function\*?|class) (\w+)/gm),
+    ]
+      .map((found) => found[1] ?? "")
+      .filter((name) => new RegExp(`(?<![#.\\w])${name}\\b`).test(check));
+    expect(before.join(" ")).toBe("NEVER_VALUE");
+    const names = [...exported, ...before];
     const root = join(import.meta.dirname, "..", "..");
-    const scripts: string[] = [];
+    const files: string[] = [];
+    const links: string[] = [];
     const walk = (folder: string): void => {
       for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
         const path = folder === "" ? entry.name : `${folder}/${entry.name}`;
-        if (entry.isDirectory() && entry.name !== "node_modules") walk(path);
-        else if (entry.isFile() && /\.(?:[cm]?[jt]s|[jt]sx)$/.test(entry.name)) scripts.push(path);
+        if (entry.name === "node_modules") continue;
+        if (entry.isDirectory()) walk(path);
+        else if (entry.isFile()) files.push(path);
+        else links.push(path);
       }
     };
     walk("");
-    expect(scripts).toContain("vitest.privacy.config.ts");
+    expect(links.join("\n")).toBe("");
+    expect(files).toContain("vitest.privacy.config.ts");
     const naming: string[] = [];
-    for (const path of scripts.sort()) {
+    for (const path of files.sort()) {
       if (path === "src/privacy/scanner.ts" || path === "src/privacy/scanner.test.ts") continue;
       const text = readFileSync(join(root, path), "utf8");
+      const imported = new Set(
+        [...text.matchAll(/^import (?:type )?\{([^}]*)\} from "\.\/scanner\.ts";$/gm)].flatMap((found) =>
+          (found[1] ?? "").split(",").map(
+            (each) =>
+              each
+                .trim()
+                .replace(/^type /, "")
+                .split(" ")[0] ?? "",
+          ),
+        ),
+      );
       const held = names.filter((each) => new RegExp(`\\b${each}\\b`).test(text)).sort();
-      if (held.length > 0) naming.push(`${path}: ${held.join(" ")}`);
+      if (held.length > 0)
+        naming.push(
+          `${path}: ${held.map((each) => (imported.has(each) ? each : `${each} (not imported from ./scanner.ts)`)).join(" ")}`,
+        );
     }
     expect(naming.join("\n")).toBe(
       [
