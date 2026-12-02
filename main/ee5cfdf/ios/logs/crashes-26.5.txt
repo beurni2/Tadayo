@@ -1,0 +1,74 @@
+--- 20:13:42 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-12-02-201342.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-12-02 20:13:42.00 +0000
+pid: 45438
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.FFA1238A-2721-4D3C-B84B-1923DBF0B58A
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 45438, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 20:19:31 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-12-02-201739_sat12-bq154-057c04a7-e059-4609-9f4c-220e8564f52d-467AD11EEE0F.diag
+Date/Time:        2026-12-02 20:09:34.990 +0000
+End time:         2026-12-02 20:11:35.477 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 0BBB9F59-069E-4256-AA45-8D8C9F643408
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18f67c000
+
+Command:          STExtractionService
+Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.FFA1238A-2721-4D3C-B84B-1923DBF0B58A"(2728)
+On Behalf Of:     81 samples nsurlsessiond [44193] (81 samples originated by UNKNOWN [44129, 44261])
+Architecture:     arm64
+Parent:           UNKNOWN [43925]
+PID:              44846
+
+--- 20:23:20 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-12-02-201932_sat12-bq154-057c04a7-e059-4609-9f4c-220e8564f52d-467AD11EEE0F.diag
+Date/Time:        2026-12-02 19:11:09.909 +0000
+End time:         2026-12-02 20:12:38.802 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 2093CE04-E37C-4AA0-A769-6857BF7BEB3C
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18f67c000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19e514000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18187c000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(759)
+On Behalf Of:     156 samples UNKNOWN [12159, 43335, 43336, 43768, 43770, 43772, 43773, 44761, 45511, 46195] (156 samples originated by UNKNOWN [205, 43335, 43336, 43768, 43770, 43772, 43773, 44761, 45511, 46195])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              624
+--- 20:24:36 UTC, /Library/Logs/DiagnosticReports/mds_stores_2026-12-02-202322_sat12-bq154-057c04a7-e059-4609-9f4c-220e8564f52d-467AD11EEE0F.diag
+Date/Time:        2026-12-02 19:10:46.892 +0000
+End time:         2026-12-02 20:21:40.097 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: FE5C33B2-4995-4AB3-86EF-001A99A1D364
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18f67c000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19e514000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x18187c000
+
+Command:          mds_stores
+Path:             /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+Resource Coalition: "com.apple.Spotlight"(561)
+On Behalf Of:     200 samples mds [123] (181 samples originated by UNKNOWN [6757, 6773, 11469, 13981, 21057, 25886, 31339, 32135, 34895, 36912, 37182, 38490, 41315], 19 samples originated by mds [123])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              457
