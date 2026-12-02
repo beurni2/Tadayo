@@ -32,15 +32,19 @@ enum ClubRoute: Hashable {
     /// G04, the day picker, from H01-confirm-days' Choose your day (`RootModel.dayPicker()`), or
     /// from the club's week (`RootModel.dayPicker(from:)`).
     case dayPicker
-    /// G05-schedule, the club's week, from Club details' Schedule (`RootModel.clubWeek(_:)`).
+    /// G05-schedule, the club's week, from Club details' Schedule or Friends' See schedule
+    /// (`RootModel.clubWeek(_:)`).
     case schedule
+    /// F02's header, the upcoming day, from a Friends row or Home's See captions
+    /// (`UpcomingDayScreen`).
+    case upcoming(UpcomingDay)
 
     /// A screen of the club being made, which isn't the selected club's: it stays while another
     /// club is selected or the list is read again.
     var isCreateFlow: Bool {
         switch self {
         case .details, .members, .approval, .proposedRoster, .linkEntry, .invitation, .accepted,
-            .inviteSomeone, .memberInvitation, .dayPicker, .schedule:
+            .inviteSomeone, .memberInvitation, .dayPicker, .schedule, .upcoming:
             false
         case .create, .invitations, .inviteName, .pending: true
         }

@@ -161,7 +161,7 @@ final class InvitationSnapshotTests: XCTestCase {
         // The viewer is a candidate, so the row says who proposed them and the tag, as every
         // candidate's row does (handoff 9's `invitationRosterTag`, which corrects frame 9).
         let rows = [
-            "Ben. You. Proposed by Debby. Proposed.", "Maya.", "Alex.", "Sam.", "Debby.", "Nina.",
+            "Ben. You. Proposed by Debby. Proposed.", "Maya", "Alex", "Sam", "Debby", "Nina",
         ].map {
             labels.firstIndex(of: $0)
         }

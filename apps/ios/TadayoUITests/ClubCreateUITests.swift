@@ -122,8 +122,8 @@ final class ClubCreateUITests: XCTestCase {
 
         // The proposed roster, with Ben's decision.
         XCTAssertTrue(app.staticTexts["Proposed roster"].waitForExistence(timeout: 10))
-        XCTAssertTrue(element("Ben, you.", in: app).waitForExistence(timeout: 5))
-        XCTAssertTrue(element("Sam.", in: app).exists)
+        XCTAssertTrue(element("Ben, you", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("Sam", in: app).exists)
         let approve = app.buttons["Approve roster for Sunday people."]
         XCTAssertTrue(approve.waitForExistence(timeout: 5))
 

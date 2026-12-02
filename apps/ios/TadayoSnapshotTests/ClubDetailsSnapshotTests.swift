@@ -105,7 +105,7 @@ final class ClubDetailsSnapshotTests: XCTestCase {
         let roster = ClubFixtures.roster(
             "club_sunday", "Sunday people", [("Ben", [.monday, .thursday]), ("Debby", [])])
         let elements = AccessibilityElements.of(members(.loaded(roster)))
-        XCTAssertTrue(elements.contains { $0.label == "Debby." }, "\(elements)")
+        XCTAssertTrue(elements.contains { $0.label == "Debby" }, "\(elements)")
         XCTAssertFalse(elements.contains { $0.label.hasSuffix("each.") }, "\(elements)")
         XCTAssertFalse(elements.contains { $0.label == "Each person has a day." }, "\(elements)")
     }

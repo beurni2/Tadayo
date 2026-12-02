@@ -200,14 +200,16 @@ enum TabFocus: Hashable {
 }
 
 /// What a tab shows, from the club list and, while it holds clubs, the selected club and its
-/// Home (`RootModel.home`): the no-club screens; one loading shell, while the list or the
-/// selected club's Home is read; a failure, the list's or Home's, each with its own Retry; a
-/// club this build has no screen for; Home before the club starts; a suspended club's denial,
-/// on every tab (T9); an active or paused club's Home from `getHome` (waiting, a quiet open day,
-/// paused, the club's days to choose or none coming); and a club the viewer can no longer open,
-/// on every tab (spec 29). Friends and Memories have no screen of their own for a club yet: a
-/// suspended club's is the denial, a lost club's the lost form, and any other's is this build's
-/// (B2's later PRs build them).
+/// Home (`RootModel.home`), and on Friends the selected club's roster (`FriendsModel`): the no-club
+/// screens; one loading shell, while the list, the selected club's Home or Friends' roster is read;
+/// a failure, the list's, Home's or the roster's, each with its own Retry; a club this build has no
+/// screen for; Home before the club starts; a suspended club's denial, on every tab (T9); an active
+/// or paused club's Home from `getHome` (waiting, a quiet open day, paused, the club's days to
+/// choose or none coming); a club the viewer can no longer open, on every tab (spec 29); and
+/// Friends' and Memories' own forms (`docs/plans/ios-b2-friends.md` section 1): Friends' roster for
+/// an active or paused club, and its not-started form; Memories' not-started, first-days and
+/// paused forms, and this build's title for any other active Memories until B5 and B6 read past
+/// days (reading 5), whose shell and failure are Home's.
 enum TabShown: Equatable {
     case noClub
     case loading
@@ -222,9 +224,16 @@ enum TabShown: Equatable {
     case confirmDays(daysPerMember: Int)
     case noDays(RootModel.ClubDaysHome)
     case lost
+    case friends(FriendsShown)
+    case friendsFailed(RootModel.Failure)
+    case friendsNotStarted
+    case memories(MemoriesClubForm.Form)
 
+    /// - Parameter friends: the selected club's roster as Friends' model has it, while it has one
+    ///   that hasn't closed.
     init(
-        _ clubs: RootModel.Clubs, selected: ClubSummary?, home: RootModel.Home, on tab: ClubTab
+        _ clubs: RootModel.Clubs, selected: ClubSummary?, home: RootModel.Home, on tab: ClubTab,
+        friends: FriendsModel.Roster? = nil
     ) {
         switch clubs {
         case .noClub: self = .noClub
@@ -240,27 +249,63 @@ enum TabShown: Equatable {
                 self = .loading
                 return
             }
-            if selected.state == .suspended {
+            if selected.state == .suspended || home == .unavailable {
                 self = .unavailable
                 return
             }
-            guard tab == .home else {
-                self = .notInThisBuild
-                return
+            switch tab {
+            case .home: self.init(clubHome: home)
+            case .friends: self.init(friendsOf: selected, roster: friends)
+            case .memories: self.init(memoriesOf: selected, home: home)
             }
+        }
+    }
+
+    private init(clubHome home: RootModel.Home) {
+        switch home {
+        case .loading: self = .loading
+        case .awaiting(let review): self = .awaiting(review: review)
+        case .unavailable: self = .unavailable
+        case .notInThisBuild: self = .notInThisBuild
+        case .failed(let failure): self = .homeFailed(failure)
+        case .waiting(let waiting): self = .waiting(waiting)
+        case .quiet(let quiet): self = .quiet(quiet)
+        case .paused: self = .paused
+        case .confirmDays(let choosing):
+            self = .confirmDays(daysPerMember: choosing.daysPerMember)
+        case .noDays(let home): self = .noDays(home)
+        case .lost: self = .lost
+        }
+    }
+
+    /// Friends: frame 12 before the club starts, with no read; otherwise its roster, loading
+    /// until the model has one.
+    private init(friendsOf club: ClubSummary, roster: FriendsModel.Roster?) {
+        guard club.state != .proposed else {
+            self = .friendsNotStarted
+            return
+        }
+        switch roster {
+        case .loaded(let shown)?: self = .friends(shown)
+        case .failed(let failure)?: self = .friendsFailed(failure == .network ? .network : .other)
+        case .loading?, nil: self = .loading
+        }
+    }
+
+    /// Memories: frame 14 before the club starts, frame 16's first lines while it's paused, and
+    /// frame 15 for an active club whose Home asks the viewer to choose or has no day coming and
+    /// nothing kept; any other active club's Memories waits for B5 and B6.
+    private init(memoriesOf club: ClubSummary, home: RootModel.Home) {
+        switch club.state {
+        case .proposed: self = .memories(.notStarted)
+        case .paused: self = .memories(.paused)
+        case .active, .suspended:
             switch home {
             case .loading: self = .loading
-            case .awaiting(let review): self = .awaiting(review: review)
-            case .unavailable: self = .unavailable
-            case .notInThisBuild: self = .notInThisBuild
             case .failed(let failure): self = .homeFailed(failure)
-            case .waiting(let waiting): self = .waiting(waiting)
-            case .quiet(let quiet): self = .quiet(quiet)
-            case .paused: self = .paused
-            case .confirmDays(let choosing):
-                self = .confirmDays(daysPerMember: choosing.daysPerMember)
-            case .noDays(let home): self = .noDays(home)
-            case .lost: self = .lost
+            case .confirmDays: self = .memories(.firstDays)
+            case .noDays(let days) where days.pastDay == nil: self = .memories(.firstDays)
+            default: self = .notInThisBuild
             }
         }
     }
@@ -277,9 +322,12 @@ enum TabShown: Equatable {
 /// (`HomeWaiting`), a quiet open day (`HomeQuiet`), paused (`HomePaused`, with View Memories
 /// and Club details pinned), and the club's days (`HomeClubDays`, with Choose your day pinned
 /// while the viewer still chooses); and a club the viewer can no longer open (`ClubLost`), with
-/// Choose a club pinned, on every tab. Friends and Memories take Home's form for the shell, a
-/// failure, a lost club and this build's title, without their page titles, as handoff 6's
-/// `M01-access-lost` does.
+/// Choose a club pinned, on every tab; Friends' roster (`FriendsClub`), with the zone and See
+/// schedule pinned (`FriendsFooter`), its shell, its failure with its own Retry, and its form
+/// before the club starts (`FriendsNotStarted`); and Memories' three B2 forms
+/// (`MemoriesClubForm`). Friends and Memories take Home's form for the list's shell and failure, a
+/// lost club and this build's title, without their page titles, as handoff 6's `M01-access-lost`
+/// does.
 ///
 /// The header is the selected club's while one is selected and not suspended, and otherwise the
 /// wordmark's (`TabHeader`): a lost club is no longer selected.
@@ -310,6 +358,13 @@ struct TabContent: View {
     let goMemories: () -> Void
     /// Choose your day (or days), on H01-confirm-days: the day picker.
     let chooseDays: () -> Void
+    /// The selected club's roster, on Friends, and its Retry.
+    let friends: FriendsModel.Roster?
+    let retryFriends: @MainActor () async -> Void
+    /// A Friends row's, or Home's See captions', upcoming day.
+    let openUpcoming: (UpcomingDay) -> Void
+    /// Friends' See schedule: the club's week.
+    let openSchedule: () -> Void
     @AccessibilityFocusState private var focus: TabFocus?
     @State private var labelHadFocus = false
 
@@ -322,7 +377,11 @@ struct TabContent: View {
         openInvite: @escaping () -> Void = {},
         openAccepted: @escaping (MyInvitation) -> Void = { _ in }, goHome: @escaping () -> Void,
         reviewMembers: @escaping () -> Void = {}, openDetails: @escaping () -> Void = {},
-        goMemories: @escaping () -> Void = {}, chooseDays: @escaping () -> Void = {}
+        goMemories: @escaping () -> Void = {}, chooseDays: @escaping () -> Void = {},
+        friends: FriendsModel.Roster? = nil,
+        retryFriends: @escaping @MainActor () async -> Void = {},
+        openUpcoming: @escaping (UpcomingDay) -> Void = { _ in },
+        openSchedule: @escaping () -> Void = {}
     ) {
         self.tab = tab
         self.clubs = clubs
@@ -341,10 +400,14 @@ struct TabContent: View {
         self.openDetails = openDetails
         self.goMemories = goMemories
         self.chooseDays = chooseDays
+        self.friends = friends
+        self.retryFriends = retryFriends
+        self.openUpcoming = openUpcoming
+        self.openSchedule = openSchedule
     }
 
     private var shown: TabShown {
-        TabShown(clubs, selected: selected, home: home, on: tab)
+        TabShown(clubs, selected: selected, home: home, on: tab, friends: friends)
     }
 
     /// The selected club's name, for the header and Home's words, unless it's suspended: then
@@ -415,7 +478,12 @@ struct TabContent: View {
                 }
                 .buttonStyle(.tadayoPrimary)
             }
-        case .noClub, .loading, .notInThisBuild, .waiting, .quiet, .noDays:
+        case .friends(let shown):
+            FriendsFooter(zone: shown.clubZone, openSchedule: openSchedule)
+        case .friendsFailed:
+            retryButton(hint: Text(tab.retryHint), action: retryFriends)
+        case .noClub, .loading, .notInThisBuild, .waiting, .quiet, .noDays, .friendsNotStarted,
+            .memories:
             EmptyView()
         }
     }
@@ -448,7 +516,7 @@ struct TabContent: View {
             }
         case .loading:
             loading
-        case .failed(let failure), .homeFailed(let failure):
+        case .failed(let failure), .homeFailed(let failure), .friendsFailed(let failure):
             // One spoken group, as handoff 6's denial screens read theirs, and a heading, so the
             // rotor still finds it.
             VStack(alignment: .leading, spacing: 0) {
@@ -473,7 +541,14 @@ struct TabContent: View {
         case .unavailable:
             ClubUnavailable(heading: $focus)
         case .waiting(let waiting):
-            HomeWaiting(home: waiting, heading: $focus, openDetails: openDetails)
+            HomeWaiting(
+                home: waiting, heading: $focus, openDetails: openDetails,
+                seeCaptions: {
+                    openUpcoming(
+                        UpcomingDay(
+                            occurrence: waiting.next, club: waiting.club,
+                            serverNow: waiting.serverClock.serverNow))
+                })
         case .quiet(let quiet):
             HomeQuiet(
                 home: quiet, heading: $focus, browseMemories: goMemories,
@@ -486,6 +561,12 @@ struct TabContent: View {
             HomeClubDays(home: home, heading: $focus)
         case .lost:
             ClubLost(heading: $focus)
+        case .friends(let shown):
+            FriendsClub(shown: shown, heading: $focus) { openUpcoming($0) }
+        case .friendsNotStarted:
+            FriendsNotStarted(heading: $focus)
+        case .memories(let form):
+            MemoriesClubForm(form: form, heading: $focus)
         }
     }
 

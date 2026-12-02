@@ -56,7 +56,7 @@ final class ProposedRosterSnapshotTests: XCTestCase {
                 $0.label == "These names are a proposal, not an active member list."
             }, "\(elements)")
         // Each person once, by name, in the server's order, the viewer's own row marked.
-        let names = ["Ben, you.", "Maya.", "Alex.", "Sam.", "Debby.", "Nina."]
+        let names = ["Ben, you", "Maya", "Alex", "Sam", "Debby", "Nina"]
         XCTAssertEqual(elements.filter { names.contains($0.label) }.map(\.label), names)
         for name in names {
             let row = elements.first { $0.label == name }
@@ -80,11 +80,11 @@ final class ProposedRosterSnapshotTests: XCTestCase {
 
     func testAPendingDecisionReadsTheExplanationTheNoteAndTheWholeRostersActions() {
         let elements = AccessibilityElements.of(roster(.roster(ClubFixtures.sundayRenamed)))
-        let names = ["Ben, you.", "Debby."]
+        let names = ["Ben, you", "Debby"]
         XCTAssertEqual(elements.filter { names.contains($0.label) }.map(\.label), names)
         // In the frame's order: the rows, Manage invitations, the explanation, the note.
         let order = [
-            "Debby.", "Manage invitations",
+            "Debby", "Manage invitations",
             "Review and approve the updated roster before Sunday people can start.",
             "We don’t identify who declined. Nobody is asked to give a reason.",
         ].map { label in elements.firstIndex { $0.label == label } }
@@ -219,7 +219,7 @@ final class ProposedRosterSnapshotTests: XCTestCase {
                 "Try loading proposed members again.", "\(elements)")
             // Nothing of the roster, and no Manage invitations, until it's read.
             XCTAssertFalse(
-                elements.contains { $0.label == "Ben, you." || $0.label == "Manage invitations" },
+                elements.contains { $0.label == "Ben, you" || $0.label == "Manage invitations" },
                 "\(elements)")
         }
         var retried = 0

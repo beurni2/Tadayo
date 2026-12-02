@@ -33,6 +33,9 @@ enum AppLaunch {
             if process.arguments.contains(UITestLaunch.clubs) {
                 return .live(UITestLaunch.fakeGraph(inClubs: true))
             }
+            if process.arguments.contains(UITestLaunch.firstDays) {
+                return .live(UITestLaunch.fakeGraph(inClubs: true, firstDays: true))
+            }
             if process.arguments.contains(UITestLaunch.createAwaitingBen) {
                 return .live(UITestLaunch.fakeGraph(awaitingBen: true))
             }
