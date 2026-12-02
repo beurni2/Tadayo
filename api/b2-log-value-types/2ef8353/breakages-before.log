@@ -1,0 +1,26 @@
+before | tests: src/privacy/scanner.test.ts src/privacy/log-lines.test.ts
+1db5a386 B2 · api · log-value-types: the narrow check of the twelfth commit's fixes (the code forms pinned as written)
+tree 43fdcb4006bb50ea348821b098a4ad4b20e1a7f3
+
+diff sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 bbd83d5adb904da40ee6ba8405c6c250df0ccd510deb8da69fb8089fadd7edc5
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+status ''
+r13-push-cms-form: SURVIVED rc=0 by 0: 
+r13-push-lib-cc2-form: SURVIVED rc=0 by 0: 
+r13-push-broad-control: CAUGHT rc=1 by 2: × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unrea | × refuses codes made at random from real codes with a person's digits added, each holding more digits than its
+r13-err-entry-twice: SURVIVED rc=0 by 0: 
+r13-kinds-set-after: SURVIVED rc=0 by 0: 
+r13-long-set-subclass: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+r13-logproblems-err-skip: SURVIVED rc=0 by 0: 
+r13-classes-subclass-error-suffix: CAUGHT rc=1 by 1: × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red 
+r13-long-has-own-prop: SURVIVED rc=0 by 0: 
+r13-classes-has-own-prop: SURVIVED rc=0 by 0: 
+r13-lib-cc2-in-literal: CAUGHT rc=1 by 1: × pins the code forms, what isErrorCode takes beside them and the err kind's reading of a code as scanner.ts w
+r13-err-entry-twice-clean: SURVIVED rc=0 by 0: 
+r13-logproblems-err-skip-clean: SURVIVED rc=0 by 0: 
+r13-dead-copy-in-comment: SURVIVED rc=0 by 0: 
+r13-push-two-place: SURVIVED rc=0 by 0: 
+caught 4 of 15
+status after ''
