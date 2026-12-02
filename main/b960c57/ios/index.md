@@ -3,23 +3,23 @@
 The `ios` workflow's evidence for `b960c575bd668fc55dce918507ea40c88de15c3f` (https://github.com/beurni2/Tadayo/actions/runs/46899548881).
 
 - Xcode `27.2`, Swift `6.4.2`, simulator SDK `27.2`
-- iOS `27.2` on `iPhone 17`: tests `failed`, with the snapshot tests
-- iOS `26.5` on `iPhone 17`: tests `failed`, without the snapshot tests
+- iOS `27.2` on `iPhone 17`: tests `passed`, with the snapshot tests
+- iOS `26.5` on `iPhone 17`: tests `passed`, without the snapshot tests
 - References: iOS `27.2` (the ios-version file)
-- Tests: `failed`
-- Odd draws: 4 in `logs/test-27.2.log`, below
-- Carries the states this branch touches; 690 snapshot(s) not carried
+- Tests: `passed`
+- Odd draws: 5 in `logs/test-27.2.log`, below
+- Carries the states this branch touches; 691 snapshot(s) not carried
 
 Odd draws: each a screen whose drawing took a third draw or more (`ScreenSnapshot.settled`; the system's glass, `docs/LIMITATIONS.md`, 2026-11-14). One odd draw passes; a second, or no two draws alike, fails the test.
 
-- `warning: ScreenSnapshot G04-confirm-taken-xl: settled after 3 draws, SHA-256 41ecf3da a30b97d5 a30b97d5; against the last draw, draw 1: 6561 pixels in x 30 to 755, y 122 to 213, by at most 2/255`
-- `warning: ScreenSnapshot G04-two-days-one-chosen-dark: settled after 4 draws, SHA-256 618e90d1 57eb52eb 618e90d1 618e90d1; against the last draw, draw 2: 10188 pixels in x 30 to 754, y 123 to 212, by at most 2/255`
 - `warning: ScreenSnapshot F01-error-refused: settled after 3 draws, SHA-256 60a52574 ed69fa81 ed69fa81; against the last draw, draw 1: 9609 pixels in x 118 to 668, y 1535 to 1662, by at most 17/255`
+- `warning: ScreenSnapshot F01-loading: settled after 3 draws, SHA-256 84d87d94 2f59dcba 2f59dcba; against the last draw, draw 1: 9609 pixels in x 118 to 668, y 1535 to 1662, by at most 17/255`
 - `warning: ScreenSnapshot F01-long-names: settled after 3 draws, SHA-256 9b0bd623 9bb11f17 9bb11f17; against the last draw, draw 1: 9609 pixels in x 118 to 668, y 1535 to 1662, by at most 17/255`
+- `warning: ScreenSnapshot F01-paused: settled after 3 draws, SHA-256 6c010356 948f880a 948f880a; against the last draw, draw 1: 9609 pixels in x 118 to 668, y 1535 to 1662, by at most 17/255`
+- `warning: ScreenSnapshot H01-access-lost: settled after 3 draws, SHA-256 cc6ff385 10f27cd6 10f27cd6; against the last draw, draw 1: 9038 pixels in x 118 to 668, y 1535 to 1662, by at most 17/255`
 
 | State | Status | File | Render | Sheet | Snapshot |
 |---|---|---|---|---|---|
-| `G04-change` | changed | `apps/ios/TadayoSnapshotTests/__Snapshots__/DayPickerSnapshotTests/testG04Change.G04-change.png` | design/reference/screens/G04-change.png | [G04-change.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/b960c57/ios/sheets/G04-change.jpg) | [G04-change.png](https://github.com/beurni2/Tadayo/blob/evidence/main/b960c57/ios/snapshots/G04-change.png) |
 | `F01-error` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/FriendsSnapshotTests/testF01Error.F01-error.png` | built from spec, awaiting render | [F01-error.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/b960c57/ios/sheets/F01-error.jpg) | [F01-error.png](https://github.com/beurni2/Tadayo/blob/evidence/main/b960c57/ios/snapshots/F01-error.png) |
 | `F01-error-refused` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/FriendsSnapshotTests/testF01ErrorRefused.F01-error-refused.png` | built from spec, awaiting render | [F01-error-refused.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/b960c57/ios/sheets/F01-error-refused.jpg) | [F01-error-refused.png](https://github.com/beurni2/Tadayo/blob/evidence/main/b960c57/ios/snapshots/F01-error-refused.png) |
 | `F01-friends-dark` | committed | `apps/ios/TadayoSnapshotTests/__Snapshots__/FriendsSnapshotTests/testF01Friends.F01-friends-dark.png` | design/reference/screens/F01-friends-dark.png | [F01-friends-dark.jpg](https://github.com/beurni2/Tadayo/blob/evidence/main/b960c57/ios/sheets/F01-friends-dark.jpg) | [F01-friends-dark.png](https://github.com/beurni2/Tadayo/blob/evidence/main/b960c57/ios/snapshots/F01-friends-dark.png) |
