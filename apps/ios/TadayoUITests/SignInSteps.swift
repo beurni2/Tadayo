@@ -22,37 +22,48 @@ extension XCUIApplication {
     /// Taps Send a code once it can send, as a person sees it enabled before tapping it. It is
     /// disabled until the model holds a plausible address (`SignInModel.canSend`), and a tap on it
     /// then does nothing. Typed into the app as keys, the address can reach the model after XCTest
-    /// has gone on to the tap: in both misses #114's prints caught (iOS 26.5, `main` at `075bda7`
-    /// and `ios/b2-friends` at `d4990e1b`), the tap came 0.15 seconds after the typing, and 5
-    /// seconds later Send a code was enabled and idle with the whole address in the field, no
-    /// failure and no code screen, nor any in the 15 seconds after. One reading fits that: a tap
-    /// on Send a code while it was still disabled. (Another, a send whose code screen the stack
-    /// didn't show, is what `codeFieldCame()`'s second tap tells apart.) So this waits up to 5
-    /// seconds for it to be enabled, read from a snapshot every 0.2 seconds, then taps it; when it
-    /// wasn't enabled at the first look, it prints how long that took and what the field held at
-    /// the first look, so a run says whether it happened. One that never becomes enabled fails
-    /// the test at the caller's line. What the test checks after the tap, the code field within 5
-    /// seconds (`codeFieldCame()`), is unchanged.
+    /// has gone on to the tap. Three misses #114's prints caught fit that, all on iOS 26.5 in
+    /// `ApproveUITests.signedIn()`, in the first or second UI test of that pass (`main` at
+    /// `891e160` and `075bda7`, `ios/b2-friends` at `d4990e1b`): the tap came 0.11 to 0.15 seconds
+    /// after the typing, and 5 seconds later Send a code was enabled and idle with the whole
+    /// address in the field, no failure and no code screen, nor any in the 15 seconds after. More
+    /// than one reading fits them, and nothing in the log tells them apart: a tap while Send a code
+    /// was still disabled, a tap the app never received, or a send whose code screen the stack
+    /// didn't show (`docs/plans/ios-b1-intermittents.md`, row 4). This removes the first: it reads
+    /// Send a code from a snapshot at once, waiting for it to exist only if it isn't there yet, and
+    /// while it isn't enabled, reads it again every 0.2 seconds for up to 5 seconds, then taps it.
+    /// Each call prints one line: whether it was enabled at the first look, how long it took if
+    /// not, and what the field held just after that look, so each run says whether the wait was
+    /// needed. One that never becomes enabled fails the test at the caller's line. What the test
+    /// checks after the tap, the code field within 5 seconds (`codeFieldCame()`), is unchanged.
     @MainActor func sendACode(file: StaticString = #filePath, line: UInt = #line) {
         let send = buttons["Send a code"]
-        XCTAssertTrue(send.waitForExistence(timeout: 5), "Send a code", file: file, line: line)
-        if (try? send.snapshot())?.isEnabled != true {
-            let typed =
-                (try? textFields["Email address"].snapshot()).map { "\($0.value ?? "nothing")" }
-                ?? "not there"
-            let start = Date()
-            var enabled = false
-            while !enabled, Date().timeIntervalSince(start) < 5 {
-                RunLoop.current.run(until: Date().addingTimeInterval(0.2))
-                enabled = (try? send.snapshot())?.isEnabled == true
-            }
-            let seconds = String(format: "%.1f", Date().timeIntervalSince(start))
-            let state = enabled ? "enabled" : "still not enabled"
-            print(
-                "SignInSteps: Send a code \(state) \(seconds) s after the first look, when the "
-                    + "field held \(typed).")
-            XCTAssertTrue(enabled, "Send a code enabled", file: file, line: line)
+        var first = try? send.snapshot()
+        if first == nil {
+            XCTAssertTrue(send.waitForExistence(timeout: 5), "Send a code", file: file, line: line)
+            first = try? send.snapshot()
         }
+        let typed =
+            (try? textFields["Email address"].snapshot()).map { "\($0.value ?? "nothing")" }
+            ?? "not there"
+        guard first?.isEnabled != true else {
+            print(
+                "SignInSteps: Send a code enabled at the first look, when the field held \(typed).")
+            send.tap()
+            return
+        }
+        let start = Date()
+        var enabled = false
+        while !enabled, Date().timeIntervalSince(start) < 5 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+            enabled = (try? send.snapshot())?.isEnabled == true
+        }
+        let seconds = String(format: "%.1f", Date().timeIntervalSince(start))
+        let state = enabled ? "enabled" : "still not enabled"
+        print(
+            "SignInSteps: Send a code not enabled at the first look, when the field held "
+                + "\(typed); \(state) \(seconds) s later.")
+        XCTAssertTrue(enabled, "Send a code enabled", file: file, line: line)
         send.tap()
     }
 
@@ -65,12 +76,7 @@ extension XCUIApplication {
     /// (T7, T52), then Send a code's state and frame and the keyboard's frame, each read from a
     /// snapshot, which throws where a query would fail the test, so a screen that changes while
     /// it's read still prints and fails at the caller's line. Then it waits 15 seconds more only
-    /// to say whether the field came late, and still fails. The check is unchanged. Where the
-    /// field still hasn't come and Send a code is enabled, it taps Send a code once more and
-    /// says whether the field came within 5 seconds of that: a tap that was lost would send now,
-    /// and a code screen the stack didn't show after a send that went through wouldn't (the two
-    /// readings left of the misses #114's prints caught: `docs/plans/ios-b1-intermittents.md`,
-    /// row 4).
+    /// to say whether the field came late, and still fails. The check is unchanged.
     @MainActor func codeFieldCame() -> Bool {
         let code = textFields["Six-digit code"]
         if code.waitForExistence(timeout: 5) { return true }
@@ -91,14 +97,6 @@ extension XCUIApplication {
             came
                 ? "SignInSteps: the code field came \(seconds) s later."
                 : "SignInSteps: still no code field \(seconds) s later.")
-        if !came, (try? buttons["Send a code"].snapshot())?.isEnabled == true {
-            buttons["Send a code"].tap()
-            let again = code.waitForExistence(timeout: 5)
-            print(
-                again
-                    ? "SignInSteps: the code field came after a second tap on Send a code."
-                    : "SignInSteps: still no code field 5 s after a second tap on Send a code.")
-        }
         return false
     }
 }
