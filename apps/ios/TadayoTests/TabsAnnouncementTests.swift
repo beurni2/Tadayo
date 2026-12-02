@@ -224,6 +224,18 @@ final class TabsAnnouncementTests: XCTestCase {
             [[], [], ["Loading Home…", "politely"]])
     }
 
+    func testAddsPickerCoversTheTabItWasOpenedOnAsAPushedScreenDoes() {
+        // + Add's picker over Home: a club chosen in its switcher loads Home under it, which is
+        // said once the picker closes, not while it shows.
+        XCTAssertFalse(TabAnnouncer.Seen.covered(.home, paths: [:], adding: false))
+        XCTAssertTrue(TabAnnouncer.Seen.covered(.home, paths: [:], adding: true))
+        XCTAssertTrue(TabAnnouncer.Seen.covered(.friends, paths: [.home: [.details]], adding: true))
+        XCTAssertTrue(TabAnnouncer.Seen.covered(.home, paths: [.home: [.details]], adding: false))
+        XCTAssertFalse(
+            TabAnnouncer.Seen.covered(
+                .home, paths: [.friends: [.details], .home: []], adding: false))
+    }
+
     func testChangesWithNoScreenPushedAreSaidAsTheyCome() {
         XCTAssertEqual(
             told([home(.loading), home(.noClub), home(.loading), home(.failed(.network))]),

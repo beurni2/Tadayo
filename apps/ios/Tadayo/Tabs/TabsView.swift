@@ -163,6 +163,8 @@ struct TabsView: View {
     let weekPicker: @MainActor (ClubWeekModel) -> DayPickerModel?
     /// Friends' roster for the selected club, or nil (`RootModel.friends(deviceZone:)`).
     let friends: @MainActor () -> FriendsModel?
+    /// + Add's own roster for the selected club, or nil (`RootModel.addRoster(deviceZone:)`).
+    let pickerRoster: @MainActor () -> FriendsModel?
     @State private var selection: Selection
     @State private var switching = false
     /// Each club tab's pushed screens.
@@ -214,6 +216,9 @@ struct TabsView: View {
     @State private var adding = false
     @State private var addRoster: FriendsModel?
     @State private var addSwitching = false
+    /// The club the picker offers: the selected one as it opened, or the one chosen in its own
+    /// switcher (`AddDestinations.club(_:chosen:)`).
+    @State private var addChosen: String?
     /// What VoiceOver has been told of the selected tab, across the screens pushed over it.
     @State private var announcer = TabAnnouncer()
 
@@ -238,6 +243,7 @@ struct TabsView: View {
         clubWeek: @escaping @MainActor (ClubSummary?) -> ClubWeekModel? = { _ in nil },
         weekPicker: @escaping @MainActor (ClubWeekModel) -> DayPickerModel? = { _ in nil },
         friends: @escaping @MainActor () -> FriendsModel? = { nil },
+        pickerRoster: @escaping @MainActor () -> FriendsModel? = { nil },
         logOut: @escaping @MainActor () async -> Void
     ) {
         self.state = Values(
@@ -261,6 +267,7 @@ struct TabsView: View {
         self.clubWeek = clubWeek
         self.weekPicker = weekPicker
         self.friends = friends
+        self.pickerRoster = pickerRoster
         self.logOut = logOut
         _selection = State(initialValue: selection)
     }
@@ -299,7 +306,10 @@ struct TabsView: View {
                         ClubSwitcher(
                             clubs: list.clubs, selectedID: state.selected?.id,
                             invitations: state.accepted,
-                            select: { club in Task { await select(club) } },
+                            select: { club in
+                                addChosen = club
+                                Task { await select(club) }
+                            },
                             openAccepted: { acceptedChosen = $0 },
                             openDetails: { detailsChosen = true },
                             createClub: { createChosen = true }
@@ -425,6 +435,16 @@ struct TabsView: View {
             else { return }
             Task { await roster.refresh() }
         }
+        // The picker, while it offers members: its roster read again quietly when the club's
+        // Home comes back, as Friends' is above, so Home's own read at the club's next opening,
+        // timed by the server's clock (`RootModel.scheduleHomeRead`), takes a day that has just
+        // opened off it (handoff 12: "An eligible open occurrence alone does not make a top-level
+        // destination: it is already frozen").
+        .onChange(of: state.home) { _, now in
+            guard now != .loading, adding, let addRoster, case .people = addDestinations
+            else { return }
+            Task { await addRoster.refresh() }
+        }
         .onChange(of: shownDetails?.closed ?? false) { _, closed in
             if closed { closeClubScreens() }
         }
@@ -433,12 +453,12 @@ struct TabsView: View {
         }
     }
 
-    /// What the selected tab shows, and whether a screen is pushed over it.
+    /// What the selected tab shows, and whether a screen is pushed over it or the picker shows.
     private var seen: TabAnnouncer.Seen {
         let tab = selection.tab
         return TabAnnouncer.Seen(
             tab: tab, shown: state.shown(on: tab ?? .home, friends: rosterShown),
-            covered: tab.map { !(paths[$0]?.isEmpty ?? true) } ?? false)
+            covered: TabAnnouncer.Seen.covered(tab, paths: paths, adding: adding))
     }
 
     /// What Friends draws from: the roster of the selected club, while its model is that club's
@@ -469,6 +489,7 @@ struct TabsView: View {
     /// offer (`docs/plans/ios-b2-add-picker.md` section 3). A tap, so no stack's root turns in
     /// this update.
     private func openAdd() {
+        addChosen = state.selected?.id
         makeAddRoster()
         adding = true
     }
@@ -476,7 +497,7 @@ struct TabsView: View {
     /// The picker's roster for the club it offers members of, read at once; none for a club with
     /// no roster to read (`AddDestinations.readsRoster`).
     private func makeAddRoster() {
-        guard AddDestinations.readsRoster(of: addClub), let model = friends() else {
+        guard AddDestinations.readsRoster(of: addClub), let model = pickerRoster() else {
             addRoster = nil
             return
         }
@@ -484,15 +505,16 @@ struct TabsView: View {
         Task { await model.load() }
     }
 
-    /// The club the picker offers members of: the selected one, unless every tab shows it lost
-    /// or unavailable (`TabShown`), when + Add offers only the drafts (handoff 6's
-    /// `deniedHeader.Add`).
+    /// The club the picker offers members of: the selected one while it is the one the picker
+    /// opened on or the person chose in its switcher (`addChosen`; never one the list falls back
+    /// to while it shows), unless every tab shows it lost or unavailable (`TabShown`); otherwise
+    /// + Add offers only the drafts (handoff 6's `deniedHeader.Add`).
     private var addClub: ClubSummary? {
         guard case .listed = state.clubs, let selected = state.selected,
             selected.state != .suspended, state.home != .unavailable
         else { return nil }
         if case .lost = state.home { return nil }
-        return selected
+        return AddDestinations.club(selected, chosen: addChosen)
     }
 
     /// The club the picker offers and its state: what its roster is for.
@@ -501,14 +523,9 @@ struct TabsView: View {
     }
 
     /// What the picker offers: its roster while it's the offered club's, for its state, and
-    /// hasn't closed.
+    /// hasn't closed (`AddDestinations.init(club:model:)`).
     private var addDestinations: AddDestinations {
-        let club = addClub
-        let roster: FriendsModel.Roster? = addRoster.flatMap { model in
-            !model.closed && model.club.id == club?.id && model.club.state == club?.state
-                ? model.roster : nil
-        }
-        return AddDestinations(club: club, roster: roster)
+        AddDestinations(club: addClub, model: addRoster)
     }
 
     /// The picker's switcher closed: after Club details, Create a club or an accepted invitation,
@@ -521,6 +538,7 @@ struct TabsView: View {
     /// The picker closed, by Cancel, a swipe or a choice in its switcher: its roster goes.
     private func addClosed() {
         addRoster = nil
+        addChosen = nil
         openChosen()
     }
 
@@ -1221,11 +1239,18 @@ struct TabsView: View {
 /// carries the tab, what it shows and whether it's covered, so a push or a close in the same
 /// update as a change is read once, whatever order SwiftUI reports them in.
 struct TabAnnouncer {
-    /// What the selected tab (nil on the Lab) shows, and whether a screen is pushed over it.
+    /// What the selected tab (nil on the Lab) shows, and whether it is covered.
     struct Seen: Equatable {
         var tab: ClubTab?
         var shown: TabShown
         var covered: Bool
+
+        /// Whether the selected tab (nil on the Lab) is covered: a screen pushed over it, or +
+        /// Add's picker over whichever tab it was opened on, so what changes under the picker,
+        /// such as Home loading another club chosen in its switcher, is said once it closes.
+        static func covered(_ tab: ClubTab?, paths: [ClubTab: [ClubRoute]], adding: Bool) -> Bool {
+            adding || tab.map { !(paths[$0]?.isEmpty ?? true) } ?? false
+        }
     }
 
     /// What the selected tab showed when it was first covered, while it still is.

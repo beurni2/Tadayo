@@ -91,7 +91,9 @@ final class FriendsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Who is it for?"].exists)
         XCTAssertTrue(app.buttons["Private draft"].exists)
         XCTAssertTrue(app.buttons["Open my drafts"].exists)
-        XCTAssertTrue(app.buttons["Sunday people"].exists, "the club panel")
+        XCTAssertTrue(
+            app.buttons["Sunday people"].waitForExistence(timeout: 10),
+            "the club panel, once the picker's own read of the roster has answered")
         // Nina's Saturday, by its date, the one row to choose; Ben and Debby, with no day, by
         // name alone with nothing to tap (handoff 12's frame 18; T49).
         XCTAssertTrue(button(beginning: "Nina.", in: app).waitForExistence(timeout: 5))

@@ -58,10 +58,11 @@ final class AddPickerSnapshotTests: XCTestCase {
             XCTAssertTrue(button?.traits.contains(.button) ?? false, "\(label): \(elements)")
             XCTAssertEqual(button?.hint ?? "", hint, "\(label): \(elements)")
         }
-        // Private draft, Open my drafts, the club, then the roster, in that order.
-        let order = ["Private draft", "Open my drafts", "Sunday people"].map { label in
-            elements.firstIndex { $0.label == label } ?? -1
-        }
+        // The heading, Private draft, Open my drafts, the club, then the roster, in that order.
+        let order = [
+            "Who is it for?", "Private draft", "Open my drafts", "Sunday people",
+            "Ben, you. Monday, November 9, 2026. Opens at 7\u{202F}AM, New York.",
+        ].map { label in elements.firstIndex { $0.label == label } ?? -1 }
         XCTAssertEqual(order, order.sorted(), "\(elements)")
         XCTAssertFalse(order.contains(-1), "\(elements)")
     }
@@ -150,6 +151,9 @@ final class AddPickerSnapshotTests: XCTestCase {
             XCTAssertEqual(retry?.hint, "Load Friends again.", "\(failure): \(elements)")
             XCTAssertTrue(
                 elements.contains { $0.label == "Private draft" }, "\(failure): \(elements)")
+            // No club panel while there's no roster to offer (the needs list's item 115).
+            XCTAssertFalse(
+                elements.contains { $0.label == "Sunday people" }, "\(failure): \(elements)")
         }
     }
 

@@ -104,6 +104,108 @@ import Testing
             AddDestinations(club: paused, roster: loaded(Rosters.pausedAlone, .paused))
                 == .draftsOnly)
     }
+
+    /// The picker's club (`AddDestinations.club(_:chosen:)`): the selected club only while it is
+    /// the one the picker opened on or the person chose in the picker's own switcher. A club the
+    /// list falls back to while the picker shows, once the chosen one has gone, is never offered
+    /// in its place: handoff 3's "never substitute another club" and handoff 6's "another
+    /// eligible club only by explicit authorized choice" (`deniedHeader.Add`).
+    @Test func thePickerOffersOnlyTheClubItOpenedOnOrThePersonChoseThere() {
+        let sunday = Week.summary()
+        let kitchen = Week.summary(club: Days.kitchen)
+        #expect(AddDestinations.club(sunday, chosen: sunday.id) == sunday)
+        #expect(AddDestinations.club(kitchen, chosen: sunday.id) == nil)
+        #expect(AddDestinations.club(sunday, chosen: nil) == nil)
+        #expect(AddDestinations.club(nil, chosen: sunday.id) == nil)
+        // Its state may change under it: still the same club.
+        #expect(AddDestinations.club(Week.summary(.paused), chosen: sunday.id)?.state == .paused)
+    }
+
+    /// The picker's own model (`init(club:model:)`): its answer counts only for the club and
+    /// state it was read for (T9, T14). One made for another club, or before the club's state
+    /// changed, shows the loading form while the offered club's own is made; one closed by a not
+    /// found shows only the drafts.
+    @MainActor @Test func aRosterForAnotherClubOrStateIsLoadingAndAClosedOneOffersOnlyTheDrafts()
+        async
+    {
+        let sunday = Week.summary()
+        let kitchen = Week.summary(club: Days.kitchen)
+        func model(_ club: ClubSummary, _ answer: Result<MemberList, APIFailure>) -> FriendsModel {
+            FriendsModel(
+                club: club, clubs: FakeClubs(members: [answer]), deviceZone: Week.newYork,
+                current: { true }, relisting: false, gone: {}, signedOut: {})
+        }
+        let read = model(sunday, .success(Rosters.week))
+        await read.load()
+        guard case .people = AddDestinations(club: sunday, model: read) else {
+            Issue.record("the offered club's own answer is offered")
+            return
+        }
+        #expect(AddDestinations(club: kitchen, model: read) == .loading)
+        #expect(AddDestinations(club: Week.summary(.paused), model: read) == .loading)
+        #expect(AddDestinations(club: sunday, model: nil) == .draftsOnly)
+        #expect(AddDestinations(club: nil, model: read) == .draftsOnly)
+        let gone = model(sunday, .failure(.notFound))
+        await gone.load()
+        #expect(gone.closed)
+        #expect(AddDestinations(club: sunday, model: gone) == .draftsOnly)
+    }
+}
+
+// MARK: From the root
+
+extension RootModelHomeTests {
+    /// + Add's roster (`RootModel.addRoster(deviceZone:)`) is Friends' read with its own mark
+    /// after a not found: the roster made next for the same reader is relisting (a second not
+    /// found fails rather than reading the list again, no loop), and the other reader's isn't, so
+    /// neither takes the mark the other needs (`docs/plans/ios-b2-add-picker.md` section 2).
+    @Test func addsRosterKeepsItsOwnRelistingApartFromFriends() async {
+        let accounts = FakeAccounts(
+            me: [.success(ben)],
+            clubs: [
+                .success(list(kitchen)), .success(list(kitchen)), .success(list(kitchen)),
+                .success(list(kitchen)),
+            ])
+        let root = root(
+            accounts,
+            calendar: FakeCalendar(
+                home: Array(repeating: .success(home(.noDays(recentDays: []))), count: 4)),
+            clubs: FakeClubs(
+                members: Array(repeating: .failure(.notFound), count: 4)))
+        await root.start()
+        let listed = { accounts.calls.filter { $0 == "clubs" }.count }
+
+        let add = root.addRoster()!
+        #expect(add.club == kitchen)
+        await add.load()
+        #expect(add.closed)
+        #expect(listed() == 2)
+
+        // Friends' roster made after the picker's not found isn't relisting: it reads the list.
+        let friends = root.friends()!
+        await friends.load()
+        #expect(friends.closed)
+        #expect(listed() == 3)
+
+        // Each reader's next roster is relisting on its own mark.
+        let addAgain = root.addRoster()!
+        await addAgain.load()
+        #expect(addAgain.roster == .failed(.refused))
+        #expect(!addAgain.closed)
+        let friendsAgain = root.friends()!
+        await friendsAgain.load()
+        #expect(friendsAgain.roster == .failed(.refused))
+        #expect(listed() == 3)
+    }
+
+    @Test func noAddRosterForAClubThatHasntStarted() async {
+        let club = summary("club_kitchen", "Kitchen table", .proposed)
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(club))]),
+            calendar: FakeCalendar(), clubs: FakeClubs(club: [.failure(.network)]))
+        await root.start()
+        #expect(root.addRoster() == nil)
+    }
 }
 
 /// The rosters + Add reads beyond Friends' (`FriendsRoster`): the book's week, everyone dated

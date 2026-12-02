@@ -35,6 +35,30 @@ public enum AddDestinations: Sendable, Equatable {
         club?.state == .active || club?.state == .paused
     }
 
+    /// The club the picker offers members of: `selected` only while it is `chosen`, the club the
+    /// picker opened on or the one the person chose in the picker's own switcher; nil otherwise.
+    /// A club the list falls back to while the picker shows, once the chosen one has gone, is
+    /// never offered in its place (handoff 3's `addBeforeActivationPausedOrUnresolved`: "never
+    /// substitute another club"; handoff 6's `deniedHeader.Add`: "another eligible club only by
+    /// explicit authorized choice"), so + Add then offers only the drafts.
+    public static func club(_ selected: ClubSummary?, chosen: String?) -> ClubSummary? {
+        guard let selected, selected.id == chosen else { return nil }
+        return selected
+    }
+
+    /// What the picker offers from its own model (`RootModel.addRoster(deviceZone:)`), whose
+    /// answer counts only for the club and state it was read for (T9, T14): one made for another
+    /// club, or before the club's state changed, is the loading form while the offered club's own
+    /// is made; one closed by a not found, or none, offers only the drafts.
+    @MainActor public init(club: ClubSummary?, model: FriendsModel?) {
+        guard let model, !model.closed else {
+            self.init(club: club, roster: nil)
+            return
+        }
+        let current = model.club.id == club?.id && model.club.state == club?.state
+        self.init(club: club, roster: current ? model.roster : .loading)
+    }
+
     /// - Parameters:
     ///   - club: the selected club, or nil with none, or while the tabs show it lost or
     ///     unavailable.
