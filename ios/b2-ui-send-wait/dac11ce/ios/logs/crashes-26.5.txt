@@ -1,0 +1,75 @@
+--- 21:22:21 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-12-02-212221.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-12-02 21:22:21.00 +0000
+pid: 32064
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.E75A6402-1404-4380-AFBA-3B561A3CB988
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 32064, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 21:27:42 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-12-02-212555_sat12-dp149-d38a3996-3b64-4e80-94f0-633c30321267-4E8A8C7EB395.diag
+Date/Time:        2026-12-02 21:18:40.445 +0000
+End time:         2026-12-02 21:20:57.148 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: F1F3BF82-4A3C-47A1-9210-9909DD7CB7B3
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x186564000
+
+Command:          STExtractionService
+Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.E75A6402-1404-4380-AFBA-3B561A3CB988"(2919)
+On Behalf Of:     84 samples UNKNOWN [31115] (83 samples originated by UNKNOWN [31053, 31179, 31181], 1 sample originated by trustd [31152])
+Architecture:     arm64
+Parent:           UNKNOWN [30842]
+PID:              32013
+
+--- 21:32:40 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-12-02-212744_sat12-dp149-d38a3996-3b64-4e80-94f0-633c30321267-4E8A8C7EB395.diag
+Date/Time:        2026-12-02 20:17:29.032 +0000
+End time:         2026-12-02 21:22:03.865 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: C2A5CDCF-A3F1-419C-AB6B-6779ABD58C6B
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x186564000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x181680000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(788)
+On Behalf Of:     163 samples UNKNOWN [2237, 11178, 30596, 30597, 30598, 30599, 32223, 38663, 38683] (163 samples originated by UNKNOWN [196, 30596, 30597, 30598, 30599, 32223, 38663, 38683])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              656
+
+--- 21:33:17 UTC, /Library/Logs/DiagnosticReports/mds_stores_2026-12-02-213242_sat12-dp149-d38a3996-3b64-4e80-94f0-633c30321267-4E8A8C7EB395.diag
+Date/Time:        2026-12-02 20:17:04.296 +0000
+End time:         2026-12-02 21:26:07.901 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: F608CB0A-28AF-4892-A15D-4B1194F93874
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x186564000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x181680000
+
+Command:          mds_stores
+Path:             /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+Resource Coalition: "com.apple.Spotlight"(587)
+On Behalf Of:     204 samples UNKNOWN [123] (204 samples originated by UNKNOWN [123, 328, 6357, 13013, 14314, 22743, 29572, 29606, 29736, 30388, 31576, 31605, 34178, 34354, 35121, 36658, 36667, 36690])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              471
+
+Event:            disk writes
