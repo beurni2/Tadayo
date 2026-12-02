@@ -3018,9 +3018,12 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       // word after LIB. Then the narrow check of the tenth commit's (an aside to finding 1): a phone number in two runs
       // of five joined by _, as two SQLSTATE codes would be. Then the narrow check of the eleventh commit's (finding 3):
       // a site code ending in two, three or four numbers. Then the narrow check of the twelfth commit's (finding 2): a
-      // phone number in runs of three, three and four at a site code's end. The narrow checks of the ninth and tenth
-      // commits' codes around each of the four codes of LONG_OPENSSL_CODES are made after this list; the next test
-      // refuses codes made at random from real codes, and the one after pins the forms as scanner.ts writes them.
+      // phone number in runs of three, three and four at a site code's end. Then the narrow check of the thirteenth
+      // commit's (finding 2): three codes only codes made at random met, written out so a change of seeds can't drop
+      // them: the routines code changed in two places, a location south and east after a LIB code, and a phone number
+      // after an E after the routines code. The narrow checks of the ninth and tenth commits' codes around each of the
+      // four codes of LONG_OPENSSL_CODES are made after this list; the next test refuses codes made at random from real
+      // codes, and the one after pins scanner.ts and the forms as it writes them.
       ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
       ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
       [
@@ -3178,6 +3181,15 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           ["a phone number as four numbers at a site code's end", "tel_155_555_501_00"],
           ["a location as four numbers at a site code's end", "lat_37_774_122_419"],
           ["a ten-digit phone number as three numbers at a site code's end", "tel_555_555_0100"],
+          [
+            "the routines code changed in two places, a number for its 3 and a number after it",
+            "ERR_OSSL_X509V3_X509_V3638_ROUTINES_286",
+          ],
+          [
+            "a location south and east in two words after an OpenSSL code's LIB",
+            "ERR_OSSL_X509V3_X509_LIB_S338688_E1512093",
+          ],
+          ["a phone number in a word from E after the routines code", "ERR_OSSL_X509V3_X509_V3_ROUTINES_E15555550100"],
         ] as const
       ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
         `an error whose code is ${what}`,
@@ -3414,15 +3426,24 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     ).toEqual([]);
   });
 
-  it("pins the code forms, what isErrorCode takes beside them and the err kind's reading of a code as scanner.ts writes them, so a change to any of them is a change here, where a review sees it (T58; the slice's narrow check of its twelfth commit)", () => {
+  it("pins scanner.ts whole by its sha256, and shows the code forms, what isErrorCode takes beside them and the err kind's reading of a code as it writes them, so a change anywhere in the check is a change here, where a review sees it (T58; the slice's narrow checks of its twelfth and thirteenth commits)", () => {
     // Codes made reach a form widened past its digits only where they hold the shape it was drawn for: a count scoped
     // to a family of codes none of the seeds is from (ERR_OSSL_CMS_ with eight digits), or a form taking exactly a
     // phone number's groups after one of the four, passes every code the tests make, and no list of codes reaches
-    // every such form (the slice's narrow check of its twelfth commit, findings 1 and 2). So the forms, what isErrorCode
-    // takes beside them, and the err kind's reading of a code are pinned as scanner.ts writes them: changing any of
-    // them changes this test, where a review sees it, and a widening is the founder's to approve (T58). The tests above
-    // show what the forms as written refuse and pass; this one holds them as written.
+    // every such form (the slice's narrow check of its twelfth commit, findings 1 and 2). A form can also be widened
+    // outside the text that writes it: pushed onto ERROR_CODE_FORMS through a cast, a second err entry or a set() on
+    // LOG_KINDS, an own `has` on LONG_OPENSSL_CODES or ERROR_CLASSES, a case skipped in logProblems' loop, or the forms
+    // left verbatim in a comment beside a live copy (the slice's narrow check of its thirteenth commit, finding 1). So
+    // scanner.ts is pinned whole by its sha256: any change to it changes this test, where a review sees it, and a
+    // widening is the founder's to approve (T58). Change the hash only with the change to scanner.ts, reviewed as a
+    // change to the check. The forms, isErrorCode and the err kind are written out below as well, so the test shows
+    // what they are. What scanner.ts imports is held elsewhere: isObject (operations.ts) only lets an object on to
+    // the checks of its keys, and an operation id is the contract's, which its own tests pin. The next test names the
+    // files that name what scanner.ts exports to the check.
     const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
+    expect(createHash("sha256").update(source).digest("hex")).toBe(
+      "13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f",
+    );
     const written = (start: string, end: string): string => {
       expect(source.split(start).length - 1, start).toBe(1);
       const from = source.indexOf(start);
@@ -3461,6 +3482,38 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         "  ],",
         "",
       ].join("\n"),
+    );
+  });
+
+  it("names the files that name what scanner.ts exports to the log check, and the names each holds, so a file that could change the check's sets, kinds or needles at run time is seen here (the slice's narrow check of its thirteenth commit)", () => {
+    // A file that imports a set, a map or a class of the log check could change it at run time (an add through a
+    // cast, a prototype's method), in its own process, outside scanner.ts's pin (the slice's narrow check of its
+    // thirteenth commit, finding 1). The names: what scanner.ts exports from LOG_LINES on, the log check, and
+    // NEVER_VALUE, which the check reads from before it. Only tests/src can import scanner.ts. What a file listed
+    // here does with the names it holds is its own review's.
+    const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
+    const start = "/**\n * The messages a line of the API's log has";
+    expect(source.split(start).length - 1).toBe(1);
+    const names = [
+      ...[
+        ...source.slice(source.indexOf(start)).matchAll(/^export (?:const|function\*?|class|interface|type) (\w+)/gm),
+      ].map((found) => found[1] ?? ""),
+      "NEVER_VALUE",
+    ];
+    expect(names.length).toBe(14);
+    const root = join(import.meta.dirname, "..");
+    const naming = new Map<string, string[]>();
+    for (const name of readdirSync(root, { recursive: true, encoding: "utf8" }).sort()) {
+      if (!name.endsWith(".ts") || ["privacy/scanner.ts", "privacy/scanner.test.ts"].includes(name)) continue;
+      const text = readFileSync(join(root, name), "utf8");
+      const held = names.filter((each) => new RegExp(`\\b${each}\\b`).test(text)).sort();
+      if (held.length > 0) naming.set(name, held);
+    }
+    expect(naming).toEqual(
+      new Map([
+        ["privacy/log-lines.test.ts", ["LogFacts", "Needles", "TROUBLES", "logProblems"]],
+        ["privacy/matrix.test.ts", ["Needles", "logProblems", "worldTexts"]],
+      ]),
     );
   });
 
