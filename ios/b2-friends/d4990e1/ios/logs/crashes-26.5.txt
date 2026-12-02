@@ -1,0 +1,75 @@
+--- 02:11:54 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-12-02-021154.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-12-02 02:11:54.00 +0000
+pid: 15117
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.FEA93F1E-8B7F-4563-A130-203642454BCD
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 15117, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 02:15:56 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-12-02-021509_sjc20-bb712-5e162bf8-de8b-45b7-9be9-1c6d8c43db41-CAC2824E00FB.diag
+Date/Time:        2026-12-02 02:08:55.402 +0000
+End time:         2026-12-02 02:10:36.241 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: BF3C4EC1-2B2C-4210-880B-CF5C65E57EE0
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19035c000
+
+Command:          STExtractionService
+Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.FEA93F1E-8B7F-4563-A130-203642454BCD"(2650)
+On Behalf Of:     72 samples nsurlsessiond [13483] (71 samples originated by UNKNOWN [13415, 13557], 1 sample originated by trustd [13522])
+Architecture:     arm64
+Parent:           UNKNOWN [13406]
+PID:              14455
+
+--- 02:21:28 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-12-02-021556_sjc20-bb712-5e162bf8-de8b-45b7-9be9-1c6d8c43db41-CAC2824E00FB.diag
+Date/Time:        2026-12-02 01:11:30.706 +0000
+End time:         2026-12-02 02:11:44.548 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 2676290C-70D0-4F2A-81F8-E87CDAE579A5
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19035c000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x182ca0000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(778)
+On Behalf Of:     147 samples UNKNOWN [2171, 8094, 15222, 34740, 34765] (147 samples originated by UNKNOWN [215, 15222, 34740, 34765])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              653
+
+--- 02:23:06 UTC, /Library/Logs/DiagnosticReports/mds_stores_2026-12-02-022128_sjc20-bb712-5e162bf8-de8b-45b7-9be9-1c6d8c43db41-CAC2824E00FB.diag
+Date/Time:        2026-12-02 01:11:10.786 +0000
+End time:         2026-12-02 02:16:47.049 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: C1A59D50-C857-407C-A447-1D32CFCA1644
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19035c000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x182ca0000
+
+Command:          mds_stores
+Path:             /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+Codesigning ID:   com.apple.mds_stores
+Resource Coalition: "com.apple.Spotlight"(472)
+On Behalf Of:     196 samples mds [123] (173 samples originated by UNKNOWN [1035, 5669, 9767, 14181, 24061, 26131, 29085, 29128, 29967, 38647, 38649, 38713, 39164, 41506, 41880], 23 samples originated by mds [123])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              404
+--- the simulator's log: not read, since logs/test-26.5.log names no ended service with a UTC time (SERVICE_ENDED, SERVICE_STAMP)
