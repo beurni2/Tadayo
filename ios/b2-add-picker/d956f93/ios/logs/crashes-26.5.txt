@@ -1,0 +1,76 @@
+--- 15:59:52 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-12-02-155952.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-12-02 15:59:52.00 +0000
+pid: 25955
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.859E0219-0460-4005-BD58-E622F2D4BC20
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 25955, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 16:08:31 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-12-02-160347_sjc20-bb713-7259a5dc-a5f7-4a51-bc1d-a17c49f5a9d4-BA93362A325C.diag
+Date/Time:        2026-12-02 15:56:14.078 +0000
+End time:         2026-12-02 15:58:32.624 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 3ACD9437-53E2-4CD4-A32E-D2E3C5CF7CA5
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x1910c4000
+
+Command:          STExtractionService
+Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.859E0219-0460-4005-BD58-E622F2D4BC20"(2867)
+On Behalf Of:     82 samples UNKNOWN [25567] (81 samples originated by UNKNOWN [25490, 25630, 25631], 1 sample originated by trustd [25611])
+Architecture:     arm64
+Parent:           UNKNOWN [25379]
+PID:              25919
+
+--- 16:16:44 UTC, /Library/Logs/DiagnosticReports/coresymbolicationd_2026-12-02-160832_sjc20-bb713-7259a5dc-a5f7-4a51-bc1d-a17c49f5a9d4-BA93362A325C.diag
+Date/Time:        2026-12-02 14:50:19.514 +0000
+End time:         2026-12-02 15:59:15.996 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 4F431F9A-080B-4D1B-9A47-7925DB555E2C
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x1910c4000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x197ee0000
+
+Command:          coresymbolicationd
+Path:             /System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd
+Codesigning ID:   com.apple.coresymbolicationd
+Resource Coalition: "com.apple.coresymbolicationd"(772)
+On Behalf Of:     158 samples UNKNOWN [2001, 10720, 25122, 25123, 25124, 25126, 26063, 41697, 41765] (158 samples originated by UNKNOWN [236, 25122, 25123, 25124, 25126, 26063, 41697, 41765])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              636
+
+--- 16:17:15 UTC, /Library/Logs/DiagnosticReports/mds_stores_2026-12-02-161645_sjc20-bb713-7259a5dc-a5f7-4a51-bc1d-a17c49f5a9d4-BA93362A325C.diag
+Date/Time:        2026-12-02 14:49:48.095 +0000
+End time:         2026-12-02 16:05:55.843 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 4B2879A7-58A3-40B7-967D-A7782C8B4C89
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x1910c4000
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x197ee0000
+
+Command:          mds_stores
+Path:             /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+Resource Coalition: "com.apple.Spotlight"(355)
+On Behalf Of:     200 samples mds [123] (183 samples originated by UNKNOWN [3124, 5684, 5728, 23343, 25769, 27128, 33795, 33802, 38283, 39783, 42859, 45944, 45945, 47106], 17 samples originated by mds [123])
+Architecture:     arm64e
+Parent:           launchd [1]
+PID:              332
+
+Event:            disk writes
+--- the simulator's log: not read, since logs/test-26.5.log names no ended service with a UTC time (SERVICE_ENDED, SERVICE_STAMP)
