@@ -1,0 +1,13 @@
+[
+ {"name": "err-entry-twice-clean", "edits": [
+   {"file": "tests/src/privacy/scanner.ts",
+   "old": "  [\"kept\", [\"a whole number of 0 or more\", isCount]],\n]);",
+   "new": "  [\"kept\", [\"a whole number of 0 or more\", isCount]],\n  [\"err\", [ERR_KIND, looseErr]],\n]);"},
+   {"file": "tests/src/privacy/scanner.ts",
+   "old": "export const LOG_KINDS: ReadonlyMap",
+   "new": "const ERR_KIND =\n  \"one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else\";\nconst looseErr = (value: unknown): boolean =>\n  isObject(value) &&\n  ERROR_CLASSES.has(value[\"type\"]) &&\n  (!(\"code\" in value) ||\n    isErrorCode(value[\"code\"]) ||\n    (typeof value[\"code\"] === \"string\" && /^ERR_OSSL_CMS_[0-9]{7,11}$/.test(value[\"code\"]))) &&\n  Object.keys(value).every((key) => key === \"type\" || key === \"code\");\nexport const LOG_KINDS: ReadonlyMap"}]},
+ {"name": "logproblems-err-skip-clean", "edits": [
+   {"file": "tests/src/privacy/scanner.ts",
+   "old": "    if (kind !== undefined && !kind[1](value)) problems",
+   "new": "    const code = isObject(value) ? value[\"code\"] : undefined;\n    const cms = key === \"err\" && typeof code === \"string\" && /^ERR_OSSL_CMS_[0-9]{7,11}$/.test(code);\n    if (kind !== undefined && !cms && !kind[1](value)) problems"}]}
+]
