@@ -43,9 +43,26 @@ public struct ShareQueue: Sendable {
         return try? JSONDecoder().decode(ShareAddItem.self, from: data)
     }
 
-    /// Writes `item` whole, in place of any earlier copy of it.
-    public func save(_ item: ShareAddItem) throws {
+    /// Keeps a new add, at Add: the only write that makes the folder or the add's file.
+    public func add(_ item: ShareAddItem) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try write(item)
+    }
+
+    /// Writes `item` whole over its earlier copy, only while that copy is still kept: an add
+    /// removed meanwhile (Log out, Remove, added elsewhere) is never written back (T11). False
+    /// when nothing was written, and the caller stops.
+    @discardableResult public func update(_ item: ShareAddItem) -> Bool {
+        guard FileManager.default.fileExists(atPath: url(item).path) else { return false }
+        do {
+            try write(item)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private func write(_ item: ShareAddItem) throws {
         let data = try JSONEncoder().encode(item)
         #if canImport(Darwin)
             try data.write(to: url(item), options: [.atomic, .completeFileProtection])

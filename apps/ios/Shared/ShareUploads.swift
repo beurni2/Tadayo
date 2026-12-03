@@ -23,6 +23,12 @@ import TadayoCore
         return uploads
     }
 
+    /// Lets the session named `identifier` go once its tasks are done, so another process can make
+    /// it: the app does this with the extension's session after taking its events.
+    static func release(_ identifier: String) {
+        made.removeValue(forKey: identifier)?.session?.finishTasksAndInvalidate()
+    }
+
     let identifier: String
     private var session: URLSession?
     /// A task ended: the add's id, and whether the `PUT` answered 2xx.

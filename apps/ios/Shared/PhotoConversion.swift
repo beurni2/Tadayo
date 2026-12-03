@@ -48,10 +48,16 @@ enum PhotoConversion {
             try? FileManager.default.removeItem(at: url)
             throw Failure()
         }
-        try FileManager.default.setAttributes(
-            [.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: url.path)
-        let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-        return SharePhoto(
-            fileName: name, contentType: png ? "image/png" : "image/jpeg", byteSize: size)
+        do {
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: url.path)
+            let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            return SharePhoto(
+                fileName: name, contentType: png ? "image/png" : "image/jpeg", byteSize: size)
+        } catch {
+            // No photo is left behind that no add names.
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
     }
 }

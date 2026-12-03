@@ -58,7 +58,8 @@ import Testing
         clubs: FakeClubs = FakeClubs(),
         selection: any ClubSelectionStore = InMemoryClubSelection(),
         left: @escaping @MainActor () -> Void = {},
-        forgetRoster: @escaping @MainActor () -> Void = {}
+        forgetRoster: @escaping @MainActor () -> Void = {},
+        settleRoster: @escaping @MainActor (Set<String>, String) -> Void = { _, _ in }
     ) -> RootModel {
         let clock = ManualContinuousClock()
         return RootModel(
@@ -66,7 +67,7 @@ import Testing
             auth: auth, accounts: accounts, clubs: clubs, calendar: FakeCalendar(),
             selection: selection,
             now: { clock.now }, sleep: { clock.sleep(until: $0) }, left: left,
-            forgetRoster: forgetRoster)
+            forgetRoster: forgetRoster, settleRoster: settleRoster)
     }
 
     @Test func theShareRosterCacheIsForgottenWhereverTheClubSelectionIs() async {
@@ -89,6 +90,19 @@ import Testing
         await signedIn.leave()
         #expect(signedIn.route == .signIn)
         #expect(forgotten == 1)
+    }
+
+    @Test func eachClubListReadSettlesTheShareRosterCacheWithItsAccount() async {
+        // Spec 07, T24: a club the list no longer holds leaves no roster in the share cache.
+        var settled: [(Set<String>, String)] = []
+        let model = root(
+            FakeAccounts(me: [.success(named)], clubs: [.success(clubs(empty: true))]),
+            store: InMemorySessionStore(stored), settleRoster: { settled.append(($0, $1)) })
+        await model.start()
+        #expect(model.route == .tabs)
+        #expect(settled.count == 1)
+        #expect(settled.first?.0 == [])
+        #expect(settled.first?.1 == named.id)
     }
 
     @Test func withNoSessionItOpensOnSignIn() async {

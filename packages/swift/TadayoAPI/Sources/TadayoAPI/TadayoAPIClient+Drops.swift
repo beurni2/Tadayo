@@ -167,8 +167,8 @@ extension TadayoAPIClient: DropService {
         guard codes.contains(error.code) else { return .api(.refused) }
         switch error.code {
         case .occurrenceClosed: return .occurrenceClosed(next: nextDay(of: error))
-        case .quotaFull: return .quotaFull
-        case .photoLimit: return .photoLimit
+        case .quotaFull: return .quotaFull(next: nextDay(of: error))
+        case .photoLimit: return .photoLimit(next: nextDay(of: error))
         case .mediaNotReady: return .mediaNotReady
         case .duplicateDrop: return .duplicate
         case .membershipChanged: return .api(.membershipChanged)
@@ -176,8 +176,8 @@ extension TadayoAPIClient: DropService {
         }
     }
 
-    /// A closed day's `next_target`, only when it's the same person's day as `target`, and its
-    /// date reads: otherwise none, and the person chooses again (T4).
+    /// A closed or full day's `next_target`, only when it's the same person's day as `target`, and
+    /// its date reads: otherwise none, and the person chooses again (T4).
     static func nextDay(of error: Components.Schemas._Error) -> ShareRosterDay? {
         guard let next = error.nextTarget, let target = error.target,
             next.star.membershipId == target.star.membershipId, next.clubId == target.clubId,
@@ -190,7 +190,9 @@ extension TadayoAPIClient: DropService {
 // MARK: The generated types, as TadayoCore's
 
 extension PendingUpload {
-    /// A drop photo's upload, with its signed URL exactly while it's pending.
+    /// A drop photo's upload, with its signed URL only while it's pending. A replay under the same
+    /// key answers with the stored body, which still says pending; once the bytes are in, Storage
+    /// won't sign again and the answer has no URL, so the add goes on to complete the upload.
     init(_ upload: Components.Schemas.Upload) throws(DropFailure) {
         guard upload.purpose == .dropPhoto else { throw .api(.unreadable) }
         switch (upload.state, upload.signedUpload) {
@@ -203,7 +205,7 @@ extension PendingUpload {
                 signed: SignedUpload(
                     url: url, method: signed.method.rawValue,
                     headers: signed.headers.additionalProperties, expiresAt: signed.expiresAt))
-        case (.pending, nil), (_, .some):
+        case (_, .some):
             throw .api(.unreadable)
         case (_, nil):
             self.init(id: upload.id, signed: nil)

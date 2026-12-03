@@ -38,7 +38,7 @@
                     }
                     ForEach(items, id: \.id) { item in
                         VStack(alignment: .leading, spacing: Spacing.s) {
-                            Text(verbatim: item.statusLine(labels: labels))
+                            Text(verbatim: item.statusLine(labels: labels, running: false))
                             if !item.isPending {
                                 Button("Remove", role: .destructive) { remove(item) }
                             }

@@ -104,17 +104,41 @@ import Testing
     @Test func aClosedSheetLeavesAPendingItemTheAppFinishesWithTheSameKeys() async throws {
         let service = FakeDrops()
         let adder = ShareAdder(service: service)
-        // The extension gets as far as the PUT, then the sheet closes.
+        // The extension gets as far as the PUT, then the sheet closes before it lands: the item
+        // is kept at the PUT, as the runner saves it.
         var item = Self.item()
         var step: ShareStep
         repeat { (item, step) = await adder.advance(item) } while !step.isPut
-        let kept = try JSONDecoder().decode(
-            ShareAddItem.self, from: try JSONEncoder().encode(item.putFinished()))
+        #expect(item.stage == .put)
+        let kept = try JSONDecoder().decode(ShareAddItem.self, from: try JSONEncoder().encode(item))
         #expect(!kept.isAdded)
-        // The app picks it up: the same item, the same keys, and the commit.
-        let (done, _) = await Self.run(kept, adder)
+        // The app picks it up: the same keys, the bytes put again, and the commit.
+        let (done, steps) = await Self.run(kept, adder)
         #expect(done.isAdded)
+        #expect(steps.filter(\.isPut).count == 1)
+        #expect(await service.keys["createUpload"] == [item.uploadKey, item.uploadKey])
         #expect(await service.keys["createDrop"] == [item.dropKey])
+    }
+
+    @Test func anAddPickedUpAtItsPutAfterTheBytesLandedGoesOnToComplete() async throws {
+        let service = FakeDrops()
+        let adder = ShareAdder(service: service)
+        var item = Self.item()
+        var step: ShareStep
+        repeat { (item, step) = await adder.advance(item) } while !step.isPut
+        // The background PUT lands after the sheet closed, and no event moved the item on: the
+        // replay under the same key has no URL, so the add goes on to complete the upload.
+        await service.land()
+        let kept = try JSONDecoder().decode(ShareAddItem.self, from: try JSONEncoder().encode(item))
+        let (done, steps) = await Self.run(kept, adder)
+        #expect(done.isAdded)
+        #expect(steps.filter(\.isPut).isEmpty)
+        #expect(await service.keys["createUpload"] == [item.uploadKey, item.uploadKey])
+        #expect(
+            await service.calls.suffix(3) == [
+                "createUpload res_1 image/jpeg 2400000", "complete upl_1",
+                "createDrop occ_fri res_1 upl_1 Your future living room.",
+            ])
     }
 
     @Test func aDayThatOpenedKeepsThePhotoWithItsNextDateAndNeverCommits() async {
@@ -128,13 +152,13 @@ import Testing
         }
     }
 
-    @Test func aFullAllowanceKeepsThePhoto() async {
+    @Test func aFullAllowanceKeepsThePhotoWithTheNextDate() async {
         let quota = await Self.run(
-            Self.item(), ShareAdder(service: FakeDrops(refuseReserve: .quotaFull)))
-        #expect(quota.0.stage == .kept(.quotaFull))
+            Self.item(), ShareAdder(service: FakeDrops(refuseReserve: .quotaFull(next: Self.next))))
+        #expect(quota.0.stage == .kept(.quotaFull(next: Self.next)))
         let photo = await Self.run(
-            Self.item(), ShareAdder(service: FakeDrops(refuseReserve: .photoLimit)))
-        #expect(photo.0.stage == .kept(.photoLimit))
+            Self.item(), ShareAdder(service: FakeDrops(refuseReserve: .photoLimit(next: nil))))
+        #expect(photo.0.stage == .kept(.photoLimit(next: nil)))
     }
 
     @Test func preparationIsWaitedForAndARejectedOrHeldPhotoIsKept() async {
@@ -219,6 +243,25 @@ import Testing
         #expect(object["caption"] as? String == "Your future living room.")
         #expect(object["drop_key"] != nil)
     }
+
+    @Test func theSignedURLNeverReachesAnythingPrinted() {
+        // T52: the signed URL carries its token, so no description, dump or failed test's message
+        // shows it or its headers.
+        let values: [Any] = [
+            Self.signed, PendingUpload(id: "upl_1", signed: Self.signed),
+            ShareStep.put(Self.signed), Optional(Self.signed) as Any,
+        ]
+        for value in values {
+            var dumped = ""
+            dump(value, to: &dumped)
+            for text in [String(describing: value), String(reflecting: value), dumped] {
+                #expect(!text.contains("token"), "\(type(of: value))")
+                #expect(!text.contains("storage.example"), "\(type(of: value))")
+                #expect(!text.contains("x-upsert"), "\(type(of: value))")
+            }
+        }
+        #expect(String(describing: ShareStep.put(Self.signed)) == "put")
+    }
 }
 
 /// The drop calls, scripted.
@@ -232,15 +275,22 @@ actor FakeDrops: DropService {
     let next: ShareRosterDay?
     let refuseReserve: DropFailure?
     var missingOnFirstComplete: Bool
+    /// Every `completeUpload` says the bytes aren't in storage.
+    let missingAlways: Bool
     /// Every call fails with no answer.
     var down: Bool
+    /// The bytes are in storage: as the server does, a replay of `createUpload` has no URL.
+    var landed = false
+    /// Runs before each call answers, as another process's work at that instant would.
+    var during: (@Sendable (String) async -> Void)?
 
     init(
         uploadStates: [UploadState] = [.ready], failFirst: Set<String> = [],
         failOnce: [String: DropFailure] = [:], closedAt: String? = nil,
         next: ShareRosterDay? = nil, refuseReserve: DropFailure? = nil,
-        missingOnFirstComplete: Bool = false, down: Bool = false
+        missingOnFirstComplete: Bool = false, missingAlways: Bool = false, down: Bool = false
     ) {
+        self.missingAlways = missingAlways
         self.down = down
         self.uploadStates = uploadStates
         self.failFirst = failFirst
@@ -251,8 +301,15 @@ actor FakeDrops: DropService {
         self.missingOnFirstComplete = missingOnFirstComplete
     }
 
-    private func call(_ name: String, _ line: String, key: IdempotencyKey?) throws(DropFailure) {
+    func land() { landed = true }
+
+    func setDuring(_ body: @escaping @Sendable (String) async -> Void) { during = body }
+
+    private func call(_ name: String, _ line: String, key: IdempotencyKey?)
+        async throws(DropFailure)
+    {
         calls.append(line)
+        await during?(name)
         if let key { keys[name, default: []].append(key) }
         if down { throw .api(.network) }
         if failFirst.remove(name) != nil { throw .api(.network) }
@@ -263,7 +320,7 @@ actor FakeDrops: DropService {
     func reservePhoto(in occurrenceID: String, key: IdempotencyKey) async throws(DropFailure)
         -> String
     {
-        try call("reserve", "reserve \(occurrenceID)", key: key)
+        try await call("reserve", "reserve \(occurrenceID)", key: key)
         if let refuseReserve { throw refuseReserve }
         return "res_1"
     }
@@ -271,14 +328,14 @@ actor FakeDrops: DropService {
     func createPhotoUpload(
         reservationID: String, contentType: String, byteSize: Int, key: IdempotencyKey
     ) async throws(DropFailure) -> PendingUpload {
-        try call(
+        try await call(
             "createUpload", "createUpload \(reservationID) \(contentType) \(byteSize)", key: key)
-        return PendingUpload(id: "upl_1", signed: ShareAddTests.signed)
+        return PendingUpload(id: "upl_1", signed: landed ? nil : ShareAddTests.signed)
     }
 
     func completeUpload(_ uploadID: String) async throws(DropFailure) -> UploadState {
-        try call("complete", "complete \(uploadID)", key: nil)
-        if missingOnFirstComplete {
+        try await call("complete", "complete \(uploadID)", key: nil)
+        if missingOnFirstComplete || missingAlways {
             missingOnFirstComplete = false
             throw .mediaNotReady
         }
@@ -286,7 +343,7 @@ actor FakeDrops: DropService {
     }
 
     func upload(_ uploadID: String) async throws(DropFailure) -> UploadState {
-        try call("upload", "upload \(uploadID)", key: nil)
+        try await call("upload", "upload \(uploadID)", key: nil)
         if uploadStates.count > 1 { uploadStates.removeFirst() }
         return uploadStates[0]
     }
@@ -295,7 +352,7 @@ actor FakeDrops: DropService {
         in occurrenceID: String, reservationID: String, uploadID: String, caption: String?,
         key: IdempotencyKey
     ) async throws(DropFailure) -> String {
-        try call(
+        try await call(
             "createDrop",
             "createDrop \(occurrenceID) \(reservationID) \(uploadID) \(caption ?? "")", key: key)
         return "drp_1"

@@ -301,9 +301,11 @@ import Observation
     /// the app keeps it as the share extension's roster cache (`docs/plans/ios-b2-spike-share.md`
     /// section 0.5). `forgetRoster` removes that cache and the adds kept for the app to finish,
     /// wherever the club selection is forgotten: Leave sign-in, and a launch with no session
-    /// (T11; Q26).
+    /// (T11; Q26). `settleRoster` hands each club list read's clubs, with its account, so a cache
+    /// whose club the list no longer holds is removed (spec 07; T24).
     let keepRoster: @MainActor (MemberList, String) -> Void
     let forgetRoster: @MainActor () -> Void
+    let settleRoster: @MainActor (Set<String>, String) -> Void
     /// The invitation links the account keeps (ADR-037): each club list read settles them, the
     /// setup lists and Club details made here share them, and Leave sign-in forgets them.
     let links: InvitationLinkBook
@@ -325,10 +327,12 @@ import Observation
         },
         left: @escaping @MainActor () -> Void = {},
         keepRoster: @escaping @MainActor (MemberList, String) -> Void = { _, _ in },
-        forgetRoster: @escaping @MainActor () -> Void = {}
+        forgetRoster: @escaping @MainActor () -> Void = {},
+        settleRoster: @escaping @MainActor (Set<String>, String) -> Void = { _, _ in }
     ) {
         self.keepRoster = keepRoster
         self.forgetRoster = forgetRoster
+        self.settleRoster = settleRoster
         self.session = session
         self.auth = auth
         self.accounts = accounts
@@ -482,6 +486,7 @@ import Observation
         guard asked == (epoch, listReads) else { return }
         if case .success(let list) = answer, let account {
             links.settle(list, stamp: stamp, account: account.id)
+            settleRoster(Set(list.clubs.map(\.id)), account.id)
             acceptedInvitations = list.invitations.map {
                 AcceptedInvitation(
                     $0,

@@ -118,7 +118,13 @@ enum AppLaunch {
             keepRoster: { list, accountID in
                 try? ShareContainer.roster?.write(ShareRoster(list: list, accountID: accountID))
             },
-            forgetRoster: { ShareContainer.forgetAccount() })
+            forgetRoster: {
+                ShareContainer.forgetAccount()
+                ShareFinisher.shared.forget()
+            },
+            settleRoster: { clubs, accountID in
+                ShareContainer.roster?.settle(clubs: clubs, accountID: accountID)
+            })
         ShareFinisher.shared.configure(accounts: accounts)
         return AppGraph(root: root, connections: connections, links: links)
     }

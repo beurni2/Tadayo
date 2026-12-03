@@ -7,7 +7,8 @@ import XCTest
 
 /// The share extension's photo conversion (ADR-014; `docs/plans/ios-b2-spike-share.md` sections
 /// 0.7 and 3), on photos made here: a 48-megapixel JPEG taken on its side, with a place in its GPS
-/// dictionary, comes out upright, 4096 pixels on its long edge, JPEG, with no GPS dictionary; a
+/// dictionary, the time it was taken in its Exif dictionary and the camera in its TIFF
+/// dictionary, comes out upright, 4096 pixels on its long edge, JPEG, with none of the three; a
 /// PNG stays a PNG, at its own size.
 final class PhotoConversionTests: XCTestCase {
     private var folder: URL!
@@ -31,8 +32,21 @@ final class PhotoConversionTests: XCTestCase {
                     kCGImagePropertyGPSLatitude: 38.9, kCGImagePropertyGPSLatitudeRef: "N",
                     kCGImagePropertyGPSLongitude: 77.0, kCGImagePropertyGPSLongitudeRef: "W",
                 ],
+                kCGImagePropertyExifDictionary: [
+                    kCGImagePropertyExifDateTimeOriginal: "2026:11:28 09:41:00"
+                ],
+                kCGImagePropertyTIFFDictionary: [
+                    kCGImagePropertyTIFFMake: "Example", kCGImagePropertyTIFFModel: "Camera 1",
+                ],
             ])
-        XCTAssertNotNil(try properties(of: source)[kCGImagePropertyGPSDictionary])
+        let written = try properties(of: source)
+        XCTAssertNotNil(written[kCGImagePropertyGPSDictionary])
+        let exif = written[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        XCTAssertEqual(
+            exif?[kCGImagePropertyExifDateTimeOriginal] as? String, "2026:11:28 09:41:00")
+        let tiff = written[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
+        XCTAssertEqual(tiff?[kCGImagePropertyTIFFMake] as? String, "Example")
+        XCTAssertEqual(tiff?[kCGImagePropertyTIFFModel] as? String, "Camera 1")
 
         let photo = try PhotoConversion.convert(source, into: folder)
 
@@ -48,6 +62,13 @@ final class PhotoConversionTests: XCTestCase {
         XCTAssertEqual(read[kCGImagePropertyPixelWidth] as? Int, 3072)
         XCTAssertEqual(read[kCGImagePropertyPixelHeight] as? Int, 4096)
         XCTAssertNil(read[kCGImagePropertyGPSDictionary])
+        // ImageIO may write an Exif or TIFF dictionary of its own (the pixel size, the colour
+        // space), but never the time taken or the camera.
+        let readExif = read[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        XCTAssertNil(readExif?[kCGImagePropertyExifDateTimeOriginal])
+        let readTIFF = read[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
+        XCTAssertNil(readTIFF?[kCGImagePropertyTIFFMake])
+        XCTAssertNil(readTIFF?[kCGImagePropertyTIFFModel])
         XCTAssertEqual(read[kCGImagePropertyOrientation] as? Int ?? 1, 1)
     }
 

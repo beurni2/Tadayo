@@ -95,7 +95,8 @@ public struct ShareTimings: Sendable, Equatable, Codable {
     }
 }
 
-/// The timings' one file in the app group's container: the last run only.
+/// The timings' one file in the app group's container: the last run only, with complete file
+/// protection, and removed with what an account left on Log out (T11).
 public struct ShareTimingsFile: Sendable {
     public let url: URL
 
@@ -114,7 +115,12 @@ public struct ShareTimingsFile: Sendable {
     public func write(_ timings: ShareTimings) throws {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(timings).write(to: url, options: [.atomic])
+        let data = try JSONEncoder().encode(timings)
+        #if canImport(Darwin)
+            try data.write(to: url, options: [.atomic, .completeFileProtection])
+        #else
+            try data.write(to: url, options: [.atomic])
+        #endif
     }
 
     public func remove() {

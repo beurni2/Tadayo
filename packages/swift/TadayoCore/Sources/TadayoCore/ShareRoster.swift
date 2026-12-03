@@ -124,6 +124,14 @@ public struct ShareRosterFile: Sendable {
     }
 
     /// Removes the file, if there is one.
+    /// After a club list read for `accountID`: removes the cache once the list no longer holds
+    /// its club, or when another account wrote it, so nothing of a club outlives the access that
+    /// read it (spec 07; T11, T24). A list that holds it keeps it.
+    public func settle(clubs: Set<String>, accountID: String) {
+        guard let cached = readAnyAccount() else { return }
+        if cached.accountID != accountID || !clubs.contains(cached.clubID) { remove() }
+    }
+
     public func remove() {
         try? FileManager.default.removeItem(at: url)
     }

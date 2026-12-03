@@ -132,4 +132,19 @@ import Testing
         #expect(file.read(accountID: "acc_ben") == nil)
         #expect(file.readAnyAccount() == nil)
     }
+
+    @Test func aClubListThatNoLongerHoldsTheClubRemovesTheCache() throws {
+        let file = ShareRosterFile(folder: try Self.folder())
+        try file.write(ShareRoster(list: Self.list(), accountID: "acc_ben"))
+        // A list that still holds the club keeps it.
+        file.settle(clubs: ["clb_1", "clb_2"], accountID: "acc_ben")
+        #expect(file.read(accountID: "acc_ben") != nil)
+        // Ben left the club, or was removed: the next list no longer holds it (spec 07; T24).
+        file.settle(clubs: ["clb_2"], accountID: "acc_ben")
+        #expect(file.readAnyAccount() == nil)
+        // Another account's cache is never kept for this one (T11).
+        try file.write(ShareRoster(list: Self.list(), accountID: "acc_debby"))
+        file.settle(clubs: ["clb_1"], accountID: "acc_ben")
+        #expect(file.readAnyAccount() == nil)
+    }
 }

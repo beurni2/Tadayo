@@ -26,10 +26,11 @@ enum ShareContainer {
 
     static var timings: ShareTimingsFile? { folder.map(ShareTimingsFile.init(folder:)) }
 
-    /// What an account left for the extension: the roster cache and every kept add with its
-    /// photo, on Log out and on a launch with no session (T11; Q26).
+    /// What an account left for the extension: the roster cache, every kept add with its photo,
+    /// and the last run's timings, on Log out and on a launch with no session (T11; Q26).
     static func forgetAccount() {
         roster?.remove()
         queue?.removeAll()
+        timings?.remove()
     }
 }

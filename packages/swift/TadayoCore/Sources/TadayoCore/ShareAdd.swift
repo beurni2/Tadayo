@@ -9,8 +9,11 @@ import Foundation
 /// The signed upload URL for the caller's own pending upload, used exactly as given: its method
 /// and its headers. It is the only storage URL the app ever gets (T12), and it is never kept in
 /// a file: a later step asks `createUpload` again under the same key, which signs a new one while
-/// the upload is pending.
-public struct SignedUpload: Sendable, Equatable {
+/// the upload is pending. Its token is in the URL, so nothing printed, reflected or dumped shows
+/// the URL or the headers (T52).
+public struct SignedUpload: Sendable, Equatable, CustomStringConvertible,
+    CustomDebugStringConvertible, CustomReflectable
+{
     public let url: URL
     public let method: String
     public let headers: [String: String]
@@ -22,11 +25,18 @@ public struct SignedUpload: Sendable, Equatable {
         self.headers = headers
         self.expiresAt = expiresAt
     }
+
+    public var description: String { "SignedUpload" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: []) }
 }
 
-/// `createUpload`'s answer: the upload's id, and its signed URL while it's pending. A replay
-/// under the same key for an upload that is no longer pending has no URL.
-public struct PendingUpload: Sendable, Equatable {
+/// `createUpload`'s answer: the upload's id, and its signed URL while the server signs one. A
+/// replay under the same key once the bytes are in storage, or for an upload no longer pending,
+/// has no URL, and the add goes on to `completeUpload`. Printed, it shows neither (T52).
+public struct PendingUpload: Sendable, Equatable, CustomStringConvertible,
+    CustomDebugStringConvertible, CustomReflectable
+{
     public let id: String
     public let signed: SignedUpload?
 
@@ -34,6 +44,10 @@ public struct PendingUpload: Sendable, Equatable {
         self.id = id
         self.signed = signed
     }
+
+    public var description: String { signed == nil ? "PendingUpload" : "PendingUpload(signed)" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: []) }
 }
 
 /// An upload's state (`UploadState` in the contract).
@@ -57,10 +71,11 @@ public enum DropFailure: Error, Sendable, Equatable {
     /// `OCCURRENCE_CLOSED`: the day's cutoff passed (T3). `next` is the same person's next day,
     /// for the person to confirm; nothing was moved (T4).
     case occurrenceClosed(next: ShareRosterDay?)
-    /// `QUOTA_FULL`: the caller's whole allowance for their role in that day (T17).
-    case quotaFull
-    /// `PHOTO_LIMIT`: the caller's photos for that day (T17).
-    case photoLimit
+    /// `QUOTA_FULL`: the caller's whole allowance for their role in that day (T17). `next` is the
+    /// same person's next day, for the person to confirm (T4).
+    case quotaFull(next: ShareRosterDay?)
+    /// `PHOTO_LIMIT`: the caller's photos for that day (T17). `next` as for `quotaFull`.
+    case photoLimit(next: ShareRosterDay?)
     /// `MEDIA_NOT_READY`: the bytes aren't in storage yet (`completeUpload`), or the upload isn't
     /// ready yet (`createDrop`).
     case mediaNotReady
@@ -132,8 +147,9 @@ public enum ShareKept: Sendable, Equatable, Codable {
     /// The day's cutoff passed. `next` is the same person's next day, for the person to confirm;
     /// the add never goes there by itself (T3, T4).
     case closed(next: ShareRosterDay?)
-    case quotaFull
-    case photoLimit
+    /// The person's allowance for the day is used (T17); `next` as for `closed` (T4).
+    case quotaFull(next: ShareRosterDay?)
+    case photoLimit(next: ShareRosterDay?)
     /// The photo can't be used.
     case rejected
     /// The photo is on a moderation hold (T29).
@@ -174,7 +190,9 @@ public enum ShareStage: Sendable, Equatable, Codable {
 }
 
 /// What the caller does next.
-public enum ShareStep: Sendable, Equatable {
+public enum ShareStep: Sendable, Equatable, CustomStringConvertible, CustomDebugStringConvertible,
+    CustomReflectable
+{
     /// One call answered: save the item and advance again at once.
     case next
     /// Put the photo's bytes to `SignedUpload`, exactly as signed, then call `putFinished()`.
@@ -190,6 +208,20 @@ public enum ShareStep: Sendable, Equatable {
         if case .put = self { return true }
         return false
     }
+
+    /// The step's name alone: a `PUT`'s signed URL is never printed (T52).
+    public var description: String {
+        switch self {
+        case .next: "next"
+        case .put: "put"
+        case .wait(let seconds): "wait(\(seconds))"
+        case .retry: "retry"
+        case .done: "done"
+        }
+    }
+
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: []) }
 }
 
 /// One add, as the extension starts it and the app finishes it: kept in the app group's
@@ -381,8 +413,8 @@ public struct ShareAdder: Sendable {
             item.stage = .prepare
             return (item, .wait(seconds: 1))
         case .occurrenceClosed(let next): kept = .closed(next: next)
-        case .quotaFull: kept = .quotaFull
-        case .photoLimit: kept = .photoLimit
+        case .quotaFull(let next): kept = .quotaFull(next: next)
+        case .photoLimit(let next): kept = .photoLimit(next: next)
         case .duplicate: kept = .duplicate
         case .api(.signedOut): kept = .signedOut
         case .api(.profileIncomplete): kept = .profileIncomplete

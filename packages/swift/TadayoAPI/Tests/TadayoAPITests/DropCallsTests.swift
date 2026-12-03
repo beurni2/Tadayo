@@ -76,12 +76,23 @@ import Testing
                     expiresAt: instant("2026-11-10T16:41:00Z")))
     }
 
-    @Test func aReplayForAnUploadNoLongerPendingHasNoURL() async throws {
-        let answer = ContractExample.json("getUpload.preparing")
-        let upload = try await api(CannedTransport([.json(201, answer)])).createPhotoUpload(
-            reservationID: "rsv_ben_2", contentType: "image/jpeg", byteSize: 10,
-            key: .make(at: start))
-        #expect(upload == PendingUpload(id: "upl_ben_1", signed: nil))
+    @Test func aReplayWithNoURLHasNoneAndTheAddGoesOnToComplete() async throws {
+        // The stored body replayed under the same key still says pending, but once the bytes are
+        // in Storage won't sign again, so it comes without `signed_upload` (the contract's Upload:
+        // present only while it's pending). Neither it nor a later state is unreadable.
+        let pending = ContractExample.json("createUpload.pending")
+        let signedPart = try #require(pending.range(of: #","signed_upload":{"#))
+        let landed = String(pending[..<signedPart.lowerBound]) + "}"
+        #expect(
+            landed
+                == #"{"id":"upl_ben_1","purpose":"drop_photo","state":"pending","expires_at":"2026-11-11T14:41:00Z"}"#
+        )
+        for answer in [landed, ContractExample.json("getUpload.preparing")] {
+            let upload = try await api(CannedTransport([.json(201, answer)])).createPhotoUpload(
+                reservationID: "rsv_ben_2", contentType: "image/jpeg", byteSize: 10,
+                key: .make(at: start))
+            #expect(upload == PendingUpload(id: "upl_ben_1", signed: nil), "\(answer)")
+        }
     }
 
     @Test func aTypeThePipelineDoesntTakeIsRefusedUnsent() async {
@@ -159,15 +170,13 @@ import Testing
         }
     }
 
-    @Test func aSignedURLExactlyWhilePendingOrTheAnswerIsUnreadable() async {
+    @Test func aSignedURLOnlyWhilePendingOrTheAnswerIsUnreadable() async {
         let pending = ContractExample.json("createUpload.pending")
-        let unsigned = ContractExample.json("getUpload.preparing").replacingOccurrences(
-            of: #""state":"preparing""#, with: #""state":"pending""#)
         let signedReady = pending.replacingOccurrences(
             of: #""state":"pending""#, with: #""state":"ready""#)
         let plainHTTP = pending.replacingOccurrences(of: "https://", with: "http://")
         let avatar = pending.replacingOccurrences(of: "drop_photo", with: "avatar")
-        for body in [unsigned, signedReady, plainHTTP, avatar] {
+        for body in [signedReady, plainHTTP, avatar] {
             #expect(body != pending)
             await #expect(throws: DropFailure.api(.unreadable), "\(body)") {
                 try await api(CannedTransport([.json(201, body)])).createPhotoUpload(
@@ -205,9 +214,16 @@ import Testing
     @Test func eachDocumentedConflictBecomesItsFailureAndAnyOtherIsRefused() async {
         let conflict = { (body: String) in CannedTransport.Answer.json(409, body) }
         let code = { (code: String) in conflict(#"{"code":"\#(code)"}"#) }
+        // A full allowance keeps the same person's next day, as a closed day does (T4).
+        let next = ShareRosterDay(
+            occurrenceID: "occ_sp_debby_2026_11_20",
+            localDate: LocalDate(year: 2026, month: 11, day: 20)!)
+        let photoLimit = Self.quotaFull.replacingOccurrences(
+            of: #""code":"QUOTA_FULL""#, with: #""code":"PHOTO_LIMIT""#)
         let cases: [(DropOperation, CannedTransport.Answer, DropFailure)] = [
-            (.reserve, conflict(Self.quotaFull), .quotaFull),
-            (.reserve, code("PHOTO_LIMIT"), .photoLimit),
+            (.reserve, conflict(Self.quotaFull), .quotaFull(next: next)),
+            (.reserve, conflict(photoLimit), .photoLimit(next: next)),
+            (.reserve, code("PHOTO_LIMIT"), .photoLimit(next: nil)),
             (.reserve, code("EXTERNAL_LIMIT"), .api(.refused)),
             (.reserve, code("MEMBERSHIP_CHANGED"), .api(.membershipChanged)),
             (.reserve, code("IDEMPOTENCY_CONFLICT"), .api(.refused)),
@@ -221,8 +237,9 @@ import Testing
                 .commit, conflict(#"{"code":"DUPLICATE_DROP","existing_drop_id":"drp_ben_13"}"#),
                 .duplicate
             ),
-            (.commit, conflict(Self.quotaFull), .quotaFull),
-            (.commit, code("PHOTO_LIMIT"), .photoLimit),
+            (.commit, conflict(Self.quotaFull), .quotaFull(next: next)),
+            (.commit, code("QUOTA_FULL"), .quotaFull(next: nil)),
+            (.commit, code("PHOTO_LIMIT"), .photoLimit(next: nil)),
             (.commit, code("MEMBERSHIP_CHANGED"), .api(.membershipChanged)),
             (.commit, code("IDEMPOTENCY_CONFLICT"), .api(.refused)),
             (.commit, code("EXTERNAL_LIMIT"), .api(.refused)),

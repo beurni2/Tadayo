@@ -20,7 +20,7 @@ import UniformTypeIdentifiers
     }
 
     /// The caption's limit, in grapheme clusters (D09).
-    static let captionLimit = 140
+    static let captionLimit = ShareCaption.limit
 
     let clock: ShareClock
     private let providers: [NSItemProvider]
@@ -71,9 +71,7 @@ import UniformTypeIdentifiers
 
     /// "Add for Debby’s Friday, December 4", with the exact date, or Add with nobody chosen.
     var addTitle: String {
-        guard let target = choice?.target else { return "Add" }
-        let day = labels.personDay(name: target.starName, date: target.localDate)
-        return "Add for \(day), \(labels.fullDate(target.localDate))"
+        choice?.target?.addTitle(labels: labels) ?? "Add"
     }
 
     /// The cache's first frame, what was shared, then the fresh answers.
@@ -103,7 +101,7 @@ import UniformTypeIdentifiers
 
     /// The caption as typed, cut at its limit.
     func setCaption(_ words: String) {
-        caption = words.count > Self.captionLimit ? String(words.prefix(Self.captionLimit)) : words
+        caption = ShareCaption.cut(words)
     }
 
     func choose(_ memberID: String) {
@@ -128,9 +126,13 @@ import UniformTypeIdentifiers
             choice?.replace(with: ShareRoster(list: list, accountID: account.id))
             accountID = account.id
             line = changeLine(chosenName: chosenName)
+        // The cache's names and days stay on screen only while the API still shows them to this
+        // account (T11).
         case (.failure(.signedOut), _), (_, .failure(.signedOut)):
+            choice = nil
             line = "Not added: open Tadayo and sign in, then share again."
         case (_, .failure(.notFound)):
+            choice = nil
             line = "Open Tadayo, then its Friends tab, and share again."
         default:
             line = "Tadayo can’t be reached. Close this and share again."
@@ -153,13 +155,19 @@ import UniformTypeIdentifiers
         }
     }
 
-    /// Converts the first photo, keeps the add with its keys made now (T19), and runs it.
+    /// Converts the first photo, keeps the add with its keys made now (T19), and runs it. The
+    /// system is asked to keep the extension running until the photo is handed to the background
+    /// session, so closing the sheet at once doesn't stop the add before its upload has begun.
     func add() async {
         guard canAdd, let accountID, let target = choice?.target, let client, let queue,
             let provider = providers.first(where: Self.isPhoto)
         else { return }
         adding = true
-        defer { adding = false }
+        let alive = KeptAlive(reason: "share-add")
+        defer {
+            alive.end()
+            adding = false
+        }
         let startedAt = Date()
         clock.mark(.add)
         guard let photo = await Self.convert(provider, into: queue.folder) else {
@@ -172,7 +180,7 @@ import UniformTypeIdentifiers
             accountID: accountID, target: target, caption: words.isEmpty ? nil : words,
             photo: photo, startedAt: startedAt)
         do {
-            try queue.save(made)
+            try queue.add(made)
         } catch {
             try? FileManager.default.removeItem(at: queue.photoURL(photo))
             line = "Not added: the photo couldn’t be kept."
@@ -181,21 +189,35 @@ import UniformTypeIdentifiers
         item = made
         line = made.statusLine(labels: labels)
         let work = ShareWork(
-            service: client, queue: queue, clock: clock,
-            uploads: { ShareUploads.named(ShareContainer.extensionUploads) })
+            service: client, queue: queue, account: { [weak self] in self?.accountID },
+            put: { signed, file, itemID in
+                ShareUploads.named(ShareContainer.extensionUploads)
+                    .put(signed, from: file, for: itemID)
+            },
+            mark: { [clock] in clock.mark($0) })
         work.changed = { [weak self] item in self?.show(item) }
         self.work = work
         let uploads = ShareUploads.named(ShareContainer.extensionUploads)
         uploads.ended = { [weak self] itemID, succeeded in
-            Task { await self?.work?.putEnded(itemID, succeeded: succeeded) }
+            Task { [weak self] in
+                guard let stopped = await self?.work?.putEnded(itemID, succeeded: succeeded)
+                else { return }
+                self?.settle(stopped)
+            }
         }
-        show(await work.run(made))
+        settle(await work.run(made))
     }
 
-    private func show(_ changed: ShareAddItem) {
+    private func show(_ changed: ShareAddItem, running: Bool = true) {
         guard changed.id == item?.id else { return }
         item = changed
-        line = changed.statusLine(labels: labels)
+        line = changed.statusLine(labels: labels, running: running)
+    }
+
+    /// Where a run stopped. Still pending, the add goes on only while its photo is being put;
+    /// otherwise its tries had no answer, and it waits for the next time Tadayo opens.
+    private func settle(_ stopped: ShareAddItem) {
+        show(stopped, running: !stopped.isPending || work?.isPutting(stopped.id) == true)
     }
 
     /// How many photos there are, or the link, or nothing this build takes.
@@ -269,4 +291,22 @@ import UniformTypeIdentifiers
             return .failure(error)
         }
     }
+}
+
+/// The system's leave to keep the extension running while an add goes on, even once the sheet has
+/// closed, up to `end` or until the system needs it to stop (`docs/plans/ios-b2-spike-share.md`
+/// section 0.8).
+final class KeptAlive: Sendable {
+    private let done = DispatchSemaphore(value: 0)
+
+    init(reason: String) {
+        let done = self.done
+        ProcessInfo.processInfo.performExpiringActivity(withReason: reason) { expired in
+            // Called first with false on a thread of its own, which waits for `end`; called again
+            // with true when the system needs the time back, which lets that wait go.
+            if expired { done.signal() } else { done.wait() }
+        }
+    }
+
+    func end() { done.signal() }
 }

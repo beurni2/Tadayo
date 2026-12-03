@@ -8,6 +8,8 @@ import Testing
 @MainActor @Suite struct ShareRunTests {
     final class Record {
         var saved: [ShareStage] = []
+        /// Each save fails from this many saves on, as when the add was removed meanwhile.
+        var savesLeft = Int.max
         var puts: [SignedUpload] = []
         var slept: [Duration] = []
     }
@@ -16,7 +18,13 @@ import Testing
         -> ShareRunner
     {
         ShareRunner(
-            adder: ShareAdder(service: service), save: { record.saved.append($0.stage) },
+            adder: ShareAdder(service: service),
+            save: {
+                guard record.savesLeft > 0 else { return false }
+                record.savesLeft -= 1
+                record.saved.append($0.stage)
+                return true
+            },
             put: { signed, _ in record.puts.append(signed) },
             sleep: { record.slept.append($0) }, retryLimit: retryLimit, stepLimit: stepLimit)
     }
@@ -48,6 +56,19 @@ import Testing
         #expect(record.saved.isEmpty)
     }
 
+    @Test func aRunStopsBeforeAnotherCallOnceItsAddCantBeSaved() async {
+        // Log out removed the add while its reservation was being made: the answer can't be
+        // saved, so the run makes no other call (T11).
+        let record = Record()
+        record.savesLeft = 0
+        let service = FakeDrops()
+        let item = ShareAddTests.item()
+        let left = await runner(service, record).run(item)
+        #expect(left == item)
+        #expect(await service.calls == ["reserve occ_fri"])
+        #expect(record.puts.isEmpty)
+    }
+
     @Test func aRunNeverSpins() async {
         let record = Record()
         let preparing = [UploadState](repeating: .preparing, count: 100)
@@ -72,37 +93,77 @@ import Testing
 
     // MARK: The status line
 
-    func line(_ stage: ShareStage) -> String {
+    let labels = DateLabels(locale: Locale(identifier: "en_US"))
+
+    func line(_ stage: ShareStage, running: Bool = true) -> String {
         var item = ShareAddTests.item()
         item.stage = stage
-        return item.statusLine(labels: DateLabels(locale: Locale(identifier: "en_US")))
+        return item.statusLine(labels: labels, running: running)
     }
 
     @Test func onlyTheCommitSaysAddedWithTheNameAndTheDay() {
         #expect(line(.added(dropID: "drp_1")) == "Added for Debby’s Friday")
         for stage in [ShareStage.reserve, .upload, .put, .complete, .prepare, .commit] {
             #expect(!line(stage).contains("Added"), "\(stage)")
-            #expect(line(stage).hasPrefix("Not added yet"), "\(stage)")
+            #expect(!line(stage, running: false).contains("Added"), "\(stage)")
         }
     }
 
-    @Test func aKeptPhotoSaysWhyWithTheExactNextDate() {
+    @Test func anAddInProgressNamesItsDayAndSaysWhetherItsGoingOn() {
+        // Book p25, Pending: the intended day, and Not added yet.
+        #expect(
+            line(.put)
+                == "Not added yet: adding to Debby’s Friday, December 4. It carries on if you "
+                + "close this.")
+        #expect(
+            line(.reserve, running: false)
+                == "Not added yet to Debby’s Friday, December 4: no answer from Tadayo. It tries "
+                + "again when Tadayo next opens.")
+    }
+
+    @Test func aKeptPhotoSaysWhyWithTheExactDates() {
+        // Book p25, Missed upload: not added to the exact date, the photo and caption safe, and
+        // the same person's next date for the person to confirm (T4).
         #expect(
             line(.kept(.closed(next: ShareAddTests.next)))
-                == "Not added: Debby’s Friday has closed. The photo is kept; "
-                + "Debby’s next day is Friday, December 11.")
+                == "Not added to Debby’s Friday, December 4: that day has opened. The photo and "
+                + "caption are kept; Debby’s next day is Friday, December 11.")
         #expect(
             line(.kept(.closed(next: nil)))
-                == "Not added: Debby’s Friday has closed. The photo is kept.")
-        #expect(line(.kept(.quotaFull)) == line(.kept(.photoLimit)))
+                == "Not added to Debby’s Friday, December 4: that day has opened. The photo and "
+                + "caption are kept.")
+        #expect(
+            line(.kept(.quotaFull(next: ShareAddTests.next)))
+                == "Not added to Debby’s Friday, December 4: it has no room for another photo "
+                + "from you. The photo and caption are kept; Debby’s next day is Friday, "
+                + "December 11.")
+        #expect(
+            line(.kept(.photoLimit(next: ShareAddTests.next)))
+                == line(.kept(.quotaFull(next: ShareAddTests.next))))
         let kept: [ShareKept] = [
-            .quotaFull, .rejected, .held, .duplicate, .signedOut, .profileIncomplete,
+            .quotaFull(next: nil), .rejected, .held, .duplicate, .signedOut, .profileIncomplete,
             .membershipChanged, .notFound, .refused,
         ]
         for reason in kept {
-            #expect(line(.kept(reason)).hasPrefix("Not added: "), "\(reason)")
+            #expect(line(.kept(reason)).hasPrefix("Not added"), "\(reason)")
             // T41: never Sent.
             #expect(!line(.kept(reason)).contains("Sent"), "\(reason)")
         }
+    }
+
+    @Test func theAddButtonNamesThePersonAndTheExactDate() {
+        let target = ShareAddTests.item().target
+        #expect(target.addTitle(labels: labels) == "Add for Debby’s Friday, December 4")
+        let british = DateLabels(locale: Locale(identifier: "en_GB"))
+        #expect(target.addTitle(labels: british) == "Add for Debby’s Friday, 4 December")
+    }
+
+    @Test func aCaptionIsCutAt140CharactersAsAPersonCountsThem() {
+        let long = String(repeating: "a", count: 139) + "👩‍👩‍👧‍👦" + "bc"
+        #expect(long.count == 142)
+        let cut = ShareCaption.cut(long)
+        #expect(cut.count == 140)
+        #expect(cut.hasSuffix("👩‍👩‍👧‍👦"))
+        #expect(ShareCaption.cut("Your future living room.") == "Your future living room.")
     }
 }
