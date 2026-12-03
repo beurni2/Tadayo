@@ -39,8 +39,8 @@ Asked once, with the upload. The test link carries a made-up token in the contra
 3. Before tapping: once a link has opened Tadayo, iOS shows "tadayo.app" at the top right of the screen. Don't tap it. That tells iOS to open later links in Safari. If it happens, long-press a link and choose to open it in Tadayo to undo it.
 4. Long-press the link. The menu should offer to open it in Tadayo.
 5. Tap the link. Tadayo should open, not Safari.
-6. In Tadayo, open the Lab tab, then Links (S6) at the top left. Each line says which way a link came and what it was, such as "onOpenURL: an invitation link, its token read and not kept." or "The browsing activity: an invitation link, its token read and not kept." Take a screenshot, and say every line. Two lines for one tap would mean both ways took the link, which is an answer too.
-7. Swipe Tadayo away in the app switcher, so it is closed, and tap the link again. Tadayo should start. Open the Lab tab, then Links (S6) again: the list starts empty with each launch, so it should hold one line. Take a second screenshot.
+6. In Tadayo, open the Lab tab, then Spikes at the top left, then Links (S6). Each line says which way a link came and what it was, such as "onOpenURL: an invitation link, its token read and not kept." or "The browsing activity: an invitation link, its token read and not kept." Take a screenshot, and say every line. Two lines for one tap would mean both ways took the link, which is an answer too.
+7. Swipe Tadayo away in the app switcher, so it is closed, and tap the link again. Tadayo should start. Open the Lab tab, then Spikes, then Links (S6) again: the list starts empty with each launch, so it should hold one line. Take a second screenshot.
 8. If Safari opens instead of Tadayo, the page says "This invitation isn't available.", since the test link's token matches no invitation. Then delete Tadayo and install it again from TestFlight, so iOS fetches Apple's copy of the site's file again, and repeat steps 4 to 7. Apple's copy can lag behind the site. Then say what you saw.
 
 The web page without the app, and the token kept out of the server's logs, are the api thread's part of the run.
