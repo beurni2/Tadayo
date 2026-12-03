@@ -288,9 +288,15 @@ class HelpersTest(unittest.TestCase):
             if name == "Tadayo":
                 self.assertEqual(properties.get(release.ASSOCIATED_DOMAINS_KEY),
                                  release.ASSOCIATED_DOMAINS)
+                # The push environment, once the app declares it, is the one the check allows.
+                if release.APS_ENVIRONMENT_KEY in properties:
+                    self.assertEqual(properties[release.APS_ENVIRONMENT_KEY],
+                                     release.APS_ENVIRONMENT)
             else:
                 self.assertNotIn(release.ASSOCIATED_DOMAINS_KEY, properties, name)
+                self.assertNotIn(release.APS_ENVIRONMENT_KEY, properties, name)
         self.assertEqual(release.ASSOCIATED_DOMAINS, ["applinks:tadayo.app"])
+        self.assertEqual(release.APS_ENVIRONMENT, "production")
         with open(os.path.join(ROOT, "apps", "web", "public", ".well-known",
                                "apple-app-site-association")) as f:
             site = json.load(f)
@@ -335,6 +341,22 @@ class HelpersTest(unittest.TestCase):
                 self.assertEqual(
                     release.entitlement_problems(signed, TEAM, release.APP_ID, app=True),
                     [f"its associated domains are {value!r}, not ['applinks:tadayo.app']"])
+        signed["com.apple.developer.associated-domains"] = ["applinks:tadayo.app"]
+        archived = plistlib.loads(entitlements(domains=release.ASSOCIATED_DOMAINS).encode())
+        for held in (signed, archived):
+            held["aps-environment"] = "production"
+        self.assertEqual(release.entitlement_problems(signed, TEAM, release.APP_ID, app=True), [])
+        self.assertEqual(release.entitlement_problems(archived, app=True), [])
+        for value in ("development", "Production", "", ["production"], True):
+            with self.subTest(value=value):
+                signed["aps-environment"] = value
+                self.assertEqual(
+                    release.entitlement_problems(signed, TEAM, release.APP_ID, app=True),
+                    [f"its push environment is {value!r}, not 'production'"])
+        share["aps-environment"] = "production"
+        self.assertEqual(release.entitlement_problems(share, TEAM, release.SHARE_ID),
+                         ["it holds entitlements the project doesn't declare: "
+                          "aps-environment, com.apple.developer.associated-domains"])
         for bad, words in ((entitlements(TEAM, groups=()), ["app groups"]),
                            (entitlements(TEAM, groups=("group.other",)), ["app groups"]),
                            (entitlements("Z9Y8X7W6V5"), ["its team isn't", "application identifier"]),
@@ -694,13 +716,16 @@ class CheckTest(StepsTest):
         more = plistlib.loads(entitlements().encode())
         more["aps-environment"] = "production"
         more["com.apple.developer.associated-domains"] = ["applinks:example.com"]
+        more["com.apple.developer.healthkit"] = True
         text = plistlib.dumps(more).decode()
-        # The share extension may hold no associated domain; the app may hold only its own, so
-        # another one there is named as a wrong value rather than as undeclared.
+        # The share extension may hold no associated domain and no push environment; the app may
+        # hold only its own domain, so another one there is named as a wrong value rather than as
+        # undeclared, and the push environment as production (spike S4).
         for bundle, label, undeclared in (
-                ("app", "the app", "aps-environment"),
+                ("app", "the app", "com.apple.developer.healthkit"),
                 ("share", "the share extension",
-                 "aps-environment, com.apple.developer.associated-domains")):
+                 "aps-environment, com.apple.developer.associated-domains, "
+                 "com.apple.developer.healthkit")):
             with self.subTest(bundle=bundle):
                 code, out = self.check(self.shell(signed=signed_as(**{bundle: text})))
                 self.assertEqual(code, 1)
@@ -731,6 +756,28 @@ class CheckTest(StepsTest):
         self.assertEqual(code, 1, out)
         self.assertIn("the share extension: it holds entitlements the project doesn't declare: "
                       "com.apple.developer.associated-domains", out)
+
+    def test_the_app_alone_may_hold_the_push_environment_as_production(self):
+        # Spike S4: the archive keeps the entitlement as apps/ios/project.yml declares it. It is
+        # allowed, not required, so an app without it still passes.
+        self.archive()
+        own = plistlib.loads(app_entitlements().encode())
+        own["aps-environment"] = "production"
+        text = plistlib.dumps(own).decode()
+        code, out = self.check(self.shell(signed=signed_as(app=text)))
+        self.assertEqual(code, 0, out)
+        code, out = self.check(self.shell(signed=signed_as(app=app_entitlements())))
+        self.assertEqual(code, 0, out)
+        own["aps-environment"] = "development"
+        code, out = self.check(self.shell(signed=signed_as(app=plistlib.dumps(own).decode())))
+        self.assertEqual(code, 1, out)
+        self.assertIn("the app: its push environment is 'development', not 'production'", out)
+        share = plistlib.loads(entitlements(bundle_id=release.SHARE_ID).encode())
+        share["aps-environment"] = "production"
+        code, out = self.check(self.shell(signed=signed_as(share=plistlib.dumps(share).decode())))
+        self.assertEqual(code, 1, out)
+        self.assertIn("the share extension: it holds entitlements the project doesn't declare: "
+                      "aps-environment", out)
 
     def test_what_only_an_export_may_hold_fails_in_an_archive(self):
         self.archive()
@@ -1132,9 +1179,19 @@ class ExportTest(StepsTest):
         more["aps-environment"] = "production"
         code, out = self.step("export", self.export_shell(
             signed=signed_as(TEAM, app=plistlib.dumps(more).decode())))
+        self.assertEqual(code, 0, out)
+        more["aps-environment"] = "development"
+        code, out = self.step("export", self.export_shell(
+            signed=signed_as(TEAM, app=plistlib.dumps(more).decode())))
+        self.assertEqual(code, 1)
+        self.assertIn("the app: its push environment is 'development', not 'production'", out)
+        more["aps-environment"] = "production"
+        more["com.apple.developer.healthkit"] = True
+        code, out = self.step("export", self.export_shell(
+            signed=signed_as(TEAM, app=plistlib.dumps(more).decode())))
         self.assertEqual(code, 1)
         self.assertIn("the app: it holds entitlements the project doesn't declare: "
-                      "aps-environment", out)
+                      "com.apple.developer.healthkit", out)
         self.assertNotIn("not-a-key", out)
 
     def test_an_export_signs_the_app_alone_with_its_associated_domain(self):
