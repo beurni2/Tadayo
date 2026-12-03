@@ -7,9 +7,11 @@
     /// Spike S1's viewer (`docs/plans/ios-b2-spike-share.md` sections 0.9 and 2.4): the last share
     /// run's timings with Copy log, as S3's viewer did, and each add the share extension left that
     /// isn't added, with the line the workbench showed and, for a kept one, Remove. The log holds
-    /// step names and milliseconds only, never a name, a caption or an id (T52); the lines on
-    /// screen name the person and the date, as the workbench did. Like the rest of the Lab it is
-    /// no screen of the product: its words and layout are plain labels.
+    /// step names and milliseconds and, for spike S2 (`docs/plans/ios-b2-spike-photo.md`), the
+    /// extension's memory, the photo's pixel sizes, bytes and type names, and the names of any
+    /// metadata left; never a name, a caption, an id or a value read from a photo (T52). The lines
+    /// on screen name the person and the date, as the workbench did. Like the rest of the Lab it
+    /// is no screen of the product: its words and layout are plain labels.
     struct LabShareSpike: View {
         @State private var timings = ShareContainer.timings?.read()
         @State private var items: [ShareAddItem] = []

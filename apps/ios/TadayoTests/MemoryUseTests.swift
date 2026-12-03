@@ -4,23 +4,52 @@ import XCTest
 @testable import Tadayo
 
 /// Spike S2's memory reading (`docs/plans/ios-b2-spike-photo.md` section 3): the process's
-/// footprint and the most it has been. What the system still allows may read zero in the
-/// simulator, which gives no limit, so it isn't checked here.
+/// footprint follows memory it touches, its peak is no lower, and a sampler around a passing rise
+/// keeps it after the memory is given back. What the system still allows reads zero in the
+/// simulator, which gives no limit, so it's checked only on the device.
 final class MemoryUseTests: XCTestCase {
-    func testAReadingHasBytesInUseAndAPeakNoLower() throws {
-        let reading = try XCTUnwrap(MemoryUse.read(at: .add))
-        XCTAssertEqual(reading.mark, .add)
-        XCTAssertGreaterThan(reading.inUse, 0)
-        XCTAssertGreaterThanOrEqual(reading.peak, reading.inUse)
-        XCTAssertGreaterThanOrEqual(reading.available, 0)
+    static let mebibyte = 1_048_576
+
+    func testTheFootprintFollowsMemoryTouchedAndThePeakIsNoLower() throws {
+        let before = try XCTUnwrap(MemoryUse.read(at: .add))
+        XCTAssertEqual(before.mark, .add)
+        XCTAssertNil(before.sampledPeak)
+        let during = try touching(64 * Self.mebibyte) { try XCTUnwrap(MemoryUse.read(at: .add)) }
+        // 64 MiB of random bytes, written: at least 48 MiB more, whatever else moved meanwhile.
+        XCTAssertGreaterThanOrEqual(during.inUse - before.inUse, 48 * Self.mebibyte)
+        XCTAssertGreaterThanOrEqual(during.peak, during.inUse)
+    }
+
+    func testASamplerKeepsARiseThatPassedBeforeItStopped() throws {
+        let start = try XCTUnwrap(MemoryUse.footprint())
+        let sampler = PeakSampler(read: { MemoryUse.footprint() })
+        // Held long enough for several readings, then given back before the sampler stops.
+        touching(64 * Self.mebibyte) { Thread.sleep(forTimeInterval: 0.1) }
+        let sampled = try XCTUnwrap(sampler.stop())
+        XCTAssertGreaterThanOrEqual(sampled - start, 48 * Self.mebibyte)
+        let reading = try XCTUnwrap(MemoryUse.read(at: .converted, sampledPeak: sampled))
+        XCTAssertEqual(reading.sampledPeak, sampled)
+        XCTAssertGreaterThanOrEqual(reading.peak, sampled)
     }
 
     func testTheTasksPortIsGivenBackAfterEachReading() throws {
         // Each reading takes a reference to the task's port and gives it back, so many readings
         // leave the reference count where it was.
         let before = try XCTUnwrap(references())
-        for _ in 0..<100 { _ = MemoryUse.read(at: .converted) }
+        for _ in 0..<100 {
+            _ = MemoryUse.read(at: .converted)
+            _ = MemoryUse.footprint()
+        }
         XCTAssertEqual(try XCTUnwrap(references()), before)
+    }
+
+    /// Runs `body` while `bytes` of random bytes are written and held, then gives them back.
+    private func touching<T>(_ bytes: Int, _ body: () throws -> T) rethrows -> T {
+        let memory = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: 16)
+        defer { memory.deallocate() }
+        // Random, so the system can't compress the pages away.
+        arc4random_buf(memory, bytes)
+        return try body()
     }
 
     /// The user references this task holds to its own port's send right.

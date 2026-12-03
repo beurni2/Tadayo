@@ -174,15 +174,20 @@ import UniformTypeIdentifiers
         }
         let startedAt = Date()
         clock.mark(.add)
-        // Spike S2: the memory before the conversion is written first, so it's in the log even
-        // if the system ends the extension while converting.
+        // Spike S2: the memory before the conversion, then the photo's own size and type, are
+        // written first, so they're in the log even if the system ends the extension while
+        // converting. The footprint is read every 10 ms while it converts, since the process's
+        // own peak may be an earlier share's. The check for metadata left comes after
+        // `converted`, so the conversion's time holds the conversion alone.
         clock.record(MemoryUse.read(at: .add))
         async let signedIn = Self.result { () async throws(APIFailure) in try await client.me() }
-        let converted = await Self.convert(provider, into: queue.folder)
+        let sampler = PeakSampler(read: { MemoryUse.footprint() })
+        let converted = await Self.convert(provider, into: queue.folder, timings: clock.file)
+        let sampledPeak = sampler.stop()
         if let converted {
             clock.mark(.converted)
-            clock.record(MemoryUse.read(at: .converted))
-            clock.record(converted.facts)
+            clock.record(MemoryUse.read(at: .converted, sampledPeak: sampledPeak))
+            clock.record(PhotoConversion.facts(of: converted, at: queue.photoURL(converted.photo)))
         }
         let account = await signedIn
         guard let photo = converted?.photo else {
@@ -311,15 +316,20 @@ import UniformTypeIdentifiers
         return match.url?.host()
     }
 
-    /// The provider's photo as a file, converted while the file is still there.
-    private static func convert(_ provider: NSItemProvider, into folder: URL) async
-        -> PhotoConversion.Converted?
-    {
+    /// The provider's photo as a file, converted while the file is still there; its own size and
+    /// type are written to `timings` before it converts (spike S2).
+    private static func convert(
+        _ provider: NSItemProvider, into folder: URL, timings: ShareTimingsFile?
+    ) async -> PhotoConversion.Converted? {
         await withCheckedContinuation { continuation in
             _ = provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) {
                 url, _ in
                 continuation.resume(
-                    returning: url.flatMap { try? PhotoConversion.convert($0, into: folder) })
+                    returning: url.flatMap { file in
+                        try? PhotoConversion.convert(file, into: folder) {
+                            ShareClock.record($0, in: timings)
+                        }
+                    })
             }
         }
     }

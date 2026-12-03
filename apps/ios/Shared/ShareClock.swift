@@ -9,7 +9,8 @@ import os
 /// marks to the same run when it finishes the add. Each mark reads the file again before it writes,
 /// so the two processes' marks land in one run; two marks made at the same instant by both can
 /// lose one, which the spike accepts. Step names and numbers only (T52); spike S2 adds memory
-/// readings and the conversion's facts (`docs/plans/ios-b2-spike-photo.md` section 2).
+/// readings, the photo shared and what the conversion gave out
+/// (`docs/plans/ios-b2-spike-photo.md` section 2).
 @MainActor final class ShareClock {
     private static let signposter = OSSignposter(subsystem: "app.tadayo", category: "share")
     /// The most a process's start may lie before `viewDidLoad` to be the run's zero: more means
@@ -58,10 +59,19 @@ import os
         try? file.write(timings)
     }
 
-    /// Records what the conversion took in and gave out, in the last run (spike S2).
+    /// Records what the conversion gave out, in the last run (spike S2).
     func record(_ conversion: ShareTimings.Conversion) {
         guard let file, var timings = file.read() else { return }
         timings.record(conversion)
+        try? file.write(timings)
+    }
+
+    /// Records the photo shared in the last run in `file`, from the thread the photo is read on,
+    /// before it converts, so it's kept even if the system ends the extension while converting
+    /// (spike S2).
+    nonisolated static func record(_ original: ShareTimings.Original, in file: ShareTimingsFile?) {
+        guard let file, var timings = file.read() else { return }
+        timings.record(original)
         try? file.write(timings)
     }
 

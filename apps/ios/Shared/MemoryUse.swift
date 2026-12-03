@@ -8,8 +8,22 @@ import os
 /// before ending it (`os_proc_available_memory`, iOS 13 and later; 0 where no limit is given, as
 /// in the simulator). Numbers only.
 enum MemoryUse {
-    /// A reading now, for `mark`, or nil if the system doesn't give one.
-    static func read(at mark: ShareTimings.Mark) -> ShareTimings.Memory? {
+    /// A reading now, for `mark`, with the conversion's own peak when it was sampled, or nil if
+    /// the system doesn't give one.
+    static func read(at mark: ShareTimings.Mark, sampledPeak: Int? = nil) -> ShareTimings.Memory? {
+        guard let info = vmInfo() else { return nil }
+        return ShareTimings.Memory(
+            mark: mark, inUse: Int(clamping: info.phys_footprint),
+            peak: Int(clamping: info.ledger_phys_footprint_peak), sampledPeak: sampledPeak,
+            available: Int(clamping: os_proc_available_memory()))
+    }
+
+    /// The physical footprint now, in bytes, for a `PeakSampler`.
+    static func footprint() -> Int? {
+        vmInfo().map { Int(clamping: $0.phys_footprint) }
+    }
+
+    private static func vmInfo() -> task_vm_info_data_t? {
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(
             MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
@@ -22,10 +36,6 @@ enum MemoryUse {
                 task_info(task, task_flavor_t(TASK_VM_INFO), $0, &count)
             }
         }
-        guard result == KERN_SUCCESS else { return nil }
-        return ShareTimings.Memory(
-            mark: mark, inUse: Int(clamping: info.phys_footprint),
-            peak: Int(clamping: info.ledger_phys_footprint_peak),
-            available: Int(clamping: os_proc_available_memory()))
+        return result == KERN_SUCCESS ? info : nil
     }
 }

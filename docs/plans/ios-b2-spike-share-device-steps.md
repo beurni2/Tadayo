@@ -1,4 +1,4 @@
-<!-- As sent to the founder with TestFlight build 10.1 (uploaded 12:07 UTC on 2026-12-03, from `main` at `561bd8f`, #180), for spike S1's device run (`docs/plans/ios-b2-spike-share.md` section 4). -->
+<!-- As sent to the founder at 12:08 UTC on 2026-12-03 with TestFlight build 10.1 (uploaded 12:07 UTC, from `main` at `561bd8f`, #180), for spike S1's device run (`docs/plans/ios-b2-spike-share.md` section 4). One sentence differs: where the sent text named build 9.1's list by the file sent on December 2, this copy points to that list in the repository. -->
 
 # Tadayo build 10.1: spike S1's device checks (sharing a photo to Tadayo)
 
