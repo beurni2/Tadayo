@@ -75,8 +75,11 @@ targets:
     # invitation link, https://tadayo.app/i#<token>, opens the app (spike S6; B1's invitations):
     # tadayo.app's apple-app-site-association names this app for /i (apps/web), and the release
     # check requires the app, and no other target, to hold exactly this value
-    # (tools/ci/ios_release_steps.py). The share extension opens no links. XcodeGen writes the
-    # file.
+    # (tools/ci/ios_release_steps.py). The share extension opens no links. And the push
+    # environment, so iOS gives the app a token (spike S4; TECH-DESIGN section 6): production,
+    # as every build goes through TestFlight, which the release check allows on the app alone
+    # (docs/plans/ios-b2-spike-push.md section 4); the share extension gets no push. XcodeGen
+    # writes the file.
     entitlements:
       path: Tadayo/Tadayo.entitlements
       properties:
@@ -84,6 +87,7 @@ targets:
           - group.app.tadayo
         com.apple.developer.associated-domains:
           - applinks:tadayo.app
+        aps-environment: production
     info:
       path: Tadayo/Info.plist
       properties:

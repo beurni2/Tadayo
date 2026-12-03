@@ -181,7 +181,8 @@ extension never reads it.
 ### 3.3 The Lab's **Push (S4)** page
 
 The only place this build asks (T50: "when explaining day-ready alerts"): a line that explains it ("Tadayo tells you
-when a day is ready, at 7 AM, or at 8 AM after quiet hours.") above **Ask for notifications**, which asks for alerts
+when a day is ready, never between 11 PM and 8 AM.", the api lane's quiet hours: a 7 AM reveal's push is due at 8 AM in
+the device's zone, `docs/plans/api-b2-spike-push.md` section 2.2) above **Ask for notifications**, which asks for alerts
 and sounds, never badges, and registers. Then plain lines, like the rest of the Lab: whether notifications are allowed;
 the registration (none, waiting for the account, the token, or an earlier removal; registered at the server's time in
 its zone; ended; refused; failing and retrying); how many removals are pending; and the last push, with when it was
@@ -192,7 +193,8 @@ Home showed that day. **Copy log** copies those lines: no id, no name, no token,
 
 `tools/ci/ios_release_steps.py`'s `entitlement_problems` lets the app, and only the app, hold `aps-environment`, and
 only as `production`, in the archive's check and the export's, as #96 did for the associated domain. It is allowed,
-not required, so `main` stays releasable before the app declares it; a later CI PR can require it.
+not required, so `main` stays releasable before the app declares it. After this PR merges, a follow-up CI PR
+(`ios/b2-push-entitlement-required`) requires it, as #102 did for the associated domain.
 `tools/ci/ios_release_steps_test.py`: the app's `production` passes, signed and archived; `development`, a list and the
 share extension holding it fail; the project test checks that `project.yml` declares it, if at all, on the Tadayo
 target alone and as `production`.
@@ -212,8 +214,11 @@ target alone and as `production`.
 - **The capability at Apple.** If `app.tadayo` lacks Push Notifications and the API key can't turn it on, the export
   fails with a profile that lacks `aps-environment`; the founder then turns it on in Certificates, Identifiers &
   Profiles.
-- **The simulator** never gets a token, so the `ios` workflow tests the registrar through `TadayoCore` and the Lab page
-  through its snapshot; only the device run shows a push arriving.
+- **The simulator** never gets a token, so the registrar is tested through `TadayoCore` (`DeviceRegistrarTests`,
+  `RootModelPushTests`), the calls through `TadayoAPI` (`DeviceCallsTests`), and the app's keychain item, token and Lab
+  lines through the `ios` workflow's unit tests (`KeychainDeviceKeysTests`, `LabPushSpikeTests`, `AppLaunchTests`). The
+  Lab's spike pages are workbenches with no snapshot, as S1's and S6's have none; only the device run shows a push
+  arriving.
 - **A removal while the phone is offline for days** leaves the old sign-in's pushes reaching the phone until it lands,
   which the contract accepts (TECH-DESIGN section 6: "Until it lands, the old account's pushes can still reach the
   device").

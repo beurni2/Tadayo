@@ -309,6 +309,54 @@ import Observation
     /// The invitation links the account keeps (ADR-037): each club list read settles them, the
     /// setup lists and Club details made here share them, and Leave sign-in forgets them.
     let links: InvitationLinkBook
+    /// This device's registration for pushes (spike S4, `docs/plans/ios-b2-spike-push.md`
+    /// section 1), told when a sign-in begins, resumes or ends and when the account is complete;
+    /// nil where nothing registers (the tests, the UI tests' fakes).
+    let devices: DeviceRegistrar?
+
+    /// What opening a push found (`open(_:)`), for the Lab's Push (S4) page: whether its club was
+    /// selected, and whether Home then showed the day it named. Nothing of the club or the day:
+    /// no id, no name.
+    public struct PushOpened: Sendable, Equatable {
+        public enum Club: Sendable, Equatable {
+            /// The account was still being read: held until the club list answers.
+            case waiting
+            /// The list held the club: it is the selected one, and its Home is read.
+            case selected
+            /// The list doesn't hold it: Home stays as it was, with nothing of that club (T14).
+            case notListed
+            /// No account's tabs were showing (sign-in, the age or the profile, a Leave): nothing
+            /// opened (T38).
+            case notOpened
+        }
+
+        public enum Day: Sendable, Equatable {
+            /// Home hasn't answered for the club yet, or no club was selected.
+            case notRead
+            /// Home's open day is the one the push named.
+            case thatDay
+            /// Another day of the club is open.
+            case anotherDay
+            /// No day of the club is open: it closed, or the club's Home is another kind.
+            case noDay
+        }
+
+        public var club: Club
+        public var day: Day
+
+        public init(club: Club, day: Day = .notRead) {
+            self.club = club
+            self.day = day
+        }
+    }
+
+    /// The last push opened in this launch, as `PushOpened` says, or nil.
+    public private(set) var pushOpened: PushOpened?
+    /// A push opened while the account was being read, until the club list's next answer, in the
+    /// session it came in.
+    private var heldPush: (clubID: String, occurrenceID: String, epoch: Int)?
+    /// The day a push named, until Home answers for its club.
+    private var pushedDay: (clubID: String, occurrenceID: String)?
 
     /// `calendar` reads an active or paused club's Home and, when it has no day, its schedule
     /// (B2). `left` runs each time Leave sign-in has ended the session, on the server and here,
@@ -328,8 +376,10 @@ import Observation
         left: @escaping @MainActor () -> Void = {},
         keepRoster: @escaping @MainActor (MemberList, String) -> Void = { _, _ in },
         forgetRoster: @escaping @MainActor () -> Void = {},
-        settleRoster: @escaping @MainActor (Set<String>, String) -> Void = { _, _ in }
+        settleRoster: @escaping @MainActor (Set<String>, String) -> Void = { _, _ in },
+        devices: DeviceRegistrar? = nil
     ) {
+        self.devices = devices
         self.keepRoster = keepRoster
         self.forgetRoster = forgetRoster
         self.settleRoster = settleRoster
@@ -373,8 +423,10 @@ import Observation
             selection.forget()
             forgetRoster()
             links.forget()
+            devices?.noSession()
             return showSignIn(welcome: welcome)
         }
+        devices?.resumed()
         route = .reading
         await readAccount()
     }
@@ -441,8 +493,12 @@ import Observation
         forgetRoster()
         links.forget()
         route = .leaving
+        // Before the session is signed out: a registration in flight is cancelled and the
+        // secret kept as a pending removal; it is sent once the connections are made again.
+        devices?.signingOut()
         let forgotten = await session.signOut()
         left()
+        devices?.signedOut()
         guard forgotten else {
             unfinished = ending
             route = .leaveFailed
@@ -494,9 +550,27 @@ import Observation
                         .token != nil)
             }
         }
+        // A push opened while the account was read is the person's choice of its club, if the
+        // list holds it, before the club kept or one found lost (`open(_:)`).
+        var pushed: (clubID: String, occurrenceID: String)?
+        if case .success(let list) = answer, let held = heldPush, held.epoch == epoch {
+            heldPush = nil
+            if list.clubs.contains(where: { $0.id == held.clubID }) {
+                pushed = (held.clubID, held.occurrenceID)
+            } else {
+                pushOpened = PushOpened(club: .notListed)
+            }
+        }
         switch answer {
         case .success(let list) where !list.clubs.isEmpty:
             clubs = .listed(list)
+            if let pushed {
+                lostClubID = nil
+                pushOpened = PushOpened(club: .selected)
+                pushedDay = pushed
+                await choose(pushed.clubID)
+                return
+            }
             if let lost, !list.clubs.contains(where: { $0.id == lost }) {
                 home = .lost
                 return
@@ -961,7 +1035,7 @@ import Observation
     /// hasn't started is read: its details, then its open revision, if it has one, for the
     /// caller's own decision (never anyone else's: book p30, T33), which asks for a review only
     /// while that revision is open. A suspended club needs no call; an active or a paused one's
-    /// Home is read from the calendar (`loadDays(of:relisting:asked:keeping:)`).
+    /// Home is read from the calendar (`loadDays(of:relisting:asked:keeping:pushed:)`).
     ///
     /// When the details or the revision answer not found, or the details say the club is no
     /// longer one that hasn't started, the club has changed since the list was read: suspended,
@@ -1002,16 +1076,21 @@ import Observation
         homeTimer?.cancel()
         homeTimer = nil
         let asked = (epoch, homeReads)
+        // The day a push named for this club, noted by this read alone (`open(_:)`).
+        let pushed = pushedDay?.clubID == club.id ? pushedDay?.occurrenceID : nil
+        pushedDay = nil
         switch club.state {
         case .suspended:
+            if pushed != nil { pushOpened?.day = .noDay }
             home = .unavailable
             return
         case .active, .paused:
             let shown = refreshing ? home : nil
             if !refreshing { home = .loading }
-            return await loadDays(of: club, relisting: relisting, asked: asked, keeping: shown)
+            return await loadDays(
+                of: club, relisting: relisting, asked: asked, keeping: shown, pushed: pushed)
         case .proposed:
-            break
+            if pushed != nil { pushOpened?.day = .noDay }
         }
         home = .loading
         // Whether Home asks for a review, or nil when the club is no longer one that hasn't
@@ -1056,7 +1135,8 @@ import Observation
     /// `awaiting_activation`) and a not-found read the list again, as a club that hasn't started
     /// does above; no date is ever made up where none is sent (T49).
     private func loadDays(
-        of club: ClubSummary, relisting: Bool, asked: (Int, Int), keeping shown: Home?
+        of club: ClubSummary, relisting: Bool, asked: (Int, Int), keeping shown: Home?,
+        pushed: String? = nil
     ) async {
         // What the day picker had answered as this read started (`homeSawPicker`).
         let saw = lastPicker(of: club.id).map { (picker: $0, changes: $0.changes) }
@@ -1067,6 +1147,7 @@ import Observation
         do {
             let read = try await calendar.home(of: club.id)
             guard asked == (epoch, homeReads) else { return }
+            if let pushed { notePushed(day: pushed, in: read.mode) }
             switch read.mode {
             case .unavailable, .awaitingActivation:
                 answer = .success(nil)
@@ -1191,6 +1272,57 @@ import Observation
         }
     }
 
+    /// A tapped push (`docs/plans/ios-b2-spike-push.md` section 2.2; T38, T14): its club, if the
+    /// account's list holds it, becomes the selected one, as the switcher's choice does, and its
+    /// Home is read, which rechecks access; a club the list doesn't hold changes nothing. While the
+    /// account is still being read (a launch from the push, or the list loading or failed), the
+    /// push is held in memory until the list's next answer. Anywhere else (sign-in, the age or the
+    /// profile, a Leave) nothing opens, and a held push is let go when the session ends or sign-in
+    /// shows: a push that reaches the phone after a logout opens nothing (FQ151). A push this
+    /// build can't read (`PushOpen.home`) opens the app as it is.
+    public func open(_ push: PushOpen) async {
+        guard case .day(let clubID, let occurrenceID) = push else { return }
+        heldPush = nil
+        pushedDay = nil
+        switch route {
+        case .tabs:
+            switch clubs {
+            case .listed(let list):
+                guard list.clubs.contains(where: { $0.id == clubID }) else {
+                    pushOpened = PushOpened(club: .notListed)
+                    return
+                }
+                lostClubID = nil
+                pushOpened = PushOpened(club: .selected)
+                pushedDay = (clubID, occurrenceID)
+                if selectedClubID == clubID {
+                    await loadHome(relisting: false)
+                } else {
+                    await choose(clubID)
+                }
+            case .noClub:
+                pushOpened = PushOpened(club: .notListed)
+            case .loading, .failed:
+                heldPush = (clubID, occurrenceID, epoch)
+                pushOpened = PushOpened(club: .waiting)
+            }
+        case .starting, .reading:
+            heldPush = (clubID, occurrenceID, epoch)
+            pushOpened = PushOpened(club: .waiting)
+        case .signIn, .confirmAge, .profile, .leaving, .failed, .leaveFailed, .signInNotKept:
+            pushOpened = PushOpened(club: .notOpened)
+        }
+    }
+
+    /// Home's answer for the club a push named: whether its open day is the day named.
+    private func notePushed(day occurrenceID: String, in mode: ClubHome.Mode) {
+        if case .day(let open, _, _) = mode {
+            pushOpened?.day = open.occurrence.id == occurrenceID ? .thatDay : .anotherDay
+        } else {
+            pushOpened?.day = .noDay
+        }
+    }
+
     /// Nothing of a club outlives the account that read it (T11).
     private func forgetClubs() {
         clubs = .loading
@@ -1205,6 +1337,10 @@ import Observation
         pickers = ([:], epoch)
         homeSawPicker = nil
         createsClubOnArrival = false
+        // A push held for the account left opens nothing (T38).
+        if heldPush != nil { pushOpened = PushOpened(club: .notOpened) }
+        heldPush = nil
+        pushedDay = nil
     }
 
     /// Welcome, or A02-email first: empty unless the server ended the sign-in before while the
@@ -1262,6 +1398,7 @@ import Observation
             route = .signInNotKept
             return
         }
+        devices?.signedIn()
         await readAccount()
     }
 
@@ -1336,6 +1473,7 @@ import Observation
         profile = nil
         self.account = account
         route = .tabs
+        devices?.accountReady()
         let asked = epoch
         await loadClubs()
         // A held link, presented after the list's read: one for another account went above.

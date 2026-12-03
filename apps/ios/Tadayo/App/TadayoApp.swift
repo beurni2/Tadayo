@@ -23,15 +23,26 @@ struct TadayoApp: App {
 
 struct RootView: View {
     let launch: AppLaunch
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         switch launch {
         case .live(let graph):
             RoutedView(root: graph.root)
                 .task {
+                    // Spike S4: a push tapped before the graph was made opens once the root
+                    // starts, and the permission is read (`PushCenter`).
+                    PushCenter.shared.configure(root: graph.root, devices: graph.devices)
                     await graph.root.start()
                     // Spike S1: the adds the share extension left (`ShareFinisher`).
                     await ShareFinisher.shared.finishAll()
+                }
+                .onChange(of: scenePhase) { _, new in
+                    // Spike S4: back in the app, the removals past their delay and a changed
+                    // zone go, and the permission is read again (a change in Settings).
+                    guard new == .active else { return }
+                    graph.devices?.woke()
+                    Task { await PushCenter.shared.readPermission() }
                 }
         case .inert, .unconfigured:
             Palette.canvas.ignoresSafeArea()

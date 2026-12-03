@@ -136,5 +136,7 @@ enum ContractExample {
             ##"{"id":"upl_ben_1","purpose":"drop_photo","state":"rejected","rejection":"unsupported_type","expires_at":"2026-11-11T14:41:00Z"}"##,
         "completeUpload.preparing":
             ##"{"id":"upl_ben_1","purpose":"drop_photo","state":"preparing","expires_at":"2026-11-11T14:41:00Z"}"##,
+        "registerDevice.registered":
+            ##"{"apns_environment":"production","timezone":"America/New_York","registered_at":"2026-11-09T14:41:00Z"}"##,
     ]
 }

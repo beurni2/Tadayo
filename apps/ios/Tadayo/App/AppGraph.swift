@@ -65,20 +65,24 @@ enum AppLaunch {
                 forSecurityApplicationGroupIdentifier: KeychainSessionStore.accessGroup))
     }
 
-    /// The app as the build's settings make it, with its session and its invitation links in
-    /// the keychain: what an earlier install left is forgotten first (FQ87, ADR-037), before
-    /// anything reads them. The tests pass a folder of their own and services of their own.
+    /// The app as the build's settings make it, with its session, its invitation links and its
+    /// device's removal secrets in the keychain: what an earlier install left of the session and
+    /// the links is forgotten first (FQ87, ADR-037), before anything reads them; its removal
+    /// secrets are kept, to be sent (`KeychainDeviceKeys`). The tests pass a folder of their own
+    /// and services of their own.
     @MainActor static func configured(
         info: [String: Any], container: URL?, service: String = KeychainSessionStore.appService,
-        invitationsService: String = KeychainSessionStore.invitationsService
+        invitationsService: String = KeychainSessionStore.invitationsService,
+        devicesService: String = KeychainDeviceKeys.appService
     ) -> AppLaunch {
         guard let store = KeychainSessionStore(info: info, service: service),
-            let links = KeychainInvitationLinkVault(info: info, service: invitationsService)
+            let links = KeychainInvitationLinkVault(info: info, service: invitationsService),
+            let keys = KeychainDeviceKeys(info: info, service: devicesService)
         else { return .unconfigured }
         KeychainSessionStore.forgetEarlierInstall(
             markedIn: container, service: service, invitationsService: invitationsService)
-        return AppGraph.make(info: info, store: store, links: links).map(AppLaunch.live)
-            ?? .unconfigured
+        return AppGraph.make(info: info, store: store, links: links, devices: keys)
+            .map(AppLaunch.live) ?? .unconfigured
     }
 
     /// A hosted test bundle: XCTest is loaded into the app's own process.
@@ -91,19 +95,25 @@ enum AppLaunch {
 
 /// The app's services, built once at launch: Supabase Auth and the API over one set of
 /// connections, the session in the keychain, the invitation links the account keeps (ADR-037),
-/// and the root model that routes by them.
+/// the device's push registration (spike S4), and the root model that routes by them.
 @MainActor struct AppGraph {
     let root: RootModel
     let connections: Connections
     var links = InvitationLinkBook(vault: InMemoryInvitationLinkVault())
+    /// The push registration's registrar (`docs/plans/ios-b2-spike-push.md` section 1.2); none in
+    /// the UI tests' graphs.
+    var devices: DeviceRegistrar?
 
     /// Nil when the settings are missing or aren't what they must be: the app then makes no call.
     /// Leave sign-in remakes the connections (T11), and the root forgets the invitation links it
     /// was given, the same book as `links` (ADR-037). The root settles the links on each club list
-    /// it reads and gives them to the setup lists and Club details it makes.
+    /// it reads and gives them to the setup lists and Club details it makes. The registrar keeps
+    /// its secrets in `keys` and registers, and removes, through the same connections, so a
+    /// removal sent after Leave sign-in goes through the remade ones.
     static func make(
         info: [String: Any], store: any SessionStore, connections: Connections = Connections(),
-        links vault: any InvitationLinkVault = InMemoryInvitationLinkVault()
+        links vault: any InvitationLinkVault = InMemoryInvitationLinkVault(),
+        devices keys: any DeviceKeyStore = InMemoryDeviceKeys()
     ) -> AppGraph? {
         guard let supabase = SupabaseConfiguration(info: info), let api = apiURL(info: info)
         else { return nil }
@@ -111,6 +121,7 @@ enum AppLaunch {
         let session = SessionManager(auth: auth, store: store)
         let accounts = Accounts(serverURL: api, session: session, connections: connections)
         let links = InvitationLinkBook(vault: vault)
+        let devices = DeviceRegistrar(service: accounts, keys: keys)
         let root = RootModel(
             session: session, auth: auth, accounts: accounts, clubs: accounts, calendar: accounts,
             selection: DefaultsClubSelection(), links: links,
@@ -124,9 +135,9 @@ enum AppLaunch {
             },
             settleRoster: { clubs, accountID in
                 ShareContainer.roster?.settle(clubs: clubs, accountID: accountID)
-            })
+            }, devices: devices)
         ShareFinisher.shared.configure(accounts: accounts)
-        return AppGraph(root: root, connections: connections, links: links)
+        return AppGraph(root: root, connections: connections, links: links, devices: devices)
     }
 }
 
@@ -163,9 +174,9 @@ final class Connections: HTTPTransport, @unchecked Sendable {
 }
 
 /// The API, through whichever session `Connections` holds at the time of each call: the
-/// account's calls, the club calls, the calendar's, and the drop calls that finish an add the share
-/// extension left (`ShareFinisher`).
-struct Accounts: AccountService, ClubService, CalendarService, DropService {
+/// account's calls, the club calls, the calendar's, the drop calls that finish an add the share
+/// extension left (`ShareFinisher`), and the device calls (spike S4).
+struct Accounts: AccountService, ClubService, CalendarService, DropService, DeviceService {
     let serverURL: URL
     let session: SessionManager
     let connections: Connections
@@ -302,5 +313,16 @@ struct Accounts: AccountService, ClubService, CalendarService, DropService {
         try await client.createPhotoDrop(
             in: occurrenceID, reservationID: reservationID, uploadID: uploadID, caption: caption,
             key: key)
+    }
+
+    func registerDevice(
+        token: String, environment: APNsEnvironment, timezone: String, secret: RemovalSecret
+    ) async throws(APIFailure) -> DeviceRegistration {
+        try await client.registerDevice(
+            token: token, environment: environment, timezone: timezone, secret: secret)
+    }
+
+    func removeDevice(_ secret: RemovalSecret) async throws(APIFailure) {
+        try await client.removeDevice(secret)
     }
 }
