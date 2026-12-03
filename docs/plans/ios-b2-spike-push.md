@@ -62,9 +62,12 @@ preferences and every other event.
   once. Each launch registers again, since iOS gives the token again at each launch (the server's budget day reads the
   newest `registered_at`: the api lane's 2.3). Once notifications aren't allowed (turned off in Settings), the token
   is let go (`tokenWithdrawn`) and nothing registers, not even for a new zone, until iOS gives one again; a
-  registration already made stays until the sign-in ends.
+  registration already made stays until the sign-in ends (the Lab says so: `withdrawn`). At each return to the app the
+  permission is read before the registrar wakes (`PushCenter.wake`), so a zone changed while notifications were turned
+  off isn't registered first.
 - **Its answers.** 200: registered. `NOT_FOUND`: registering has ended for this sign-in, written to the keychain, never
-  retried, in this launch or the next ((e)); its secret is sent as a removal once, which ends on `NOT_FOUND`, or, if
+  retried, in this launch or the next ((e)); only a 404 with the contract's `NOT_FOUND` body counts, any other 404
+  being a refusal; its secret is sent as a removal once, which ends on `NOT_FOUND`, or, if
   failed writes left an earlier account's secret current, ends that account's registration rather than keep its pushes
   coming to this phone. `signedOut`: nothing more for this sign-in (the root ends the session at
   its next read). `profileIncomplete`: waits for the account to be complete again. `refused`: nothing more in this
@@ -92,8 +95,9 @@ preferences and every other event.
   write leaves in memory is written again at the next event. A logout or a launch with no session while the keyring
   can't be read is remembered in memory, so the secret it finds once it can is made a pending removal, not used. A
   kept keyring that doesn't decode whole (a shape a later build wrote, a damaged field) keeps every secret still in
-  the contract's shape (`DeviceKeyring(salvaging:)`), so no pending removal is lost with the rest; one with none is
-  deleted.
+  the contract's shape, each once (`DeviceKeyring(salvaging:)`), so no pending removal is lost with the rest; a
+  current secret whose ended flag can't be read becomes a pending removal, since nobody knows its state; one with no
+  secret is deleted. A secret kept twice is removed once, both copies with it.
 
 ### 1.3 Tests first (`DeviceRegistrarTests`, `RemovalSecretTests`)
 
@@ -117,9 +121,13 @@ Each with a fake service whose answers the test holds, a fake clock and sleep, a
 - a keyring that can't be read writes nothing; one that can't be written registers nothing and is written at the next
   event; one that doesn't decode whole keeps its secrets still in shape;
 - a token withdrawn registers nothing, not even in a new zone, until iOS gives one again;
+- a cancelled removal's late answer leaves the one sent again in flight, so a sign-in doesn't send it a third time;
+  a secret kept twice is removed once;
 - the secret: 43 base64url characters from 32 bytes, another each time, its value hidden from `description`.
 
-The suite has a time limit of a minute, so a registrar that never lets a test's wait end fails rather than hangs.
+The suite has a time limit of a minute, and `idle()` waits by looking again each millisecond, stopping when its task
+is cancelled, so a registrar that never lets a test's wait end fails at the limit rather than hangs; the fake's held
+calls give up after 20 seconds, and the tests' waits for a call after 5, each with an issue.
 
 ## 2. Opening a push
 
@@ -145,7 +153,8 @@ missing or misshapen id, no `tadayo`) is `.home`: the app opens as it is. The al
 - **Anything else** (sign-in, the age or profile step, a Leave under way): nothing is opened, and a held push is let go
   when the session ends, sign-in shows or the account reads as incomplete: a push that reaches the phone after a
   logout opens nothing (T38; FQ151). The record of what a push opened (`pushOpened`, and the Lab's last push in
-  `PushCenter`) is forgotten when the account is left (T11).
+  `PushCenter`) is forgotten when the account is left, a held push's included, and again when a new sign-in begins
+  (`RootModel`'s `began`), so a push tapped in between isn't shown to the next account (T11).
 - **The day.** A day is open on Home from 07:00 to 01:00 (T5), and the push says it is ready, so the club's Home is that
   day; its page is B5's (`docs/plans/ios-b2-home.md` section 1, FQ90's words until then), and so is the day's own read
   (`getOccurrence`) that a push after the close would open in Memories. Until then the root records, for the Lab, what
@@ -159,7 +168,8 @@ missing or misshapen id, no `tadayo`) is `.home`: the app opens as it is. The al
 - with the tabs on another club, the push selects its club and reads its Home; on its own club, Home is read again; a
   club not in the list changes nothing; a held push selects its club when the list answers, before the kept club; one
   opened on the account's failure line waits for Retry; a list with no club, a logout or an incomplete account lets it
-  go; sign-in ignores it; a club Home found lost gives way to the push's; the record is forgotten at a logout;
+  go; sign-in ignores it; a club Home found lost gives way to the push's; the record is forgotten at a logout and at
+  a new sign-in;
 - the record: that day, another day, no day open;
 - the registrar's events come from the root in order: `noSession` or `resumed` at launch, `signedIn` after the session
   is kept, `accountReady` when the tabs show, `signingOut` before the session is signed out and `signedOut` after
@@ -185,8 +195,8 @@ missing or misshapen id, no `tadayo`) is `.home`: the app opens as it is. The al
   as a banner with its sound, in the list, never a badge, and records its arrival for the Lab; `didReceive` reads
   `PushOpen` from the payload and hands it to `RootModel.open(_:)` from a task of its own, so iOS isn't kept waiting
   while Home is read, holding it until the graph is made. At each return to the foreground, and at each wake for the
-  uploads once the graph is made, the registrar wakes (pending removals past their delay, a zone change); at each
-  return the permission is read again.
+  uploads once the graph is made, the permission is read again, then the registrar wakes (pending removals past their
+  delay, a zone change: `PushCenter.wake`).
 
 ### 3.2 The keychain (`KeychainDeviceKeys`)
 

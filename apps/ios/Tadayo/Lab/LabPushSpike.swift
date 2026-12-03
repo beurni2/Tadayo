@@ -39,10 +39,7 @@
             .navigationTitle("Push (S4)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                Button("Read again") {
-                    center.devices?.woke()
-                    Task { await center.readPermission() }
-                }
+                Button("Read again") { Task { await center.wake() } }
             }
             .task { await center.readPermission() }
         }
@@ -139,6 +136,9 @@
                 "the keychain can't be read or written yet; tried again on the next return to Tadayo."
             case .waitingForAccount?: "waiting for the account's age and name."
             case .waitingForToken?: "waiting for a token from iOS."
+            case .withdrawn?:
+                "notifications are off; the registration made earlier stays at the server until "
+                    + "the logout."
             case .waitingForRemovals?: "waiting for an earlier sign-in's removal to end."
             case .registering?: "registering."
             case .registered(let registration)?:

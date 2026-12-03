@@ -80,6 +80,11 @@ final class LabPushSpikeTests: XCTestCase {
             ),
             (.waitingForAccount, "waiting for the account's age and name."),
             (.waitingForToken, "waiting for a token from iOS."),
+            (
+                .withdrawn,
+                "notifications are off; the registration made earlier stays at the server until "
+                    + "the logout."
+            ),
             (.waitingForRemovals, "waiting for an earlier sign-in's removal to end."),
             (.registering, "registering."),
             (.ended, "this sign-in has ended at the server; nothing more goes for it."),

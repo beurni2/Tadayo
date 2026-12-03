@@ -38,11 +38,10 @@ struct RootView: View {
                     await ShareFinisher.shared.finishAll()
                 }
                 .onChange(of: scenePhase) { _, new in
-                    // Spike S4: back in the app, the removals past their delay and a changed
-                    // zone go, and the permission is read again (a change in Settings).
+                    // Spike S4: back in the app, the permission is read again (a change in
+                    // Settings), then the removals past their delay and a changed zone go.
                     guard new == .active else { return }
-                    graph.devices?.woke()
-                    Task { await PushCenter.shared.readPermission() }
+                    Task { await PushCenter.shared.wake() }
                 }
         case .inert, .unconfigured:
             Palette.canvas.ignoresSafeArea()

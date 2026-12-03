@@ -96,8 +96,12 @@ import Testing
             (.json(400, #"{"code":"INVALID_REQUEST","field":"timezone"}"#), .refused),
             (.json(403, #"{"code":"PROFILE_INCOMPLETE"}"#), .profileIncomplete),
             (.json(403, #"{"code":"NOT_ALLOWED"}"#), .refused),
-            // The neutral answer to a sign-in that has ended, whatever ended it (T14).
+            // The neutral answer to a sign-in that has ended, whatever ended it (T14); a 404
+            // that isn't the contract's ends nothing: a refusal.
             (.json(404, #"{"code":"NOT_FOUND"}"#), .notFound),
+            (.json(404, #"{"code":"NOT_ALLOWED"}"#), .refused),
+            (.json(404, #"{"message":"Route not found","statusCode":404}"#), .refused),
+            (.response(status: 404, body: "", headers: [:]), .refused),
             (.json(429, #"{"code":"RATE_LIMITED"}"#, ["Retry-After": "30"]), .unavailable),
             (.response(status: 418, body: "", headers: [:]), .refused),
             (.failure, .network),
@@ -163,8 +167,12 @@ import Testing
     @Test func aRemovalMapsEveryAnswerTheContractDocuments() async {
         let cases: [(CannedTransport.Answer, APIFailure)] = [
             // Done before, a token that moved to a later sign-in, or a sign-in that never
-            // registered: one answer, which ends the removal as a 204 does.
+            // registered: one answer, which ends the removal as a 204 does. A 404 that isn't the
+            // contract's ends nothing: a refusal, sent again after a delay.
             (.json(404, #"{"code":"NOT_FOUND"}"#), .notFound),
+            (.json(404, #"{"code":"NOT_ALLOWED"}"#), .refused),
+            (.json(404, #"{"message":"Route not found","statusCode":404}"#), .refused),
+            (.response(status: 404, body: "", headers: [:]), .refused),
             (.json(400, #"{"code":"INVALID_REQUEST","field":"removal_secret"}"#), .refused),
             (.json(429, #"{"code":"RATE_LIMITED"}"#, ["Retry-After": "30"]), .unavailable),
             // A 401 the contract doesn't document for this call ends no session: it has none.

@@ -87,6 +87,14 @@ import UserNotifications
         }
     }
 
+    /// Back in the app, woken for the uploads, or the Lab's Read again: the permission is read
+    /// first, so a token notifications no longer allow is let go before the registrar wakes and
+    /// sends what is due (removals past their delay, a changed zone).
+    func wake() async {
+        await readPermission()
+        devices?.woke()
+    }
+
     /// The Lab's Ask for notifications: alerts and sounds, never badges.
     func ask() async {
         await Self.requestAuthorization()
@@ -103,11 +111,11 @@ import UserNotifications
         tokenRefused = true
     }
 
-    /// Each time an account is left (`AppGraph`'s `left`): the Lab's record of the last push isn't
-    /// kept past the account it came for (T11).
+    /// Each time an account is left and each time a new sign-in begins (`AppGraph`'s `left` and
+    /// `began`): the Lab's record of the last push isn't kept past the account it came for, nor
+    /// shown to the next (T11).
     func forgetLastPush() {
         lastArrival = nil
-        held = nil
     }
 
     static func allows(_ status: UNAuthorizationStatus) -> Bool {

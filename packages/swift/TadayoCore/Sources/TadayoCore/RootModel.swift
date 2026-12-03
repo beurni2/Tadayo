@@ -297,6 +297,7 @@ import Observation
     let now: @Sendable () -> ContinuousClock.Instant
     let sleep: @Sendable (ContinuousClock.Instant) async throws -> Void
     let left: @MainActor () -> Void
+    let began: @MainActor () -> Void
     /// Each roster Friends or + Add read for the selected club, with the account it was read for:
     /// the app keeps it as the share extension's roster cache (`docs/plans/ios-b2-spike-share.md`
     /// section 0.5). `forgetRoster` removes that cache and the adds kept for the app to finish,
@@ -363,7 +364,9 @@ import Observation
     /// whether or not the device could forget it, and before sign-in shows: the app purges there
     /// what the account left behind, its connections. `selection` keeps the selected club across
     /// relaunches, and is forgotten before `left` runs. `links` is the app's one book of kept
-    /// links, also forgotten before `left` runs (ADR-037, T11).
+    /// links, also forgotten before `left` runs (ADR-037, T11). `began` runs each time a verified
+    /// code's session has been kept, before the account is read: the app forgets there what it
+    /// recorded before this sign-in (the Lab's last push).
     public init(
         session: SessionManager, auth: any AuthService, accounts: any AccountService,
         clubs: any ClubService, calendar: any CalendarService, selection: any ClubSelectionStore,
@@ -374,6 +377,7 @@ import Observation
             try await Task.sleep(until: $0, clock: .continuous)
         },
         left: @escaping @MainActor () -> Void = {},
+        began: @escaping @MainActor () -> Void = {},
         keepRoster: @escaping @MainActor (MemberList, String) -> Void = { _, _ in },
         forgetRoster: @escaping @MainActor () -> Void = {},
         settleRoster: @escaping @MainActor (Set<String>, String) -> Void = { _, _ in },
@@ -394,6 +398,7 @@ import Observation
         self.now = now
         self.sleep = sleep
         self.left = left
+        self.began = began
     }
 
     /// At launch. With no session, what an account kept is forgotten before sign-in shows: its
@@ -488,9 +493,10 @@ import Observation
             pendingInvitation = nil
             createHeld = nil
         }
-        // What a push opened for the account left isn't kept past it (T11).
-        pushOpened = nil
         forgetClubs()
+        // What a push opened for the account left isn't kept past it (T11), a push held for it
+        // included.
+        pushOpened = nil
         selection.forget()
         forgetRoster()
         links.forget()
@@ -1401,6 +1407,9 @@ import Observation
             route = .signInNotKept
             return
         }
+        // Nothing a push opened before this sign-in, after the last account was left, is kept.
+        pushOpened = nil
+        began()
         devices?.signedIn()
         await readAccount()
     }

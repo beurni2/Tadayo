@@ -129,6 +129,7 @@ enum AppLaunch {
                 connections.reset()
                 PushCenter.shared.forgetLastPush()
             },
+            began: { PushCenter.shared.forgetLastPush() },
             keepRoster: { list, accountID in
                 try? ShareContainer.roster?.write(ShareRoster(list: list, accountID: accountID))
             },

@@ -81,17 +81,28 @@ import Testing
         let a = RemovalSecret(String(repeating: "a", count: 43))!
         let b = RemovalSecret(String(repeating: "b", count: 43))!
         let c = RemovalSecret(String(repeating: "c", count: 43))!
+        // A current secret with no ended flag is in a state nobody knows: only removed.
         let damaged = Data(
             #"""
-            {"current":{"secret":"\#(c.value)"},"pending":["\#(a.value)","short+secret",7,"\#(b.value)"]}
+            {"current":{"secret":"\#(c.value)"},"pending":["\#(a.value)","short+secret",7,"\#(b.value)","\#(a.value)"]}
             """#.utf8)
         #expect((try? JSONDecoder().decode(DeviceKeyring.self, from: damaged)) == nil)
+        #expect(DeviceKeyring(salvaging: damaged) == DeviceKeyring(pending: [a, b, c]))
+        // The ended flag is kept when it can be read; a whole keyring salvages as itself.
+        let other = Data(
+            #"""
+            {"current":{"secret":"\#(c.value)","ended":true},"pending":[7],"later":1}
+            """#.utf8)
         #expect(
-            DeviceKeyring(salvaging: damaged)
-                == DeviceKeyring(current: .init(secret: c), pending: [a, b]))
-        // The ended flag is read when it can be; a whole keyring salvages as itself.
+            DeviceKeyring(salvaging: other) == DeviceKeyring(current: .init(secret: c, ended: true))
+        )
         let whole = DeviceKeyring(current: .init(secret: c, ended: true), pending: [a])
         #expect(DeviceKeyring(salvaging: try JSONEncoder().encode(whole)) == whole)
+        let flagged = Data(
+            #"""
+            {"current":{"secret":"\#(a.value)","ended":"no"},"pending":["\#(a.value)"]}
+            """#.utf8)
+        #expect(DeviceKeyring(salvaging: flagged) == DeviceKeyring(pending: [a]))
         let misshapen = Data(#"{"current":{"secret":"short","ended":true},"pending":"a"}"#.utf8)
         #expect(DeviceKeyring(salvaging: misshapen) == DeviceKeyring())
         for notAnObject in ["not a keyring", "[]", "\"text\"", ""] {

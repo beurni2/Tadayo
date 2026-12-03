@@ -28,6 +28,7 @@ public struct DeviceRegistration: Sendable, Equatable {
 /// `signedOut`; 403 `profileIncomplete`; 404 `notFound`, the neutral answer to a sign-in that has
 /// ended; 429 and 5xx `unavailable`. `removeDevice` (`POST /v1/device-removals`, no session):
 /// returns on 204; 404 `notFound`, which also ends the removal; 400 `refused`; 429 `unavailable`.
+/// Only a 404 with the contract's `NOT_FOUND` body is `notFound`; any other 404 is `refused`.
 public protocol DeviceService: Sendable {
     func registerDevice(
         token: String, environment: APNsEnvironment, timezone: String, secret: RemovalSecret
@@ -60,9 +61,10 @@ public struct DeviceKeyring: Sendable, Equatable, Codable {
     }
 
     /// What can be read of a kept keyring that doesn't decode whole (a field missing or of
-    /// another type, a secret misshapen): every secret still in the contract's shape, so a
-    /// pending removal isn't lost with the rest. A current secret whose ended flag can't be read
-    /// is taken as not ended. Nil for data that isn't a JSON object.
+    /// another type, a secret misshapen): every secret still in the contract's shape, each once,
+    /// so a pending removal isn't lost with the rest. A current secret whose ended flag can't be
+    /// read is in a state nobody knows, so it becomes a pending removal: it is only ever removed,
+    /// and a sign-in still kept gets a new one. Nil for data that isn't a JSON object.
     public init?(salvaging data: Data) {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return nil
@@ -70,12 +72,20 @@ public struct DeviceKeyring: Sendable, Equatable, Codable {
         func secret(_ value: Any?) -> RemovalSecret? {
             (value as? String).flatMap(RemovalSecret.init)
         }
-        let current = (object["current"] as? [String: Any]).flatMap { fields in
-            secret(fields["secret"]).map {
-                Current(secret: $0, ended: fields["ended"] as? Bool ?? false)
+        var pending: [RemovalSecret] = []
+        for found in (object["pending"] as? [Any] ?? []).compactMap(secret)
+        where !pending.contains(found) {
+            pending.append(found)
+        }
+        var current: Current?
+        if let fields = object["current"] as? [String: Any], let kept = secret(fields["secret"]) {
+            if let ended = fields["ended"] as? Bool {
+                current = Current(secret: kept, ended: ended)
+            } else if !pending.contains(kept) {
+                pending.append(kept)
             }
         }
-        self.init(current: current, pending: (object["pending"] as? [Any] ?? []).compactMap(secret))
+        self.init(current: current, pending: pending)
     }
 }
 

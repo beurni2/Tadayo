@@ -79,11 +79,17 @@ final class FakeDevices: DeviceService, @unchecked Sendable {
     }
 
     /// Waits while `holds` says so, suspending between looks (in a task of its own, which the
-    /// call's cancellation doesn't end). A call whose task is cancelled is recorded, and answered
-    /// at once as no answer, unless the fake `ignoresCancellation`.
+    /// call's cancellation doesn't end), for 20 seconds at most: a call never let go is an issue,
+    /// not a hang. A call whose task is cancelled is recorded, and answered at once as no answer,
+    /// unless the fake `ignoresCancellation`.
     private func hold(_ call: Call, while holds: (FakeDevices) -> Bool) async throws(APIFailure) {
+        let deadline = ContinuousClock.now + .seconds(20)
         while holds(self) {
             if Task.isCancelled, !ignoresCancellation { break }
+            guard ContinuousClock.now < deadline else {
+                Issue.record("a held call was never let go: \(call)")
+                break
+            }
             await Task.detached { try? await Task.sleep(for: .milliseconds(1)) }.value
         }
         guard Task.isCancelled else { return }
@@ -231,6 +237,19 @@ final class DeviceZone: @unchecked Sendable {
         -> FakeDevices.Call
     {
         .register(token: token, environment: .production, zone: zone, secret)
+    }
+
+    /// Waits, suspending, until `condition` holds; after 5 seconds it records an issue and
+    /// returns, so a registrar that never gets there fails at once rather than at the time limit.
+    func eventually(_ what: String, _ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition() {
+            guard ContinuousClock.now < deadline else {
+                Issue.record("never: \(what)")
+                return
+            }
+            try await Task.sleep(for: .milliseconds(1))
+        }
     }
 
     // MARK: Registering
@@ -411,7 +430,7 @@ final class DeviceZone: @unchecked Sendable {
         #expect(service.calls.count == 1)
         // Notifications turned off in Settings: a change of zone registers nothing.
         registrar.tokenWithdrawn()
-        #expect(registrar.status == .waitingForToken)
+        #expect(registrar.status == .withdrawn)
         zone.current = "Europe/Paris"
         registrar.woke()
         await registrar.idle()
@@ -444,7 +463,7 @@ final class DeviceZone: @unchecked Sendable {
         registrar.signedIn()
         registrar.received(token: token)
         registrar.accountReady()
-        while service.calls.isEmpty { try await Task.sleep(for: .milliseconds(1)) }
+        try await eventually("a first call") { !service.calls.isEmpty }
         #expect(registrar.status == .registering)
         registrar.signingOut()
         // Kept as a pending removal before the session is signed out, and not yet sent.
@@ -488,6 +507,43 @@ final class DeviceZone: @unchecked Sendable {
         #expect(try keys.load() == DeviceKeyring())
     }
 
+    @Test func aCancelledRemovalsAnswerLeavesItsReplacementInFlight() async throws {
+        // The first attempt, cancelled at the sign-out, answers while the one sent again is still
+        // in flight: the replacement stays the one in flight, so a sign-in sends it no third time.
+        let service = FakeDevices()
+        service.holdsRemovals = true
+        let keys = InMemoryDeviceKeys(
+            DeviceKeyring(current: .init(secret: Self.secret(7)), pending: [Self.secret(6)]))
+        let registrar = registrar(service, keys: keys)
+        registrar.resumed()
+        try await eventually("the first removal") { !service.calls.isEmpty }
+        registrar.signingOut()
+        registrar.signedOut()
+        try await eventually("the cancelled attempt's answer") {
+            registrar.inFlight.cancelled == 0
+        }
+        #expect(registrar.inFlight.removals == 2)
+        registrar.signedIn()
+        service.holdsRemovals = false
+        await registrar.idle()
+        #expect(service.calls.filter { $0 == .remove(Self.secret(6)) }.count == 2)
+        #expect(service.calls.count == 3)
+        #expect(try keys.load() == DeviceKeyring(current: .init(secret: Self.secret(1))))
+    }
+
+    @Test func aSecretKeptTwiceIsRemovedOnceAndNothingWaitsForIt() async throws {
+        let service = FakeDevices()
+        let keys = InMemoryDeviceKeys(DeviceKeyring(pending: [Self.secret(6), Self.secret(6)]))
+        let registrar = registrar(service, keys: keys)
+        registrar.signedIn()
+        registrar.received(token: token)
+        registrar.accountReady()
+        await registrar.idle()
+        #expect(service.calls == [.remove(Self.secret(6)), register(token, Self.secret(1))])
+        #expect(registrar.pendingRemovals == 0)
+        #expect(try keys.load() == DeviceKeyring(current: .init(secret: Self.secret(1))))
+    }
+
     @Test func aRemovalInFlightAtTheLogoutIsSentAgainOnceSignedOut() async throws {
         // Sent over the connections the logout leaves, its answer may never come: it goes again
         // over the new ones, and the first attempt's answer changes nothing.
@@ -497,10 +553,10 @@ final class DeviceZone: @unchecked Sendable {
             DeviceKeyring(current: .init(secret: Self.secret(7)), pending: [Self.secret(6)]))
         let registrar = registrar(service, keys: keys)
         registrar.resumed()
-        while service.calls.isEmpty { try await Task.sleep(for: .milliseconds(1)) }
+        try await eventually("a first call") { !service.calls.isEmpty }
         registrar.signingOut()
         registrar.signedOut()
-        while service.calls.count < 3 { try await Task.sleep(for: .milliseconds(1)) }
+        try await eventually("three calls") { service.calls.count >= 3 }
         service.holdsRemovals = false
         await registrar.idle()
         #expect(service.cancelled == [.remove(Self.secret(6))])
@@ -657,12 +713,12 @@ final class DeviceZone: @unchecked Sendable {
         registrar.signedIn()
         registrar.received(token: token)
         registrar.accountReady()
-        while service.calls.isEmpty { try await Task.sleep(for: .milliseconds(1)) }
+        try await eventually("a first call") { !service.calls.isEmpty }
         registrar.signingOut()
         registrar.signedOut()
         registrar.signedIn()
         registrar.accountReady()
-        while service.calls.count < 3 { try await Task.sleep(for: .milliseconds(1)) }
+        try await eventually("three calls") { service.calls.count >= 3 }
         service.holdsRegistrations = false
         // Waits for the first, cancelled, registration's late answer too.
         await registrar.idle()

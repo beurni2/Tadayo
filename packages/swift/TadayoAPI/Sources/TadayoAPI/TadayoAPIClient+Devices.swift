@@ -29,7 +29,11 @@ extension TadayoAPIClient: DeviceService {
             case .unauthorized: throw APIFailure.signedOut
             case .forbidden(let answer):
                 throw Self.failure(try answer.body.json.code, among: [.profileIncomplete])
-            case .notFound: throw APIFailure.notFound
+            case .notFound(let answer):
+                // Only the contract's neutral answer ends this. A 404 with another code is a
+                // refusal, as one whose body isn't the contract's already is (`failure(_:)`).
+                guard try answer.body.json.code == .notFound else { throw APIFailure.refused }
+                throw APIFailure.notFound
             case .tooManyRequests: throw APIFailure.unavailable
             case .badRequest: throw APIFailure.refused
             case .undocumented(let status, _): throw Self.failure(status: status)
@@ -44,7 +48,11 @@ extension TadayoAPIClient: DeviceService {
         try await call { client in
             switch try await client.removeDevice(body: .json(.init(removalSecret: secret.value))) {
             case .noContent: return
-            case .notFound: throw APIFailure.notFound
+            case .notFound(let answer):
+                // Only the contract's neutral answer ends this. A 404 with another code is a
+                // refusal, as one whose body isn't the contract's already is (`failure(_:)`).
+                guard try answer.body.json.code == .notFound else { throw APIFailure.refused }
+                throw APIFailure.notFound
             case .tooManyRequests: throw APIFailure.unavailable
             case .badRequest: throw APIFailure.refused
             case .undocumented(let status, _): throw Self.failure(status: status)

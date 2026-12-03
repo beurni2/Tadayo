@@ -35,6 +35,10 @@ import Observation
         case waitingForAccount
         /// iOS hasn't given a token: notifications aren't allowed, or haven't been asked for.
         case waitingForToken
+        /// Registered earlier in this launch, then notifications were turned off: the token is
+        /// let go and nothing registers again until iOS gives one, but the registration stays at
+        /// the server until the sign-in ends.
+        case withdrawn
         /// An earlier sign-in's removal hasn't ended.
         case waitingForRemovals
         case registering
@@ -51,7 +55,8 @@ import Observation
     }
 
     public private(set) var status = Status.noSignIn
-    /// How many earlier sign-ins' removals haven't ended.
+    /// How many removals haven't ended: earlier sign-ins', and this one's after its registration
+    /// answered `NOT_FOUND`.
     public private(set) var pendingRemovals = 0
 
     let service: any DeviceService
@@ -282,8 +287,8 @@ import Observation
         case .success, .failure(.notFound):
             // Ended ((d)): sent no more, and its secret deleted.
             removalRetries[secret] = nil
-            if var ring = keyring, let index = ring.pending.firstIndex(of: secret) {
-                ring.pending.remove(at: index)
+            if var ring = keyring, ring.pending.contains(secret) {
+                ring.pending.removeAll { $0 == secret }
                 write(ring)
             }
             registerIfDue()
@@ -330,8 +335,12 @@ import Observation
         leftBehind[run] = nil
         // A registration cancelled at a logout, or of a sign-in no longer current, changes
         // nothing here.
-        guard registering?.run == run, keyring?.current?.secret == secret else { return }
+        guard registering?.run == run else { return }
         registering = nil
+        guard keyring?.current?.secret == secret else {
+            registerIfDue()
+            return refresh()
+        }
         switch result {
         case .success(let registration):
             registered = (token, zone, secret)
@@ -382,7 +391,7 @@ import Observation
         if ring.current?.ended == true { return .ended }
         if let halt { return .stopped(halt) }
         if !isAccountReady { return .waitingForAccount }
-        if token == nil { return .waitingForToken }
+        if token == nil { return registered == nil ? .waitingForToken : .withdrawn }
         if !ring.pending.isEmpty { return .waitingForRemovals }
         if registering != nil { return .registering }
         if registerRetry != nil { return .retrying }
@@ -412,15 +421,22 @@ import Observation
         }
     }
 
-    /// Waits until no registration or removal is in flight, nor any cancelled at a logout: for the
-    /// tests.
+    /// What is in flight, for the tests: a registration, removals, and attempts cancelled at a
+    /// logout that haven't answered yet.
+    var inFlight: (registering: Bool, removals: Int, cancelled: Int) {
+        (registering != nil, removing.count, leftBehind.count)
+    }
+
+    /// Waits until nothing is in flight, nor cancelled at a logout and still running: for the
+    /// tests. It looks again each millisecond, suspending in between, and stops when its task is
+    /// cancelled, so a test's time limit ends a wait that would never end.
     func idle() async {
-        while true {
-            let tasks =
-                Array(leftBehind.values) + removing.values.map(\.task)
-                + [registering?.task].compactMap { $0 }
-            guard !tasks.isEmpty else { return }
-            for task in tasks { await task.value }
+        while registering != nil || !removing.isEmpty || !leftBehind.isEmpty {
+            do {
+                try await Task.sleep(for: .milliseconds(1))
+            } catch {
+                return
+            }
         }
     }
 }

@@ -6,8 +6,9 @@ import Testing
 /// Spike S4 in the root (`docs/plans/ios-b2-spike-push.md` sections 1.2 and 2.2): a tapped push
 /// opens its club after rechecking access, or nothing of a club the account no longer holds (T38,
 /// T14); and the registrar hears of each sign-in's beginning, resumption and end, and of the
-/// account being complete, in the order its rules need.
-@MainActor @Suite struct RootModelPushTests {
+/// account being complete, in the order its rules need. A wait that would never end fails at the
+/// time limit.
+@MainActor @Suite(.timeLimit(.minutes(1))) struct RootModelPushTests {
     // Monday 16 November 2026, 9:41 AM in New York (14:41 UTC), as the server's clock reads it.
     let serverNow = Date(timeIntervalSince1970: 1_794_840_060)
     let start = Date(timeIntervalSince1970: 1_793_847_600)
@@ -77,7 +78,8 @@ import Testing
         _ accounts: FakeAccounts, calendar: FakeCalendar = FakeCalendar(),
         auth: FakeAuth = FakeAuth(), store: (any SessionStore)? = nil,
         selection: any ClubSelectionStore = InMemoryClubSelection(),
-        left: @escaping @MainActor () -> Void = {}, devices: DeviceRegistrar? = nil
+        left: @escaping @MainActor () -> Void = {}, began: @escaping @MainActor () -> Void = {},
+        devices: DeviceRegistrar? = nil
     ) -> RootModel {
         RootModel(
             session: SessionManager(
@@ -85,7 +87,8 @@ import Testing
                 now: { [start] in start }),
             auth: auth, accounts: accounts, clubs: FakeClubs(), calendar: calendar,
             selection: selection, now: { [clock] in clock.now },
-            sleep: { [parked] in await parked.sleep(until: $0) }, left: left, devices: devices)
+            sleep: { [parked] in await parked.sleep(until: $0) }, left: left, began: began,
+            devices: devices)
     }
 
     let pushed = PushOpen.day(clubID: "club_sunday", occurrenceID: "occ_sun16")
@@ -221,6 +224,37 @@ import Testing
         await root.leave()
         #expect(root.route == .signIn)
         #expect(root.pushOpened == nil)
+        // One held for the account as it is left goes too.
+        let failing = self.root(
+            FakeAccounts(me: [.failure(.network)]), store: InMemorySessionStore(stored))
+        await failing.start()
+        await failing.open(pushed)
+        #expect(failing.pushOpened == RootModel.PushOpened(club: .waiting))
+        await failing.leave()
+        #expect(failing.route == .signIn)
+        #expect(failing.pushOpened == nil)
+    }
+
+    @Test func aNewSignInForgetsWhatAPushOpenedBeforeIt() async throws {
+        // A push tapped on sign-in, after the last account was left, isn't the next account's.
+        final class Began: @unchecked Sendable { var count = 0 }
+        let began = Began()
+        let auth = FakeAuth(verify: [.success(stored)])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen))]), auth: auth,
+            store: InMemorySessionStore(), began: { began.count += 1 })
+        await root.start()
+        await root.open(pushed)
+        #expect(root.pushOpened == RootModel.PushOpened(club: .notOpened))
+        #expect(began.count == 0)
+        let signIn = try #require(root.signIn)
+        signIn.email = "ben@example.com"
+        await signIn.sendCode()
+        signIn.code = "529614"
+        await signIn.verify()
+        #expect(root.route == .tabs)
+        #expect(root.pushOpened == nil)
+        #expect(began.count == 1)
     }
 
     @Test func aHeldPushForAClubTheListDoesntHoldIsLetGo() async {
@@ -337,8 +371,11 @@ import Testing
         let auth = FakeAuth()
         // At the sign-out, the secret is already a pending removal, and nothing is sent yet, not
         // even by a return to the app while the session is signed out.
+        // Nor is anything in flight when the connections are made again: the removal starts
+        // after them.
         final class Seen: @unchecked Sendable {
             var atSignOut: (DeviceKeyring?, [FakeDevices.Call])?
+            var atLeft: (registering: Bool, removals: Int, cancelled: Int)?
         }
         let seen = Seen()
         auth.duringSignOut = { [service, keys, devices] in
@@ -348,12 +385,14 @@ import Testing
         }
         let root = root(
             FakeAccounts(me: [.success(ben)], clubs: [.success(list())]), auth: auth,
-            devices: devices)
+            left: { [devices] in seen.atLeft = devices.inFlight }, devices: devices)
         await root.start()
         await root.leave()
         await devices.idle()
         #expect(seen.atSignOut?.0 == DeviceKeyring(pending: [first]))
         #expect(seen.atSignOut?.1 == [])
+        #expect(
+            seen.atLeft.map { [$0.registering ? 1 : 0, $0.removals, $0.cancelled] } == [0, 0, 0])
         #expect(service.calls == [.remove(first)])
         #expect(try keys.load() == DeviceKeyring())
         #expect(root.route == .signIn)
