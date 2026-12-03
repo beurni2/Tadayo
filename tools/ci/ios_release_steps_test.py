@@ -772,6 +772,8 @@ class CheckTest(StepsTest):
         code, out = self.check(self.shell(signed=signed_as(app=plistlib.dumps(own).decode())))
         self.assertEqual(code, 1, out)
         self.assertIn("the app: its push environment is 'development', not 'production'", out)
+        # A wrong value, not an undeclared key.
+        self.assertNotIn("doesn't declare", out)
         share = plistlib.loads(entitlements(bundle_id=release.SHARE_ID).encode())
         share["aps-environment"] = "production"
         code, out = self.check(self.shell(signed=signed_as(share=plistlib.dumps(share).decode())))
@@ -1193,6 +1195,14 @@ class ExportTest(StepsTest):
         self.assertIn("the app: it holds entitlements the project doesn't declare: "
                       "com.apple.developer.healthkit", out)
         self.assertNotIn("not-a-key", out)
+        # The share extension takes no push: its push environment is undeclared in the export too.
+        share = plistlib.loads(entitlements(TEAM, bundle_id=release.SHARE_ID).encode())
+        share["aps-environment"] = "production"
+        code, out = self.step("export", self.export_shell(
+            signed=signed_as(TEAM, share=plistlib.dumps(share).decode())))
+        self.assertEqual(code, 1)
+        self.assertIn("the share extension: it holds entitlements the project doesn't declare: "
+                      "aps-environment", out)
 
     def test_an_export_signs_the_app_alone_with_its_associated_domain(self):
         self.archive()
