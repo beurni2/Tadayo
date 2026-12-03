@@ -60,17 +60,23 @@ preferences and every other event.
   (`TimeZone.autoupdatingCurrent.identifier`, for quiet hours: T37) and the secret. It goes again when iOS gives
   another token, and when the app wakes in another zone; the same token and zone already registered in this launch go
   once. Each launch registers again, since iOS gives the token again at each launch (the server's budget day reads the
-  newest `registered_at`: the api lane's 2.3).
+  newest `registered_at`: the api lane's 2.3). Once notifications aren't allowed (turned off in Settings), the token
+  is let go (`tokenWithdrawn`) and nothing registers, not even for a new zone, until iOS gives one again; a
+  registration already made stays until the sign-in ends.
 - **Its answers.** 200: registered. `NOT_FOUND`: registering has ended for this sign-in, written to the keychain, never
-  retried, in this launch or the next ((e)). `signedOut`: nothing more for this sign-in (the root ends the session at
+  retried, in this launch or the next ((e)); its secret is sent as a removal once, which ends on `NOT_FOUND`, or, if
+  failed writes left an earlier account's secret current, ends that account's registration rather than keep its pushes
+  coming to this phone. `signedOut`: nothing more for this sign-in (the root ends the session at
   its next read). `profileIncomplete`: waits for the account to be complete again. `refused`: nothing more in this
   launch. No answer, `unavailable` or `unreadable`: sent again after a delay that doubles from 5 seconds to at most 5
   minutes, and at the next wake.
 - **The logout.** When the session ends (Leave sign-in, the Lab's Log out, or the server ending it), before the session
   is signed out: any `registerDevice` in flight is cancelled, and the current secret becomes a pending removal, written
-  to the keychain. After the session is signed out and the connections are made again (T11), the removal is sent ((c):
-  "the app sends the removal at the logout"). An answer to a registration of a secret no longer current changes
-  nothing here.
+  to the keychain. Until the session is signed out and the connections are made again (T11), nothing is sent, not by
+  a return to the app nor by the retry timer. Then every pending removal is sent at once ((c): "the app sends the
+  removal at the logout"), whatever its delay, and one still in flight over the old connections is cancelled and sent
+  again over the new ones. An answer to a registration or a removal cancelled so, or to a registration of a secret no
+  longer current, changes nothing here (each attempt carries its own number).
 - **A launch with no session** (the session ended out of the app's sight: a refresh that found it ended, or the app
   stopped before the root ended the account) makes any kept current secret a pending removal, and sends it.
 - **The pending removals.** Sent at once at each launch, logout and sign-in; at each wake once the delay after its last
@@ -84,7 +90,10 @@ preferences and every other event.
 - **The keychain.** Nothing is written until the keyring has been read, so a read refused for a moment (before the
   first unlock) never writes an empty keyring over pending secrets; each event tries the read again. What a refused
   write leaves in memory is written again at the next event. A logout or a launch with no session while the keyring
-  can't be read is remembered in memory, so the secret it finds once it can is made a pending removal, not used.
+  can't be read is remembered in memory, so the secret it finds once it can is made a pending removal, not used. A
+  kept keyring that doesn't decode whole (a shape a later build wrote, a damaged field) keeps every secret still in
+  the contract's shape (`DeviceKeyring(salvaging:)`), so no pending removal is lost with the rest; one with none is
+  deleted.
 
 ### 1.3 Tests first (`DeviceRegistrarTests`, `RemovalSecretTests`)
 
@@ -94,19 +103,23 @@ Each with a fake service whose answers the test holds, a fake clock and sleep, a
   `production`, the zone and that secret; nothing is sent before both; the same token and zone go once in a launch;
   another token, or a wake in another zone, registers again;
 - a relaunch with the session keeps its secret; one with no secret kept makes one;
-- `NOT_FOUND` ends registering, kept across a relaunch, never retried;
+- `NOT_FOUND` ends registering, kept across a relaunch, never retried, and sends the secret's removal once;
 - `signedOut`, `profileIncomplete` and `refused` stop as section 1.2 says; a failure is sent again after its delay,
   not before;
 - the logout cancels a registration in flight, keeps the secret as a pending removal before the session is signed out
-  and sends it after; a 204 or a `NOT_FOUND` deletes the secret; a failure keeps it and sends it again after a delay
+  and sends it after; between the two a wake sends nothing; once signed out every pending removal goes at once,
+  whatever its delay, and one in flight is sent again; a 204 or a `NOT_FOUND` deletes the secret; a failure keeps it and sends it again after a delay
   that doubles to 5 minutes, at a wake past the delay and not before one, and at once at a launch;
 - a launch with no session makes a kept secret a pending removal and sends it;
 - a new sign-in sends the earlier removals at once and registers only after every one has ended; while one fails,
   nothing registers;
 - a registration's answer that lands after the logout changes nothing for the next sign-in;
 - a keyring that can't be read writes nothing; one that can't be written registers nothing and is written at the next
-  event;
+  event; one that doesn't decode whole keeps its secrets still in shape;
+- a token withdrawn registers nothing, not even in a new zone, until iOS gives one again;
 - the secret: 43 base64url characters from 32 bytes, another each time, its value hidden from `description`.
+
+The suite has a time limit of a minute, so a registrar that never lets a test's wait end fails rather than hangs.
 
 ## 2. Opening a push
 
@@ -126,10 +139,13 @@ missing or misshapen id, no `tadayo`) is `.home`: the app opens as it is. The al
   is, so a club Home had found lost gives way to it) and Home is read for it, which rechecks access: a club the server
   no longer shows the caller reads the list again and shows H01-access-lost, as any Home does. A club the list doesn't
   hold changes nothing: Home stays as it is, with nothing of that club.
-- **The account is still being read** (a launch from the push, or the list loading or failed): the push is held in
-  memory until the list's next answer, which selects its club if it holds it, before the club kept for the account.
+- **The account is still being read** (a launch from the push, the account's read failed and waits for Retry, or the
+  list loading or failed): the push is held in memory until the list's next answer, which selects its club if it holds
+  it, before the club kept for the account.
 - **Anything else** (sign-in, the age or profile step, a Leave under way): nothing is opened, and a held push is let go
-  when the session ends or sign-in shows: a push that reaches the phone after a logout opens nothing (T38; FQ151).
+  when the session ends, sign-in shows or the account reads as incomplete: a push that reaches the phone after a
+  logout opens nothing (T38; FQ151). The record of what a push opened (`pushOpened`, and the Lab's last push in
+  `PushCenter`) is forgotten when the account is left (T11).
 - **The day.** A day is open on Home from 07:00 to 01:00 (T5), and the push says it is ready, so the club's Home is that
   day; its page is B5's (`docs/plans/ios-b2-home.md` section 1, FQ90's words until then), and so is the day's own read
   (`getOccurrence`) that a push after the close would open in Memories. Until then the root records, for the Lab, what
@@ -141,8 +157,9 @@ missing or misshapen id, no `tadayo`) is `.home`: the app opens as it is. The al
 - the agreed payload opens its club and day; an unknown `open`, a missing, empty, non-string or misshapen id and no
   `tadayo` are `.home`; extra keys are ignored; the alert alone is `.home`;
 - with the tabs on another club, the push selects its club and reads its Home; on its own club, Home is read again; a
-  club not in the list changes nothing; a held push selects its club when the list answers, before the kept club; a
-  list with no club, or a logout, lets it go; sign-in ignores it; a club Home found lost gives way to the push's;
+  club not in the list changes nothing; a held push selects its club when the list answers, before the kept club; one
+  opened on the account's failure line waits for Retry; a list with no club, a logout or an incomplete account lets it
+  go; sign-in ignores it; a club Home found lost gives way to the push's; the record is forgotten at a logout;
 - the record: that day, another day, no day open;
 - the registrar's events come from the root in order: `noSession` or `resumed` at launch, `signedIn` after the session
   is kept, `accountReady` when the tabs show, `signingOut` before the session is signed out and `signedOut` after
@@ -162,12 +179,14 @@ missing or misshapen id, no `tadayo`) is `.home`: the app opens as it is. The al
   calls `registerForRemoteNotifications`; `didRegisterForRemoteNotificationsWithDeviceToken` hands the token, as hex,
   to the registrar; `didFailToRegisterForRemoteNotificationsWithError` records that iOS gave none, for the Lab. A build
   where notifications aren't allowed registers nothing: an alert it couldn't show would still spend the budget. Turning
-  them off in Settings afterwards leaves the registration until the logout (B8's `S03-notifications` decides more).
+  them off in Settings afterwards lets the token go at the next return to the app, so nothing registers again, but
+  leaves the registration until the logout (B8's `S03-notifications` decides more).
 - `PushCenter` (`@MainActor`, app target): the delegate. `willPresent` shows a push that arrives while the app is open
   as a banner with its sound, in the list, never a badge, and records its arrival for the Lab; `didReceive` reads
-  `PushOpen` from the payload and hands it to `RootModel.open(_:)`, holding it until the graph is made. At each return
-  to the foreground the registrar wakes (pending removals past their delay, a zone change) and the permission is read
-  again.
+  `PushOpen` from the payload and hands it to `RootModel.open(_:)` from a task of its own, so iOS isn't kept waiting
+  while Home is read, holding it until the graph is made. At each return to the foreground, and at each wake for the
+  uploads once the graph is made, the registrar wakes (pending removals past their delay, a zone change); at each
+  return the permission is read again.
 
 ### 3.2 The keychain (`KeychainDeviceKeys`)
 
@@ -221,4 +240,10 @@ target alone and as `production`.
   arriving.
 - **A removal while the phone is offline for days** leaves the old sign-in's pushes reaching the phone until it lands,
   which the contract accepts (TECH-DESIGN section 6: "Until it lands, the old account's pushes can still reach the
-  device").
+  device"). The logout's removal runs with no background-task assertion, so an app suspended before its answer sends
+  it at the next launch, return or upload wake (`docs/LIMITATIONS.md`).
+- **One phone, two environments.** Each environment keeps its own secrets (the keychain item's account), so a `prod`
+  build installed over a `dev` one of the same bundle never sends `dev`'s removals: `dev` keeps that sign-in's
+  registration, with the same token, until a `dev` build runs again or the token moves to a later `dev` sign-in. The
+  step is to log out in the `dev` build before installing the other (`docs/LIMITATIONS.md`); the trial's install steps
+  carry it.

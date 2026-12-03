@@ -55,6 +55,26 @@ final class KeychainDeviceKeysTests: XCTestCase {
         XCTAssertEqual(try keys.load(), keyring)
     }
 
+    /// A shape this build doesn't know keeps every secret still in shape, so no pending removal
+    /// is lost with the rest; the item stays until the registrar writes over it.
+    func testAnItemThatDoesntDecodeWholeKeepsItsSecretsStillInShape() throws {
+        let data = Data(
+            #"""
+            {"current":{"secret":"\#(secret("c").value)"},"pending":["\#(secret("a").value)","short"]}
+            """#.utf8)
+        var added = query
+        added[kSecAttrAccount as String] = "dev"
+        added[kSecValueData as String] = data
+        added[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        XCTAssertEqual(SecItemAdd(added as CFDictionary, nil), errSecSuccess)
+        let salvaged = DeviceKeyring(current: .init(secret: secret("c")), pending: [secret("a")])
+        XCTAssertEqual(try keys.load(), salvaged)
+        XCTAssertEqual(try attributes().count, 1)
+        try keys.save(salvaged)
+        XCTAssertEqual(try keys.load(), salvaged)
+        XCTAssertEqual(try attributes().count, 1)
+    }
+
     func testTheItemIsThisDevicesOnlyAndReadableAfterTheFirstUnlock() throws {
         try keys.save(keyring)
         let item = try XCTUnwrap(try attributes().first)

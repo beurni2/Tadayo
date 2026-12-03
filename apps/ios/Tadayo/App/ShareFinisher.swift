@@ -169,5 +169,8 @@ final class TadayoAppDelegate: NSObject, UIApplicationDelegate {
         completionHandler: @escaping () -> Void
     ) {
         ShareFinisher.shared.backgroundEvents(identifier, completion: completionHandler)
+        // Spike S4: woken for the uploads, the removals past their delay go too, once the graph
+        // is made (`PushCenter.configure`); before then, nothing (`docs/LIMITATIONS.md`).
+        PushCenter.shared.devices?.woke()
     }
 }

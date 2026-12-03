@@ -15,9 +15,11 @@ import Observation
 ///   which of two sign-ins on one phone came first, so the later one waits ((e)). It goes again
 ///   for another token or another zone, never twice for the same in one launch.
 /// - When the session ends, a registration in flight is cancelled and the secret becomes a
-///   pending removal before the session is signed out; the removal is sent once it has been, and
-///   at each launch, sign-in and wake after that, until a 204 or a `NOT_FOUND` ends it, waiting a
-///   delay that doubles after each failure ((c), (d)).
+///   pending removal before the session is signed out. Until it has been and the connections are
+///   made again, nothing is sent, not by a wake nor by the timer; then every pending removal goes
+///   at once over the new connections, one still in flight over the old ones sent again, and at
+///   each launch, sign-in and wake after that, until a 204 or a `NOT_FOUND` ends it, waiting a
+///   delay that doubles after each failure ((c), (d); T11).
 /// - Nothing is written until the keyring has been read, so a read refused for a moment never
 ///   writes an empty keyring over pending secrets.
 @MainActor @Observable public final class DeviceRegistrar {
@@ -39,7 +41,7 @@ import Observation
         /// Registered: the server's record, as it answered.
         case registered(DeviceRegistration)
         /// A `registerDevice` answered `NOT_FOUND`: this sign-in has ended at the server, and
-        /// nothing more is sent for it ((e)).
+        /// nothing more is sent for it ((e)) but its secret's removal.
         case ended
         /// The server said the session ended (`signedOut`), or refused the request (`refused`):
         /// nothing more in this launch for this sign-in.
@@ -77,14 +79,21 @@ import Observation
     private var lastRegistration: DeviceRegistration?
     /// Why registering stopped for this sign-in in this launch, if it did.
     private var halt: APIFailure?
+    /// Between `signingOut` and `signedOut`: nothing is sent over the connections being left.
+    private var leaving = false
+    /// Numbers each registration and removal sent, so the answer of one cancelled at a logout
+    /// changes nothing.
+    private var runs = 0
     /// The registration in flight, for the secret it sends.
-    private var registering: (task: Task<Void, Never>, secret: RemovalSecret)?
+    private var registering: (run: Int, task: Task<Void, Never>, secret: RemovalSecret)?
     /// The registration's failures in a row, and when it may go again.
     private var registerRetry: Retry?
     /// Each pending removal's attempt in flight, and its failures in a row with when it may go
     /// again.
-    private var removing: [RemovalSecret: Task<Void, Never>] = [:]
+    private var removing: [RemovalSecret: (run: Int, task: Task<Void, Never>)] = [:]
     private var removalRetries: [RemovalSecret: Retry] = [:]
+    /// Attempts cancelled at a logout that haven't ended yet, each until its answer comes.
+    private var leftBehind: [Int: Task<Void, Never>] = [:]
     /// Wakes the registrar when the earliest delay has passed, while the app runs.
     private var timer: Task<Void, Never>?
 
@@ -144,15 +153,28 @@ import Observation
     }
 
     /// The session is ending, before it is signed out: a registration in flight is cancelled and
-    /// the secret becomes a pending removal, written, and not yet sent.
+    /// the secret becomes a pending removal, written, and not yet sent. Until `signedOut`, nothing
+    /// is sent.
     public func signingOut() {
         endSignIn()
-        settle(sending: false)
+        leaving = true
+        settle()
     }
 
-    /// The session has been signed out and the connections made again (T11): the removal goes.
+    /// The session has been signed out and the connections made again (T11): every pending
+    /// removal goes at once, a removal still in flight over the old connections sent again.
     public func signedOut() {
+        leaving = false
+        for attempt in removing.values { leaveBehind(run: attempt.run, task: attempt.task) }
+        removing = [:]
         settle(force: true)
+    }
+
+    /// iOS no longer allows notifications: the token is let go, and nothing registers until iOS
+    /// gives one again. A registration already made stays until the sign-in ends.
+    public func tokenWithdrawn() {
+        token = nil
+        refresh()
     }
 
     // MARK: iOS's events
@@ -179,13 +201,20 @@ import Observation
         registered = nil
         lastRegistration = nil
         registerRetry = nil
-        registering?.task.cancel()
+        if let registering { leaveBehind(run: registering.run, task: registering.task) }
         registering = nil
     }
 
-    /// Brings the keyring up to date, writes it, then sends what is due: the pending removals
-    /// (all of them with `force`, else those past their delay) and the registration.
-    private func settle(force: Bool = false, sending: Bool = true) {
+    /// Cancels an attempt, kept until its answer comes, which then changes nothing.
+    private func leaveBehind(run: Int, task: Task<Void, Never>) {
+        task.cancel()
+        leftBehind[run] = task
+    }
+
+    /// Brings the keyring up to date, writes it, then, unless the session is being left, sends
+    /// what is due: the pending removals (all of them with `force`, else those past their delay)
+    /// and the registration.
+    private func settle(force: Bool = false) {
         defer { refresh() }
         guard var ring = readKeyring() else { return }
         let before = ring
@@ -200,7 +229,7 @@ import Observation
             ring.current = DeviceKeyring.Current(secret: makeSecret())
         }
         if ring != before || unsaved { write(ring) }
-        guard sending else { return }
+        guard !leaving else { return }
         sendRemovals(force: force)
         registerIfDue()
     }
@@ -226,7 +255,9 @@ import Observation
         guard let ring = keyring else { return }
         for secret in ring.pending where removing[secret] == nil {
             if !force, let retry = removalRetries[secret], now() < retry.notBefore { continue }
-            removing[secret] = Task { [weak self, service] in
+            runs += 1
+            let run = runs
+            let task = Task { [weak self, service] in
                 let result: Result<Void, APIFailure>
                 do throws(APIFailure) {
                     try await service.removeDevice(secret)
@@ -234,12 +265,18 @@ import Observation
                 } catch {
                     result = .failure(error)
                 }
-                self?.removalEnded(secret, result)
+                self?.removalEnded(secret, run: run, result)
             }
+            removing[secret] = (run, task)
         }
     }
 
-    private func removalEnded(_ secret: RemovalSecret, _ result: Result<Void, APIFailure>) {
+    private func removalEnded(
+        _ secret: RemovalSecret, run: Int, _ result: Result<Void, APIFailure>
+    ) {
+        leftBehind[run] = nil
+        // An attempt cancelled at a logout, and sent again since, changes nothing.
+        guard removing[secret]?.run == run else { return }
         removing[secret] = nil
         switch result {
         case .success, .failure(.notFound):
@@ -270,6 +307,8 @@ import Observation
         }
         if let registerRetry, now() < registerRetry.notBefore { return }
         let secret = current.secret
+        runs += 1
+        let run = runs
         let task = Task { [weak self, service, environment] in
             let result: Result<DeviceRegistration, APIFailure>
             do throws(APIFailure) {
@@ -279,18 +318,19 @@ import Observation
             } catch {
                 result = .failure(error)
             }
-            self?.registerEnded(secret: secret, token: token, zone: zone, result)
+            self?.registerEnded(run: run, secret: secret, token: token, zone: zone, result)
         }
-        registering = (task, secret)
+        registering = (run, task, secret)
     }
 
     private func registerEnded(
-        secret: RemovalSecret, token: String, zone: String,
+        run: Int, secret: RemovalSecret, token: String, zone: String,
         _ result: Result<DeviceRegistration, APIFailure>
     ) {
+        leftBehind[run] = nil
         // A registration cancelled at a logout, or of a sign-in no longer current, changes
         // nothing here.
-        guard registering?.secret == secret, keyring?.current?.secret == secret else { return }
+        guard registering?.run == run, keyring?.current?.secret == secret else { return }
         registering = nil
         switch result {
         case .success(let registration):
@@ -298,10 +338,16 @@ import Observation
             lastRegistration = registration
             registerRetry = nil
         case .failure(.notFound):
+            // Registering has ended for this sign-in ((e)), and its secret goes as a removal too:
+            // it ends on `NOT_FOUND` when the sign-in has ended at the server, and if failed writes
+            // left an earlier account's secret current, that account's registration ends with it
+            // rather than keep its pushes coming to this phone.
             if var ring = keyring {
                 ring.current?.ended = true
+                if !ring.pending.contains(secret) { ring.pending.append(secret) }
                 write(ring)
             }
+            if !leaving { sendRemovals(force: false) }
         case .failure(.profileIncomplete):
             isAccountReady = false
         case .failure(.network), .failure(.unavailable), .failure(.unreadable):
@@ -347,7 +393,7 @@ import Observation
     /// Wakes the registrar once the earliest delay still to come, of a pending removal or of the
     /// registration, has passed, so one that failed while the app stays open goes again. A delay
     /// already past waits for the next event: whatever holds it back (a removal, the token) comes
-    /// with one.
+    /// with one. While the session is being left, nothing is scheduled: `signedOut` sends it all.
     private func scheduleWake() {
         var times = removalRetries.filter { removing[$0.key] == nil }.map(\.value.notBefore)
         if registering == nil, let registerRetry { times.append(registerRetry.notBefore) }
@@ -355,7 +401,7 @@ import Observation
         let due = times.filter { $0 > now }.min()
         timer?.cancel()
         timer = nil
-        guard let due else { return }
+        guard !leaving, let due else { return }
         timer = Task { [weak self, sleep] in
             do {
                 try await sleep(due)
@@ -366,10 +412,13 @@ import Observation
         }
     }
 
-    /// Waits until no registration or removal is in flight: for the tests.
+    /// Waits until no registration or removal is in flight, nor any cancelled at a logout: for the
+    /// tests.
     func idle() async {
         while true {
-            let tasks = Array(removing.values) + [registering?.task].compactMap { $0 }
+            let tasks =
+                Array(leftBehind.values) + removing.values.map(\.task)
+                + [registering?.task].compactMap { $0 }
             guard !tasks.isEmpty else { return }
             for task in tasks { await task.value }
         }

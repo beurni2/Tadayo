@@ -72,12 +72,19 @@ import UserNotifications
     }
 
     /// The permission, read again; while notifications are allowed, iOS is asked for the token,
-    /// which it gives again each time (Apple: "Registering your app with APNs").
+    /// which it gives again each time (Apple: "Registering your app with APNs"). Once they aren't
+    /// (turned off in Settings), the registrar lets the token go, so nothing registers until iOS
+    /// gives one again.
     func readPermission() async {
         guard devices != nil else { return }
         let status = await Self.authorizationStatus()
         authorization = status
-        if Self.allows(status) { UIApplication.shared.registerForRemoteNotifications() }
+        if Self.allows(status) {
+            UIApplication.shared.registerForRemoteNotifications()
+        } else {
+            tokenGiven = false
+            devices?.tokenWithdrawn()
+        }
     }
 
     /// The Lab's Ask for notifications: alerts and sounds, never badges.
@@ -94,6 +101,13 @@ import UserNotifications
 
     func failedToGetToken() {
         tokenRefused = true
+    }
+
+    /// Each time an account is left (`AppGraph`'s `left`): the Lab's record of the last push isn't
+    /// kept past the account it came for (T11).
+    func forgetLastPush() {
+        lastArrival = nil
+        held = nil
     }
 
     static func allows(_ status: UNAuthorizationStatus) -> Bool {
@@ -156,13 +170,14 @@ extension PushCenter: UNUserNotificationCenterDelegate {
     }
 
     /// A tapped push opens its club's day after the root rechecks access; any other action (none
-    /// is offered) opens nothing.
+    /// is offered) opens nothing. It returns at once, so iOS isn't kept waiting while Home is
+    /// read.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
         let push = PushOpen(userInfo: response.notification.request.content.userInfo)
         let deliveredAt = response.notification.date
-        await opened(push, deliveredAt: deliveredAt)
+        Task { @MainActor in await self.opened(push, deliveredAt: deliveredAt) }
     }
 }

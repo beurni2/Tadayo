@@ -125,7 +125,10 @@ enum AppLaunch {
         let root = RootModel(
             session: session, auth: auth, accounts: accounts, clubs: accounts, calendar: accounts,
             selection: DefaultsClubSelection(), links: links,
-            left: { connections.reset() },
+            left: {
+                connections.reset()
+                PushCenter.shared.forgetLastPush()
+            },
             keepRoster: { list, accountID in
                 try? ShareContainer.roster?.write(ShareRoster(list: list, accountID: accountID))
             },

@@ -187,6 +187,42 @@ import Testing
         #expect(root.pushOpened == RootModel.PushOpened(club: .selected, day: .thatDay))
     }
 
+    @Test func aPushOpenedOnTheAccountsFailureLineWaitsForItsRetry() async {
+        let calendar = FakeCalendar(home: [open("occ_sun16", of: sunday)])
+        let root = root(
+            FakeAccounts(
+                me: [.failure(.network), .success(ben)], clubs: [.success(list(kitchen, sunday))]),
+            calendar: calendar)
+        await root.start()
+        #expect(root.route == .failed(.network))
+        await root.open(pushed)
+        #expect(root.pushOpened == RootModel.PushOpened(club: .waiting))
+        await root.retry()
+        #expect(root.selectedClubID == "club_sunday")
+        #expect(root.pushOpened == RootModel.PushOpened(club: .selected, day: .thatDay))
+    }
+
+    @Test func aPushHeldForAnAccountThatReadsAsIncompleteOpensNothing() async {
+        let root = root(FakeAccounts(me: [.success(account())]))
+        await root.open(pushed)
+        await root.start()
+        #expect(root.route == .confirmAge)
+        #expect(root.pushOpened == RootModel.PushOpened(club: .notOpened))
+    }
+
+    @Test func whatAPushOpenedIsForgottenWithTheAccount() async {
+        let calendar = FakeCalendar(home: [waiting(of: kitchen), open("occ_sun16", of: sunday)])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen, sunday))]),
+            calendar: calendar)
+        await root.start()
+        await root.open(pushed)
+        #expect(root.pushOpened == RootModel.PushOpened(club: .selected, day: .thatDay))
+        await root.leave()
+        #expect(root.route == .signIn)
+        #expect(root.pushOpened == nil)
+    }
+
     @Test func aHeldPushForAClubTheListDoesntHoldIsLetGo() async {
         for clubs in [list(kitchen), list()] {
             let calendar = FakeCalendar(home: [waiting(of: kitchen)])
@@ -299,25 +335,25 @@ import Testing
         let devices = registrar(service, keys: keys)
         let first = DeviceRegistrarTests.secret(1)
         let auth = FakeAuth()
-        // At the sign-out, the secret is already a pending removal, and nothing is sent yet.
+        // At the sign-out, the secret is already a pending removal, and nothing is sent yet, not
+        // even by a return to the app while the session is signed out.
         final class Seen: @unchecked Sendable {
-            var atSignOut: (DeviceKeyring?, Int)?
-            var atLeft: (DeviceKeyring?, Int)?
+            var atSignOut: (DeviceKeyring?, [FakeDevices.Call])?
         }
         let seen = Seen()
-        auth.duringSignOut = { [service, keys] in
-            seen.atSignOut = (try? keys.load(), service.calls.count)
+        auth.duringSignOut = { [service, keys, devices] in
+            await devices.woke()
+            await devices.idle()
+            seen.atSignOut = (try? keys.load(), service.calls)
         }
         let root = root(
             FakeAccounts(me: [.success(ben)], clubs: [.success(list())]), auth: auth,
-            left: { [service, keys] in seen.atLeft = (try? keys.load(), service.calls.count) },
             devices: devices)
         await root.start()
         await root.leave()
         await devices.idle()
         #expect(seen.atSignOut?.0 == DeviceKeyring(pending: [first]))
-        #expect(seen.atSignOut?.1 == 0)
-        #expect(seen.atLeft?.1 == 0)
+        #expect(seen.atSignOut?.1 == [])
         #expect(service.calls == [.remove(first)])
         #expect(try keys.load() == DeviceKeyring())
         #expect(root.route == .signIn)

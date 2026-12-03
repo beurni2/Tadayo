@@ -58,6 +58,25 @@ public struct DeviceKeyring: Sendable, Equatable, Codable {
         self.current = current
         self.pending = pending
     }
+
+    /// What can be read of a kept keyring that doesn't decode whole (a field missing or of
+    /// another type, a secret misshapen): every secret still in the contract's shape, so a
+    /// pending removal isn't lost with the rest. A current secret whose ended flag can't be read
+    /// is taken as not ended. Nil for data that isn't a JSON object.
+    public init?(salvaging data: Data) {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        func secret(_ value: Any?) -> RemovalSecret? {
+            (value as? String).flatMap(RemovalSecret.init)
+        }
+        let current = (object["current"] as? [String: Any]).flatMap { fields in
+            secret(fields["secret"]).map {
+                Current(secret: $0, ended: fields["ended"] as? Bool ?? false)
+            }
+        }
+        self.init(current: current, pending: (object["pending"] as? [Any] ?? []).compactMap(secret))
+    }
 }
 
 /// Where the keyring is kept. `load` gives an empty keyring when none is kept, and throws only

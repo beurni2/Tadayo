@@ -4,9 +4,10 @@ import Testing
 @testable import TadayoCore
 
 /// A `DeviceService` whose answers come from a script, recording every call in order. With no
-/// answer left, a call succeeds. While `holdsRegistrations`, a registration waits until it is let
-/// go, or until it is cancelled, which it answers as no answer (as a cancelled request is), unless
-/// it `ignoresCancellation`, as a request already at the server does.
+/// answer left, a call succeeds. While `holdsRegistrations` (or `holdsRemovals`), a registration
+/// (or a removal) waits until it is let go, or until it is cancelled, which it answers as no
+/// answer (as a cancelled request is), unless it `ignoresCancellation`, as a request already at
+/// the server does. Each call that saw its task cancelled is recorded in `cancelled`.
 final class FakeDevices: DeviceService, @unchecked Sendable {
     enum Call: Hashable {
         case register(token: String, environment: APNsEnvironment, zone: String, RemovalSecret)
@@ -17,7 +18,9 @@ final class FakeDevices: DeviceService, @unchecked Sendable {
     private var registerAnswers: [Result<DeviceRegistration, APIFailure>]
     private var removeAnswers: [Result<Void, APIFailure>]
     private var recorded: [Call] = []
+    private var cancelledCalls: [Call] = []
     private var holding = false
+    private var holdingRemovals = false
     private var ignoring = false
     private var answerBySecret:
         @Sendable (RemovalSecret) -> Result<DeviceRegistration, APIFailure>? = { _ in nil }
@@ -34,9 +37,14 @@ final class FakeDevices: DeviceService, @unchecked Sendable {
     }
 
     var calls: [Call] { lock.withLock { recorded } }
+    var cancelled: [Call] { lock.withLock { cancelledCalls } }
     var holdsRegistrations: Bool {
         get { lock.withLock { holding } }
         set { lock.withLock { holding = newValue } }
+    }
+    var holdsRemovals: Bool {
+        get { lock.withLock { holdingRemovals } }
+        set { lock.withLock { holdingRemovals = newValue } }
     }
     var ignoresCancellation: Bool {
         get { lock.withLock { ignoring } }
@@ -51,15 +59,9 @@ final class FakeDevices: DeviceService, @unchecked Sendable {
     func registerDevice(
         token: String, environment: APNsEnvironment, timezone: String, secret: RemovalSecret
     ) async throws(APIFailure) -> DeviceRegistration {
-        lock.withLock {
-            recorded.append(
-                .register(token: token, environment: environment, zone: timezone, secret))
-        }
-        while holdsRegistrations {
-            if Task.isCancelled, !ignoresCancellation { throw .network }
-            try? await Task.sleep(for: .milliseconds(1))
-        }
-        if Task.isCancelled, !ignoresCancellation { throw .network }
+        let call = Call.register(token: token, environment: environment, zone: timezone, secret)
+        lock.withLock { recorded.append(call) }
+        try await hold(call) { $0.holdsRegistrations }
         return try lock.withLock {
             if let chosen = answerBySecret(secret) { return chosen }
             return registerAnswers.isEmpty
@@ -68,10 +70,25 @@ final class FakeDevices: DeviceService, @unchecked Sendable {
     }
 
     func removeDevice(_ secret: RemovalSecret) async throws(APIFailure) {
+        let call = Call.remove(secret)
+        lock.withLock { recorded.append(call) }
+        try await hold(call) { $0.holdsRemovals }
         try lock.withLock {
-            recorded.append(.remove(secret))
-            return removeAnswers.isEmpty ? .success(()) : removeAnswers.removeFirst()
+            removeAnswers.isEmpty ? .success(()) : removeAnswers.removeFirst()
         }.get()
+    }
+
+    /// Waits while `holds` says so, suspending between looks (in a task of its own, which the
+    /// call's cancellation doesn't end). A call whose task is cancelled is recorded, and answered
+    /// at once as no answer, unless the fake `ignoresCancellation`.
+    private func hold(_ call: Call, while holds: (FakeDevices) -> Bool) async throws(APIFailure) {
+        while holds(self) {
+            if Task.isCancelled, !ignoresCancellation { break }
+            await Task.detached { try? await Task.sleep(for: .milliseconds(1)) }.value
+        }
+        guard Task.isCancelled else { return }
+        lock.withLock { cancelledCalls.append(call) }
+        if !ignoresCancellation { throw .network }
     }
 }
 
@@ -115,18 +132,54 @@ final class FlakyDeviceKeys: DeviceKeyStore, @unchecked Sendable {
     }
 }
 
-/// A continuous clock the test moves, whose sleeps end only once it has moved past them. A sleep
-/// waits by suspending, never by holding a thread.
+/// A continuous clock the test moves, whose sleeps end only once it has moved past them, or with
+/// `CancellationError` when their task is cancelled. A sleep waits by suspending, never by holding
+/// a thread or looking again and again.
 final class SteppedClock: @unchecked Sendable {
     private let lock = NSLock()
     private let origin = ContinuousClock.now
     private var offset = Duration.zero
+    private var sleepers:
+        [UUID: (until: ContinuousClock.Instant, wake: CheckedContinuation<Void, any Error>)] = [:]
+    /// Sleeps cancelled before they began to wait.
+    private var cancelled: Set<UUID> = []
 
     var now: ContinuousClock.Instant { lock.withLock { origin + offset } }
-    func advance(_ duration: Duration) { lock.withLock { offset += duration } }
+
+    func advance(_ duration: Duration) {
+        let due = lock.withLock {
+            offset += duration
+            let now = origin + offset
+            let due = sleepers.filter { $0.value.until <= now }
+            for id in due.keys { sleepers[id] = nil }
+            return due.values.map(\.wake)
+        }
+        for wake in due { wake.resume() }
+    }
 
     func sleep(until instant: ContinuousClock.Instant) async throws {
-        while now < instant { try await Task.sleep(for: .milliseconds(1)) }
+        let id = UUID()
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation {
+                (wake: CheckedContinuation<Void, any Error>) in
+                let ends: Result<Void, any Error>? = lock.withLock {
+                    if cancelled.remove(id) != nil { return .failure(CancellationError()) }
+                    if origin + offset >= instant { return .success(()) }
+                    sleepers[id] = (instant, wake)
+                    return nil
+                }
+                if let ends { wake.resume(with: ends) }
+            }
+        } onCancel: {
+            let wake = lock.withLock {
+                guard let sleeper = sleepers.removeValue(forKey: id) else {
+                    cancelled.insert(id)
+                    return CheckedContinuation<Void, any Error>?.none
+                }
+                return sleeper.wake
+            }
+            wake?.resume(throwing: CancellationError())
+        }
     }
 }
 
@@ -142,8 +195,9 @@ final class DeviceZone: @unchecked Sendable {
 
 /// Spike S4's registration (`docs/plans/ios-b2-spike-push.md` sections 1.2 and 1.3; TECH-DESIGN
 /// section 6 (a) to (e); the rules agreed with the api lane, `docs/plans/api-b2-spike-push.md`
-/// section 0).
-@MainActor @Suite struct DeviceRegistrarTests {
+/// section 0). A registrar that never lets a test's wait end fails at the time limit rather than
+/// hang.
+@MainActor @Suite(.timeLimit(.minutes(1))) struct DeviceRegistrarTests {
     let token = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
     let newer = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100"
 
@@ -255,7 +309,9 @@ final class DeviceZone: @unchecked Sendable {
     }
 
     @Test func notFoundEndsRegisteringForTheSignInAcrossARelaunch() async throws {
-        let service = FakeDevices(register: [.failure(.notFound)])
+        // Its secret goes as a removal once: if it was an earlier account's, kept current by
+        // failed writes, that account's registration ends; here the removal ends on NOT_FOUND.
+        let service = FakeDevices(register: [.failure(.notFound)], remove: [.failure(.notFound)])
         let keys = InMemoryDeviceKeys()
         let registrar = registrar(service, keys: keys)
         registrar.signedIn()
@@ -263,6 +319,7 @@ final class DeviceZone: @unchecked Sendable {
         registrar.accountReady()
         await registrar.idle()
         #expect(registrar.status == .ended)
+        #expect(service.calls == [register(token, Self.secret(1)), .remove(Self.secret(1))])
         #expect(
             try keys.load() == DeviceKeyring(current: .init(secret: Self.secret(1), ended: true)))
         // Never retried: not for a new token, a wake, or the next launch ((e)).
@@ -274,7 +331,7 @@ final class DeviceZone: @unchecked Sendable {
         relaunched.received(token: token)
         relaunched.accountReady()
         await relaunched.idle()
-        #expect(service.calls == [register(token, Self.secret(1))])
+        #expect(service.calls == [register(token, Self.secret(1)), .remove(Self.secret(1))])
         #expect(relaunched.status == .ended)
     }
 
@@ -343,6 +400,33 @@ final class DeviceZone: @unchecked Sendable {
         }
     }
 
+    @Test func aWithdrawnTokenRegistersNothingUntilIOSGivesOneAgain() async {
+        let service = FakeDevices()
+        let zone = DeviceZone()
+        let registrar = registrar(service, zone: zone)
+        registrar.signedIn()
+        registrar.received(token: token)
+        registrar.accountReady()
+        await registrar.idle()
+        #expect(service.calls.count == 1)
+        // Notifications turned off in Settings: a change of zone registers nothing.
+        registrar.tokenWithdrawn()
+        #expect(registrar.status == .waitingForToken)
+        zone.current = "Europe/Paris"
+        registrar.woke()
+        await registrar.idle()
+        #expect(service.calls.count == 1)
+        // Turned on again: iOS gives the token again, which registers in the new zone.
+        registrar.received(token: token)
+        await registrar.idle()
+        #expect(
+            service.calls == [
+                register(token, Self.secret(1)),
+                register(token, zone: "Europe/Paris", Self.secret(1)),
+            ])
+        #expect(registrar.status == .registered(FakeDevices.registration))
+    }
+
     @Test func theDelayDoublesFromFiveSecondsToFiveMinutes() {
         #expect(
             (1...9).map { DeviceRegistrar.delay(after: $0) }
@@ -367,12 +451,62 @@ final class DeviceZone: @unchecked Sendable {
         #expect(try keys.load() == DeviceKeyring(pending: [Self.secret(1)]))
         await registrar.idle()
         #expect(service.calls == [register(token, Self.secret(1))])
+        #expect(service.cancelled == [register(token, Self.secret(1))])
         #expect(registrar.status == .noSignIn)
         #expect(registrar.pendingRemovals == 1)
         registrar.signedOut()
         await registrar.idle()
         #expect(service.calls == [register(token, Self.secret(1)), .remove(Self.secret(1))])
         // Ended ((d)): its secret is deleted.
+        #expect(try keys.load() == DeviceKeyring())
+        #expect(registrar.pendingRemovals == 0)
+    }
+
+    @Test func nothingGoesBetweenTheLogoutAndTheSignOutThenEveryRemovalGoesAtOnce() async throws {
+        // An earlier sign-in's removal failed, and waits out its delay as the logout begins.
+        let service = FakeDevices(remove: [.failure(.network)])
+        let clock = SteppedClock()
+        let keys = InMemoryDeviceKeys(
+            DeviceKeyring(current: .init(secret: Self.secret(7)), pending: [Self.secret(6)]))
+        let registrar = registrar(service, keys: keys, clock: clock)
+        registrar.resumed()
+        await registrar.idle()
+        #expect(service.calls == [.remove(Self.secret(6))])
+        registrar.signingOut()
+        // While the session is signed out, over the connections being left, a return to the app
+        // sends nothing, not even the new removal, which has no delay to wait out.
+        registrar.woke()
+        await registrar.idle()
+        #expect(service.calls == [.remove(Self.secret(6))])
+        #expect(try keys.load() == DeviceKeyring(pending: [Self.secret(6), Self.secret(7)]))
+        // Signed out: both go at once, the earlier one before its delay has passed.
+        registrar.signedOut()
+        await registrar.idle()
+        #expect(
+            Set(service.calls.dropFirst()) == [.remove(Self.secret(6)), .remove(Self.secret(7))])
+        #expect(service.calls.count == 3)
+        #expect(try keys.load() == DeviceKeyring())
+    }
+
+    @Test func aRemovalInFlightAtTheLogoutIsSentAgainOnceSignedOut() async throws {
+        // Sent over the connections the logout leaves, its answer may never come: it goes again
+        // over the new ones, and the first attempt's answer changes nothing.
+        let service = FakeDevices()
+        service.holdsRemovals = true
+        let keys = InMemoryDeviceKeys(
+            DeviceKeyring(current: .init(secret: Self.secret(7)), pending: [Self.secret(6)]))
+        let registrar = registrar(service, keys: keys)
+        registrar.resumed()
+        while service.calls.isEmpty { try await Task.sleep(for: .milliseconds(1)) }
+        registrar.signingOut()
+        registrar.signedOut()
+        while service.calls.count < 3 { try await Task.sleep(for: .milliseconds(1)) }
+        service.holdsRemovals = false
+        await registrar.idle()
+        #expect(service.cancelled == [.remove(Self.secret(6))])
+        #expect(service.calls.first == .remove(Self.secret(6)))
+        #expect(
+            Set(service.calls.dropFirst()) == [.remove(Self.secret(6)), .remove(Self.secret(7))])
         #expect(try keys.load() == DeviceKeyring())
         #expect(registrar.pendingRemovals == 0)
     }
@@ -530,9 +664,9 @@ final class DeviceZone: @unchecked Sendable {
         registrar.accountReady()
         while service.calls.count < 3 { try await Task.sleep(for: .milliseconds(1)) }
         service.holdsRegistrations = false
+        // Waits for the first, cancelled, registration's late answer too.
         await registrar.idle()
-        // Let the first, cancelled, registration's late answer land too.
-        try await Task.sleep(for: .milliseconds(20))
+        #expect(service.cancelled == [register(token, Self.secret(1))])
         #expect(
             service.calls == [
                 register(token, Self.secret(1)), .remove(Self.secret(1)),

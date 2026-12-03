@@ -488,6 +488,8 @@ import Observation
             pendingInvitation = nil
             createHeld = nil
         }
+        // What a push opened for the account left isn't kept past it (T11).
+        pushOpened = nil
         forgetClubs()
         selection.forget()
         forgetRoster()
@@ -1275,11 +1277,12 @@ import Observation
     /// A tapped push (`docs/plans/ios-b2-spike-push.md` section 2.2; T38, T14): its club, if the
     /// account's list holds it, becomes the selected one, as the switcher's choice does, and its
     /// Home is read, which rechecks access; a club the list doesn't hold changes nothing. While the
-    /// account is still being read (a launch from the push, or the list loading or failed), the
-    /// push is held in memory until the list's next answer. Anywhere else (sign-in, the age or the
-    /// profile, a Leave) nothing opens, and a held push is let go when the session ends or sign-in
-    /// shows: a push that reaches the phone after a logout opens nothing (FQ151). A push this
-    /// build can't read (`PushOpen.home`) opens the app as it is.
+    /// account is still being read (a launch from the push, a read that failed and waits for Retry,
+    /// or the list loading or failed), the push is held in memory until the list's next answer.
+    /// Anywhere else (sign-in, the age or the profile, a Leave) nothing opens, and a held push is
+    /// let go when the session ends, sign-in shows or the account reads as incomplete: a push that
+    /// reaches the phone after a logout opens nothing (FQ151). A push this build can't read
+    /// (`PushOpen.home`) opens the app as it is.
     public func open(_ push: PushOpen) async {
         guard case .day(let clubID, let occurrenceID) = push else { return }
         heldPush = nil
@@ -1306,10 +1309,10 @@ import Observation
                 heldPush = (clubID, occurrenceID, epoch)
                 pushOpened = PushOpened(club: .waiting)
             }
-        case .starting, .reading:
+        case .starting, .reading, .failed:
             heldPush = (clubID, occurrenceID, epoch)
             pushOpened = PushOpened(club: .waiting)
-        case .signIn, .confirmAge, .profile, .leaving, .failed, .leaveFailed, .signInNotKept:
+        case .signIn, .confirmAge, .profile, .leaving, .leaveFailed, .signInNotKept:
             pushOpened = PushOpened(club: .notOpened)
         }
     }
@@ -1445,8 +1448,11 @@ import Observation
         guard Self.isComplete(account) else {
             self.account = nil
             // Nothing of a club while the account is incomplete: a shown invitation is held again,
-            // in memory, until the tabs show.
+            // in memory, until the tabs show, and a held push opens nothing, as on the profile.
             if let shown = setAsideInvitations() { pendingInvitation = shown }
+            if heldPush != nil { pushOpened = PushOpened(club: .notOpened) }
+            heldPush = nil
+            pushedDay = nil
             if let profile {
                 profile.refresh(account)
             } else {

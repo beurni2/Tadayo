@@ -37,11 +37,13 @@ struct KeychainDeviceKeys: DeviceKeyStore {
         self.init(environment: environment, service: service)
     }
 
-    /// The keyring kept; an empty one with none. An item this build can't decode (bad data, or a
-    /// shape it doesn't know) is deleted and read as none: its removals are lost, and the server
-    /// ends that sign-in's registration when this iPhone's token moves to a later sign-in (the
-    /// contract's `registerDevice`). Only a failure to read it now, before the first unlock, is
-    /// thrown, to be tried again with nothing written over it meanwhile (`DeviceRegistrar`).
+    /// The keyring kept; an empty one with none. An item this build can't decode whole (a shape it
+    /// doesn't know, a damaged field) gives every secret it still holds in the contract's shape
+    /// (`DeviceKeyring(salvaging:)`), which the registrar writes back in this build's shape at its
+    /// next change. One that holds none is deleted and read as none: the server ends a sign-in
+    /// whose removal is lost so when this iPhone's token moves to a later sign-in (the contract's
+    /// `registerDevice`). Only a failure to read it now, before the first unlock, is thrown, to be
+    /// tried again with nothing written over it meanwhile (`DeviceRegistrar`).
     func load() throws -> DeviceKeyring {
         var query = item
         query[kSecReturnData] = true
@@ -50,13 +52,13 @@ struct KeychainDeviceKeys: DeviceKeyStore {
         let status = SecItemCopyMatching(query as CFDictionary, &found)
         switch status {
         case errSecSuccess:
-            guard let data = found as? Data,
-                let keyring = try? JSONDecoder().decode(DeviceKeyring.self, from: data)
-            else {
-                try delete()
-                return DeviceKeyring()
+            let data = found as? Data
+            if let data, let keyring = try? JSONDecoder().decode(DeviceKeyring.self, from: data) {
+                return keyring
             }
-            return keyring
+            let salvaged = data.flatMap(DeviceKeyring.init(salvaging:)) ?? DeviceKeyring()
+            if salvaged == DeviceKeyring() { try delete() }
+            return salvaged
         case errSecItemNotFound:
             return DeviceKeyring()
         default:
