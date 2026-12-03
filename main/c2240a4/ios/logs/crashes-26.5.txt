@@ -1,0 +1,45 @@
+--- 21:56:36 UTC, /Users/runner/Library/Logs/DiagnosticReports/Family-2026-12-03-215636.ips
+name: Family
+app_name: Family
+bug_type: 309
+timestamp: 2026-12-03 21:56:36.00 +0000
+pid: 29765
+procName: Family
+procPath: /Volumes/VOLUME/*/Family.app/Family
+parentProc: launchd_sim
+coalitionName: com.apple.CoreSimulator.SimDevice.53B7F8D2-6AE2-4B63-860A-F1BCBEC5F2EF
+exception: {"codes": "0x0000000000000000, 0x0000000000000000", "rawCodes": [0, 0], "signal": "SIGABRT", "type": "EXC_CRASH"}
+termination: {"byPid": 29765, "byProc": "Family", "code": 6, "flags": 0, "indicator": "Abort trap: 6", "namespace": "SIGNAL"}
+--- 22:01:40 UTC, /Library/Logs/DiagnosticReports/STExtractionService_2026-12-03-215839_iad20-fj918-ea9579c4-de03-4bcc-8307-1b6747558063-7AE6D6EF8B3F.diag
+Date/Time:        2026-12-03 21:52:55.480 +0000
+End time:         2026-12-03 21:54:41.717 +0000
+OS Version:       macOS 27.0.1 (Build 26A434)
+Architecture:     arm64e
+Report Version:   73
+Incident Identifier: 0627521D-7025-45EF-8E89-FD8122178C93
+
+Data Source:      Microstackshots
+Shared Cache:     C284A291-B68B-3D0D-A1A0-3F866F87EFDC slid base address 0x19986c000
+
+Command:          STExtractionService
+Path:             /Volumes/VOLUME/*/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+Identifier:       com.apple.STExtractionService
+Version:          1.0 (1)
+Resource Coalition: "com.apple.CoreSimulator.SimDevice.53B7F8D2-6AE2-4B63-860A-F1BCBEC5F2EF"(2639)
+On Behalf Of:     67 samples UNKNOWN [28390] (67 samples originated by UNKNOWN [28336, 28467])
+Architecture:     arm64
+Parent:           UNKNOWN [28262]
+PID:              29237
+
+--- 22:07:53 UTC, /Library/Logs/DiagnosticReports/ExcUserFault_nsattributedstringagent-2026-12-03-220753.ips
+name: nsattributedstringagent
+app_name: nsattributedstringagent
+bug_type: 309
+timestamp: 2026-12-03 22:07:53.00 +0000
+pid: 55467
+procName: nsattributedstringagent
+procPath: /System/Library/PrivateFrameworks/UIFoundation.framework/Versions/A/XPCServices/nsattributedstringagent.xpc/Contents/MacOS/nsattributedstringagent
+parentProc: launchd
+coalitionName: com.apple.softwareupdated
+exception: {"codes": "0x6000000000000012, 0x0000000000000005", "message": "namespc 18 reason_code 0x0000000000000005", "namespc": 18, "rawCodes": [6917529027641081874, 5], "reason": 5, "subtype": "GUARD_TYPE_USER", "type": "EXC_GUARD"}
+termination: {"code": 5, "flags": 518, "indicator": "Application Triggered Fault", "namespace": "LIBSYSTEM"}
