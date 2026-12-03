@@ -174,11 +174,18 @@ import UniformTypeIdentifiers
         }
         let startedAt = Date()
         clock.mark(.add)
+        // Spike S2: the memory before the conversion is written first, so it's in the log even
+        // if the system ends the extension while converting.
+        clock.record(MemoryUse.read(at: .add))
         async let signedIn = Self.result { () async throws(APIFailure) in try await client.me() }
         let converted = await Self.convert(provider, into: queue.folder)
-        if converted != nil { clock.mark(.converted) }
+        if let converted {
+            clock.mark(.converted)
+            clock.record(MemoryUse.read(at: .converted))
+            clock.record(converted.facts)
+        }
         let account = await signedIn
-        guard let photo = converted else {
+        guard let photo = converted?.photo else {
             line = "Not added: this photo can’t be read."
             return
         }
@@ -306,7 +313,7 @@ import UniformTypeIdentifiers
 
     /// The provider's photo as a file, converted while the file is still there.
     private static func convert(_ provider: NSItemProvider, into folder: URL) async
-        -> SharePhoto?
+        -> PhotoConversion.Converted?
     {
         await withCheckedContinuation { continuation in
             _ = provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) {

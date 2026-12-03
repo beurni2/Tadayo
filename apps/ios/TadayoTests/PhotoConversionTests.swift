@@ -1,5 +1,6 @@
 import CoreGraphics
 import ImageIO
+import TadayoCore
 import UniformTypeIdentifiers
 import XCTest
 
@@ -9,7 +10,9 @@ import XCTest
 /// 0.7 and 3), on photos made here: a 48-megapixel JPEG taken on its side, with a place in its GPS
 /// dictionary, the time it was taken in its Exif dictionary and the camera in its TIFF
 /// dictionary, comes out upright, 4096 pixels on its long edge, JPEG, with none of the three; a
-/// PNG stays a PNG, at its own size.
+/// PNG stays a PNG, at its own size. For spike S2 (`docs/plans/ios-b2-spike-photo.md` section 3),
+/// each says what it took in and gave out, and the check for what's left finds the three in the
+/// source and none in what comes out.
 final class PhotoConversionTests: XCTestCase {
     private var folder: URL!
 
@@ -47,17 +50,26 @@ final class PhotoConversionTests: XCTestCase {
         let tiff = written[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
         XCTAssertEqual(tiff?[kCGImagePropertyTIFFMake] as? String, "Example")
         XCTAssertEqual(tiff?[kCGImagePropertyTIFFModel] as? String, "Camera 1")
+        XCTAssertEqual(
+            PhotoConversion.personalMetadata(in: source),
+            ["GPS", "Exif time taken", "TIFF make", "TIFF model"])
 
-        let photo = try PhotoConversion.convert(source, into: folder)
+        let converted = try PhotoConversion.convert(source, into: folder)
+        let photo = converted.photo
 
-        let converted = folder.appending(path: photo.fileName)
+        let file = folder.appending(path: photo.fileName)
         XCTAssertEqual(photo.contentType, "image/jpeg")
         XCTAssertTrue(photo.fileName.hasSuffix(".jpg"))
+        XCTAssertEqual(photo.byteSize, try file.resourceValues(forKeys: [.fileSizeKey]).fileSize)
         XCTAssertEqual(
-            photo.byteSize, try converted.resourceValues(forKeys: [.fileSizeKey]).fileSize)
-        let image = try XCTUnwrap(CGImageSourceCreateWithURL(converted as CFURL, nil))
+            converted.facts,
+            ShareTimings.Conversion(
+                sourceWidth: 8000, sourceHeight: 6000, sourceType: UTType.jpeg.identifier,
+                width: 3072, height: 4096, contentType: "image/jpeg", bytes: photo.byteSize,
+                left: []))
+        let image = try XCTUnwrap(CGImageSourceCreateWithURL(file as CFURL, nil))
         XCTAssertEqual(CGImageSourceGetType(image) as String?, UTType.jpeg.identifier)
-        let read = try properties(of: converted)
+        let read = try properties(of: file)
         // Turned upright: the side-on 8000 by 6000 is 3072 wide and 4096 high.
         XCTAssertEqual(read[kCGImagePropertyPixelWidth] as? Int, 3072)
         XCTAssertEqual(read[kCGImagePropertyPixelHeight] as? Int, 4096)
@@ -75,14 +87,21 @@ final class PhotoConversionTests: XCTestCase {
     func testAPNGStaysAPNGAtItsOwnSize() throws {
         let source = try write(width: 600, height: 400, type: .png, properties: [:])
 
-        let photo = try PhotoConversion.convert(source, into: folder)
+        let converted = try PhotoConversion.convert(source, into: folder)
+        let photo = converted.photo
 
-        let converted = folder.appending(path: photo.fileName)
+        let file = folder.appending(path: photo.fileName)
         XCTAssertEqual(photo.contentType, "image/png")
         XCTAssertTrue(photo.fileName.hasSuffix(".png"))
-        let image = try XCTUnwrap(CGImageSourceCreateWithURL(converted as CFURL, nil))
+        XCTAssertEqual(
+            converted.facts,
+            ShareTimings.Conversion(
+                sourceWidth: 600, sourceHeight: 400, sourceType: UTType.png.identifier,
+                width: 600, height: 400, contentType: "image/png", bytes: photo.byteSize,
+                left: []))
+        let image = try XCTUnwrap(CGImageSourceCreateWithURL(file as CFURL, nil))
         XCTAssertEqual(CGImageSourceGetType(image) as String?, UTType.png.identifier)
-        let read = try properties(of: converted)
+        let read = try properties(of: file)
         XCTAssertEqual(read[kCGImagePropertyPixelWidth] as? Int, 600)
         XCTAssertEqual(read[kCGImagePropertyPixelHeight] as? Int, 400)
     }

@@ -45,7 +45,7 @@ Each suite was written before the code it tests, and failed to compile first.
 
 ## 4. Device steps (sent with the TestFlight build, on the founder's yes)
 
-Written when the build is near, from build 9.1's parts A to C done first: the share sheet from Photos with one photo, the workbench's line, Add, close at once, reopen Tadayo, the Lab's log; the same from TikTok's Share (the link shown, Add off); a run in aeroplane mode (pending, never Added); and one after the day's reveal on `dev` (kept with the next date). Push stays off (spike S4 is its own).
+Sent with TestFlight build 10.1 (uploaded at 12:07 UTC on 2026-12-03, from `main` at `561bd8f`), and kept as sent in `docs/plans/ios-b2-spike-share-device-steps.md`: after build 9.1's parts A to C, the first frame's time from Photos (six runs, cold and warm) and from TikTok's Share (the link shown, Add off, three runs); a photo added and the sheet closed at once; an add with Airplane Mode turned on after Add (carried on or waiting, never Added before the commit) and one with it on from the start (refused, nothing kept); and, when it can be done, one kept after its day opened (the next date shown). Push stays off (spike S4 is its own).
 
 ## 5. Not in this spike
 

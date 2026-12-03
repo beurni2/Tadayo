@@ -7,22 +7,33 @@ import UniformTypeIdentifiers
 /// ImageIO's thumbnail of the source, at most 4096 pixels on its long edge and turned upright,
 /// made without decoding the whole image at full size; written as JPEG at 0.85, or as PNG when it
 /// was one, with no metadata at all, so no GPS, no camera and no time leave the phone. Both
-/// targets compile it: the extension converts, and the app's tests check it.
+/// targets compile it: the extension converts, and the app's tests check it. For spike S2
+/// (`docs/plans/ios-b2-spike-photo.md` section 2) it also says what it took in and gave out, and
+/// reads the file it wrote again for any personal metadata left, by name only.
 enum PhotoConversion {
     static let longEdge = 4096
     static let quality = 0.85
 
     struct Failure: Error {}
 
+    /// The photo made, and what went in and came out.
+    struct Converted {
+        let photo: SharePhoto
+        let facts: ShareTimings.Conversion
+    }
+
     /// Converts the image at `source` into a new file in `folder` and says what it made. The file
     /// stays readable while it's open after the phone locks, since the background upload reads it
     /// (`completeUnlessOpen`).
-    static func convert(_ source: URL, into folder: URL) throws -> SharePhoto {
+    static func convert(_ source: URL, into folder: URL) throws -> Converted {
         let reading = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let image = CGImageSourceCreateWithURL(source as CFURL, reading),
             CGImageSourceGetCount(image) > 0
         else { throw Failure() }
-        let png = (CGImageSourceGetType(image) as String?) == UTType.png.identifier
+        let sourceType = CGImageSourceGetType(image) as String? ?? ""
+        // The pixel size only: read from the header, without decoding.
+        let header = CGImageSourceCopyPropertiesAtIndex(image, 0, nil) as? [CFString: Any] ?? [:]
+        let png = sourceType == UTType.png.identifier
         let thumbnail: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
@@ -52,12 +63,44 @@ enum PhotoConversion {
             try FileManager.default.setAttributes(
                 [.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: url.path)
             let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-            return SharePhoto(
-                fileName: name, contentType: png ? "image/png" : "image/jpeg", byteSize: size)
+            let contentType = png ? "image/png" : "image/jpeg"
+            return Converted(
+                photo: SharePhoto(fileName: name, contentType: contentType, byteSize: size),
+                facts: ShareTimings.Conversion(
+                    sourceWidth: header[kCGImagePropertyPixelWidth] as? Int ?? 0,
+                    sourceHeight: header[kCGImagePropertyPixelHeight] as? Int ?? 0,
+                    sourceType: sourceType, width: picture.width, height: picture.height,
+                    contentType: contentType, bytes: size, left: personalMetadata(in: url)))
         } catch {
             // No photo is left behind that no add names.
             try? FileManager.default.removeItem(at: url)
             throw error
         }
+    }
+
+    /// The personal metadata the image at `url` carries, by name, never by value: a place (GPS),
+    /// IPTC's or Apple's maker notes, the times taken and digitised, the lens and the body's serial
+    /// (Exif), and the camera, its software and a time (TIFF). The pixel size and colour space
+    /// ImageIO writes of its own aren't personal, so they aren't named.
+    static func personalMetadata(in url: URL) -> [String] {
+        guard let image = CGImageSourceCreateWithURL(url as CFURL, nil),
+            let read = CGImageSourceCopyPropertiesAtIndex(image, 0, nil) as? [CFString: Any]
+        else { return ["unreadable"] }
+        let exif = read[kCGImagePropertyExifDictionary] as? [CFString: Any] ?? [:]
+        let tiff = read[kCGImagePropertyTIFFDictionary] as? [CFString: Any] ?? [:]
+        let found: [(String, Bool)] = [
+            ("GPS", read[kCGImagePropertyGPSDictionary] != nil),
+            ("IPTC", read[kCGImagePropertyIPTCDictionary] != nil),
+            ("maker notes", read[kCGImagePropertyMakerAppleDictionary] != nil),
+            ("Exif time taken", exif[kCGImagePropertyExifDateTimeOriginal] != nil),
+            ("Exif time digitised", exif[kCGImagePropertyExifDateTimeDigitized] != nil),
+            ("Exif lens", exif[kCGImagePropertyExifLensModel] != nil),
+            ("Exif body serial", exif[kCGImagePropertyExifBodySerialNumber] != nil),
+            ("TIFF make", tiff[kCGImagePropertyTIFFMake] != nil),
+            ("TIFF model", tiff[kCGImagePropertyTIFFModel] != nil),
+            ("TIFF software", tiff[kCGImagePropertyTIFFSoftware] != nil),
+            ("TIFF time", tiff[kCGImagePropertyTIFFDateTime] != nil),
+        ]
+        return found.filter(\.1).map(\.0)
     }
 }
