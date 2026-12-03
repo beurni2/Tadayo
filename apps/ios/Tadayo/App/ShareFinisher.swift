@@ -61,9 +61,9 @@ import UIKit
     }
 
     /// Runs on every add the signed-in account left, after `/v1/me` says which account that is.
-    /// With no add kept, it makes no call.
+    /// With no pending add kept, it makes no call.
     func finishAll() async {
-        guard let work, let queue = ShareContainer.queue, Self.holdsAdds(queue),
+        guard let work, let queue = ShareContainer.queue, queue.holdsPendingAdd(),
             let accountID = await askAccount()
         else { return }
         for item in queue.items(accountID: accountID) where item.isPending {
@@ -107,11 +107,6 @@ import UIKit
             self?.completions.removeValue(forKey: identifier)?()
         }
         return uploads
-    }
-
-    private static func holdsAdds(_ queue: ShareQueue) -> Bool {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: queue.folder.path)) ?? []
-        return names.contains { $0.hasSuffix(ShareQueue.suffix) }
     }
 
     /// Runs `body` with the system's background time, which ends when it does or runs out.

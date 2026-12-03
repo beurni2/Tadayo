@@ -158,6 +158,10 @@ import UniformTypeIdentifiers
     /// Converts the first photo, keeps the add with its keys made now (T19), and runs it. The
     /// system is asked to keep the extension running until the photo is handed to the background
     /// session, so closing the sheet at once doesn't stop the add before its upload has begun.
+    /// While the photo converts, `/v1/me` is asked again, and the add is made only if it still
+    /// names the account the choices were read for: every call takes the session the shared
+    /// keychain holds at that moment, which the app may have changed while the sheet was open
+    /// (T11).
     func add() async {
         guard canAdd, let accountID, let target = choice?.target, let client, let queue,
             let provider = providers.first(where: Self.isPhoto)
@@ -170,11 +174,19 @@ import UniformTypeIdentifiers
         }
         let startedAt = Date()
         clock.mark(.add)
-        guard let photo = await Self.convert(provider, into: queue.folder) else {
+        async let signedIn = Self.result { () async throws(APIFailure) in try await client.me() }
+        let converted = await Self.convert(provider, into: queue.folder)
+        if converted != nil { clock.mark(.converted) }
+        let account = await signedIn
+        guard let photo = converted else {
             line = "Not added: this photo can’t be read."
             return
         }
-        clock.mark(.converted)
+        guard case .success(let now) = account, now.id == accountID else {
+            try? FileManager.default.removeItem(at: queue.photoURL(photo))
+            refuse(account)
+            return
+        }
         let words = caption.trimmingCharacters(in: .whitespacesAndNewlines)
         let made = ShareAddItem(
             accountID: accountID, target: target, caption: words.isEmpty ? nil : words,
@@ -188,8 +200,11 @@ import UniformTypeIdentifiers
         }
         item = made
         line = made.statusLine(labels: labels)
+        // The account is asked of `/v1/me` before each run and each `PUT`'s end, never taken from
+        // what this sheet read, and nothing here holds the sheet: the add goes on from its
+        // `PUT`'s end even once the sheet has gone.
         let work = ShareWork(
-            service: client, queue: queue, account: { [weak self] in self?.accountID },
+            service: client, queue: queue, account: { [client] in try? await client.me().id },
             put: { signed, file, itemID in
                 ShareUploads.named(ShareContainer.extensionUploads)
                     .put(signed, from: file, for: itemID)
@@ -199,13 +214,33 @@ import UniformTypeIdentifiers
         self.work = work
         let uploads = ShareUploads.named(ShareContainer.extensionUploads)
         uploads.ended = { [weak self] itemID, succeeded in
-            Task { [weak self] in
-                guard let stopped = await self?.work?.putEnded(itemID, succeeded: succeeded)
-                else { return }
-                self?.settle(stopped)
+            // The system is asked to keep the extension running while the add goes on to its
+            // commit.
+            let alive = KeptAlive(reason: "share-add")
+            Task {
+                let stopped = await work.putEnded(itemID, succeeded: succeeded)
+                alive.end()
+                if let stopped { self?.settle(stopped) }
             }
         }
         settle(await work.run(made))
+    }
+
+    /// The add isn't made: `/v1/me` no longer names the account the choices were read for, or
+    /// didn't answer.
+    private func refuse(_ account: Result<Account, APIFailure>) {
+        switch account {
+        case .success:
+            choice = nil
+            accountID = nil
+            line = "Not added: Tadayo is signed in to another account now. Share again."
+        case .failure(.signedOut):
+            choice = nil
+            accountID = nil
+            line = "Not added: open Tadayo and sign in, then share again."
+        case .failure:
+            line = "Not added: Tadayo can’t be reached. Close this and share again."
+        }
     }
 
     private func show(_ changed: ShareAddItem, running: Bool = true) {

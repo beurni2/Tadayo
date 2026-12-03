@@ -119,6 +119,25 @@ import Testing
         #expect(!work.isPutting(item.id))
         #expect(queue.item(id: item.id)?.isPending == true)
         #expect(record.marks.filter { $0 == .putFailed }.count == ShareWork.failedPutLimit)
+        // The upload was signed again after each failed PUT, but reserved once.
+        #expect(record.marks.filter { $0 == .reserved }.count == 1)
+    }
+
+    @Test func anAddWhosePhotoIsBeingPutIsntRunAgain() async throws {
+        let queue = ShareQueue(folder: ShareQueueTests.folder())
+        let record = Record()
+        let service = FakeDrops()
+        let work = work(service, queue, record)
+        let item = try kept(queue)
+        let atPut = await work.run(item)
+        let calls = await service.calls
+        // The app comes back to the front while its PUT goes on: no second signing, no second
+        // upload of the same photo.
+        #expect(await work.run(atPut) == atPut)
+        #expect(await service.calls == calls)
+        #expect(record.puts.count == 1)
+        // Once the PUT has ended, the add goes on.
+        #expect(await work.putEnded(item.id, succeeded: true)?.isAdded == true)
     }
 
     @Test func anAddAlreadyRunningIsntRunTwiceAtOnce() async throws {

@@ -34,6 +34,18 @@ public struct ShareQueue: Sendable {
             .sorted { ($0.startedAt, $0.id) < ($1.startedAt, $1.id) }
     }
 
+    /// Whether any add, of any account, is still pending: with none, the app has nothing to run
+    /// and asks the API nothing. Only its stage is read.
+    public func holdsPendingAdd() -> Bool {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.filter { $0.hasSuffix(Self.suffix) }.contains { name in
+            guard let data = try? Data(contentsOf: folder.appendingPathComponent(name)),
+                let item = try? JSONDecoder().decode(ShareAddItem.self, from: data)
+            else { return false }
+            return item.isPending
+        }
+    }
+
     /// The add whose id is `id` (a background upload's task names its add by it), or nil: none,
     /// a file this build can't read, or an id that isn't a file's name.
     public func item(id: String) -> ShareAddItem? {

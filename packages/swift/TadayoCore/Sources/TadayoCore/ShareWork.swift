@@ -26,6 +26,9 @@ import Foundation
     private var running: Set<String> = []
     private var putting: Set<String> = []
     private var failedPuts: [String: Int] = [:]
+    /// Each add's stage as this process last saw it, so a timing mark names a move, not a stage
+    /// seen again.
+    private var stages: [String: ShareStage] = [:]
 
     public init(
         service: any DropService, queue: ShareQueue,
@@ -43,16 +46,18 @@ import Foundation
     }
 
     /// Runs the add `item` names, as the queue holds it now, until it needs a `PUT`, ends, or
-    /// must wait for the next run, and gives back where it stopped. An add already running here
-    /// isn't run twice at once; one the queue no longer holds, that has ended, or of another
-    /// account isn't run at all, and comes back as it was given.
+    /// must wait for the next run, and gives back where it stopped. An add already running here,
+    /// or whose photo this process is putting, isn't run again, so no second `PUT` of the same
+    /// photo starts while the first goes on; one the queue no longer holds, that has ended, or of
+    /// another account isn't run at all. Each comes back as it was given.
     @discardableResult public func run(_ item: ShareAddItem) async -> ShareAddItem {
-        guard !running.contains(item.id) else { return item }
+        guard !running.contains(item.id), !putting.contains(item.id) else { return item }
         running.insert(item.id)
         defer { running.remove(item.id) }
         let signedIn = await account()
         guard let kept = queue.item(id: item.id), kept.isPending, kept.accountID == signedIn
         else { return item }
+        stages[kept.id] = kept.stage
         let runner = ShareRunner(
             adder: ShareAdder(service: service),
             save: { [queue] item in queue.update(item) },
@@ -102,7 +107,9 @@ import Foundation
     }
 
     private func reached(_ item: ShareAddItem) {
-        if let mark = ShareTimings.Mark.reached(item.stage) { self.mark(mark) }
+        let from = stages[item.id]
+        stages[item.id] = item.stage
+        if let mark = ShareTimings.Mark.reached(item.stage, from: from) { self.mark(mark) }
         changed(item)
     }
 }

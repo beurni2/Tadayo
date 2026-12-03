@@ -89,6 +89,10 @@ import Testing
         #expect(ShareTimings.Mark.reached(.kept(.held)) == .kept)
         #expect(ShareTimings.Mark.reached(.reserve) == nil)
         #expect(ShareTimings.Mark.reached(.complete) == nil)
+        // An upload signed again after its bytes didn't land reserves nothing.
+        #expect(ShareTimings.Mark.reached(.upload, from: .reserve) == .reserved)
+        #expect(ShareTimings.Mark.reached(.upload, from: .complete) == nil)
+        #expect(ShareTimings.Mark.reached(.upload, from: .commit) == nil)
     }
 
     // MARK: The status line

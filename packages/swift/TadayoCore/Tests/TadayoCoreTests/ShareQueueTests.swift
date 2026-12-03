@@ -35,6 +35,17 @@ import Testing
         #expect(queue.items(accountID: "acc_nina").isEmpty)
     }
 
+    @Test func onlyAPendingAddOfAnyAccountCountsAsWorkToDo() throws {
+        let queue = ShareQueue(folder: Self.folder())
+        #expect(!queue.holdsPendingAdd())
+        var kept = Self.item()
+        kept.stage = .kept(.refused)
+        try queue.add(kept)
+        #expect(!queue.holdsPendingAdd())
+        try queue.add(Self.item("acc_debby"))
+        #expect(queue.holdsPendingAdd())
+    }
+
     @Test func anUpdateReplacesTheEarlierCopy() async throws {
         let queue = ShareQueue(folder: Self.folder())
         let item = Self.item()

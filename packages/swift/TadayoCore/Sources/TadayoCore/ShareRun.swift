@@ -65,11 +65,13 @@ import Foundation
 }
 
 extension ShareTimings.Mark {
-    /// The mark for reaching `stage`, if it has one.
-    public static func reached(_ stage: ShareStage) -> Self? {
+    /// The mark for reaching `stage` from `previous`, if it has one. The upload is signed again
+    /// after a `PUT` whose bytes didn't land, which reserves nothing, so only the move from the
+    /// reservation, or a first sight, is `reserved`.
+    public static func reached(_ stage: ShareStage, from previous: ShareStage? = nil) -> Self? {
         switch stage {
         case .reserve: nil
-        case .upload: .reserved
+        case .upload: previous == nil || previous == .reserve ? .reserved : nil
         case .put: .uploadCreated
         case .complete: nil
         case .prepare: .uploadCompleted
