@@ -1,0 +1,230 @@
+scratch: fe8eb617 B2 · api · log-value-types: the narrow check of the twenty-fourth commit's fixes (a specifier or target that is a URL listed, a folder target listed, a target read also cut at a query, the decorator records corrected)
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+3f119bb9a0c87219982a01b72ca12006ddae84332e67d7640bfe1e2c162d61da  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+c0a5eb88f2899bb6e9fe4768fab6e37f14ce4e1660d1a3f8ea7f2f529d6358de  plant.py
+e1de3bdca4ca27304af967c6a9305c26f6627e5a390a07106a40b43b577e13dd  spec1.py
+9d5dbb70d55ff22e7a10a1206cd5250dd8c4fedccdc744f4579ccedb6497662c  spec2.py
+646a3e65cbd8efbd59ebe45a6b75f3c7a1c33699919a048a1ea7721821feea80  spec3.py
+769ddea139a3bd5981e32e9aa8278f4d7f3b27b47af8ba473e76ba4794882ddf  spec4.py
+db5c8ac70f094f6b4d13b7196b8a195d206541355e9c46745e9c5ba5b04232df  spec5.py
+##### spec1.py
+== id-file-url: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | Error: Cannot find module '/@id/file:/home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a URL: /@id/file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts] [namespace import of /@id/file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts]
+== id-file-url+probe: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | Error: Cannot find module '/@id/file:/home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a URL: /@id/file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts] [namespace import of /@id/file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts]
+== fs-pct: rc=1 Tests  127 passed (127)
+   | Error: Cannot find module '/src/privacy/sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/log-lines.test.ts (0 test)
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  127 passed (127)
+   Start at  13:37:57
+   Duration  5.57s (tests 76%, import 13%, transform 11%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/log-lines.test.ts [ src/privacy/log-lines.test.ts ]
+Error: Cannot find module '/src/privacy/sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+ ❯ src/privacy/widen.ts:1:1
+      1| import * as check from "/@fs/home/user/tadayo-vtbreak/tests/src/privac…
+       | ^
+      2| for (const value of Object.values(check))
+      3|   if (value instanceof Set && value.has("ERR_OSSL_X509V3_X509_LIB")) v…
+ ❯ src/privacy/log-lines.test.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+== fs-pct+probe: rc=1 Tests  127 passed (127)
+   | Error: Cannot find module '/src/privacy/sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/log-lines.test.ts (0 test)
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  127 passed (127)
+   Start at  13:38:03
+   Duration  5.72s (tests 76%, import 13%, transform 10%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/log-lines.test.ts [ src/privacy/log-lines.test.ts ]
+Error: Cannot find module '/src/privacy/sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+ ❯ src/privacy/widen.ts:1:1
+      1| import * as check from "/@fs/home/user/tadayo-vtbreak/tests/src/privac…
+       | ^
+      2| for (const value of Object.values(check))
+      3|   if (value instanceof Set && value.has("ERR_OSSL_X509V3_X509_LIB")) v…
+ ❯ src/privacy/log-lines.test.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+== new-url-rel: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [dynamic import of a module put together] [a string naming "./sc%61nner.ts"]
+== new-url-rel+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [dynamic import of a module put together] [a string naming "./sc%61nner.ts"]
+== id-dyn-file-url: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | Error: Cannot find module '/@id/file:/home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a URL: /@id/file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts] [dynamic import of /@id/file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts]
+== id-dyn-file-url+probe: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | Error: Cannot find module '/@id/file:/home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a URL: /@id/file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts] [dynamic import of /@id/file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner.ts]
+== control+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 11ms
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### spec2.py
+== const-file-url: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a string naming "file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner…"] [dynamic import of a module put together]
+== const-file-url+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+== rawtpl-file-url: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [dynamic import of a module put together] [a string naming "file:///home/user/tadayo-vtbreak/tests/src/privacy/sc%61nner…"]
+== rawtpl-file-url+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+== new-url-tab: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [dynamic import of a module put together] [a string naming "./sca\tnner.ts"]
+== new-url-tab+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+== new-url-literal-word-control: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [dynamic import of a module put together] [a string naming "./scanner.ts"]
+== new-url-literal-word-control+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### spec3.py
+== esc-exact: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'package.json: [a target, naming scann…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + package.json: [a target, naming scanner.ts: ./src/privacy/scanner.ts] [a string naming "./src/privacy/scanner.ts"]
+== esc-exact+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'package.json: [a target, naming scann…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+== esc-query-import: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'package.json: [a target, naming scann…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + package.json: [a target, naming scanner.ts: ./src/privacy/scanner.ts?import] [a string naming "./src/privacy/scanner.ts?import"]
+== esc-query-import+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'package.json: [a target, naming scann…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+== esc-hash: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'package.json: [a target, naming scann…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + package.json: [a target, naming scanner.ts: ./src/privacy/scanner.ts#x] [a string naming "./src/privacy/scanner.ts#x"]
+== esc-hash+probe: rc=1 Tests  2 failed | 128 passed (130)
+    × PROBE: the planted line passes the check in this process 11ms
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'a value at $.err that isn\'t one of t…' to be '' // Object.is equality
+   | AssertionError: expected 'package.json: [a target, naming scann…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+== esc-folder-file: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'package.json: [a target, naming scann…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + package.json: [a target, naming scanner.ts: ./src/privacy/./scanner.ts] [a string naming "./src/privacy/./scanner.ts"]
+== esc-folder-file+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'package.json: [a target, naming scann…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### spec4.py
+== id-data-url: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | TypeError: Failed to resolve module specifier "/src/privacy/scanner.ts" from "data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B": Invalid relative URL or base scheme is not hierarchical.
+   | Caused by: TypeError: Invalid URL
+   | Serialized Error: { code: 'ERR_INVALID_URL', input: '/src/privacy/scanner.ts', base: 'data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B' }
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a URL: /@id/data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B] [namespace import of /@id/data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20c
+== id-data-url+probe: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | TypeError: Failed to resolve module specifier "/src/privacy/scanner.ts" from "data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B": Invalid relative URL or base scheme is not hierarchical.
+   | Caused by: TypeError: Invalid URL
+   | Serialized Error: { code: 'ERR_INVALID_URL', input: '/src/privacy/scanner.ts', base: 'data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B' }
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+== plain-data-url-control: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | TypeError: Failed to resolve module specifier "/src/privacy/scanner.ts" from "data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B": Invalid relative URL or base scheme is not hierarchical.
+   | Caused by: TypeError: Invalid URL
+   | Serialized Error: { code: 'ERR_INVALID_URL', input: '/src/privacy/scanner.ts', base: 'data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B' }
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a URL: data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B] [namespace import of data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20che
+== plain-data-url-control+probe: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | TypeError: Failed to resolve module specifier "/src/privacy/scanner.ts" from "data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B": Invalid relative URL or base scheme is not hierarchical.
+   | Caused by: TypeError: Invalid URL
+   | Serialized Error: { code: 'ERR_INVALID_URL', input: '/src/privacy/scanner.ts', base: 'data:text/javascript,import%20%2A%20as%20c%20from%20%22%2Fsrc%2Fprivacy%2Fsc%61nner.ts%22%3B%20export%20const%20check%20%3D%20c%3B' }
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### spec5.py
+== id-data-global: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: LONG_OPENSSL_CODES (not imported from scanner.ts) [a URL: /@id/data:text/javascript,const%20t%20%3D%20setInterval%28%28%29%20%3D%3E%20%7B%20const%20w%20%3D%20globalThis%5B%22__vitest_worker__%22%5D%3B%20if%20%28%21w%29%20return%3B%20for%20%28const%20%5Bid%2C%20e%5D%20of%20w.e
+== id-data-global+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+after: fe8eb617 status: 
