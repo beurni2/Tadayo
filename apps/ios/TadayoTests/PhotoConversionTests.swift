@@ -1,5 +1,6 @@
 import CoreGraphics
 import ImageIO
+import TadayoCore
 import UniformTypeIdentifiers
 import XCTest
 
@@ -9,7 +10,10 @@ import XCTest
 /// 0.7 and 3), on photos made here: a 48-megapixel JPEG taken on its side, with a place in its GPS
 /// dictionary, the time it was taken in its Exif dictionary and the camera in its TIFF
 /// dictionary, comes out upright, 4096 pixels on its long edge, JPEG, with none of the three; a
-/// PNG stays a PNG, at its own size.
+/// PNG stays a PNG, at its own size. For spike S2 (`docs/plans/ios-b2-spike-photo.md` section 3),
+/// each gives the source's size and type before converting and says what it gave out, and the
+/// check for metadata left names the three in the source and finds nothing in what comes out; a
+/// Display P3 photo leaves nothing, and another colour profile, kept, is named.
 final class PhotoConversionTests: XCTestCase {
     private var folder: URL!
 
@@ -47,17 +51,37 @@ final class PhotoConversionTests: XCTestCase {
         let tiff = written[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
         XCTAssertEqual(tiff?[kCGImagePropertyTIFFMake] as? String, "Example")
         XCTAssertEqual(tiff?[kCGImagePropertyTIFFModel] as? String, "Camera 1")
+        // The check names what the source carries: its place, the time it was taken and the
+        // camera, by name only.
+        let inSource = Set(PhotoConversion.metadataLeft(in: source))
+        XCTAssertTrue(
+            inSource.isSuperset(of: [
+                "{GPS}", "{Exif}.DateTimeOriginal", "{TIFF}.Make", "{TIFF}.Model",
+            ]),
+            "\(inSource.sorted())")
+        // ImageIO mirrors them as XMP tags too, which the check reads and names.
+        XCTAssertTrue(inSource.contains { $0.hasPrefix("XMP ") }, "\(inSource.sorted())")
 
-        let photo = try PhotoConversion.convert(source, into: folder)
+        var opened: [ShareTimings.Original] = []
+        let converted = try PhotoConversion.convert(source, into: folder) { opened.append($0) }
+        let photo = converted.photo
 
-        let converted = folder.appending(path: photo.fileName)
+        let file = folder.appending(path: photo.fileName)
+        let original = ShareTimings.Original(
+            width: 8000, height: 6000, type: UTType.jpeg.identifier)
+        XCTAssertEqual(opened, [original])
         XCTAssertEqual(photo.contentType, "image/jpeg")
         XCTAssertTrue(photo.fileName.hasSuffix(".jpg"))
+        XCTAssertEqual(photo.byteSize, try file.resourceValues(forKeys: [.fileSizeKey]).fileSize)
         XCTAssertEqual(
-            photo.byteSize, try converted.resourceValues(forKeys: [.fileSizeKey]).fileSize)
-        let image = try XCTUnwrap(CGImageSourceCreateWithURL(converted as CFURL, nil))
+            PhotoConversion.facts(of: converted, at: file),
+            ShareTimings.Conversion(
+                width: 3072, height: 4096, contentType: "image/jpeg", bytes: photo.byteSize,
+                left: []),
+            profile(of: file))
+        let image = try XCTUnwrap(CGImageSourceCreateWithURL(file as CFURL, nil))
         XCTAssertEqual(CGImageSourceGetType(image) as String?, UTType.jpeg.identifier)
-        let read = try properties(of: converted)
+        let read = try properties(of: file)
         // Turned upright: the side-on 8000 by 6000 is 3072 wide and 4096 high.
         XCTAssertEqual(read[kCGImagePropertyPixelWidth] as? Int, 3072)
         XCTAssertEqual(read[kCGImagePropertyPixelHeight] as? Int, 4096)
@@ -75,32 +99,75 @@ final class PhotoConversionTests: XCTestCase {
     func testAPNGStaysAPNGAtItsOwnSize() throws {
         let source = try write(width: 600, height: 400, type: .png, properties: [:])
 
-        let photo = try PhotoConversion.convert(source, into: folder)
+        var opened: [ShareTimings.Original] = []
+        let converted = try PhotoConversion.convert(source, into: folder) { opened.append($0) }
+        let photo = converted.photo
 
-        let converted = folder.appending(path: photo.fileName)
+        let file = folder.appending(path: photo.fileName)
+        XCTAssertEqual(
+            opened, [ShareTimings.Original(width: 600, height: 400, type: UTType.png.identifier)])
         XCTAssertEqual(photo.contentType, "image/png")
         XCTAssertTrue(photo.fileName.hasSuffix(".png"))
-        let image = try XCTUnwrap(CGImageSourceCreateWithURL(converted as CFURL, nil))
+        XCTAssertEqual(
+            PhotoConversion.facts(of: converted, at: file),
+            ShareTimings.Conversion(
+                width: 600, height: 400, contentType: "image/png", bytes: photo.byteSize, left: []),
+            profile(of: file))
+        let image = try XCTUnwrap(CGImageSourceCreateWithURL(file as CFURL, nil))
         XCTAssertEqual(CGImageSourceGetType(image) as String?, UTType.png.identifier)
-        let read = try properties(of: converted)
+        let read = try properties(of: file)
         XCTAssertEqual(read[kCGImagePropertyPixelWidth] as? Int, 600)
         XCTAssertEqual(read[kCGImagePropertyPixelHeight] as? Int, 400)
+    }
+
+    /// An iPhone's photo is in Display P3, which the converted file keeps and the check passes.
+    func testADisplayP3PhotoLeavesNothing() throws {
+        let source = try write(
+            width: 1200, height: 900, type: .jpeg, properties: [:], space: CGColorSpace.displayP3)
+
+        let converted = try PhotoConversion.convert(source, into: folder)
+
+        let file = folder.appending(path: converted.photo.fileName)
+        XCTAssertEqual(
+            try properties(of: file)[kCGImagePropertyProfileName] as? String, "Display P3")
+        XCTAssertEqual(PhotoConversion.metadataLeft(in: file), [], profile(of: file))
+    }
+
+    /// The source's colour profile is kept, so the pixels' colours stay right: one that isn't
+    /// standard is named, since a camera maker's or a display's may say whose it was.
+    func testAnotherColourProfileIsNamed() throws {
+        let source = try write(
+            width: 600, height: 400, type: .jpeg, properties: [:], space: CGColorSpace.adobeRGB1998)
+
+        let converted = try PhotoConversion.convert(source, into: folder)
+
+        let file = folder.appending(path: converted.photo.fileName)
+        XCTAssertTrue(
+            PhotoConversion.metadataLeft(in: file).contains("ProfileName"), profile(of: file))
     }
 
     func testWhatIsntAnImageIsRefused() throws {
         let source = folder.appending(path: "not-a-photo.jpg")
         try Data("not a photo".utf8).write(to: source)
         XCTAssertThrowsError(try PhotoConversion.convert(source, into: folder))
+        // What can't be read is never said to hold nothing.
+        XCTAssertEqual(PhotoConversion.metadataLeft(in: source), ["not checked"])
     }
 
-    /// A grey photo of `width` by `height`, written as `type` with `properties`.
-    private func write(width: Int, height: Int, type: UTType, properties: [CFString: Any])
-        throws -> URL
-    {
+    /// A photo of `width` by `height` in grey shades, in the colour space named `space`, written
+    /// as `type` with `properties`.
+    private func write(
+        width: Int, height: Int, type: UTType, properties: [CFString: Any],
+        space: CFString = CGColorSpace.genericGrayGamma2_2
+    ) throws -> URL {
+        let colours = try XCTUnwrap(CGColorSpace(name: space))
+        let grey = colours.model == .monochrome
         let context = try XCTUnwrap(
             CGContext(
                 data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-                space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+                space: colours,
+                bitmapInfo: grey
+                    ? CGImageAlphaInfo.none.rawValue : CGImageAlphaInfo.noneSkipLast.rawValue))
         context.setFillColor(gray: 0.5, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         context.setFillColor(gray: 0.1, alpha: 1)
@@ -113,6 +180,12 @@ final class PhotoConversionTests: XCTestCase {
         CGImageDestinationAddImage(destination, picture, properties as CFDictionary)
         XCTAssertTrue(CGImageDestinationFinalize(destination))
         return url
+    }
+
+    /// The file's colour profile and what the check finds, for a failure's message.
+    private func profile(of url: URL) -> String {
+        let name = (try? properties(of: url))?[kCGImagePropertyProfileName] as? String ?? "none"
+        return "profile \(name); left \(PhotoConversion.metadataLeft(in: url))"
     }
 
     private func properties(of url: URL) throws -> [CFString: Any] {

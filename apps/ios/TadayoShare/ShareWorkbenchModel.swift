@@ -174,11 +174,25 @@ import UniformTypeIdentifiers
         }
         let startedAt = Date()
         clock.mark(.add)
+        // Spike S2: the memory before the conversion, then the photo's own size and type, are
+        // written first, so they're in the log even if the system ends the extension while
+        // converting. The footprint is read every 10 ms while it converts, since the process's
+        // own peak may be an earlier share's. A conversion that fails is marked too, so the log
+        // tells it from one the system ended. The check for metadata left comes after
+        // `converted`, so the conversion's time holds the conversion alone.
+        clock.record(MemoryUse.read(at: .add))
         async let signedIn = Self.result { () async throws(APIFailure) in try await client.me() }
-        let converted = await Self.convert(provider, into: queue.folder)
-        if converted != nil { clock.mark(.converted) }
+        let sampler = PeakSampler(read: { MemoryUse.footprint() })
+        let converted = await Self.convert(provider, into: queue.folder, timings: clock.file)
+        let sampledPeak = sampler.stop()
+        let ended: ShareTimings.Mark = converted == nil ? .conversionFailed : .converted
+        clock.mark(ended)
+        clock.record(MemoryUse.read(at: ended, sampledPeak: sampledPeak))
+        if let converted {
+            clock.record(PhotoConversion.facts(of: converted, at: queue.photoURL(converted.photo)))
+        }
         let account = await signedIn
-        guard let photo = converted else {
+        guard let photo = converted?.photo else {
             line = "Not added: this photo can’t be read."
             return
         }
@@ -304,15 +318,20 @@ import UniformTypeIdentifiers
         return match.url?.host()
     }
 
-    /// The provider's photo as a file, converted while the file is still there.
-    private static func convert(_ provider: NSItemProvider, into folder: URL) async
-        -> SharePhoto?
-    {
+    /// The provider's photo as a file, converted while the file is still there; its own size and
+    /// type are written to `timings` before it converts (spike S2).
+    private static func convert(
+        _ provider: NSItemProvider, into folder: URL, timings: ShareTimingsFile?
+    ) async -> PhotoConversion.Converted? {
         await withCheckedContinuation { continuation in
             _ = provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) {
                 url, _ in
                 continuation.resume(
-                    returning: url.flatMap { try? PhotoConversion.convert($0, into: folder) })
+                    returning: url.flatMap { file in
+                        try? PhotoConversion.convert(file, into: folder) {
+                            ShareClock.record($0, in: timings)
+                        }
+                    })
             }
         }
     }
