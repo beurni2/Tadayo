@@ -1,0 +1,17 @@
+classThis as in scanner.test.ts:
+    const classThis = (node: ts.Node): boolean => {
+      let from = node;
+      for (let at = node.parent; !ts.isSourceFile(at); from = at, at = at.parent)
+        if (ts.isDecorator(at)) return false;
+        else if (ts.isClassElement(at) && ts.isClassLike(at.parent) && from !== at.name) return true;
+        else if (ts.isFunctionLike(at) && !ts.isArrowFunction(at)) return false;
+      return false;
+    };
+
+a member's decorator: refused
+a class's decorator: refused
+a method's own this: allowed
+a field's arrow: allowed
+a computed name: refused
+an object's method: refused
+the module's this: refused

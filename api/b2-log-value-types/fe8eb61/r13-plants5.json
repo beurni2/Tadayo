@@ -1,0 +1,5 @@
+[
+ {"name": "push-two-place", "edits": [{"file": "tests/src/privacy/scanner.ts",
+   "old": "const isErrorCode = (value: unknown): boolean =>",
+   "new": "(ERROR_CODE_FORMS as RegExp[]).push(/^ERR_OSSL_X509V3_X509_V[0-9]{2,}_ROUTINES_[0-9]+$/);\nconst isErrorCode = (value: unknown): boolean =>"}]}
+]

@@ -1,0 +1,78 @@
+after
+44fa0d60 B2 · api · log-value-types: the narrow check of the twenty-third commit's fixes (every pattern target with a * listed, the others read both ways, a decorator's this refused, the evidence with vitest's cache off)
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+services/api/src/app.ts sha256 7bc1fa8e6610b6949f316fe8557c9fb6bbe8ed169be07bd4a7ebfc88ac677ceb
+services/api/src/failure-count.ts sha256 9ec16826182fc4b4e1b445d7ed1be51f9329a62f9c0905bfd168d1b7c57ecc98
+services/api/src/health.ts sha256 63f0e860400b4b01689e8ff5476a733d30418235753d63fd4ad00e875cbaaf97
+services/api/src/logging.ts sha256 e044f1d36a24952f284a79c435159095b88893cc60de28a325ddc6e3408fc146
+services/api/src/session.ts sha256 374277716f828aae606bbf7d1763fd3b5d92ab8f34ae75c3c1f85f1d7d794a03
+status ' M tests/src/privacy/scanner.test.ts\n'
+trouble-as-message (services/api/src/session.ts): CAUGHT rc=1, 1 failed
+    line 11: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+    line 3: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+    line 5: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+    line 7: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+    line 9: a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)
+kept-as-codes (services/api/src/failure-count.ts): CAUGHT rc=1, 1 failed
+    line 2: a value at $.kept that isn't a whole number of 0 or more
+op-as-error-message (services/api/src/app.ts): CAUGHT rc=1, 1 failed
+    line 17: a key the API doesn't write with the message \
+    line 17: a value at $.op that isn't one of the contract's operation ids
+    line 17: text people wrote at $.op (T52)
+    line 21: a key the API doesn't write with the message \
+    line 21: a value at $.op that isn't one of the contract's operation ids
+    line 23: a key the API doesn't write with the message \
+    line 23: a value at $.op that isn't one of the contract's operation ids
+    line 23: text people wrote at $.op (T52)
+    line 25: a key the API doesn't write with the message \
+    line 25: a value at $.op that isn't one of the contract's operation ids
+    line 25: text people wrote at $.op (T52)
+message-from-a-value (services/api/src/health.ts): CAUGHT rc=1, 1 failed
+    line 29: a value at $.msg that isn't one of the messages the API writes
+class-past-64 (services/api/src/logging.ts): CAUGHT rc=1, 1 failed
+    line 25: a value at $.err that isn't one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else
+code-past-64 (services/api/src/logging.ts): CAUGHT rc=1, 1 failed
+    line 25: a value at $.err that isn't one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else
+phone-as-count-on-a-failure (services/api/src/app.ts): CAUGHT rc=1, 1 failed
+    line 17: a key the API doesn't write with the message \
+    line 19: a key the API doesn't write with the message \
+    line 21: a key the API doesn't write with the message \
+    line 23: a key the API doesn't write with the message \
+    line 25: a key the API doesn't write with the message \
+header-as-duration-on-a-failure (services/api/src/app.ts): CAUGHT rc=1, 1 failed
+    line 17: a key the API doesn't write with the message \
+    line 19: a key the API doesn't write with the message \
+    line 21: a key the API doesn't write with the message \
+    line 23: a key the API doesn't write with the message \
+    line 25: a key the API doesn't write with the message \
+status-on-the-keys-line (services/api/src/session.ts): CAUGHT rc=1, 1 failed
+    line 11: a key the API doesn't write with the message \
+    line 3: a key the API doesn't write with the message \
+    line 5: a key the API doesn't write with the message \
+    line 7: a key the API doesn't write with the message \
+    line 9: a key the API doesn't write with the message \
+count-on-the-slow-line (services/api/src/health.ts): CAUGHT rc=1, 1 failed
+    line 29: a key the API doesn't write with the message \
+count-on-the-request-line (services/api/src/logging.ts): CAUGHT rc=1, 1 failed
+    line 10: a key the API doesn't write with the message \
+    line 12: a key the API doesn't write with the message \
+    line 14: a key the API doesn't write with the message \
+    line 16: a key the API doesn't write with the message \
+    line 18: a key the API doesn't write with the message \
+    line 1: a key the API doesn't write with the message \
+    line 20: a key the API doesn't write with the message \
+    line 22: a key the API doesn't write with the message \
+    line 24: a key the API doesn't write with the message \
+    line 26: a key the API doesn't write with the message \
+    line 28: a key the API doesn't write with the message \
+    line 30: a key the API doesn't write with the message \
+    line 31: a key the API doesn't write with the message \
+    line 32: a key the API doesn't write with the message \
+    line 33: a key the API doesn't write with the message \
+    line 4: a key the API doesn't write with the message \
+    line 6: a key the API doesn't write with the message \
+    line 8: a key the API doesn't write with the message \
+slow-line-twice (services/api/src/health.ts): CAUGHT rc=1, 1 failed
+caught 12 of 12
+status after ' M tests/src/privacy/scanner.test.ts\n'

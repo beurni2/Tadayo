@@ -1,0 +1,104 @@
+scratch: 44fa0d60 B2 · api · log-value-types: the narrow check of the twenty-third commit's fixes (every pattern target with a * listed, the others read both ways, a decorator's this refused, the evidence with vitest's cache off)
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+03db29995da777f18c4f9720b12205859536eadc1481829e4da5fbda448f9fea  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+c0a5eb88f2899bb6e9fe4768fab6e37f14ce4e1660d1a3f8ea7f2f529d6358de  plant.py
+050f037738d1ac99fcca9149a5e89d85d1204baa3bf0fde7961218e9a5ed349b  spec-deco-sc.py
+992e81aac0b467e2e713aabd83559f8aa54072bdc86e74a5786e0104f97996f6  spec-pct.py
+970c5c583bf46ff0159c36ea4be6cb0f6c790215c16467735a7f8dbd602eb215  spec-pct2.py
+1c1e70a2e6da8b50d3127b2babe79fb77b73a2d0965e32e0e2c785c542261ef6  pins.mjs
+8306230e98d33d3e70c3c676dff647c67f053ea4748975dba0d070889131327b  st-a69.ts
+== decorator-this-44fa0d6: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   |  RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+   |  ❯ src/privacy/scanner.test.ts (127 tests | 1 failed) 1875ms
+   |    ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (19)
+   |      × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module it takes whole, and refuses a link, so such a file is seen here (the slice
+   |    Duration  4.21s (tests 56%, transform 27%, import 16%)
+   |  FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from s
+   | - Expected
+   | + Received
+   | + this
+   |  ❯ src/privacy/scanner.test.ts:3665:32
+== decorator-this-44fa0d6+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   |  RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+   |  ❯ src/privacy/scanner.test.ts (127 tests | 1 failed) 2106ms
+   |    ❯ the API's log as the scanner reads it (T52, T16; the outside audit's A14) (19)
+   |      × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module it takes whole, and refuses a link, so such a file is seen here (the slice
+   |    Duration  3.71s (tests 62%, transform 20%, import 17%)
+   |  FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from s
+   | - Expected
+   | + Received
+   | + this
+   |  ❯ src/privacy/scanner.test.ts:3665:32
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+== pct-file-url-cwd: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+== pct-file-url-cwd+probe: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+== pct-file-url-abs: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+== pct-file-url-abs+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+== control-pct-relative: rc=1 Tests  127 passed (127)
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/log-lines.test.ts (0 test)
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  127 passed (127)
+   Start at  10:47:13
+   Duration  5.40s (tests 78%, import 13%, transform 9%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/log-lines.test.ts [ src/privacy/log-lines.test.ts ]
+Error: Cannot find module '#x' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+ ❯ src/privacy/widen.ts:1:1
+      1| import * as check from "#x";
+       | ^
+      2| for (const value of Object.values(check))
+      3|   if (value instanceof Set && value.has("ERR_OSSL_X509V3_X509_LIB")) v…
+ ❯ src/privacy/log-lines.test.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+== control-pct-relative+probe: rc=1 Tests  127 passed (127)
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/log-lines.test.ts (0 test)
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  127 passed (127)
+   Start at  10:47:19
+   Duration  5.06s (tests 73%, import 17%, transform 9%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/log-lines.test.ts [ src/privacy/log-lines.test.ts ]
+Error: Cannot find module '#x' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+ ❯ src/privacy/widen.ts:1:1
+      1| import * as check from "#x";
+       | ^
+      2| for (const value of Object.values(check))
+      3|   if (value instanceof Set && value.has("ERR_OSSL_X509V3_X509_LIB")) v…
+ ❯ src/privacy/log-lines.test.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+== control+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 6ms
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+== pct-direct-import: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+== pct-direct-import+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+after: 44fa0d60 status: 
