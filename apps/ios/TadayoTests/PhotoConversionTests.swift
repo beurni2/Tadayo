@@ -78,7 +78,7 @@ final class PhotoConversionTests: XCTestCase {
             ShareTimings.Conversion(
                 width: 3072, height: 4096, contentType: "image/jpeg", bytes: photo.byteSize,
                 left: []),
-            try profile(of: file))
+            profile(of: file))
         let image = try XCTUnwrap(CGImageSourceCreateWithURL(file as CFURL, nil))
         XCTAssertEqual(CGImageSourceGetType(image) as String?, UTType.jpeg.identifier)
         let read = try properties(of: file)
@@ -112,7 +112,7 @@ final class PhotoConversionTests: XCTestCase {
             PhotoConversion.facts(of: converted, at: file),
             ShareTimings.Conversion(
                 width: 600, height: 400, contentType: "image/png", bytes: photo.byteSize, left: []),
-            try profile(of: file))
+            profile(of: file))
         let image = try XCTUnwrap(CGImageSourceCreateWithURL(file as CFURL, nil))
         XCTAssertEqual(CGImageSourceGetType(image) as String?, UTType.png.identifier)
         let read = try properties(of: file)
@@ -130,7 +130,7 @@ final class PhotoConversionTests: XCTestCase {
         let file = folder.appending(path: converted.photo.fileName)
         XCTAssertEqual(
             try properties(of: file)[kCGImagePropertyProfileName] as? String, "Display P3")
-        XCTAssertEqual(PhotoConversion.metadataLeft(in: file), [], try profile(of: file))
+        XCTAssertEqual(PhotoConversion.metadataLeft(in: file), [], profile(of: file))
     }
 
     /// The source's colour profile is kept, so the pixels' colours stay right: one that isn't
@@ -143,7 +143,7 @@ final class PhotoConversionTests: XCTestCase {
 
         let file = folder.appending(path: converted.photo.fileName)
         XCTAssertTrue(
-            PhotoConversion.metadataLeft(in: file).contains("ProfileName"), try profile(of: file))
+            PhotoConversion.metadataLeft(in: file).contains("ProfileName"), profile(of: file))
     }
 
     func testWhatIsntAnImageIsRefused() throws {
@@ -183,8 +183,8 @@ final class PhotoConversionTests: XCTestCase {
     }
 
     /// The file's colour profile and what the check finds, for a failure's message.
-    private func profile(of url: URL) throws -> String {
-        let name = try properties(of: url)[kCGImagePropertyProfileName] as? String ?? "none"
+    private func profile(of url: URL) -> String {
+        let name = (try? properties(of: url))?[kCGImagePropertyProfileName] as? String ?? "none"
         return "profile \(name); left \(PhotoConversion.metadataLeft(in: url))"
     }
 
