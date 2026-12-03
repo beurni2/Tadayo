@@ -1,0 +1,62 @@
+0bdee3dbe579c83397e39705bbc05e8c7df09733c23833e0a4ebfd73fdc76a24  names-plants-wt2.py
+1b21b498b52d0adc52bbc4f54778ecd463fc8c6040b78c25dba4e30e2158870a  myplants2.py
+1c1e70a2e6da8b50d3127b2babe79fb77b73a2d0965e32e0e2c785c542261ef6  pins.mjs
+a69ea1e0 B2 · api · log-value-types: the narrow check of the twenty-second commit's fixes (this refused in scanner.ts, every pattern read against any base, the boundary's words)
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 80f1c3ec3b8e3f6cc61006852d0208ee418db421f8cc18496e00093207a3952c
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+tests/src/temporal-equality.ts sha256 81d412b22a29a3481a57dd1e0d12802169eb1bfc1184bcb548ca06d53e13ea11
+status ' M tests/src/privacy/scanner.test.ts\n'
+== control: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== tsconfig-backslash-split: INERT (its probe fails: the widening never reaches the check) rc=1 Tests  1 failed | 126 passed (127) | with the probe rc=1 Tests  1 failed | 126 passed (127)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== r23-pkg-fill-dotdot: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/x*nner.ts]
+== r23-tsc-fill-dotdot: INERT (its probe fails: the widening never reaches the check) rc=1 Tests  1 failed | 126 passed (127) | with the probe rc=1 Tests  1 failed | 126 passed (127)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== r23-pkg-fill-dotdot-js: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/x*nner.js]
+== r23-pkg-jsx: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.jsx]
+== r23-tsc-jsx: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.jsx]
+== r23-pkg-trailing-slash: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.ts/]
+== r23-tsc-trailing-slash: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.ts/]
+== r23-pkg-empty-query: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.ts?]
+== r23-pkg-file-url: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: file:///home/user/tadayo-vtbreak/tests/src/privacy/sc*.ts]
+== r23-tsc-proc-cwd: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [a pattern reaching scanner.ts: /proc/self/cwd/src/privacy/sc*.ts]
+== r23-ctor-worker: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== r23-tsc-fill-dotdot-db: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [a pattern reaching scanner.ts: ./src/db*nner.ts]
+== r23-pkg-fill-dotdot-db: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/db*nner.ts]
+== r23-config-extensions: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== r23-pkg-backslash-segment: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./x\y/../src/privacy/sc*.ts]
+== r23-tsc-backslash-segment: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== r23-needles-method (widens nothing): passes, as it must rc=0 Tests  129 passed (129)
+== r23-class-static-block (widens nothing): passes, as it must rc=0 Tests  129 passed (129)
+caught 13 of 15 live: r23-pkg-fill-dotdot r23-pkg-fill-dotdot-js r23-pkg-jsx r23-tsc-jsx r23-pkg-trailing-slash r23-tsc-trailing-slash r23-pkg-empty-query r23-pkg-file-url r23-tsc-proc-cwd r23-tsc-fill-dotdot-db r23-pkg-fill-dotdot-db r23-pkg-backslash-segment r23-tsc-backslash-segment
+survived 2 of 15 live: r23-ctor-worker r23-config-extensions
+inert 2 of 17: tsconfig-backslash-split r23-tsc-fill-dotdot
+status after ' M tests/src/privacy/scanner.test.ts\n'
+after: a69ea1e0 status: 
+review-done

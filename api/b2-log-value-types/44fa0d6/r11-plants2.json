@@ -1,0 +1,57 @@
+[
+ [
+  "F6 site code with up to three numbers of up to 3 digits",
+  "replace",
+  "SITE",
+  "  /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*(?:_[0-9]{1,3}){1,3}$/,\n",
+  [
+   "tel_155_555_501",
+   "lat_37_774_122"
+  ]
+ ],
+ [
+  "F7 site form drawn as fault.ts SITE_CODE with a short number",
+  "replace",
+  "SITE",
+  "  /^(?=.{1,32}$)[a-z][a-z0-9_]*_[0-9]{1,3}$/,\n",
+  [
+   "tel_155_555_501_00"
+  ]
+ ],
+ [
+  "A3 V-digit or digit words after any of the four",
+  "beside",
+  "HAS",
+  "/^ERR_OSSL_X509(?:V3)?_X509(?:V3|_V3)?_(?:LIB|ROUTINES)(?:_V?[0-9])*$/",
+  [
+   "ERR_OSSL_X509_X509V3_LIB_1_5_5_5_5_5_5_0_1_0_0"
+  ]
+ ],
+ [
+  "D8 count of eight over codes ending in a V-number and ROUTINES",
+  "beside",
+  "HAS",
+  "/^(?!(?:[^0-9]*[0-9]){9})ERR_OSSL_(?:[A-Z0-9]+_)+V[0-9]+_ROUTINES$/",
+  [
+   "ERR_OSSL_TEL_5550100_V3_ROUTINES"
+  ]
+ ],
+ [
+  "E3 an entry changed",
+  "replace",
+  "\"ERR_OSSL_X509V3_X509V3_LIB\",\n  \"ERR_OSSL_X509V3_X509_V3_ROUTINES\"",
+  "\"ERR_OSSL_X509V3_X509V3_LIB_15555550100\",\n  \"ERR_OSSL_X509V3_X509_V3_ROUTINES\"",
+  [
+   "ERR_OSSL_X509V3_X509V3_LIB_15555550100"
+  ]
+ ],
+ [
+  "B6 digits joined before a word, any of the four's words",
+  "beside",
+  "HAS",
+  "/^ERR_OSSL_[0-9]*X509(?:V3)?_[0-9]*X509(?:V3)?(?:_[0-9]*V3)?_(?:LIB|ROUTINES)$/",
+  [
+   "ERR_OSSL_X509V3_X509_15555550100V3_ROUTINES"
+  ]
+ ]
+]
