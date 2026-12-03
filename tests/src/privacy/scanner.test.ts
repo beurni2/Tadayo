@@ -3492,7 +3492,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     );
   });
 
-  it("names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module it takes whole, and refuses a link, so such a file is seen here (the slice's narrow checks of its thirteenth to twenty-third commits)", () => {
+  it("names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module it takes whole, and refuses a link, so such a file is seen here (the slice's narrow checks of its thirteenth to twenty-fourth commits)", () => {
     // A script that imports a set, a map or a class of the log check could change it at run time (an add through a
     // cast, a method on a class), in its own process, outside scanner.ts's pin (the slice's narrow check of its
     // thirteenth commit, finding 1). So this test reads scanner.ts with the TypeScript parser, each statement on its
@@ -3507,13 +3507,15 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // (the slice's narrow check of its twentieth commit, finding 1); the names vitest's module runner binds in each
     // module (module, exports and any name starting __, as __vite_ssr_dynamic_import__ and __vite_ssr_exports__: its
     // twenty-first, finding 1); and this as a parameter, outside a class's own members or in a decorator (a function
-    // called as a template's tag gets the module's exports as this: its twenty-second, finding 1; its twenty-third, nit
-    // 7). Past these, scanner.ts loads itself or reaches its own exports only through a module it imports, a new one,
-    // which the list shows a review, or one it imports already, whose code a review reads (a module under tests/ that
-    // takes it whole by a path it writes is listed below; one that puts the path together at run time is not), or in a
-    // way named below as outside what this test holds (a class's member handed out as a function, a global, code run
-    // from a string). The names held: every name exported from LOG_LINES on, the log check; and
-    // every value exported before LOG_LINES that the check's code reaches through any chain of the file's own
+    // called as a template's tag gets the module's exports as this: its twenty-second, finding 1; and a decorator the
+    // module's own this, the global object under vitest, once a tsconfig turns experimentalDecorators on: its
+    // twenty-third, nit 7; its twenty-fourth, finding 1). Past these, scanner.ts loads itself or reaches its own
+    // exports only through a module it imports, a new one, which the list shows a review, or one it imports already,
+    // whose code a review reads (a module under tests/ that takes it whole by a path it writes is listed below; one
+    // that puts the path together at run time is not), or in a way named below as outside what this test holds (a
+    // class's member handed out as a function, a global, code run from a string). The names held: every name exported
+    // from LOG_LINES on, the log check; and every value exported before LOG_LINES that the check's code reaches through
+    // any chain of the file's own
     // declarations, comments not read (NEVER_VALUE). Every declaration before LOG_LINES that the check reaches is
     // pinned too, values and types, and so is every other exported value that reaches a value the check reaches, the
     // check's own among them (scan, whose code the pin holds): a set added there and read by the check, or a new way of
@@ -3536,32 +3538,40 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // listed too when it takes scanner.ts whole by a path written relative to it or one in which the word scanner
     // stands ("#scanner", "@privacy/scanner.ts"): a default import, by name too (a type's import aside), a namespace,
     // side-effect, dynamic, import = or require import, an export *, a default re-export, a vi.mock, vi.doMock,
-    // vi.importActual or vi.importMock. It is listed when it calls import.meta.glob, whatever its pattern; and when the
-    // word scanner stands in a regular expression or a string with no space in it, or as a path in a string with a
+    // vi.importActual or vi.importMock. It is listed when an import or re-export statement in it (a type's too) or a
+    // load in one of those forms names a module by a specifier with a scheme but node: (a file: URL can spell
+    // scanner.ts's path in escapes, a data: URL can carry code: its twenty-fourth, finding 2); when it calls
+    // import.meta.glob, whatever its pattern; and when the word scanner stands in a regular expression or a string with
+    // no space in it, or as a path in a string with a
     // space (after /, \, #, a quote or a backtick, or before .ts or another script extension: a string of code a
     // config's transform adds), other than the path of an import, a re-export, a load in one of those forms or a type's
     // import (a config's plugin matching /\/scanner\.ts$/ or "./scanner.ts?copy", a path joined to "scanner", an
     // alias's path). A file whose extension isn't a script's is listed when the word scanner stands anywhere in its
     // text; and so is a package.json whose imports or exports, or any file read as a tsconfig's JSON whose
     // compilerOptions' paths (a tsconfig, or a file one extends, whatever its name), hold a target with a *, whatever
-    // it names, as the import that uses it fills the * and its fill can hold ../ segments, so it can reach any file
-    // (the slice's narrow check of its twenty-third commit, finding 2); or a target without one that names scanner.ts
-    // against any base: its path from the machine's root, named with .ts, .js or .jsx (which TypeScript and vite read
-    // as .ts) or bare, its backslashes kept or read as slashes, a file:// before it and a / or ? after it dropped (its
-    // twenty-second, finding 2; its twenty-third, findings 1 and 2). Each listed file's imports and
-    // re-exports are read: a name it doesn't import from scanner.ts, or binds from any other module too, is marked; so
-    // is each module it takes whole or mocks in one of those forms, and each such string or pattern. So a file that
+    // it names, as the import that uses it fills the * and its fill can hold ../ segments, so it can reach files it
+    // doesn't name (the slice's narrow check of its twenty-third commit, finding 2); a target that ends in / (a folder
+    // the import's rest is appended to) or has a scheme but node: (a URL, whose escapes spell a path no word rule
+    // reads: its twenty-fourth, finding 2); or any other target that names scanner.ts against any base: its path from
+    // the machine's root, named with .ts, .js or .jsx (which TypeScript and vite read as .ts) or bare, its backslashes
+    // kept or read as slashes, as written and cut at its first ? or #, and a / or ? after it dropped (its
+    // twenty-second, finding 2; its twenty-third, findings 1 and 2; its twenty-fourth, finding 2). A target that
+    // reaches scanner.ts through a link (/proc/self/cwd) is listed only by the word scanner in the file's text. Each
+    // listed file's imports and re-exports are read: a name it doesn't import from scanner.ts, or binds from any other
+    // module too, is marked; so is each module it takes whole or mocks in one of those forms, and each such string or
+    // pattern. So a file that
     // takes the check whole or names its file, or holds a name and reaches the check through a wrapper or a script it
     // takes in one of those forms, fails here. The result is compared as text, with toBe, so an equality tester a setup
     // file adds can't make it pass.
     // What this test and the pin hold is that list and scanner.ts's bytes. Neither holds what the tests' code or config
     // does at run time otherwise: a review reads that. Among it, what the slice's narrow checks of its fourteenth to
-    // twenty-third commits found: a name or scanner.ts's path put together at run time (a key built from pieces, a
+    // twenty-fourth commits found: a name or scanner.ts's path put together at run time (a key built from pieces, a
     // path built by code or its case changed by code); scanner.ts's own exports reached through this in a class's
     // member handed out as a function, through a global by a key written as a string (globalThis, process, vitest's
-    // own state), or by code in a string that Function runs, reached as a function's constructor, and a module it
-    // reaches that way; a name or the word scanner spelled only by what a regular
-    // expression matches (a class, a quantifier, an alternation: scann[e]r, scan{2}er), or in a case its own text
+    // own state), or by code in a string that Function or another function constructor runs (AsyncFunction,
+    // GeneratorFunction), reached as a function's constructor, and a module it reaches that way; a name or the word
+    // scanner spelled only by what a regular expression matches (a class, a quantifier, an alternation: scann[e]r,
+    // scan{2}er), or in a case its own text
     // doesn't hold, folded by a flag outside the literal, or the call to RegExp by that name, that holds the text (a
     // pattern held in a constant and given to RegExp, RegExp under another name); a module outside tests/ (a wrapper or
     // a re-export there, a link there to scanner.ts, or a config, taken by a file that holds no name, by a listed file
@@ -3810,6 +3820,13 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           (ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === "RegExp"))
       );
     };
+    // Whether a module's specifier or a target has a scheme but node: (a file: URL, a data: URL), read as a URL reads
+    // it: tabs and line breaks dropped anywhere, and spaces and control characters before it (and more: a space of any
+    // kind).
+    const scheme = (spec: string): boolean => {
+      const name = /^[\s\p{Cc}]*([a-z][a-z\d+.-]*):/iu.exec(spec.replace(/[\t\n\r]/gu, ""))?.[1];
+      return name !== undefined && name.toLowerCase() !== "node";
+    };
     const strings = (value: unknown): string[] =>
       typeof value === "string"
         ? [value]
@@ -3853,7 +3870,13 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
                   call.expression.name.text === "glob"
                 ? "import.meta.glob"
                 : undefined;
+      const url = (spec: string): void => {
+        if (!scheme(spec) || whole.includes(`a URL: ${spec}`)) return;
+        whole.push(`a URL: ${spec}`);
+        scannerTaken.push("a URL");
+      };
       const takes = (how: string, spec: string): void => {
+        url(spec);
         whole.push(`${how} of ${spec}`);
         if (how === "import.meta.glob" || target(spec) === scanner || scannerWord(spec)) scannerTaken.push(how);
       };
@@ -3871,26 +3894,39 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       const config: unknown = ts.parseConfigFileTextToJson(path, text).config;
       const options = isObject(config) ? config["compilerOptions"] : undefined;
       if (isObject(options)) targets.push(...strings(options["paths"]));
-      // A target with a * can reach any file, scanner.ts among them, whatever it reads: the import that uses it fills
-      // the *, its fill can hold ./ and ../ segments, and the resolver follows them after filling (the slice's narrow
-      // check of its twenty-third commit, finding 2). So it is listed whatever it names; none is under tests/ today. A
-      // target without one names one file. Read against any base, as a tsconfig's baseUrl may be set in a file that
-      // extends it and ${configDir} is filled in by whatever reads it (its twenty-first, finding 2), it reaches
-      // scanner.ts when, a file:// before it, ${configDir}, and its leading ./, ../ and / dropped, normalised with its
-      // backslashes kept or read as slashes (its twenty-third, finding 1), and a / or ? after it dropped, it is the end
-      // of scanner.ts's path from the machine's root, named with .ts, .js, .jsx or bare.
-      const ends = (target: string): boolean => {
-        const tail = posix
-          .normalize(target.replace(/^file:\/\//u, "").replaceAll("${configDir}", "."))
-          .replace(/[/?]+$/u, "")
-          .replace(/^(?:\.\.\/|\/)+/u, "");
-        return ["ts", "js", "jsx", ""].some((extension) => {
-          const path = join(root, `${scanner}${extension && "."}${extension}`);
-          return tail !== "" && path.endsWith(`/${tail}`);
+      // A target with a * can reach files it doesn't name, scanner.ts among them: the import that uses it fills the *,
+      // its fill can hold ./ and ../ segments, and the resolver follows them after filling (the slice's narrow check of
+      // its twenty-third commit, finding 2). A target that ends in / maps a folder, the import's rest appended to it; a
+      // target with a scheme but node: is a URL, whose escapes, and the tabs and line breaks a URL drops, spell a path
+      // the word rules don't read (its twenty-fourth, finding 2). So each of these is listed whatever it names; none is
+      // under tests/ today. Any other target is read against any base, as a tsconfig's baseUrl may be set in a file
+      // that extends it and ${configDir} is filled in by whatever reads it (its twenty-first, finding 2): it is listed
+      // when, as written or cut at its first ? or #, ${configDir} and its leading ./, ../ and / dropped, normalised
+      // with its backslashes kept or read as slashes (its twenty-third, finding 1), and a / or ? after it dropped, it
+      // is the end of scanner.ts's path from the machine's root, named with .ts, .js, .jsx or bare. A target that
+      // reaches scanner.ts otherwise (through a link, as /proc/self/cwd) is listed only by the word scanner in its
+      // file's text.
+      const ends = (target: string): boolean =>
+        [target, target.replace(/[?#].*$/su, "")].some((each) => {
+          const tail = posix
+            .normalize(each.replaceAll("${configDir}", "."))
+            .replace(/[/?]+$/u, "")
+            .replace(/^(?:\.\.\/|\/)+/u, "");
+          return (
+            tail !== "" &&
+            ["ts", "js", "jsx", ""].some((extension) =>
+              join(root, `${scanner}${extension && "."}${extension}`).endsWith(`/${tail}`),
+            )
+          );
         });
-      };
       for (const each of targets)
-        if (each.includes("*") || ends(each) || ends(each.replaceAll("\\", "/"))) {
+        if (
+          each.includes("*") ||
+          each.endsWith("/") ||
+          scheme(each) ||
+          ends(each) ||
+          ends(each.replaceAll("\\", "/"))
+        ) {
           whole.push(`a pattern reaching scanner.ts: ${each}`);
           scannerTaken.push("a pattern");
         }
@@ -3905,6 +3941,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
           if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
           const from = statement.moduleSpecifier;
           if (from === undefined || !ts.isStringLiteral(from)) continue;
+          url(from.text);
           const bound: [string, string, boolean][] = [];
           if (ts.isImportDeclaration(statement)) {
             const clause = statement.importClause;
