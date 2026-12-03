@@ -122,5 +122,19 @@ enum ContractExample {
             ##"{"id":"spr_kt_2","version":2,"reason":"membership_change","effective_from":"2026-11-06","days_per_member":1,"slots":[{"weekday":"monday","state":"taken","owner":{"membership_id":"mem_kt_ben","display_name":"Ben","avatar_version":"av_ben_1"},"suggested":false},{"weekday":"tuesday","state":"taken","owner":{"membership_id":"mem_kt_alex","display_name":"Alex"},"suggested":false},{"weekday":"wednesday","state":"taken","owner":{"membership_id":"mem_kt_sam","display_name":"Sam"},"suggested":false},{"weekday":"thursday","state":"taken","owner":{"membership_id":"mem_kt_nina","display_name":"Nina"},"suggested":false},{"weekday":"friday","state":"yours","first_date":"2026-11-13","suggested":true},{"weekday":"saturday","state":"taken","owner":{"membership_id":"mem_kt_maya","display_name":"Maya","avatar_version":"av_maya_1"},"suggested":false}],"my_days":["friday"],"my_state":"confirmed","state":"applied"}"##,
         "confirmScheduleDays.first_day_confirmed":
             ##"{"id":"spr_sp_1","version":1,"reason":"activation","effective_from":"2026-11-02","days_per_member":1,"slots":[{"weekday":"monday","state":"yours","first_date":"2026-11-09","suggested":true},{"weekday":"tuesday","state":"taken","owner":{"membership_id":"mem_sp_maya","display_name":"Maya","avatar_version":"av_maya_1"},"first_date":"2026-11-10","suggested":false},{"weekday":"wednesday","state":"taken","owner":{"membership_id":"mem_sp_alex","display_name":"Alex"},"first_date":"2026-11-11","suggested":false},{"weekday":"thursday","state":"taken","owner":{"membership_id":"mem_sp_sam","display_name":"Sam"},"first_date":"2026-11-12","suggested":false},{"weekday":"friday","state":"available","suggested":false},{"weekday":"saturday","state":"taken","owner":{"membership_id":"mem_sp_nina","display_name":"Nina"},"first_date":"2026-11-07","suggested":false}],"my_days":["monday"],"my_state":"confirmed","state":"open"}"##,
+        "createDrop.added":
+            ##"{"drop_id":"drp_ben_13","occurrence":{"id":"occ_sp_debby_2026_11_13","club_id":"club_sunday_people","star":{"membership_id":"mem_sp_debby","display_name":"Debby","avatar_version":"av_debby_1"},"local_date":"2026-11-13","reveal_at":"2026-11-13T12:00:00Z","close_at":"2026-11-14T06:00:00Z","phase":"collecting"},"media_class":"photo","state":"added","version":1,"allowance":{"added":1,"reserved":0,"limit":3,"photo_added":1,"photo_reserved":0,"photo_limit":2,"external_added":0,"external_reserved":0,"external_limit":1,"is_star":false},"highlight":{"version":0}}"##,
+        "createReservation.held":
+            ##"{"id":"rsv_ben_2","occurrence_id":"occ_sp_debby_2026_11_13","media_class":"photo","expires_at":"2026-11-10T15:11:00Z","allowance":{"added":1,"reserved":1,"limit":3,"photo_added":1,"photo_reserved":1,"photo_limit":2,"external_added":0,"external_reserved":0,"external_limit":1,"is_star":false}}"##,
+        "createUpload.pending":
+            ##"{"id":"upl_ben_1","purpose":"drop_photo","state":"pending","expires_at":"2026-11-11T14:41:00Z","signed_upload":{"url":"https://dev-project.supabase.co/storage/v1/object/upload/sign/uploads/f3a9c1d2e8b7?token=example","method":"PUT","headers":{"Content-Type":"image/jpeg","x-upsert":"false"},"expires_at":"2026-11-10T16:41:00Z"}}"##,
+        "getUpload.ready":
+            ##"{"id":"upl_ben_1","purpose":"drop_photo","state":"ready","expires_at":"2026-11-11T14:41:00Z"}"##,
+        "getUpload.preparing":
+            ##"{"id":"upl_ben_1","purpose":"drop_photo","state":"preparing","expires_at":"2026-11-11T14:41:00Z"}"##,
+        "getUpload.rejected":
+            ##"{"id":"upl_ben_1","purpose":"drop_photo","state":"rejected","rejection":"unsupported_type","expires_at":"2026-11-11T14:41:00Z"}"##,
+        "completeUpload.preparing":
+            ##"{"id":"upl_ben_1","purpose":"drop_photo","state":"preparing","expires_at":"2026-11-11T14:41:00Z"}"##,
     ]
 }

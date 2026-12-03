@@ -6,6 +6,7 @@ import TadayoDesign
 /// (`RootModel`). Hosting a test bundle, it builds nothing and shows the canvas.
 @main
 struct TadayoApp: App {
+    @UIApplicationDelegateAdaptor(TadayoAppDelegate.self) private var delegate
     @State private var launch = AppLaunch.make()
 
     var body: some Scene {
@@ -27,7 +28,11 @@ struct RootView: View {
         switch launch {
         case .live(let graph):
             RoutedView(root: graph.root)
-                .task { await graph.root.start() }
+                .task {
+                    await graph.root.start()
+                    // Spike S1: the adds the share extension left (`ShareFinisher`).
+                    await ShareFinisher.shared.finishAll()
+                }
         case .inert, .unconfigured:
             Palette.canvas.ignoresSafeArea()
         }
@@ -83,14 +88,16 @@ struct RoutedView: View {
             )
             .onChange(of: scenePhase) { _, new in
                 // Back in the app from the background: Home is read again, keeping what shows
-                // until it answers (`RootModel.refreshHome`; T1). While the app only stays
-                // inactive, its timer still reads Home at the opening and the close.
+                // until it answers (`RootModel.refreshHome`; T1), and the adds the share
+                // extension left are run on (spike S1). While the app only stays inactive, its
+                // timer still reads Home at the opening and the close.
                 switch new {
                 case .background:
                     leftTheApp = true
                 case .active where leftTheApp:
                     leftTheApp = false
                     Task { await root.refreshHome() }
+                    Task { await ShareFinisher.shared.finishAll() }
                 default:
                     break
                 }

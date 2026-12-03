@@ -8,9 +8,12 @@
     /// snapshot tests draw each section in light, dark and at three text sizes. It is a
     /// workbench, not a screen of the product, so its headings are plain labels. Its Log out
     /// (spec 23's word) ends the session as Leave sign-in does, so a dev build can sign in again
-    /// before the product's account screen exists.
+    /// before the product's account screen exists. The spikes' workbenches open from one Spikes
+    /// menu at the top left, so the bar keeps room for Log out: three links there pushed it out of
+    /// the bar on iOS 26.
     struct LabView: View {
         let logOut: @MainActor () async -> Void
+        @State private var spike: LabSpike?
 
         var body: some View {
             NavigationStack {
@@ -25,14 +28,41 @@
                 .background(Palette.canvas)
                 .navigationTitle("Lab")
                 .toolbar {
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        NavigationLink("Video (S3)") { LabVideoSpike() }
-                        NavigationLink("Links (S6)") { LabLinkSpike(links: .shared) }
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu("Spikes") {
+                            ForEach(LabSpike.allCases) { spike in
+                                Button(spike.title) { self.spike = spike }
+                            }
+                        }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Log out") { Task { await logOut() } }
                     }
                 }
+                .navigationDestination(item: $spike) { $0.view }
+            }
+        }
+    }
+
+    /// The spikes' workbenches the Lab opens: S3's video, S6's links and S1's share adds.
+    enum LabSpike: String, CaseIterable, Identifiable, Hashable {
+        case video, links, share
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .video: "Video (S3)"
+            case .links: "Links (S6)"
+            case .share: "Share (S1)"
+            }
+        }
+
+        @MainActor @ViewBuilder var view: some View {
+            switch self {
+            case .video: LabVideoSpike()
+            case .links: LabLinkSpike(links: .shared)
+            case .share: LabShareSpike()
             }
         }
     }

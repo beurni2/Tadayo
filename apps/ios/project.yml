@@ -123,8 +123,11 @@ targets:
     sources:
       - path: TadayoShare
       - path: Shared
+    # Spike S1 (docs/plans/ios-b2-spike-share.md): the extension reads the session from the shared
+    # keychain item and makes its own calls, with the API client the app uses.
     dependencies:
       - package: TadayoCore
+      - package: TadayoAPI
     entitlements:
       path: TadayoShare/TadayoShare.entitlements
       properties:
@@ -148,6 +151,11 @@ targets:
               NSExtensionActivationSupportsImageWithMaxCount: 6
               NSExtensionActivationSupportsWebURLWithMaxCount: 1
               NSExtensionActivationSupportsText: true
+        # The same build settings as the app's (BuildSettings.swift reads them in both targets).
+        TadayoEnvironment: $(TADAYO_ENVIRONMENT)
+        TadayoAPIBaseURL: $(TADAYO_API_BASE_URL)
+        TadayoSupabaseURL: $(TADAYO_SUPABASE_URL)
+        TadayoSupabasePublishableKey: $(TADAYO_SUPABASE_PUBLISHABLE_KEY)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.tadayo.share

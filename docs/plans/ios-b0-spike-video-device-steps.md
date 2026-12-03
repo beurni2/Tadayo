@@ -6,7 +6,7 @@ About 10 minutes. Tick or cross each line and send the list back. After each par
 
 **How to get it.** TestFlight, once I tell you the build is uploaded and Apple has processed it. Install it over the build you have.
 
-**Where it is.** Open the Lab tab (the fourth tab). At the top left, tap **Video (S3)**.
+**Where it is.** Open the Lab tab (the fourth tab). At the top left, tap **Spikes**, then **Video (S3)**.
 
 **Before you start.** If the TikTok app is on your iPhone, the first pass is with it installed. Part F asks for one pass with it removed, if you don't mind removing it; skip F if you do.
 
