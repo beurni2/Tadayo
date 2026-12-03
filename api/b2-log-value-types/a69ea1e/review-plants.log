@@ -1,0 +1,82 @@
+scratch: 9d2d14c0 scratch: the twenty-third commit's scanner.test.ts, for the review's harness
+scratch: 8f9ed3d6 B2 · api · log-value-types: the narrow check of the twenty-first commit's fixes (the module runner's names refused in scanner.ts, a tsconfig's paths read against any base, the boundary's words)
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+8306230e98d33d3e70c3c676dff647c67f053ea4748975dba0d070889131327b  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+== nothing-control: SURVIVED rc=0 ['Tests  129 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (INERT (probe fails))
+== this-tag-self: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+       
++ this
+== this-tag-namespace2: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+       
++ this
+== top-this-worker: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+       
++ this
+== operations-load: SURVIVED rc=0 ['Tests  129 passed (129)'] | probe rc=0 ['Tests  130 passed (130)'] (live)
+== tsconfig-ts-control: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+== tsconfig-js-split: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+== tsconfig-js-split-ext: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+== tsconfig-backslash-split: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+== tsconfig-absolute-split: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+== tsconfig-dotdot-split: CAUGHT rc=1 ['Tests  1 failed | 126 passed (127)'] | probe rc=1 ['Tests  1 failed | 126 passed (127)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/log-lines.test.ts [ src/privacy/log-lines.test.ts ]
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+== pkg-imports-ts-control: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+       
++ package.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.ts]
+== pkg-imports-js-split: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+       
++ package.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.js]
+== pkg-imports-dotdot-split: CAUGHT rc=1 ['Tests  1 failed | 128 passed (129)'] | probe rc=1 ['Tests  1 failed | 129 passed (130)'] (live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts a
+     FAIL  src/privacy/scanner.test.ts > the API's log as the scanner reads it (T52, T16; the outside audit's A14) > names every file under tests/ that spells out a name scanner.ts exports to the log check
+       
+- Expected
+       
++ package.json: [a pattern reaching scanner.ts: ./src/privacy/sc*/..]
+after: 8f9ed3d6 status: 
+review-done

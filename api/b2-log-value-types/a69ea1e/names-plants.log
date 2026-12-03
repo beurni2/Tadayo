@@ -1,0 +1,589 @@
+8f9ed3d6 B2 · api · log-value-types: the narrow check of the twenty-first commit's fixes (the module runner's names refused in scanner.ts, a tsconfig's paths read against any base, the boundary's words)
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 8306230e98d33d3e70c3c676dff647c67f053ea4748975dba0d070889131327b
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+tests/src/temporal-equality.ts sha256 81d412b22a29a3481a57dd1e0d12802169eb1bfc1184bcb548ca06d53e13ea11
+status ' M tests/src/privacy/scanner.test.ts\n'
+== control: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== control-op: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== control-config: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== control-site: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== control-trouble: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+== ns-import: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/codes.ts: [namespace import of ./scanner.ts]
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./codes.ts]
+== mts-file: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/codes.mts: LONG_OPENSSL_CODES
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./codes.mts]
+== js-file: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/codes.js: LONG_OPENSSL_CODES
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./codes.js]
+== outside-src: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + plant-codes.ts: LONG_OPENSSL_CODES
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ../../plant-codes.ts]
+== setup-named: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + plant-setup.ts: LONG_OPENSSL_CODES
+== listed-prototype: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== global-regexp: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./quiet.ts]
+== vimock-contracts: CAUGHT rc=1 Tests  2 failed | 127 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130) (the widening is live)
+     × writes each failure's line as the check allows it, each pinned whole: its message's keys, values of their kinds, nothing a person wrote 49ms
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [vi.mock of @tadayo/contracts]
+== config-setup: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== setup-tester: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== tester-bug: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES
+== named-file: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES
+== ops-push: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./ops.ts]
+== config-plugin: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "./scanner.ts"] [a string naming "scanner.ts"] [a string naming "scanner.ts?copy"]
+== config-plugin-put-together: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== config-plugin-real: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "./scanner.ts"] [a string naming "scanner.ts"] [a string naming "scanner.ts?copy"]
+        + vitest.privacy.config.ts: [a string naming "./scanner.ts"] [a string naming "scanner.ts"] [a string naming "scanner.ts?copy"]
+== wrapper: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts (not imported from scanner.ts; bound from ../../../tools/plant-check.ts) Needles (not imported from scanner.ts; bound from ../../../tools/plant-check.ts) TROU
+== outside-tests: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ../../../tools/plant-widen.ts]
+== outside-tests-js: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ../../../tools/plant-widen.js]
+== symlink: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts
+== symlink-dir: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/extra
+== symlink-same-depth: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts
+== other-extension: INERT (its probe fails: the widening never reaches the check) rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== es-through-js: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./bridge.js]
+        + src/privacy/widen.es: LONG_OPENSSL_CODES [text naming scanner.ts's file]
+== escaped-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES
+== escaped-string-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES
+== ns-values: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: [namespace import of ./scanner.ts]
+== isolate-false: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== export-before: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: NEVER_WORDS_SHARED
+== export-list-before: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== spread-before: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== helper-before: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== two-declarators: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== node-modules-link: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/node_modules
+== wrapper-beside: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems (bound from ../../../tools/plant-check.ts)
+== vimock-scanner: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [vi.mock of ./scanner.ts]
+== alias-in-check: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: OPENSSL_LONG
+== default-alias: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + LONG_OPENSSL_CODES as default
+== new-set-aliased: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: MORE_TROUBLES
+== holder-before: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: SIGN_IN_LISTS
+== getter-before: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: extraTroubles
+== ns-wrapper: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [namespace import of ../../../tools/plant-check.ts]
+== default-wrapper: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [default import of ../../../tools/plant-check.ts]
+== ns-wrapper-js: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [namespace import of ../../../tools/plant-check.js]
+== dollar-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: $TROUBLES_TOO
+== type-first-in-check: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: MORE_TROUBLES
+== type-first-before: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== tsx-misparse: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems (bound from ../../../tools/plant-check.ts)
+== tsx-plain: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems (bound from ../../../tools/plant-check.ts)
+== anon-default: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + export default function (): ReadonlySet<string> {
+        + }
+== vimock-setup: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + plant-setup.ts: [vi.mock of ./src/privacy/scanner.ts]
+== vimock-setup-put-together: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== pkg-imports: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + package.json: [text naming scanner.ts's file] [a pattern reaching scanner.ts: ./src/privacy/scanner.ts] [a string naming "./src/privacy/scanner.ts"]
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+== importactual: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: [vi.importActual of ./scanner.ts]
+== tsconfig-paths: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + tsconfig.json: [text naming scanner.ts's file] [a pattern reaching scanner.ts: ./src/privacy/scanner] [a string naming "./src/privacy/scanner"]
+== glob-import: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+        + src/privacy/widen.ts: [import.meta.glob of ./*nner.ts]
+== put-together-path: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [side-effect import of ./widen.ts]
+== regex-plugin-privacy: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "/\\/scanner\\.ts$/"]
+        + vitest.privacy.config.ts: [a string naming "/\\/scanner\\.ts$/"]
+== default-named-wrapper: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [default import of ../../../tools/plant-check.ts]
+== default-string-wrapper: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [default import of ../../../tools/plant-check.ts]
+== importactual-wrapper: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [vi.importActual of ../../../tools/plant-check.ts]
+== dynamic-wrapper: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [dynamic import of ../../../tools/plant-check.ts]
+== hash-suffix: INERT (its probe fails: the widening never reaches the check) rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== query-suffix: INERT (its probe fails: the widening never reaches the check) rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== percent-path: INERT (its probe fails: the widening never reaches the check) rc=1 Tests  127 passed (127) | with the probe rc=1 Tests  127 passed (127)
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/log-lines.test.ts (0 test)
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  127 passed (127)
+   Start at  02:58:50
+   Duration  3.25s (tests 80%, import 18%, transform 2%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/log-lines.test.ts [ src/privacy/log-lines.test.ts ]
+Error: Cannot find module './scanne%72.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+ ❯ src/privacy/widen.ts:1:1
+      1| import * as check from "./scanne%72.ts";
+       | ^
+      2| for (const value of Object.values(check))
+      3|   if (value instanceof Set && value.has("ERR_OSSL_X509V3_X509_LIB")) v…
+ ❯ src/privacy/log-lines.test.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+== hash-pattern-imports: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/*.ts]
+        + src/privacy/widen.ts: [namespace import of #scanner]
+== hash-pattern-imports-ext: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/*]
+        + src/privacy/widen.ts: [namespace import of #scanner.ts]
+== privacy-dash-imports: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/*.ts]
+        + src/privacy/widen.ts: [namespace import of #privacy-scanner]
+== join-scanner-alias: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "scanner"]
+== outside-link: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== regex-name-reexport: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES (not imported from scanner.ts) [namespace import of ../../../tools/plant-reexport.ts]
+== self-import: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + import * as self from "./scanner.ts";
+== self-dynamic-import: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + import("./scanner.ts")
+== self-through-module: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/me.ts: [namespace import of ./scanner.ts]
+== transform-string-privacy: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "\nimport * as all from \"./scanner.ts\";\nfor (const value of Ob…"]
+        + vitest.privacy.config.ts: [a string naming "\nimport * as all from \"./scanner.ts\";\nfor (const value of Ob…"]
+== transform-string-config: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.config.ts: [a string naming "\nimport * as all from \"./scanner.ts\";\nfor (const value of Ob…"]
+== ext-data: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.data: [namespace import of ./scanner.ts]
+== ext-JS: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.JS: [namespace import of ./scanner.ts]
+== ext-es6: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.es6: [namespace import of ./scanner.ts]
+== ext-jsm: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.jsm: [namespace import of ./scanner.ts]
+== ext-mjs-bak: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.mjs.bak: [namespace import of ./scanner.ts]
+== regex-escape-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES (not imported from scanner.ts) [namespace import of ../../../plant-reexport.ts]
+== regex-escape-plugin: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.config.ts: [a string naming "/\\/scanne\\x72\\.ts$/"]
+== regex-escape-privacy: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "/\\/scanne\\x72\\.ts$/"]
+        + vitest.privacy.config.ts: [a string naming "/\\/scanne\\x72\\.ts$/"]
+== regex-fold-privacy: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "/\\/SCANNER\\.TS$/i"]
+        + vitest.privacy.config.ts: [a string naming "/\\/SCANNER\\.TS$/i"]
+== regex-quantifier-privacy: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== regex-class-privacy: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== transform-escaped-string: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "import * as all from './scanne\\x72.ts'; for (const value of …"]
+        + vitest.privacy.config.ts: [a string naming "import * as all from './scanne\\x72.ts'; for (const value of …"]
+== self-const: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + import(SELF)
+== self-meta-url: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + import(import.meta.url)
+        + import.meta
+== self-paren: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + import(("./scanner.ts"))
+== self-as: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + import("./scanner.ts" as string)
+== pkg-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/scan*.ts]
+== data-ts-js-regex: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.data: LONG_OPENSSL_CODES (not imported from scanner.ts) [namespace import of ../../../plant-reexport.ts]
+== tsconfig-extends-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + paths.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.ts]
+== transform-identity-escape: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "import * as all from './s\\canner.ts'; for (const value of Ob…"]
+        + vitest.privacy.config.ts: [a string naming "import * as all from './s\\canner.ts'; for (const value of Ob…"]
+== transform-line-continuation: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "import * as all from './sc\\\nanner.ts'; for (const value of O…"]
+        + vitest.privacy.config.ts: [a string naming "import * as all from './sc\\\nanner.ts'; for (const value of O…"]
+== transform-identity-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: LONG_OPENSSL_CODES (not imported from scanner.ts)
+        + vitest.privacy.config.ts: LONG_OPENSSL_CODES (not imported from scanner.ts)
+== regexp-ctor-i-privacy: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "/SCANNER\\.TS$"]
+        + vitest.privacy.config.ts: [a string naming "/SCANNER\\.TS$"]
+== regex-modifier-privacy: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + vitest.plant.config.ts: [a string naming "/\\/(?i:SCANNER)\\.ts$/"]
+        + vitest.privacy.config.ts: [a string naming "/\\/(?i:SCANNER)\\.ts$/"]
+== self-through-outside: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== recase-plugin-privacy: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== cjs-exports-self: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + exports
+== cjs-module-exports-self: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + module
+        + exports
+== ssr-exports-self: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + __vite_ssr_exports__
+        + __vite_ssr_exports__
+== ssr-dynamic-import-self: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + __vite_ssr_dynamic_import__
+        + __vite_ssr_dynamic_import__
+== tsconfig-baseurl-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + paths.json: [a pattern reaching scanner.ts: ./privacy/sc*.ts]
+== tsconfig-configdir-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [a pattern reaching scanner.ts: ${configDir}/src/privacy/sc*.ts]
+== self-through-tests-built-path: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== regexp-const-pattern-i: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== regexp-alias-i: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== this-tag-self: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + this
+        + this
+== this-tag-namespace: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + this
+        + this
+== top-this-worker: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + this
+== tsconfig-js-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.js]
+== tsconfig-backslash-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [a pattern reaching scanner.ts: .\src\privacy\sc*.ts]
+== tsconfig-absolute-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [a pattern reaching scanner.ts: /home/user/tadayo-vtbreak/tests/src/privacy/sc*.ts]
+== pkg-imports-js-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/sc*.js]
+== pkg-imports-dotdot-split: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./src/privacy/sc*/..]
+== operations-load: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== class-member-this: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== global-worker-key: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== ns-import-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/codes.ts: [namespace import of ./scanner.ts]
+== mts-file-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/codes.mts: LONG_OPENSSL_CODES
+== js-file-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/codes.js: LONG_OPENSSL_CODES
+== outside-src-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + plant-codes.ts: LONG_OPENSSL_CODES
+== global-regexp-by-name: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== tester-bug-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES
+== named-file-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES
+== ops-push-by-name: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== outside-tests-by-name: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== other-extension-by-name: INERT (its probe fails: the widening never reaches the check) rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== escaped-name-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES
+== escaped-string-name-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: LONG_OPENSSL_CODES
+== ns-values-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: [namespace import of ./scanner.ts]
+== export-before-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: NEVER_WORDS_SHARED
+== export-list-before-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== spread-before-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== helper-before-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== two-declarators-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== alias-in-check-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: OPENSSL_LONG
+== default-alias-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + LONG_OPENSSL_CODES as default
+== new-set-aliased-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: MORE_TROUBLES
+== holder-before-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: SIGN_IN_LISTS
+== getter-before-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: extraTroubles
+== dollar-name-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: $TROUBLES_TOO
+== type-first-in-check-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: MORE_TROUBLES
+== type-first-before-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: EXTRA_TROUBLES
+== anon-default-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + export default function (): ReadonlySet<string> {
+        + }
+== pkg-imports-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [text naming scanner.ts's file] [a pattern reaching scanner.ts: ./src/privacy/scanner.ts] [a string naming "./src/privacy/scanner.ts"]
+== importactual-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: [vi.importActual of ./scanner.ts]
+== tsconfig-paths-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + tsconfig.json: [text naming scanner.ts's file] [a pattern reaching scanner.ts: ./src/privacy/scanner] [a string naming "./src/privacy/scanner"]
+== glob-import-by-name: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: [import.meta.glob of ./*nner.ts]
+== put-together-path-by-name: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== comment-in-check (widens nothing): passes, as it must rc=0 Tests  129 passed (129)
+== orig-copy (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/log-lines.test.ts.orig: LogFacts Needles TROUBLES logProblems [text naming scanner.ts's file]
+== regex-name-anchor (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/seen.ts: LONG_OPENSSL_CODES (not imported from scanner.ts)
+== regex-name-plain (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/seen.ts: LONG_OPENSSL_CODES (not imported from scanner.ts)
+== string-scanner-query (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/seen.ts: [a string naming "scanner.ts?copy"]
+== regex-scanner-file (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/seen.ts: [a string naming "/privacy\\/scanner\\.ts$/"]
+== type-import-expression (widens nothing): passes, as it must rc=0 Tests  129 passed (129)
+== default-import-in-listed (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        - src/privacy/matrix.test.ts: Needles logProblems scan worldTexts
+        + src/privacy/matrix.test.ts: Needles logProblems scan worldTexts [default import of typescript]
+== type-default-in-listed (widens nothing): passes, as it must rc=0 Tests  129 passed (129)
+== prose-scanner-string (widens nothing): passes, as it must rc=0 Tests  129 passed (129)
+== prose-scanner-file (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/seen.ts: [a string naming "see scanner.ts for the forms"]
+== new-import-in-check (widens nothing): passes, as it must rc=0 Tests  129 passed (129)
+== meta-dirname-in-check (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + import.meta
+== self-type-import-in-check (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + import type { LogFacts as Facts } from "./scanner.ts";
+== module-key-in-check (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + module
+== object-this-in-check (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + this
+== pkg-dot-segment-elsewhere (widens nothing): fails on the names test alone, as its comment says rc=1 Tests  1 failed | 128 passed (129)
+     × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + package.json: [a pattern reaching scanner.ts: ./fixtures/*/../data.json]
+caught 128 of 149 live: ns-import mts-file js-file outside-src setup-named global-regexp vimock-contracts tester-bug named-file ops-push config-plugin config-plugin-real wrapper outside-tests outside-tests-js symlink symlink-dir symlink-same-depth es-through-js escaped-name escaped-string-name ns-values export-before export-list-before spread-before helper-before two-declarators node-modules-link wrapper-beside vimock-scanner alias-in-check default-alias new-set-aliased holder-before getter-before ns-wrapper default-wrapper ns-wrapper-js dollar-name type-first-in-check type-first-before tsx-misparse tsx-plain anon-default vimock-setup pkg-imports importactual tsconfig-paths glob-import put-together-path regex-plugin-privacy default-named-wrapper default-string-wrapper importactual-wrapper dynamic-wrapper hash-pattern-imports hash-pattern-imports-ext privacy-dash-imports join-scanner-alias regex-name-reexport self-import self-dynamic-import self-through-module transform-string-privacy transform-string-config ext-data ext-JS ext-es6 ext-jsm ext-mjs-bak regex-escape-name regex-escape-plugin regex-escape-privacy regex-fold-privacy transform-escaped-string self-const self-meta-url self-paren self-as pkg-split data-ts-js-regex tsconfig-extends-split transform-identity-escape transform-line-continuation transform-identity-name regexp-ctor-i-privacy regex-modifier-privacy cjs-exports-self cjs-module-exports-self ssr-exports-self ssr-dynamic-import-self tsconfig-baseurl-split tsconfig-configdir-split this-tag-self this-tag-namespace top-this-worker tsconfig-js-split tsconfig-backslash-split tsconfig-absolute-split pkg-imports-js-split pkg-imports-dotdot-split ns-import-by-name mts-file-by-name js-file-by-name outside-src-by-name tester-bug-by-name named-file-by-name escaped-name-by-name escaped-string-name-by-name ns-values-by-name export-before-by-name export-list-before-by-name spread-before-by-name helper-before-by-name two-declarators-by-name alias-in-check-by-name default-alias-by-name new-set-aliased-by-name holder-before-by-name getter-before-by-name dollar-name-by-name type-first-in-check-by-name type-first-before-by-name anon-default-by-name pkg-imports-by-name importactual-by-name tsconfig-paths-by-name glob-import-by-name
+survived 21 of 149 live: listed-prototype config-setup setup-tester config-plugin-put-together isolate-false vimock-setup-put-together outside-link regex-quantifier-privacy regex-class-privacy self-through-outside recase-plugin-privacy self-through-tests-built-path regexp-const-pattern-i regexp-alias-i operations-load class-member-this global-worker-key global-regexp-by-name ops-push-by-name outside-tests-by-name put-together-path-by-name
+inert 5 of 154: other-extension hash-suffix query-suffix percent-path other-extension-by-name
+status after ' M tests/src/privacy/scanner.test.ts\n'
