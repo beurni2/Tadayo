@@ -105,9 +105,7 @@ enum AppLaunch {
         info: [String: Any], store: any SessionStore, connections: Connections = Connections(),
         links vault: any InvitationLinkVault = InMemoryInvitationLinkVault()
     ) -> AppGraph? {
-        guard let supabase = SupabaseConfiguration(info: info),
-            let api = (info["TadayoAPIBaseURL"] as? String).flatMap(URL.init(string:)),
-            api.scheme == "https", api.host() != nil
+        guard let supabase = SupabaseConfiguration(info: info), let api = apiURL(info: info)
         else { return nil }
         let auth = SupabaseAuth(configuration: supabase, transport: connections)
         let session = SessionManager(auth: auth, store: store)
@@ -116,31 +114,13 @@ enum AppLaunch {
         let root = RootModel(
             session: session, auth: auth, accounts: accounts, clubs: accounts, calendar: accounts,
             selection: DefaultsClubSelection(), links: links,
-            left: { connections.reset() })
+            left: { connections.reset() },
+            keepRoster: { list, accountID in
+                try? ShareContainer.roster?.write(ShareRoster(list: list, accountID: accountID))
+            },
+            forgetRoster: { ShareContainer.forgetAccount() })
+        ShareFinisher.shared.configure(accounts: accounts)
         return AppGraph(root: root, connections: connections, links: links)
-    }
-}
-
-extension KeychainSessionStore {
-    /// The store for the build's environment (`TadayoEnvironment`, filled by `project.yml`); nil
-    /// with none, and the app then builds nothing.
-    init?(info: [String: Any], service: String = KeychainSessionStore.appService) {
-        guard let environment = info["TadayoEnvironment"] as? String, !environment.isEmpty
-        else { return nil }
-        self.init(environment: environment, service: service)
-    }
-}
-
-extension SupabaseConfiguration {
-    /// From the Info.plist keys `project.yml` fills: an https project URL and a publishable key.
-    /// Anything else, a secret key above all (T56), is no configuration.
-    init?(info: [String: Any]) {
-        guard let url = (info["TadayoSupabaseURL"] as? String).flatMap(URL.init(string:)),
-            url.scheme == "https", let host = url.host(), !host.isEmpty,
-            let key = info["TadayoSupabasePublishableKey"] as? String,
-            key.hasPrefix("sb_publishable_"), key.count > "sb_publishable_".count
-        else { return nil }
-        self.init(projectURL: url, publishableKey: key)
     }
 }
 
@@ -177,8 +157,9 @@ final class Connections: HTTPTransport, @unchecked Sendable {
 }
 
 /// The API, through whichever session `Connections` holds at the time of each call: the
-/// account's calls, the club calls and the calendar's.
-struct Accounts: AccountService, ClubService, CalendarService {
+/// account's calls, the club calls, the calendar's, and the drop calls that finish an add the share
+/// extension left (`ShareFinisher`).
+struct Accounts: AccountService, ClubService, CalendarService, DropService {
     let serverURL: URL
     let session: SessionManager
     let connections: Connections
@@ -285,5 +266,35 @@ struct Accounts: AccountService, ClubService, CalendarService {
     ) async throws(APIFailure) -> ScheduleProposal {
         try await client.confirm(
             weekdays, in: proposalID, expectedVersion: expectedVersion, key: key)
+    }
+
+    func reservePhoto(in occurrenceID: String, key: IdempotencyKey) async throws(DropFailure)
+        -> String
+    {
+        try await client.reservePhoto(in: occurrenceID, key: key)
+    }
+
+    func createPhotoUpload(
+        reservationID: String, contentType: String, byteSize: Int, key: IdempotencyKey
+    ) async throws(DropFailure) -> PendingUpload {
+        try await client.createPhotoUpload(
+            reservationID: reservationID, contentType: contentType, byteSize: byteSize, key: key)
+    }
+
+    func completeUpload(_ uploadID: String) async throws(DropFailure) -> UploadState {
+        try await client.completeUpload(uploadID)
+    }
+
+    func upload(_ uploadID: String) async throws(DropFailure) -> UploadState {
+        try await client.upload(uploadID)
+    }
+
+    func createPhotoDrop(
+        in occurrenceID: String, reservationID: String, uploadID: String, caption: String?,
+        key: IdempotencyKey
+    ) async throws(DropFailure) -> String {
+        try await client.createPhotoDrop(
+            in: occurrenceID, reservationID: reservationID, uploadID: uploadID, caption: caption,
+            key: key)
     }
 }

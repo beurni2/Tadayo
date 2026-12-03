@@ -150,6 +150,9 @@ public struct FriendDates: Sendable, Equatable {
     let current: @MainActor () -> Bool
     let gone: @MainActor () async -> Void
     let signedOut: @MainActor () async -> Void
+    /// Each roster read that answered while current, as the server sent it: the app keeps it as
+    /// the share extension's roster cache (`docs/plans/ios-b2-spike-share.md` section 0.5).
+    let read: @MainActor (MemberList) -> Void
     private var reads = 0
     /// Made once the list, read again for a not found, still held the club, and no read has
     /// answered since: a not found then fails rather than reading the list again, as Home does
@@ -160,8 +163,10 @@ public struct FriendDates: Sendable, Equatable {
         club: ClubSummary, clubs: any ClubService, deviceZone: TimeZone = .autoupdatingCurrent,
         current: @escaping @MainActor () -> Bool = { true }, relisting: Bool = false,
         gone: @escaping @MainActor () async -> Void = {},
-        signedOut: @escaping @MainActor () async -> Void = {}
+        signedOut: @escaping @MainActor () async -> Void = {},
+        read: @escaping @MainActor (MemberList) -> Void = { _ in }
     ) {
+        self.read = read
         self.relisting = relisting
         self.club = club
         self.clubs = clubs
@@ -203,6 +208,7 @@ public struct FriendDates: Sendable, Equatable {
         case .success(let members):
             relisting = false
             roster = .loaded(FriendsShown(members, state: club.state, deviceZone: deviceZone))
+            read(members)
         case .failure(let failure):
             if let failed = await settle(failure), !quiet { roster = .failed(failed) }
         }

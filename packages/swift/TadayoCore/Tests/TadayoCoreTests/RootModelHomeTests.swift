@@ -212,14 +212,17 @@ final class Counter: @unchecked Sendable {
 
     func root(
         _ accounts: FakeAccounts, calendar: FakeCalendar, clubs: any ClubService = FakeClubs(),
-        auth: FakeAuth = FakeAuth()
+        auth: FakeAuth = FakeAuth(),
+        keepRoster: @escaping @MainActor (MemberList, String) -> Void = { _, _ in },
+        forgetRoster: @escaping @MainActor () -> Void = {}
     ) -> RootModel {
         RootModel(
             session: SessionManager(
                 auth: auth, store: InMemorySessionStore(stored), now: { [start] in start }),
             auth: auth, accounts: accounts, clubs: clubs, calendar: calendar,
             selection: InMemoryClubSelection(), now: { [clock] in clock.now },
-            sleep: { [parked] in await parked.sleep(until: $0) })
+            sleep: { [parked] in await parked.sleep(until: $0) }, keepRoster: keepRoster,
+            forgetRoster: forgetRoster)
     }
 
     /// No-days Home for `club` (Kitchen table unless named), with its newest past day, if any.

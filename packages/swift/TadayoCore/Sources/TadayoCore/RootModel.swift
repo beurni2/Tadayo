@@ -297,6 +297,13 @@ import Observation
     let now: @Sendable () -> ContinuousClock.Instant
     let sleep: @Sendable (ContinuousClock.Instant) async throws -> Void
     let left: @MainActor () -> Void
+    /// Each roster Friends or + Add read for the selected club, with the account it was read for:
+    /// the app keeps it as the share extension's roster cache (`docs/plans/ios-b2-spike-share.md`
+    /// section 0.5). `forgetRoster` removes that cache and the adds kept for the app to finish,
+    /// wherever the club selection is forgotten: Leave sign-in, and a launch with no session
+    /// (T11; Q26).
+    let keepRoster: @MainActor (MemberList, String) -> Void
+    let forgetRoster: @MainActor () -> Void
     /// The invitation links the account keeps (ADR-037): each club list read settles them, the
     /// setup lists and Club details made here share them, and Leave sign-in forgets them.
     let links: InvitationLinkBook
@@ -316,8 +323,12 @@ import Observation
         sleep: @escaping @Sendable (ContinuousClock.Instant) async throws -> Void = {
             try await Task.sleep(until: $0, clock: .continuous)
         },
-        left: @escaping @MainActor () -> Void = {}
+        left: @escaping @MainActor () -> Void = {},
+        keepRoster: @escaping @MainActor (MemberList, String) -> Void = { _, _ in },
+        forgetRoster: @escaping @MainActor () -> Void = {}
     ) {
+        self.keepRoster = keepRoster
+        self.forgetRoster = forgetRoster
         self.session = session
         self.auth = auth
         self.accounts = accounts
@@ -356,6 +367,7 @@ import Observation
         }
         guard signedIn else {
             selection.forget()
+            forgetRoster()
             links.forget()
             return showSignIn(welcome: welcome)
         }
@@ -422,6 +434,7 @@ import Observation
         }
         forgetClubs()
         selection.forget()
+        forgetRoster()
         links.forget()
         route = .leaving
         let forgotten = await session.signOut()
@@ -622,7 +635,11 @@ import Observation
                 self?.rosterRelisting[reader] = club.id
                 await self?.loadClubs()
             },
-            signedOut: { [weak self] in await self?.endedByServer() })
+            signedOut: { [weak self] in await self?.endedByServer() },
+            read: { [weak self] list in
+                guard let self, epoch == made, let account else { return }
+                keepRoster(list, account.id)
+            })
     }
 
     /// `G01-create` as the tabs first show, once, after Welcome's Create a club

@@ -28,6 +28,7 @@
                     ToolbarItemGroup(placement: .topBarLeading) {
                         NavigationLink("Video (S3)") { LabVideoSpike() }
                         NavigationLink("Links (S6)") { LabLinkSpike(links: .shared) }
+                        NavigationLink("Share (S1)") { LabShareSpike() }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Log out") { Task { await logOut() } }

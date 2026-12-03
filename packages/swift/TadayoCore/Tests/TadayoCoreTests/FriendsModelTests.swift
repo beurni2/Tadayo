@@ -389,6 +389,37 @@ extension RootModelHomeTests {
         #expect(clubs.calls == ["members club_kitchen"])
     }
 
+    @Test func eachCurrentRosterReadIsHandedOnWithItsAccountForTheShareCache() async {
+        // `docs/plans/ios-b2-spike-share.md` section 0.5: Friends' and + Add's reads of the
+        // selected club, as the server sent them, under the account they were read for; a read
+        // that failed, or answered for a club no longer selected, hands on nothing.
+        let roster = kitchenRoster([])
+        var handed: [(MemberList, String)] = []
+        let clubs = FakeClubs(members: [
+            .success(roster), .success(roster), .failure(.network), .success(roster),
+        ])
+        let root = root(
+            FakeAccounts(me: [.success(ben)], clubs: [.success(list(kitchen, sunday))]),
+            calendar: FakeCalendar(
+                home: [
+                    .success(home(.noDays(recentDays: []))),
+                    .success(home(.noDays(recentDays: []), of: sunday)),
+                ]),
+            clubs: clubs, keepRoster: { handed.append(($0, $1)) })
+        await root.start()
+        await root.friends()?.load()
+        await root.addRoster()?.load()
+        #expect(handed.map(\.0) == [roster, roster])
+        #expect(handed.map(\.1) == [ben.id, ben.id])
+        await root.friends()?.load()
+        #expect(handed.count == 2)
+        let stale = root.friends()!
+        await root.select(sunday.id)
+        await stale.load()
+        #expect(clubs.calls.last == "members club_kitchen")
+        #expect(handed.count == 2)
+    }
+
     @Test func noFriendsModelForAClubThatHasntStartedOrIsSuspended() async {
         for state in [ClubState.proposed, .suspended] {
             let club = summary("club_kitchen", "Kitchen table", state)
