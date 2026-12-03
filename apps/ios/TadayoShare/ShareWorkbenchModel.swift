@@ -177,16 +177,18 @@ import UniformTypeIdentifiers
         // Spike S2: the memory before the conversion, then the photo's own size and type, are
         // written first, so they're in the log even if the system ends the extension while
         // converting. The footprint is read every 10 ms while it converts, since the process's
-        // own peak may be an earlier share's. The check for metadata left comes after
+        // own peak may be an earlier share's. A conversion that fails is marked too, so the log
+        // tells it from one the system ended. The check for metadata left comes after
         // `converted`, so the conversion's time holds the conversion alone.
         clock.record(MemoryUse.read(at: .add))
         async let signedIn = Self.result { () async throws(APIFailure) in try await client.me() }
         let sampler = PeakSampler(read: { MemoryUse.footprint() })
         let converted = await Self.convert(provider, into: queue.folder, timings: clock.file)
         let sampledPeak = sampler.stop()
+        let ended: ShareTimings.Mark = converted == nil ? .conversionFailed : .converted
+        clock.mark(ended)
+        clock.record(MemoryUse.read(at: ended, sampledPeak: sampledPeak))
         if let converted {
-            clock.mark(.converted)
-            clock.record(MemoryUse.read(at: .converted, sampledPeak: sampledPeak))
             clock.record(PhotoConversion.facts(of: converted, at: queue.photoURL(converted.photo)))
         }
         let account = await signedIn

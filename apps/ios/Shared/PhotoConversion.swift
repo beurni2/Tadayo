@@ -95,9 +95,10 @@ enum PhotoConversion {
     /// The metadata the image at `url` carries beyond what ImageIO writes of its own, by name,
     /// never by value, sorted: a dictionary not on the list by its name (`{GPS}`, `{IPTC}`,
     /// `{MakerApple}`, `{ExifAux}`), a key not on the list by its dictionary and name
-    /// (`{Exif}.DateTimeOriginal`, `{TIFF}.Make`), and an XMP tag by its prefix and name
-    /// (`XMP xmp:CreatorTool`), except Exif's and TIFF's own mirrored there. `not checked` when
-    /// the file can't be read.
+    /// (`{Exif}.DateTimeOriginal`, `{TIFF}.Make`), an XMP tag by its prefix and name
+    /// (`XMP xmp:CreatorTool`), except Exif's and TIFF's own mirrored there, and `ProfileName`
+    /// when the colour profile kept from the source isn't one of the standard ones (a camera
+    /// maker's or a display's may name it). `not checked` when the file can't be read.
     static func metadataLeft(in url: URL) -> [String] {
         guard let image = CGImageSourceCreateWithURL(url as CFURL, nil),
             let read = CGImageSourceCopyPropertiesAtIndex(image, 0, nil) as? [String: Any]
@@ -112,6 +113,8 @@ enum PhotoConversion {
                 for name in dictionary.keys where !allowed.contains(name) {
                     left.insert("\(key).\(name)")
                 }
+            } else if key == kCGImagePropertyProfileName as String {
+                if !standardProfiles.contains(value as? String ?? "") { left.insert(key) }
             } else if imageIOs[""]?.contains(key) != true {
                 left.insert(key)
             }
@@ -131,12 +134,13 @@ enum PhotoConversion {
 
     /// What ImageIO writes of its own into a file made from pixels alone, by dictionary (`""` for
     /// the top level): sizes, colour, orientation, resolution and the format's own fields. Nothing
-    /// here says where, when or with what a photo was taken, or by whom.
+    /// here says where, when or with what a photo was taken, or by whom. The profile's name is
+    /// checked on its own (`standardProfiles`).
     private static let imageIOs: [String: Set<String>] = [
         "": names(
             kCGImagePropertyPixelWidth, kCGImagePropertyPixelHeight, kCGImagePropertyColorModel,
             kCGImagePropertyDepth, kCGImagePropertyOrientation, kCGImagePropertyDPIWidth,
-            kCGImagePropertyDPIHeight, kCGImagePropertyProfileName, kCGImagePropertyHasAlpha,
+            kCGImagePropertyDPIHeight, kCGImagePropertyHasAlpha,
             kCGImagePropertyIsFloat, kCGImagePropertyIsIndexed, kCGImagePropertyPrimaryImage,
             kCGImagePropertyFileSize),
         kCGImagePropertyJFIFDictionary as String: names(
@@ -155,6 +159,13 @@ enum PhotoConversion {
             kCGImagePropertyPNGYPixelsPerMeter, kCGImagePropertyPNGsRGBIntent,
             kCGImagePropertyPNGGamma, kCGImagePropertyPNGChromaticities,
             kCGImagePropertyPNGCompressionFilter),
+    ]
+
+    /// The colour profiles a photo's pixels keep that say nothing of who made it: an iPhone's
+    /// camera and screenshots, sRGB, and the grey that ImageIO gives a grey image. Any other is
+    /// named, never shown.
+    private static let standardProfiles: Set<String> = [
+        "Display P3", "sRGB IEC61966-2.1", "Generic Gray Gamma 2.2 Profile",
     ]
 
     /// The XMP prefixes ImageIO mirrors Exif's and TIFF's fields under, and their dictionaries.

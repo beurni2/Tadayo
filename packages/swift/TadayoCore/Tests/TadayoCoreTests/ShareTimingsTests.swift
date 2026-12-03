@@ -147,6 +147,28 @@ import Testing
                 """)
     }
 
+    /// A photo that couldn't be converted is marked, with the memory read then, so the log tells
+    /// it from a conversion the system ended.
+    @Test func aConversionThatFailedSaysSo() {
+        var timings = ShareTimings(startedAt: Self.start, start: .launch)
+        timings.mark(.add, at: Self.start.addingTimeInterval(4.5))
+        timings.mark(.conversionFailed, at: Self.start.addingTimeInterval(4.75))
+        timings.record(
+            ShareTimings.Memory(
+                mark: .conversionFailed, inUse: 30 * Self.mebibyte, peak: 90 * Self.mebibyte,
+                sampledPeak: 88 * Self.mebibyte, available: 10 * Self.mebibyte))
+        #expect(
+            timings.log
+                == """
+                S1 share run, v1, from launch
+                started 2027-01-15T08:00:00Z
+                add 4500 ms
+                conversion_failed 4750 ms
+                memory at conversion_failed: 30.0 MiB in use, 90.0 MiB at most so far, 88.0 MiB \
+                at most while converting, 10.0 MiB more allowed
+                """)
+    }
+
     @Test func s1sFileStillReadsAndS2sKeepsItsRecords() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
             "share-timings-\(UUID().uuidString)", isDirectory: true)

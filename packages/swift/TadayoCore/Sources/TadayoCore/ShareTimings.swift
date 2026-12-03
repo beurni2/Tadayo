@@ -5,8 +5,9 @@ import Foundation
 /// written by the extension and then by the app that finishes its add, and shown in the Lab with
 /// Copy log. Step names and numbers only: never a name, a caption, an id or a URL (T52). Spike S2
 /// adds the extension's memory, the photo shared and what the conversion gave out
-/// (`docs/plans/ios-b2-spike-photo.md` section 2), numbers and type names only, never a value
-/// read from a photo's metadata; a file written before them reads with none of them.
+/// (`docs/plans/ios-b2-spike-photo.md` section 2), numbers and type names only: of what a photo
+/// carries, only its pixel size and type, never another value of its metadata; a file written
+/// before them reads with none of them.
 public struct ShareTimings: Sendable, Equatable, Codable {
     /// The file's shape. A file of another version reads as none.
     public static let currentVersion = 1
@@ -21,6 +22,9 @@ public struct ShareTimings: Sendable, Equatable, Codable {
         case membersAnswered = "members_answered"
         case add
         case converted
+        /// The photo couldn't be read or converted, and the extension went on: told apart from a
+        /// conversion the system ended, which leaves neither this nor `converted`.
+        case conversionFailed = "conversion_failed"
         case reserved
         case uploadCreated = "upload_created"
         case putStarted = "put_started"
@@ -58,7 +62,8 @@ public struct ShareTimings: Sendable, Equatable, Codable {
 
     /// A reading of the process's memory, in bytes (S2).
     public struct Memory: Sendable, Equatable, Codable {
-        /// When it was read: `add`, before the conversion starts, or `converted`.
+        /// When it was read: `add`, before the conversion starts, then `converted` or
+        /// `conversionFailed`.
         public let mark: Mark
         /// What the process uses now: its physical footprint.
         public let inUse: Int
@@ -192,7 +197,8 @@ public struct ShareTimings: Sendable, Equatable, Codable {
                 + "\(Self.mebibytes(reading.peak)) at most so far\(sampled ?? ""), \(allowed)"
         }
         let shared = original.map { photo in
-            let megapixels = Double(photo.width * photo.height) / 1_000_000
+            // As doubles: a header's sizes are the photo's to give, and their product may not fit.
+            let megapixels = Double(photo.width) * Double(photo.height) / 1_000_000
             return "shared: \(photo.width) × \(photo.height) \(photo.type), "
                 + "\(String(format: "%.1f", megapixels)) megapixels"
         }

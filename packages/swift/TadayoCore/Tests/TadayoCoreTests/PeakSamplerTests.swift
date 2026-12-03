@@ -9,6 +9,7 @@ import Testing
 /// never block a thread.
 @Suite struct PeakSamplerTests {
     /// A reading the test sets, and how many times it was read.
+    @available(iOS 18, macOS 15, *)
     final class Gauge: Sendable {
         private let state = Mutex((value: Int?.none, reads: 0))
 
@@ -25,15 +26,20 @@ import Testing
 
         /// Waits until it has been read `count` more times, or five seconds have passed.
         func waitForReads(_ count: Int) async throws {
-            let target = reads + count
+            try await waitUntilRead(reads + count)
+        }
+
+        /// Waits until it has been read `total` times in all, or five seconds have passed.
+        func waitUntilRead(_ total: Int) async throws {
             let deadline = ContinuousClock.now + .seconds(5)
-            while reads < target, ContinuousClock.now < deadline {
+            while reads < total, ContinuousClock.now < deadline {
                 try await Task.sleep(for: .milliseconds(1))
             }
-            #expect(reads >= target)
+            #expect(reads >= total)
         }
     }
 
+    @available(iOS 18, macOS 15, *)
     @Test func aRiseThatFellBeforeTheEndIsTheMost() async throws {
         let gauge = Gauge()
         gauge.set(10)
@@ -46,22 +52,26 @@ import Testing
         #expect(sampler.stop() == 50)
     }
 
-    @Test func theFirstReadingIsTakenAtOnceAndTheLastAtTheEnd() {
+    @available(iOS 18, macOS 15, *)
+    @Test func theFirstReadingIsTakenAtOnceAndTheLastAtTheEnd() async throws {
         let gauge = Gauge()
         gauge.set(7)
-        // A long interval: only the reading at the start and the one at the end are taken.
+        // A long interval: the reading in `init`, the thread's first, and the one at the end.
         let sampler = PeakSampler(every: 60, read: gauge.read)
         #expect(gauge.reads >= 1)
+        try await gauge.waitUntilRead(2)
         gauge.set(9)
         #expect(sampler.stop() == 9)
     }
 
+    @available(iOS 18, macOS 15, *)
     @Test func noReadingGivesNone() {
         let gauge = Gauge()
         let sampler = PeakSampler(every: 0.001, read: gauge.read)
         #expect(sampler.stop() == nil)
     }
 
+    @available(iOS 18, macOS 15, *)
     @Test func readingStopsAtTheEnd() async throws {
         let gauge = Gauge()
         gauge.set(1)

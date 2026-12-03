@@ -17,6 +17,8 @@ final class MemoryUseTests: XCTestCase {
         let during = try touching(64 * Self.mebibyte) { try XCTUnwrap(MemoryUse.read(at: .add)) }
         // 64 MiB of random bytes, written: at least 48 MiB more, whatever else moved meanwhile.
         XCTAssertGreaterThanOrEqual(during.inUse - before.inUse, 48 * Self.mebibyte)
+        // The kernel's peak, read from its own field, is never below the footprint: a field read
+        // from the wrong place fails this.
         XCTAssertGreaterThanOrEqual(during.peak, during.inUse)
     }
 
@@ -27,9 +29,8 @@ final class MemoryUseTests: XCTestCase {
         touching(64 * Self.mebibyte) { Thread.sleep(forTimeInterval: 0.1) }
         let sampled = try XCTUnwrap(sampler.stop())
         XCTAssertGreaterThanOrEqual(sampled - start, 48 * Self.mebibyte)
-        let reading = try XCTUnwrap(MemoryUse.read(at: .converted, sampledPeak: sampled))
-        XCTAssertEqual(reading.sampledPeak, sampled)
-        XCTAssertGreaterThanOrEqual(reading.peak, sampled)
+        // Nor below anything the sampler read.
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(MemoryUse.read(at: .converted)).peak, sampled)
     }
 
     func testTheTasksPortIsGivenBackAfterEachReading() throws {
