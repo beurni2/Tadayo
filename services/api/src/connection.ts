@@ -4,7 +4,8 @@
 // INSTANT_TYPE for every `timestamptz`, so an instant crosses whole, to the microsecond, as a
 // Temporal.Instant both ways (T1, T3). The link is encrypted whatever the URL says, unless its
 // host is a plainly written loopback one (transportOptions: the pooler's string carries no
-// `sslmode`, and the code doesn't rely on one).
+// `sslmode`, and the code doesn't rely on one). A notice Postgres sends is dropped, as the worker's
+// are: the driver would print it whole, past pino, and a notice can quote a row's values (T52).
 
 import { INSTANT_TYPE, transportOptions } from "@tadayo/domain";
 import postgres from "postgres";
@@ -32,7 +33,12 @@ export const API_POOL = 6;
 export const TRANSACTION_LIMITS = "SET LOCAL lock_timeout = '5s'; SET LOCAL statement_timeout = '10s'";
 
 export function connect(url: string): ApiSql {
-  const sql: ApiSql = postgres(url, { max: API_POOL, types: { instant: INSTANT_TYPE }, ...transportOptions(url) });
+  const sql: ApiSql = postgres(url, {
+    max: API_POOL,
+    types: { instant: INSTANT_TYPE },
+    onnotice: () => undefined,
+    ...transportOptions(url),
+  });
   const begin = sql.begin.bind(sql) as (...args: unknown[]) => Promise<unknown>;
   // Every `begin` of the API, with or without its options ("read only"), takes the limits before its body runs.
   // A body may return an array of queries, which postgres.js runs inside the transaction before its commit; the

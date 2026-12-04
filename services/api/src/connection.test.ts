@@ -41,6 +41,28 @@ describe("connect", () => {
     await sql.end();
   });
 
+  it("prints no notice Postgres sends: a notice can quote a row's values (T52)", async () => {
+    // postgres.js prints a notice whole with `console.log` unless it's given `onnotice`, past pino and its
+    // redaction; the worker drops them the same way (services/worker/src/connection.ts). The spy goes in before
+    // the client is built, so an `onnotice` that is `console.log` itself is the spy too, and is caught. Every
+    // severity Postgres sends as a notice is handed to it: a filter that keeps warnings would print them.
+    const printed = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    let sql: ReturnType<typeof connect> | undefined;
+    try {
+      sql = connect("postgres://tadayo_app:a-password@127.0.0.1:5432/postgres");
+      const { onnotice } = sql.options;
+      expect(onnotice).toBeTypeOf("function");
+      expect(onnotice).not.toBe(console.log);
+      for (const severity of ["NOTICE", "WARNING", "INFO", "LOG", "DEBUG"]) {
+        onnotice({ severity, message: "mem_secret's day" });
+      }
+      expect(printed).not.toHaveBeenCalled();
+    } finally {
+      printed.mockRestore();
+      await sql?.end();
+    }
+  });
+
   it("requires TLS checked against Supabase's root for the pooler, though the string says nothing of it", async () => {
     expect(await optionsOf(POOLER_URL)).toEqual({ ssl: PINNED, host: [POOLER], port: [5432] });
   });
