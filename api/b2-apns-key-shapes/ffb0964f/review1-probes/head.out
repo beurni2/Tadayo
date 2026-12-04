@@ -1,0 +1,61 @@
+ACCEPT apple-shaped pem (P)
+ACCEPT apple-shaped pem lines lost (P)
+ACCEPT apple-shaped body (P)
+refuse public key pem: worker_apns_4
+refuse public key body: worker_apns_4
+refuse public key, lines lost: worker_apns_4
+refuse cert pem: worker_apns_4
+refuse cert body: worker_apns_4
+refuse encrypted pkcs8 pem: worker_apns_4
+refuse encrypted pkcs8 body: worker_apns_4
+refuse encrypted pkcs8 der b64: worker_apns_4
+refuse encrypted sec1 (Proc-Type): worker_apns_4
+ACCEPT trailing junk text (P)
+ACCEPT leading junk text (P)
+ACCEPT junk same line before (P)
+ACCEPT trailing % (P)
+ACCEPT trailing % then spaces (P)
+ACCEPT two keys P then Q (P)
+ACCEPT two keys Q then P (Q)
+ACCEPT two bodies concatenated (P)
+ACCEPT body + trailing DER bytes (P)
+ACCEPT pem with trailing DER bytes (P)
+refuse mismatched BEGIN EC / END PK: worker_apns_4
+refuse sec1 body in PKCS8 markers: worker_apns_4
+ACCEPT pkcs8 body in SEC1 markers (P)
+refuse sec1 body alone: worker_apns_4
+ACCEPT BOM + pem (P)
+ACCEPT BOM + body (P)
+ACCEPT BOM in quotes + body (P)
+ACCEPT NBSP around (P)
+ACCEPT NBSP for line breaks (P)
+refuse NBSP in marker words: worker_apns_4
+ACCEPT NBSP in body (P)
+ACCEPT U+2028 line sep for line breaks (P)
+ACCEPT smart dquotes around pem (P)
+refuse smart dquotes around body: worker_apns_4
+refuse smart squotes around body: worker_apns_4
+refuse mismatched quotes around body: worker_apns_4
+refuse only opening quote body: worker_apns_4
+refuse base64url body: worker_apns_4
+refuse base64 with padding stripped (sec1): worker_apns_4
+ACCEPT written \r\n lines (P)
+refuse written \\n (double escaped): worker_apns_4
+refuse written \t: worker_apns_4
+ACCEPT crlf real (P)
+ACCEPT CR only (P)
+refuse lowercase markers: worker_apns_4
+refuse 4 dashes markers (one lost): worker_apns_4
+refuse markers no dashes: worker_apns_4
+refuse BEGIN marker only: worker_apns_4
+refuse END marker only: worker_apns_4
+ACCEPT env-style NAME=value (P)
+ACCEPT env-style NAME="value" one line (P)
+refuse body with stray char *: worker_apns_4
+refuse body + %: worker_apns_4
+refuse body + .: worker_apns_4
+refuse pem with stray char in body: worker_apns_4
+refuse pem with em dash for markers: worker_apns_4
+refuse pem with smart-dash (iOS) 5 dashes: worker_apns_4
+ACCEPT json-quoted with \n (P)
+ACCEPT JSON object (P)

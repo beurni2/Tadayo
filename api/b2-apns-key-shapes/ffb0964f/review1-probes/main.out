@@ -1,0 +1,61 @@
+ACCEPT apple-shaped pem (P)
+refuse apple-shaped pem lines lost: worker_apns_4
+refuse apple-shaped body: worker_apns_4
+refuse public key pem: worker_apns_4
+refuse public key body: worker_apns_4
+refuse public key, lines lost: worker_apns_4
+refuse cert pem: worker_apns_4
+refuse cert body: worker_apns_4
+refuse encrypted pkcs8 pem: worker_apns_4
+refuse encrypted pkcs8 body: worker_apns_4
+refuse encrypted pkcs8 der b64: worker_apns_4
+refuse encrypted sec1 (Proc-Type): worker_apns_4
+ACCEPT trailing junk text (P)
+refuse leading junk text: worker_apns_4
+refuse junk same line before: worker_apns_4
+refuse trailing %: worker_apns_4
+refuse trailing % then spaces: worker_apns_4
+ACCEPT two keys P then Q (P)
+ACCEPT two keys Q then P (Q)
+refuse two bodies concatenated: worker_apns_4
+refuse body + trailing DER bytes: worker_apns_4
+ACCEPT pem with trailing DER bytes (P)
+refuse mismatched BEGIN EC / END PK: worker_apns_4
+refuse sec1 body in PKCS8 markers: worker_apns_4
+ACCEPT pkcs8 body in SEC1 markers (P)
+refuse sec1 body alone: worker_apns_4
+ACCEPT BOM + pem (P)
+refuse BOM + body: worker_apns_4
+refuse BOM in quotes + body: worker_apns_4
+refuse NBSP around: worker_apns_4
+refuse NBSP for line breaks: worker_apns_4
+refuse NBSP in marker words: worker_apns_4
+refuse NBSP in body: worker_apns_4
+refuse U+2028 line sep for line breaks: worker_apns_4
+refuse smart dquotes around pem: worker_apns_4
+refuse smart dquotes around body: worker_apns_4
+refuse smart squotes around body: worker_apns_4
+refuse mismatched quotes around body: worker_apns_4
+refuse only opening quote body: worker_apns_4
+refuse base64url body: worker_apns_4
+refuse base64 with padding stripped (sec1): worker_apns_4
+refuse written \r\n lines: worker_apns_4
+refuse written \\n (double escaped): worker_apns_4
+refuse written \t: worker_apns_4
+ACCEPT crlf real (P)
+refuse CR only: worker_apns_4
+refuse lowercase markers: worker_apns_4
+refuse 4 dashes markers (one lost): worker_apns_4
+refuse markers no dashes: worker_apns_4
+refuse BEGIN marker only: worker_apns_4
+refuse END marker only: worker_apns_4
+refuse env-style NAME=value: worker_apns_4
+refuse env-style NAME="value" one line: worker_apns_4
+refuse body with stray char *: worker_apns_4
+refuse body + %: worker_apns_4
+refuse body + .: worker_apns_4
+refuse pem with stray char in body: worker_apns_4
+refuse pem with em dash for markers: worker_apns_4
+refuse pem with smart-dash (iOS) 5 dashes: worker_apns_4
+refuse json-quoted with \n: worker_apns_4
+refuse JSON object: worker_apns_4
