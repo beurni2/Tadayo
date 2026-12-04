@@ -1,0 +1,90 @@
+scratch: 971ad621 B2 · api · log-value-types: the narrow check of the twenty-ninth commit's fixes (a file holding a name vite or vitest binds listed)
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+0814e223e98837e1e5853344ea9a9f98b26c4fa876ca7d847c89e6e5f0a3c8b5  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+52e303a2e14fbe17dd7d4d85a10f8fe37a98f429233c4f28c02028dbc6d4ef74  myplants.py
+c448483cfe36dec3829639ac2dde9abce1e595c208f364e645f5796191377e73  extra1.py
+5f79193a58449ee9c7388660e1f2caec6dadb0dee795eba7c7f1fe228336cf88  extra2.py
+6147f8c3586e1203d62cb369d6b2ab12dfa1683ff816e83f5adbaa6ea1a3c451  extra4.py
+##### myplants.py
+971ad621 B2 · api · log-value-types: the narrow check of the twenty-ninth commit's fixes (a file holding a name vite or vitest binds listed)
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 0814e223e98837e1e5853344ea9a9f98b26c4fa876ca7d847c89e6e5f0a3c8b5
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+== rv-inspector-heap: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: [node:inspector named]
+== rv-global-iterate: SURVIVED rc=0 Tests  129 passed (129) | with the probe rc=0 Tests  130 passed (130) (the widening is live)
+== rv-jsx-text-path: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.tsx: [dynamic import of a module put together] [JSX]
+== rv-jsx-attr-entity-path: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.tsx: [dynamic import of a module put together] [JSX]
+== rv-jsx-entity-binding: INERT rc=1 Tests  1 failed | 126 passed (127) | with the probe rc=1 Tests  1 failed | 126 passed (127)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== rv-jsx-escape-binding: INERT rc=1 Tests  1 failed | 126 passed (127) | with the probe rc=1 Tests  1 failed | 126 passed (127)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== control-inspector: control: probe fails, as it must rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x PROBE: the planted line passes the check in this process 8ms
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== control-iterate: control: probe fails, as it must rc=0 Tests  129 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130)
+     probe run x PROBE: the planted line passes the check in this process 9ms
+== control-jsx: control: probe fails, as it must rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x PROBE: the planted line passes the check in this process 5ms
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+status after ' M tests/src/privacy/scanner.test.ts\n'
+##### myplants.py with extra1.py
+971ad621 B2 · api · log-value-types: the narrow check of the twenty-ninth commit's fixes (a file holding a name vite or vitest binds listed)
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 0814e223e98837e1e5853344ea9a9f98b26c4fa876ca7d847c89e6e5f0a3c8b5
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+== rv-jsx-entity-binding: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.tsx: [JSX]
+== rv-jsx-escape-binding: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.tsx: [JSX]
+== rv-jsx-attr-entity-binding: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.tsx: [JSX]
+== control-jsx-binding: control: probe fails, as it must rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x PROBE: the planted line passes the check in this process 10ms
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+status after ' M tests/src/privacy/scanner.test.ts\n'
+##### myplants.py with extra2.py
+971ad621 B2 · api · log-value-types: the narrow check of the twenty-ninth commit's fixes (a file holding a name vite or vitest binds listed)
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 0814e223e98837e1e5853344ea9a9f98b26c4fa876ca7d847c89e6e5f0a3c8b5
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+== rv-inspector-live-edit: INERT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x PROBE: the planted line passes the check in this process 7ms
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+== control-inspector-live-edit: control: probe fails, as it must rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  2 failed | 128 passed (130)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x PROBE: the planted line passes the check in this process 7ms
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+status after ' M tests/src/privacy/scanner.test.ts\n'
+##### myplants.py with extra4.py
+971ad621 B2 · api · log-value-types: the narrow check of the twenty-ninth commit's fixes (a file holding a name vite or vitest binds listed)
+tests/src/privacy/scanner.ts sha256 13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f
+tests/src/privacy/scanner.test.ts sha256 0814e223e98837e1e5853344ea9a9f98b26c4fa876ca7d847c89e6e5f0a3c8b5
+tests/src/privacy/log-lines.test.ts sha256 545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714
+== rv-global-key-written: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | with the probe rc=1 Tests  1 failed | 129 passed (130) (the widening is live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+     probe run x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alo
+        + src/privacy/widen.ts: [a name vite or vitest binds]
+status after ' M tests/src/privacy/scanner.test.ts\n'
+after: 971ad621 status: 
