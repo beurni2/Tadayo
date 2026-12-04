@@ -41,11 +41,13 @@ takes only the archive, as data, and runs only on a dev upload.
              activation rule is the dictionary apps/ios/project.yml declares, never a predicate
              string; both carry the app group in their entitlements, and no entitlement the
              project doesn't declare, but for the app's one associated domain, which the app
-             must hold and alone may, as exactly applinks:tadayo.app (ASSOCIATED_DOMAINS); the
-             archive names this app as its own and carries no other app, extension or service
-             bundle (.app, .appex, .xpc) than the share extension, though its frameworks and
-             executables are not read; and the fixture photographs are all there in a dev
-             archive and none of them in a prod one (T46; TECH-DESIGN section 4, "The Lab").
+             must hold and alone may, as exactly applinks:tadayo.app (ASSOCIATED_DOMAINS), and
+             its push environment, which the app alone may hold, only as production
+             (APS_ENVIRONMENT; spike S4); the archive names this app as its own and carries no
+             other app, extension or service bundle (.app, .appex, .xpc) than the share
+             extension, though its frameworks and executables are not read; and the fixture
+             photographs are all there in a dev archive and none of them in a prod one (T46;
+             TECH-DESIGN section 4, "The Lab").
   pack       Puts the archive in one tar file for the workflow to hand to the sign job. Only
              folders and plain files go in: a link, or anything else, fails the step, so a dry
              run shows it too.
@@ -63,8 +65,8 @@ takes only the archive, as data, and runs only on a dev upload.
              Xcode-managed profiles). Then reads the exported app's entitlements: the team's
              application identifier, the app group, no get-task-allow, and no entitlement the
              project doesn't declare beyond what signing adds, the app's associated domain
-             required as in check. What is uploaded next is signed the same way from the same
-             archive.
+             required and its push environment allowed as in check. What is uploaded next is
+             signed the same way from the same archive.
   upload     `xcodebuild -exportArchive` with `destination: upload`.
 
 The build number is `<run number>.<run attempt>`, so no two runs, and no two attempts of one,
@@ -146,6 +148,12 @@ EXPORTED_ENTITLEMENTS = ARCHIVED_ENTITLEMENTS | {"beta-reports-active", "keychai
 # extension opens no links and holds none.
 ASSOCIATED_DOMAINS_KEY = "com.apple.developer.associated-domains"
 ASSOCIATED_DOMAINS = ["applinks:tadayo.app"]
+# The app's push entitlement (spike S4, docs/plans/ios-b2-spike-push.md section 4): APNs's
+# production environment, the one every TestFlight build's pushes use. The app may hold it, with
+# exactly this value; the share extension takes no push and holds none. It is allowed, not yet
+# required, so a build from before the app declares it still passes.
+APS_ENVIRONMENT_KEY = "aps-environment"
+APS_ENVIRONMENT = "production"
 # The site's file that lets iOS open tadayo.app's links in the app, which names the app by its
 # team and bundle id: an upload's team must be the one it names.
 SITE_ASSOCIATION = "apps/web/public/.well-known/apple-app-site-association"
@@ -253,11 +261,12 @@ def icon_files(info):
 def entitlement_problems(entitlements, team=None, bundle_id=None, app=False):
     """What's wrong with a bundle's entitlements. With a team, the bundle is signed for App Store
     Connect, and its team, its application identifier (`<team>.<bundle id>`) and get-task-allow
-    are checked too. The app (`app`) must hold its associated domain, and only that one."""
+    are checked too. The app (`app`) must hold its associated domain, and only that one, and may
+    hold the push environment, only as production."""
     problems = []
     allowed = ARCHIVED_ENTITLEMENTS if team is None else EXPORTED_ENTITLEMENTS
     if app:
-        allowed = allowed | {ASSOCIATED_DOMAINS_KEY}
+        allowed = allowed | {ASSOCIATED_DOMAINS_KEY, APS_ENVIRONMENT_KEY}
     extra = sorted(str(key) for key in entitlements if key not in allowed)
     if extra:
         problems.append("it holds entitlements the project doesn't declare: " + ", ".join(extra))
@@ -267,6 +276,10 @@ def entitlement_problems(entitlements, team=None, bundle_id=None, app=False):
         problems.append(f"its associated domains are "
                         f"{entitlements.get(ASSOCIATED_DOMAINS_KEY)!r}, not "
                         f"{ASSOCIATED_DOMAINS!r}")
+    if app and APS_ENVIRONMENT_KEY in entitlements and \
+            entitlements.get(APS_ENVIRONMENT_KEY) != APS_ENVIRONMENT:
+        problems.append(f"its push environment is {entitlements.get(APS_ENVIRONMENT_KEY)!r}, "
+                        f"not {APS_ENVIRONMENT!r}")
     if entitlements.get("com.apple.security.application-groups") != [APP_GROUP]:
         problems.append("its app groups are "
                         f"{entitlements.get('com.apple.security.application-groups')!r}, "
