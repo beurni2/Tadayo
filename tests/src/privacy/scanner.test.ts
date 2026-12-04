@@ -6,15 +6,24 @@
 
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { STATUS_CODES } from "node:http";
+import { join, posix } from "node:path";
 import Fastify from "fastify";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { answerOf } from "./harness.ts";
 import { contractOperations, isObject, readDocument, resolve, type Json, type JsonObject } from "./operations.ts";
 import {
   BEFORE_REVEAL,
   BEFORE_REVEAL_OPERATIONS,
+  ERROR_CLASSES,
+  LOG_KEYS,
+  LOG_KINDS,
+  LOG_LINES,
+  LONG_OPENSSL_CODES,
   Needles,
+  PINO_KEYS,
   SERVED_FOR_A_REASON,
   keyWords,
   logProblems,
@@ -2742,14 +2751,1613 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
   };
   const line = (fields: Record<string, unknown>) =>
     JSON.stringify({ level: 30, time: 1_762_499_999_000, reqId: "q2Zt0b9aXk1vR3mW", ...fields });
+  // The refusals for a value's kind (LOG_KINDS) that the planted lines below meet besides their own problem: a
+  // trouble that isn't one of its five words (an object, an array or another text), and an error of another
+  // shape, class or code than the API's.
+  const troubleNotWord =
+    "a value at $.trouble that isn't one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)";
+  const errNotShaped =
+    "a value at $.err that isn't one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else";
+  // The refusal for a key a line with its message never has (LOG_LINES), which planted lines below meet too.
+  const notWith = (msg: string, key: string) => `a key the API doesn't write with the message "${msg}": ${key}`;
+  // The four real codes past six digits, written out (LONG_OPENSSL_CODES): pinned whole and passed in the edges test,
+  // and each with a person's digits in each of its places refused in the refused-values test.
+  const longCodes = [
+    "ERR_OSSL_X509_X509V3_LIB",
+    "ERR_OSSL_X509V3_X509_LIB",
+    "ERR_OSSL_X509V3_X509V3_LIB",
+    "ERR_OSSL_X509V3_X509_V3_ROUTINES",
+  ];
 
   it("passes the request line and the warnings the API writes", () => {
     expect(logProblems(line({ op: "getOccurrence", status: 200, ms: 3, msg: "request" }), facts)).toEqual([]);
     expect(logProblems(line({ op: "getHealth", status: 503, ms: 2001, msg: "request" }), facts)).toEqual([]);
     expect(
-      logProblems(line({ err: { type: "PostgresError", code: "57014" }, msg: "database out of time" }), facts),
+      logProblems(
+        line({ level: 40, err: { type: "PostgresError", code: "57014" }, msg: "database out of time" }),
+        facts,
+      ),
     ).toEqual([]);
-    expect(logProblems(line({ trouble: "unreachable", msg: "sign-in keys unavailable" }), facts)).toEqual([]);
+    expect(logProblems(line({ level: 50, trouble: "unreachable", msg: "sign-in keys unavailable" }), facts)).toEqual(
+      [],
+    );
+    // The browser's preflight: the operation it is for, and no `op` (logging.ts requestLine; app.ts).
+    expect(logProblems(line({ preflight: "previewInvitation", status: 204, ms: 1, msg: "request" }), facts)).toEqual(
+      [],
+    );
+    expect(logProblems(line({ level: 50, err: { type: "Error" }, msg: "request failed" }), facts)).toEqual([]);
+    // services/api/src/failure-count.ts: outside a request, so with no id (log-lines.test.ts drives the real line).
+    const notCounted = { level: 40, time: 1_762_499_999_000, err: { type: "Error", code: "57P01" }, kept: 1 };
+    expect(logProblems(JSON.stringify({ ...notCounted, msg: "failure not counted" }), facts)).toEqual([]);
+  });
+
+  it("passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1)", () => {
+    // The classes of the errors the API meets, and no others: a class added to the check fails here (the slice's
+    // narrow check of its third commit, S2 and S4, and of its fourth, nit 3).
+    const classes = [
+      "unknown",
+      "Error",
+      "AggregateError",
+      "EvalError",
+      "RangeError",
+      "ReferenceError",
+      "SyntaxError",
+      "TypeError",
+      "URIError",
+      "SuppressedError",
+      "AbortError",
+      "TimeoutError",
+      "PostgresError",
+      "NegotiateProtocolVersion",
+      "FunctionCallResponse",
+      "FastifyError",
+      "Fault",
+      "InputFault",
+      "RangeFault",
+      "Refused",
+      "KeysUnavailable",
+      "StorageUnavailable",
+    ];
+    expect(ERROR_CLASSES).toEqual(new Set(classes));
+    // The four real codes past six digits, written out (LONG_OPENSSL_CODES), pinned whole, so a code added there fails
+    // here; each passes below, so one dropped fails there (the slice's narrow check of its eighth commit, finding 1).
+    expect(LONG_OPENSSL_CODES).toEqual(new Set(longCodes));
+    const edges: Record<string, unknown>[] = [
+      ...[10, 20, 30, 40, 50, 60].map((level) => ({ level, msg: "error" })),
+      { time: 0, msg: "error" },
+      { op: "getHealth", status: 100, ms: 0, msg: "request" },
+      { op: "getHealth", status: 599, ms: 0, msg: "request" },
+      // The failure counts' line comes outside a request, with no id (an undefined `reqId`, which JSON leaves out).
+      { err: { type: "Error" }, kept: 0, msg: "failure not counted", reqId: undefined },
+      // Every class of the errors the API meets (ERROR_CLASSES), written out here.
+      ...classes.map((type) => ({ err: { type }, msg: "request failed" })),
+      // Each form of their codes at its edges: SQLSTATE's five digits and capitals; a capitals' code of one letter and
+      // of safeError's 64, with a digit, two digits in a row and a word from a digit, as Node's, Fastify's, jose's and
+      // the contract's are, with three and four digits in a row, as Node's OpenSSL codes are, and with six in all, the
+      // most any real code outside X509's and X509V3's holds (a general reason PKCS12 may raise, as Node would name
+      // it); Node's OpenSSL codes from X509 and X509V3, whose names hold digits, with six digits in all, and the four
+      // past six, which pass written out whole (longCodes); a general reason's and a certificate check's; and a site
+      // code at its shortest, at its 32 characters, and with its number at 0 and at three digits (the slice's narrow
+      // checks of its fourth commit, finding 1, of its fifth, finding 1, of its sixth, finding 1, of its seventh,
+      // findings 1 and 2, and of its eighth, findings 1 and 3).
+      ...[
+        "00000",
+        "ZZZZZ",
+        "57P01",
+        "E",
+        `E${"R".repeat(63)}`,
+        "E2BIG",
+        "ECONNREFUSED",
+        "ERR_INVALID_URL",
+        "ERR_HTTP2_STREAM_ERROR",
+        "ERR_JWT_EXPIRED",
+        "FST_ERR_CTP_INVALID_MEDIA_TYPE",
+        "FST_ERR_SCH_RESPONSE_SCHEMA_NOT_NESTED_2XX",
+        "FST_LIGHTMYREQUEST_DEP01",
+        "ERR_HTTP2_STATUS_101",
+        "ERR_OSSL_X509_KEY_VALUES_MISMATCH",
+        "ERR_SSL_X509_VERIFICATION_SETUP_PROBLEMS",
+        "ERR_OSSL_EVP_EXPECTING_A_POLY1305_KEY",
+        "ERR_OSSL_X509V3_BN_DEC2BN_ERROR",
+        "ERR_OSSL_PKCS12_X509V3_LIB",
+        "ERR_OSSL_X509_BAD_X509_FILETYPE",
+        ...longCodes,
+        "ERR_OSSL_PKCS12_PKCS12_CIPHERFINAL_ERROR",
+        "ERR_OSSL_UNSUPPORTED",
+        "CERT_HAS_EXPIRED",
+        "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+        "UNSPECIFIED",
+        "CONNECTION_CLOSED",
+        "VERSION_CONFLICT",
+        "a_0",
+        "a_999",
+        `${"a".repeat(30)}_1`,
+        "propose_roster_6",
+      ].map((code) => ({ err: { type: "Error", code }, msg: "request failed" })),
+      ...["unreachable", "timeout", "malformed", "empty", "paused"].map((trouble) => ({
+        trouble,
+        msg: "sign-in keys unavailable",
+      })),
+      // Every message the API writes (LOG_MESSAGES), written out here.
+      ...[
+        "request",
+        "failure not counted",
+        "database slow",
+        "database unreachable",
+        "sign-in keys unavailable",
+        "storage unavailable",
+        "database out of time",
+        "request failed",
+        "error",
+        "Reply was already sent",
+        "request aborted - refusing to accept new requests as server is closing",
+      ].map((msg) => (msg === "failure not counted" ? { msg, reqId: undefined } : { msg })),
+      // Every operation of the contract, read from its document here, as the operation and as the preflight's.
+      ...[...operations.keys()].flatMap((id) => [
+        { op: id, status: 200, ms: 1, msg: "request" },
+        { preflight: id, status: 204, ms: 1, msg: "request" },
+      ]),
+    ];
+    expect(edges.length).toBeGreaterThan(100);
+    expect(
+      edges.flatMap((fields) =>
+        logProblems(line(fields), facts).map((problem) => `${JSON.stringify(fields)}: ${problem}`),
+      ),
+    ).toEqual([]);
+  });
+
+  it("passes the site code at every site the server's own code makes an error, read from the sites, so a site code the form refuses fails here, beside its site (the slice's narrow check of its fifth commit)", () => {
+    // The sites packages/domain/src/fault.test.ts holds to a code written out: each Fault, InputFault, RangeFault and
+    // the worker's PrivilegeFault made in the API, the worker and the domain, outside their tests. Each site's code is
+    // read as its first argument written out whole, a string and then , or ), and every site must give one, so a site
+    // whose code is put together (`"a_1" + n`) fails here too. A class made from one of these is outside this walk;
+    // packages/domain/src/fault.test.ts holds its sites (the slice's narrow check of its sixth commit, finding 5).
+    const root = join(import.meta.dirname, "..", "..", "..");
+    const made = /new (?:Fault|InputFault|RangeFault|PrivilegeFault)\(/g;
+    const written = /new (?:Fault|InputFault|RangeFault|PrivilegeFault)\(\s*"([^"]*)"\s*[,)]/g;
+    let sites = 0;
+    const codes: string[] = [];
+    for (const folder of [
+      join("services", "api", "src"),
+      join("services", "worker", "src"),
+      join("packages", "domain", "src"),
+    ]) {
+      for (const name of readdirSync(join(root, folder), { recursive: true, encoding: "utf8" })) {
+        if (!name.endsWith(".ts") || name.endsWith(".test.ts") || name.endsWith(".d.ts")) continue;
+        const text = readFileSync(join(root, folder, name), "utf8");
+        sites += [...text.matchAll(made)].length;
+        codes.push(...[...text.matchAll(written)].map((found) => `${join(folder, name)}: ${found[1] ?? ""}`));
+      }
+    }
+    expect(codes.length).toBe(sites);
+    expect(codes.length).toBeGreaterThan(200);
+    expect(
+      codes.filter(
+        (site) =>
+          logProblems(
+            line({ err: { type: "Fault", code: site.slice(site.indexOf(": ") + 2) }, msg: "request failed" }),
+            facts,
+          ).length > 0,
+      ),
+    ).toEqual([]);
+  });
+
+  it("refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review)", () => {
+    const refused: [string, Record<string, unknown>, string[]][] = [
+      // The review's two lines: a photo's location as numbers, at the top level and below it.
+      ["a location as a duration", { op: "getHealth", status: 200, ms: 37.7749, msg: "request" }, ["ms"]],
+      [
+        "a location below trouble",
+        { trouble: { lat: 37.7749, lng: -122.4194 }, msg: "sign-in keys unavailable" },
+        ["trouble"],
+      ],
+      ["a level that isn't pino's", { level: 35, msg: "error" }, ["level"]],
+      ["a level as its name", { level: "info", msg: "error" }, ["level"]],
+      ["a time as a string", { time: "2026-11-07T08:00:00Z", msg: "error" }, ["time"]],
+      ["a status as a string", { op: "getHealth", status: "200", ms: 1, msg: "request" }, ["status"]],
+      ["a status past HTTP's", { op: "getHealth", status: 600, ms: 1, msg: "request" }, ["status"]],
+      ["a status below HTTP's", { op: "getHealth", status: 99, ms: 1, msg: "request" }, ["status"]],
+      ["a duration below 0", { op: "getHealth", status: 200, ms: -1, msg: "request" }, ["ms"]],
+      ["a duration as a string", { op: "getHealth", status: 200, ms: "3", msg: "request" }, ["ms"]],
+      ["a count with a fraction", { err: { type: "Error" }, kept: 1.5, msg: "failure not counted" }, ["kept"]],
+      ["a count below 0", { err: { type: "Error" }, kept: -2, msg: "failure not counted" }, ["kept"]],
+      ["a message as a number", { msg: 41.4 }, ["msg"]],
+      // A message the API doesn't write: a location or a phone number as text, one of its own with a value after it,
+      // and one of its own in another case (the slice's narrow check of its first review's fixes).
+      ["a location as a message", { msg: "37.7749,-122.4194" }, ["msg"]],
+      ["a phone number as a message", { msg: "+1 555 0100" }, ["msg"]],
+      [
+        "a message of the API's with a value after it",
+        { err: { type: "Error" }, msg: "request failed: 37.7749" },
+        ["msg"],
+      ],
+      ["a message of the API's in another case", { msg: "Request" }, ["msg"]],
+      ["an operation as an array", { op: ["getHealth"], status: 200, ms: 1, msg: "request" }, ["op"]],
+      ["a preflight as true", { preflight: true, status: 204, ms: 1, msg: "request" }, ["preflight"]],
+      ["a trouble as a number", { trouble: 3, msg: "sign-in keys unavailable" }, ["trouble"]],
+      ["an error as a string", { err: "PostgresError", msg: "error" }, ["err"]],
+      ["an error with no type", { err: { code: "57014" }, msg: "error" }, ["err"]],
+      ["an error whose type is a number", { err: { type: 7 }, msg: "error" }, ["err"]],
+      ["an error whose code is a number", { err: { type: "PostgresError", code: 57014 }, msg: "error" }, ["err"]],
+      ["an error with a key besides its type and code", { err: { type: "Error", at: 37.7749 }, msg: "error" }, ["err"]],
+      ["an error as an array", { err: [{ type: "Error" }], msg: "error" }, ["err"]],
+      ["an error as null", { err: null, msg: "error" }, ["err"]],
+      // An error's class that isn't one the API meets (ERROR_CLASSES): a location, a person's words, a class that
+      // starts with a digit, one past safeError's 64 characters (the slice's first review, S3), and a name alone, with
+      // _ or - for its space, a phone number spelled out, and a class of the list in another case (its narrow check of
+      // the third commit, S3 and S4).
+      ["an error whose class is a location", { err: { type: "lat37.7749" }, msg: "error" }, ["err"]],
+      ["an error whose class is a person's words", { err: { type: "Ana's error" }, msg: "error" }, ["err"]],
+      ["an error whose class starts with a digit", { err: { type: "37_7749" }, msg: "error" }, ["err"]],
+      ["an error whose class is past 64 characters", { err: { type: `E${"r".repeat(64)}` }, msg: "error" }, ["err"]],
+      ["an error whose class is a name", { err: { type: "Priya" }, msg: "error" }, ["err"]],
+      ["an error whose class is a name with _", { err: { type: "Debby_Okafor" }, msg: "error" }, ["err"]],
+      ["an error whose class is a name with -", { err: { type: "Debby-Okafor" }, msg: "error" }, ["err"]],
+      ["an error whose class spells a phone number", { err: { type: "tel15555550100" }, msg: "error" }, ["err"]],
+      ["an error whose class is the API's in another case", { err: { type: "postgresError" }, msg: "error" }, ["err"]],
+      // An error's code in none of the forms of the API's codes (ERROR_CODE_FORMS): a location, an empty code, one
+      // past safeError's 64 characters, and each character safeError's form refuses (+, -, @), alone and inside a code
+      // that is otherwise of a capitals' code's form or a site code's, so a form that took one of them fails here
+      // (its narrow check of the third commit, S3, and the fourth commit's planted mistakes); digits alone, as a phone number or a date is, and a SQLSTATE a character short
+      // or long; a location with _ for its dot and sign; a name with _ for its space; a key from a provider; a site
+      // code past its 32 characters or with no number; and a capitals' code in small letters. Then the narrow check of
+      // the fourth commit's (findings 1 and 2): the characters of a decimal location and a name (., a space, / and :)
+      // inside a code of each form; a name in small letters or mixed case, so a form that took either case fails
+      // here; _ twice or at the end; a site code with no _ before its number, with a digit in a word, with a number of
+      // four digits, or with no number; and a phone number or a location spelled with a word, in either case. Then the
+      // narrow check of the fifth commit's (findings 2 and 3): a phone number or a location in capitals with its digits
+      // split in runs of two, and a location to a tenth of a degree written with seven digits; and a name in the other
+      // case in part of a code (its first letter, or a word after the first), so a form that took either case in one
+      // part fails here too. Then the narrow check of the sixth commit's (findings 1 and 3): a phone number or a
+      // location in a site code's later words, so a site form that took digits there fails here; and a phone number or
+      // a location after an OpenSSL library's name: past six digits in the reason, without Node's ERR_OSSL_ or its
+      // OSSL_, after a name Node's map doesn't hold, or after a library's name the form doesn't take; and a name in
+      // small letters or with . there. Then the narrow check of the seventh commit's (findings 1 and 3): a phone number
+      // or a location whose digits join those of X509V3's or X509's name, and the three OpenSSL codes with seven or
+      // eight digits with words before or after them, or other words in their places. Then the narrow check of the
+      // eighth commit's (finding 1): a phone number in place of V3 or of X509's digits, in place of LIB, and as one
+      // word after LIB. Then the narrow check of the tenth commit's (an aside to finding 1): a phone number in two runs
+      // of five joined by _, as two SQLSTATE codes would be. Then the narrow check of the eleventh commit's (finding 3):
+      // a site code ending in two, three or four numbers. Then the narrow check of the twelfth commit's (finding 2): a
+      // phone number in runs of three, three and four at a site code's end. Then the narrow check of the thirteenth
+      // commit's (finding 2): three codes no code written out held, so a change of seeds can't drop them: the routines
+      // code changed in two places (which the twelfth commit's codes made at random met and the thirteenth's didn't),
+      // a location south and east after a LIB code, and a phone number after an E after the routines code (each met by
+      // a few of the thirteenth's). The narrow checks of the ninth and tenth commits' codes around each of the
+      // four codes of LONG_OPENSSL_CODES are made after this list; the next test refuses codes made at random from real
+      // codes, and the one after pins scanner.ts and the forms as it writes them.
+      ["an error whose code is a location", { err: { type: "Error", code: "-122.4194" }, msg: "error" }, ["err"]],
+      ["an error whose code is empty", { err: { type: "Error", code: "" }, msg: "error" }, ["err"]],
+      [
+        "an error whose code is past 64 characters",
+        { err: { type: "Error", code: `E${"R".repeat(64)}` }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a phone number with +",
+        { err: { type: "Error", code: "+15555550100" }, msg: "error" },
+        ["err"],
+      ],
+      ["an error whose code is a number with -", { err: { type: "Error", code: "-1224194" }, msg: "error" }, ["err"]],
+      ["an error whose code holds @", { err: { type: "Error", code: "debby@example" }, msg: "error" }, ["err"]],
+      [
+        "an error whose code is a name in capitals with -",
+        { err: { type: "Error", code: "DEBBY-OKAFOR" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is an address in capitals",
+        { err: { type: "Error", code: "ANA@EXAMPLE" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code holds + after capitals",
+        { err: { type: "Error", code: "TEL+15555550100" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code with -",
+        { err: { type: "Error", code: "debby-okafor_1990" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code with @",
+        { err: { type: "Error", code: "ana@example_1" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code with +",
+        { err: { type: "Error", code: "tel+1555_1" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is an idempotency key",
+        { err: { type: "Error", code: "5f1c9a1e-3b0a-4a54-9d0e-0a3a7d5f2c11" }, msg: "error" },
+        ["err"],
+      ],
+      ["an error whose code is a phone number", { err: { type: "Error", code: "15555550100" }, msg: "error" }, ["err"]],
+      ["an error whose code is a date", { err: { type: "Error", code: "19900101" }, msg: "error" }, ["err"]],
+      [
+        "an error whose code is 4 of SQLSTATE's characters",
+        { err: { type: "Error", code: "2350" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is 6 of SQLSTATE's characters",
+        { err: { type: "Error", code: "235050" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a location with _",
+        { err: { type: "Error", code: "37_7749__122_4194" }, msg: "error" },
+        ["err"],
+      ],
+      ["an error whose code is a name with _", { err: { type: "Error", code: "Debby_Okafor" }, msg: "error" }, ["err"]],
+      [
+        "an error whose code is a provider's key",
+        // A made-up key, put together here so GitHub's push protection doesn't take it for a real one.
+        { err: { type: "Error", code: ["sk", "live", "51Hx2abcDEF0123456789ghijkl"].join("_") }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code past 32 characters",
+        { err: { type: "Error", code: `${"a".repeat(31)}_1` }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a site code with no number",
+        { err: { type: "Error", code: "storage_refused" }, msg: "error" },
+        ["err"],
+      ],
+      [
+        "an error whose code is a capitals' code in small letters",
+        { err: { type: "Error", code: "econnrefused" }, msg: "error" },
+        ["err"],
+      ],
+      ...(
+        [
+          ["a location with . in a site code", "lat37.7749_1"],
+          ["a location with . in capitals", "LAT37.7749"],
+          ["a name with . in a site code", "debby.okafor_1"],
+          ["a name with a space in a site code", "debby okafor_1"],
+          ["a name with a space in capitals", "DEBBY OKAFOR"],
+          ["a name with / in a site code", "debby/okafor_1"],
+          ["a name with : in a site code", "debby:okafor_1"],
+          ["a name in mixed case", "Priya"],
+          ["a name in mixed case with a number", "Debby_Okafor_1990"],
+          ["a name in capitals with _ twice", "DEBBY__OKAFOR"],
+          ["a name in capitals with _ at its end", "DEBBY_"],
+          ["a name in a site code with _ twice", "debby__okafor_1"],
+          ["a name in a site code with no number", "debby_okafor"],
+          ["a name with a number and no _ before it", "debby19"],
+          ["a phone number in a site code with no _ before it", "tel15555550100"],
+          ["a phone number in a site code", "tel_15555550100"],
+          ["a phone number in capitals", "TEL15555550100"],
+          ["a phone number after a letter", "E15555550100"],
+          ["a year in a site code", "debby_okafor_1990"],
+          ["a location in a site code", "lat_37_7749_lng_122_4194"],
+          ["a location with _ after a letter", "x37_7749__122_4194"],
+          ["a location in capitals", "N37_7749_W122_4194"],
+          ["a site code with a digit in a word", "s3_put_1"],
+          ["a site code with four digits", "a_1000"],
+          ["a name with . in capitals", "DEBBY.OKAFOR"],
+          ["a name with + in capitals", "DEBBY+OKAFOR"],
+          ["an address in capitals, from a digit", "12_MAIN_STREET"],
+          ["a name with - in a site code", "debby-okafor_1"],
+          ["a name with + in a site code", "debby+okafor_1"],
+          ["a name in mixed case in a site code", "Debby_Okafor_1"],
+          ["a phone number in capitals in runs of two", "TEL_15_55_55_50_10_0"],
+          ["a phone number in runs of two after a letter", "P1_55_55_55_01_00"],
+          ["a location in capitals in runs of two", "N37_77_49_W1_22_41_94"],
+          ["a location with words in runs of two", "LAT_37_77_49_LNG_M1_22_41_94"],
+          ["a location to a tenth of a degree, seven digits, in capitals", "N37_7_W122_4"],
+          ["a name in capitals from a small letter", "dEBBY_OKAFOR"],
+          ["a name in small letters after a word in capitals", "NAME_debby_okafor"],
+          ["a name in a site code with a capital in a later word", "debby_Okafor_1"],
+          ["a phone number in a site code's later words", "tel_15_55_55_50_10_0"],
+          ["a phone number whole in a site code's later word", "tel_15555550100_1"],
+          ["a location in a site code's later words", "lat_37_7749_lng_122_419"],
+          ["a location after an OpenSSL library's name, seven digits", "ERR_OSSL_X509V3_N37_7_W122_4"],
+          ["a phone number after an OpenSSL library's name", "ERR_OSSL_X509_TEL_15_55_55_50_10_0"],
+          ["six digits after an OpenSSL library's name, with no ERR_OSSL_", "X509V3_TEL_550100"],
+          ["six digits after an OpenSSL library's name, with no OSSL_", "ERR_X509V3_TEL_550100"],
+          ["six digits after a name Node's map doesn't hold", "ERR_OSSL_X509V4_TEL_550100"],
+          ["six digits after the name of an OpenSSL library holding two", "ERR_OSSL_PKCS12_TEL_550100"],
+          ["a name in small letters after an OpenSSL library's name", "ERR_OSSL_X509_NAME_debby_okafor"],
+          ["a name with . after an OpenSSL library's name", "ERR_OSSL_X509_DEBBY.OKAFOR"],
+          ["a phone number whose digits join X509V3's", "ERR_OSSL_X509V3_550100"],
+          ["a phone number in runs of two whose digits join X509V3's", "ERR_OSSL_X509V3_TEL_55_01_00"],
+          ["a location whose digits join X509's, seven digits", "ERR_OSSL_X509_4_E6_96"],
+          ["a phone number before an OpenSSL code of eight digits", "TEL_15555550100_ERR_OSSL_X509V3_X509V3_LIB"],
+          ["a phone number after an OpenSSL code of eight digits", "ERR_OSSL_X509V3_X509V3_LIB_TEL_15555550100"],
+          ["a phone number in an OpenSSL code's reason, before LIB", "ERR_OSSL_X509V3_TEL_15555550100_LIB"],
+          ["a phone number in an OpenSSL code's library", "ERR_OSSL_15555550100_X509V3_LIB"],
+          ["a phone number in place of the V3 of an OpenSSL code's library", "ERR_OSSL_X509V15555550100_X509_LIB"],
+          ["a phone number in place of the V3 of an OpenSSL code's reason", "ERR_OSSL_X509_X509V15555550100_LIB"],
+          ["a phone number in place of X509's digits in an OpenSSL code", "ERR_OSSL_X15555550100_X509_LIB"],
+          ["a phone number in place of an OpenSSL code's LIB", "ERR_OSSL_X509V3_X509V3_15555550100"],
+          ["a phone number as one word after an OpenSSL code's LIB", "ERR_OSSL_X509V3_X509V3_LIB_15555550100"],
+          ["a phone number in two runs of five, as two SQLSTATE codes joined by _", "15555_50100"],
+          ["a phone number's last seven digits as two numbers at a site code's end", "tel_555_0100"],
+          ["nine digits of a phone number as three numbers at a site code's end", "tel_155_555_501"],
+          ["a phone number as four numbers at a site code's end", "tel_155_555_501_00"],
+          ["a location as four numbers at a site code's end", "lat_37_774_122_419"],
+          ["a ten-digit phone number as three numbers at a site code's end", "tel_555_555_0100"],
+          [
+            "the routines code changed in two places, a number for its 3 and a number after it",
+            "ERR_OSSL_X509V3_X509_V3638_ROUTINES_286",
+          ],
+          [
+            "a location south and east in two words after an OpenSSL code's LIB",
+            "ERR_OSSL_X509V3_X509_LIB_S338688_E1512093",
+          ],
+          ["a phone number in a word from E after the routines code", "ERR_OSSL_X509V3_X509_V3_ROUTINES_E15555550100"],
+        ] as const
+      ).map(([what, code]): [string, Record<string, unknown>, string[]] => [
+        `an error whose code is ${what}`,
+        { err: { type: "Error", code }, msg: "error" },
+        ["err"],
+      ]),
+    ];
+    // Each of the four codes of LONG_OPENSSL_CODES with a person's digits in each of its places (the slice's narrow
+    // checks of its ninth and tenth commits, finding 1 of each): a phone number or a location, whole or split in runs
+    // of other lengths (persons, below), in place of each of its words and of each run of its digits, as words in each
+    // gap between its words and at either end, joined to the end of each of its words, and in place of every word
+    // between its ERR_OSSL and its last word; and the code in small letters, alone and with each shape after it (the
+    // twelfth commit's, finding 2). So a check that took one of these codes, as a form beside the set or as the set
+    // read loosely, fails here. They are fixed places and shapes: a loosening drawn just below them (a count over codes
+    // of another number of words, one-digit words, digits joined to the start of a word, a few of the code's words
+    // replaced) passes them (the slice's narrow check of its eleventh commit, finding 1); the next test, over codes
+    // made at random, reaches some such loosenings, and the pin after it holds the forms as written. Words pass, as the
+    // capitals' form passes any words. Each is named by its place; a code listed above is left out.
+    const persons = [
+      ["a phone number", "15555550100"],
+      ["a phone number in runs of two", "15_55_55_50_10_0"],
+      ["a phone number in runs of six and five", "155555_50100"],
+      ["a phone number in runs of five", "15555_50100"],
+      ["a phone number's last seven digits", "5550100"],
+      ["a phone number's last seven digits after a word", "TEL_5550100"],
+      ["a location to a tenth of a degree", "N37_7_W122_4"],
+      ["a location to a ten-thousandth of a degree", "N37_7749_W122_4194"],
+      ["a phone number's last seven digits in runs of three and four", "555_0100"],
+      ["a ten-digit phone number in runs of three, three and four", "555_555_0100"],
+      ["a phone number in runs of one, three, three and four", "1_555_555_0100"],
+      ["a location to a ten-thousandth of a degree without its points", "N377749_W1224194"],
+      ["a location south and east to a ten-thousandth of a degree", "S33_8688_E151_2093"],
+    ] as const;
+    const listedCodes = new Set(refused.map(([, fields]) => (fields.err as { code?: unknown } | undefined)?.code));
+    const nearLong = new Map<string, string>();
+    for (const code of longCodes) {
+      const words = code.split("_");
+      const last = words[words.length - 1] ?? "";
+      for (const [person, digits] of persons) {
+        const places: [string, string][] = [
+          ...words.map((word, at): [string, string] => [
+            `in place of its word ${String(at + 1)}, ${word}`,
+            words.map((other, i) => (i === at ? digits : other)).join("_"),
+          ]),
+          ...[...code.matchAll(/[0-9]+/g)].map((run): [string, string] => [
+            `in place of its digits ${run[0]} at ${String(run.index)}`,
+            code.slice(0, run.index) + digits + code.slice(run.index + run[0].length),
+          ]),
+          ...[...words.keys(), words.length].map((at): [string, string] => [
+            at < words.length ? `as words before its word ${String(at + 1)}` : "as words at its end",
+            [...words.slice(0, at), digits, ...words.slice(at)].join("_"),
+          ]),
+          ...words.map((word, at): [string, string] => [
+            `joined to the end of its word ${String(at + 1)}, ${word}`,
+            words.map((other, i) => (i === at ? other + digits : other)).join("_"),
+          ]),
+          [`in place of its words between ERR_OSSL and ${last}`, ["ERR", "OSSL", digits, last].join("_")],
+        ];
+        for (const [place, value] of places)
+          if (!listedCodes.has(value) && !nearLong.has(value)) nearLong.set(value, `${code} with ${person} ${place}`);
+      }
+      const small = code.toLowerCase();
+      if (!listedCodes.has(small) && !nearLong.has(small)) nearLong.set(small, `${code} in small letters`);
+      for (const [person, digits] of persons) {
+        const after = `${small}_${digits.toLowerCase()}`;
+        if (!listedCodes.has(after) && !nearLong.has(after))
+          nearLong.set(after, `${code} in small letters with ${person} at its end`);
+      }
+    }
+    for (const [value, what] of nearLong)
+      refused.push([`an error whose code is ${what}`, { err: { type: "Error", code: value }, msg: "error" }, ["err"]]);
+    // The key each refusal for a kind names; the words of each are pinned below.
+    const named = (fields: Record<string, unknown>): string[] =>
+      logProblems(line(fields), facts)
+        .filter((problem) => problem.startsWith("a value at $."))
+        .map((problem) => problem.slice("a value at $.".length).split(" ")[0] ?? "");
+    for (const [what, fields, keys] of refused) expect(named(fields), what).toEqual(keys);
+    // Each problem's words, so a kind's description is what a reader of the matrix's failure sees.
+    expect(logProblems(line({ op: "getHealth", status: 200, ms: 37.7749, msg: "request" }), facts)).toEqual([
+      "a value at $.ms that isn't a whole number of 0 or more",
+    ]);
+    expect(
+      logProblems(line({ trouble: { lat: 37.7749, lng: -122.4194 }, msg: "sign-in keys unavailable" }), facts),
+    ).toEqual([troubleNotWord]);
+    expect(logProblems(line({ op: "getHealth", status: 600, ms: 1, msg: "request" }), facts)).toEqual([
+      "a value at $.status that isn't an HTTP status, a whole number from 100 to 599",
+    ]);
+    expect(logProblems(line({ level: 35, msg: "error" }), facts)).toEqual([
+      "a value at $.level that isn't one of pino's levels (10, 20, 30, 40, 50 or 60)",
+    ]);
+    expect(logProblems(line({ err: { type: "Error", at: 37.7749 }, msg: "error" }), facts)).toEqual([errNotShaped]);
+    expect(logProblems(line({ msg: "37.7749,-122.4194" }), facts)).toEqual([
+      "a value at $.msg that isn't one of the messages the API writes",
+    ]);
+    // The one line the API writes that the check refuses: Fastify's for the address it listens on, which holds a URL
+    // and comes only from `listen`, which no test whose lines the check reads calls (they inject), so the check never
+    // meets it (docs/plans/api-b2-log-value-types.md section 2; the slice's narrow checks).
+    const listening = { level: 30, time: 1_762_499_999_000, msg: "Server listening at http://127.0.0.1:8080" };
+    expect(logProblems(JSON.stringify(listening), facts).map((problem) => problem.split(": ")[0])).toEqual([
+      "a value at $.msg that isn't one of the messages the API writes",
+      "a URL, storage path or provider host at $.msg",
+    ]);
+  });
+
+  it("refuses codes made at random from real codes with a person's digits added, each holding more digits than its form takes (the slice's narrow checks of its eleventh and twelfth commits)", () => {
+    // The forms take six digits at most in capitals, five in SQLSTATE's and three in a site code, and none beside the
+    // four codes of LONG_OPENSSL_CODES written out, which hold seven and eight. So no code with seven digits or more
+    // passes but those four, and no code in small letters with four or more. The codes are made from real codes the
+    // API meets (the four half the time), each with runs of digits, some with a letter or a word before them, in place
+    // of any run of the code's words or of one of its runs of digits, all at its end or start, as words in any gap, or
+    // joined to the start or end of any word: 1 to 12 more digits in a code that keeps the four's, and 7 to 20 in all
+    // in any other (4 to 12 in a site code), half the time just past the limit; the generator keeps only codes that
+    // break the rule. A form widened past its digits fails here where these codes hold the shape it was drawn for, not
+    // wherever it was widened: a count scoped to a family of codes none of the seeds is from, a form taking exactly a
+    // phone number's groups after one of the four, or SQLSTATE's form taking six digits (the rule stops at seven)
+    // passes them all (the slice's narrow check of its twelfth commit, findings 1 to 3), and the next test pins the
+    // forms as written. A seeded generator makes the same 20,000 codes on every run, so a failure names the code it
+    // passed and the seed it came from, and can be run again.
+    const seeds = {
+      long: longCodes,
+      capitals: [
+        "ERR_OSSL_EC_ELLIPTIC_CURVE_ROUTINES",
+        "ERR_OSSL_X509_X509_CERTIFICATE_ROUTINES",
+        "ERR_OSSL_X509_KEY_VALUES_MISMATCH",
+        "ERR_OSSL_PKCS12_X509V3_LIB",
+        "ERR_OSSL_X509_BAD_X509_FILETYPE",
+        "ERR_OSSL_X509V3_BAD_IP_ADDRESS",
+        "ERR_HTTP2_STATUS_INVALID",
+        "ERR_SSL_WRONG_VERSION_NUMBER",
+        "ERR_TLS_CERT_ALTNAME_INVALID",
+        "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+        "UND_ERR_CONNECT_TIMEOUT",
+        "FST_ERR_CTP_BODY_TOO_LARGE",
+        "ECONNREFUSED",
+        "23505",
+        "40P01",
+        "ERR_OSSL_EVP_EXPECTING_A_POLY1305_KEY",
+        "ERR_OSSL_ASN1_ASN1_LIB",
+        "ERR_CRYPTO_ARGON2_NOT_SUPPORTED",
+        "ERR_JWE_DECRYPTION_FAILED",
+        "CONNECTION_CLOSED",
+      ],
+      site: [
+        "accept_invitation_1",
+        "clock_8",
+        "decide_roster_1",
+        "leave_club_5",
+        "propose_roster_1",
+        "release_2",
+        "update_me_2",
+      ],
+    };
+    let state = 20_261_202;
+    const next = (): number => {
+      state = (state + 0x6d2b79f5) | 0;
+      let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+      mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
+    };
+    const between = (low: number, high: number): number => low + Math.floor(next() * (high - low + 1));
+    const pick = <T>(items: readonly T[]): T => items[between(0, items.length - 1)] as T;
+    const digitsIn = (value: string): number => value.replace(/[^0-9]/g, "").length;
+    const made = new Map<string, string>();
+    const letters = {
+      capitals: ["N", "S", "E", "W", "TEL", "LAT", "V", "X"],
+      small: ["n", "s", "e", "w", "tel", "lat", "v", "x"],
+    };
+    let tries = 0;
+    while (made.size < 20_000 && tries < 200_000) {
+      tries += 1;
+      const kind = next() < 0.5 ? "long" : next() < 0.6 ? "capitals" : "site";
+      const seed = pick(seeds[kind]);
+      const small = kind === "site";
+      const least = small ? 4 : 7;
+      // The runs are placed first, each as a mark (<A> to <H>), some with a letter or a word before it: in place of a
+      // run of the seed's words or of one of its runs of digits, all at its end or start, or each in a gap or joined
+      // to a word. Then the digits are drawn and cut among the marks.
+      const marks = Array.from({ length: next() < 0.5 ? between(1, 3) : between(1, 8) }, (_, i) => {
+        const mark = `<${String.fromCharCode(65 + i)}>`;
+        const before = next();
+        const letter = pick(small ? letters.small : letters.capitals);
+        return before < 0.15 ? [letter + mark] : before < 0.25 ? [letter, mark] : [mark];
+      }).flat();
+      let words = seed.split("_");
+      const place = next();
+      if (place < 0.25) {
+        const from = between(0, words.length - 1);
+        words = [...words.slice(0, from), ...marks, ...words.slice(between(from + 1, words.length))];
+      } else if (place < 0.35 && /[0-9]/.test(seed)) {
+        const run = pick([...seed.matchAll(/[0-9]+/g)]);
+        words = (seed.slice(0, run.index) + marks.join("_") + seed.slice(run.index + run[0].length)).split("_");
+      } else if (place < 0.5) {
+        words = next() < 0.7 ? [...words, ...marks] : [...marks, ...words];
+      } else {
+        for (const mark of marks) {
+          const where = next();
+          const word = between(0, words.length - 1);
+          if (where < 0.5) words.splice(between(0, words.length), 0, mark);
+          else if (where < 0.75) words[word] = `${words[word] ?? ""}${mark}`;
+          else words[word] = `${mark}${words[word] ?? ""}`;
+        }
+      }
+      const placed = words.join("_");
+      const runs = [...placed.matchAll(/<[A-H]>/g)].length;
+      // A code that keeps its seed's digits past the limit (the four) takes 1 to 12 more; any other is brought to
+      // 7 to 20 in all (4 to 12 in a site code), half the time just past the limit.
+      const kept = digitsIn(placed.replace(/<[A-H]>/g, ""));
+      const total = next() < 0.5 ? between(least, least + 1) : between(least, small ? 12 : 20);
+      const size = Math.max(runs, kept >= least ? between(1, 12) : total - kept);
+      const digits = Array.from({ length: size }, () => String(between(0, 9))).join("");
+      const at = new Set<number>();
+      while (at.size < runs - 1) at.add(between(1, size - 1));
+      const ends = [0, ...[...at].sort((a, b) => a - b), size];
+      const cut = ends.slice(1).map((end, i) => digits.slice(ends[i], end));
+      const code = placed.replace(/<([A-H])>/g, (_, mark: string) => cut[mark.charCodeAt(0) - 65] ?? "");
+      if (code.length > (small ? 32 : 64) || made.has(code) || (small && !/[a-z]/.test(code))) continue;
+      if (digitsIn(code) < least || longCodes.includes(code)) continue;
+      made.set(code, `${seed} with ${cut.join(" ")}`);
+    }
+    // The codes reach every seed, and the check refuses each.
+    expect(made.size).toBe(20_000);
+    const codes = [...made.keys()];
+    for (const seed of [...seeds.long, ...seeds.capitals, ...seeds.site])
+      expect(
+        [...made.values()].some((how) => how.startsWith(`${seed} with`)),
+        seed,
+      ).toBe(true);
+    expect(
+      codes
+        .filter(
+          (code) => !logProblems(line({ err: { type: "Error", code }, msg: "error" }), facts).includes(errNotShaped),
+        )
+        .map((code) => `${code}: ${made.get(code) ?? ""}`),
+    ).toEqual([]);
+  });
+
+  it("pins scanner.ts whole by its sha256, and shows the code forms, what isErrorCode takes beside them and the err kind's reading of a code as it writes them, so a change anywhere in the check is a change here, where a review sees it (T58; the slice's narrow checks of its twelfth to fourteenth commits)", () => {
+    // Codes made reach a form widened past its digits only where they hold the shape it was drawn for: a count scoped
+    // to a family of codes none of the seeds is from (ERR_OSSL_CMS_ with eight digits), or a form taking exactly a
+    // phone number's groups after one of the four, passes every code the tests make, and no list of codes reaches
+    // every such form (the slice's narrow check of its twelfth commit, findings 1 and 2). A form can also be widened
+    // outside the text that writes it: pushed onto ERROR_CODE_FORMS through a cast, a second err entry or a set() on
+    // LOG_KINDS, an own `has` on LONG_OPENSSL_CODES or ERROR_CLASSES, a case skipped in logProblems' loop, or the forms
+    // left verbatim in a comment beside a live copy (the slice's narrow check of its thirteenth commit, finding 1). So
+    // scanner.ts is pinned whole by its sha256: any change to it changes this test, where a review sees it, and a
+    // widening is the founder's to approve (T58). Change the hash only with the change to scanner.ts, reviewed as a
+    // change to the check. The forms, isErrorCode and the err kind are written out below as well, so the test shows
+    // what they are. The pin covers the whole file, the pre-reveal scanner (T10) too: a change to either updates the
+    // hash in the same commit (sha256sum tests/src/privacy/scanner.ts). The pin holds the file's bytes as this test
+    // reads them, not the module another test runs: a vitest config's plugin, alias or transform could hand another
+    // test an edited copy (the slice's narrow check of its fifteenth commit, finding 1). What scanner.ts imports isn't
+    // held here either: isObject (operations.ts) can't widen the check, as it only lets an object on to the checks of
+    // its keys, but the contract's OPERATIONS is a mutable array, read once as scanner.ts loads. The next test names
+    // the files that name what scanner.ts exports to the check, and says what else neither test holds.
+    const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
+    expect(
+      createHash("sha256").update(source).digest("hex"),
+      "scanner.ts changed: review the change as a change to the log check and the pre-reveal scanner (T58, T10), then put its sha256sum here",
+    ).toBe("13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f");
+    const written = (start: string, end: string): string => {
+      expect(source.split(start).length - 1, start).toBe(1);
+      const from = source.indexOf(start);
+      return source.slice(from, source.indexOf(end, from) + end.length);
+    };
+    expect(written("const ERROR_CODE_FORMS", "];")).toBe(
+      [
+        "const ERROR_CODE_FORMS: readonly RegExp[] = [",
+        "  /^[0-9A-Z]{5}$/,",
+        "  /^(?!(?:[^0-9]*[0-9]){7})[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$/,",
+        "  /^(?=.{1,32}$)[a-z]+(?:_[a-z]+)*_[0-9]{1,3}$/,",
+        "];",
+      ].join("\n"),
+    );
+    expect(written("const isErrorCode", ";\n")).toBe(
+      [
+        "const isErrorCode = (value: unknown): boolean =>",
+        '  typeof value === "string" &&',
+        "  value.length <= 64 &&",
+        "  (LONG_OPENSSL_CODES.has(value) || ERROR_CODE_FORMS.some((form) => form.test(value)));",
+        "",
+      ].join("\n"),
+    );
+    expect(written('    "err",\n', "    ],\n  ],\n")).toBe(
+      [
+        '    "err",',
+        "    [",
+        '      "one of the error classes the API meets and its code, if it has one, in one of their codes\' forms, and nothing else",',
+        "      // services/api/src/logging.ts safeError, held to the classes and codes the API meets.",
+        "      (value: unknown) =>",
+        "        isObject(value) &&",
+        '        ERROR_CLASSES.has(value["type"]) &&',
+        '        (!("code" in value) || isErrorCode(value["code"])) &&',
+        '        Object.keys(value).every((key) => key === "type" || key === "code"),',
+        "    ],",
+        "  ],",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module it takes whole, and refuses a link, so such a file is seen here (the slice's narrow checks of its thirteenth to thirty-first commits)", () => {
+    // A script that imports a set, a map or a class of the log check could change it at run time (an add through a
+    // cast, a method on a class), in its own process, outside scanner.ts's pin (the slice's narrow check of its
+    // thirteenth commit, finding 1). So this test reads scanner.ts with the TypeScript parser, each statement on its
+    // own: the names a variable, function, class, enum, interface or type statement declares (a type and a value may
+    // share one), and the names an export modifier or an export list exports, by the name other files import (an alias
+    // is a name of its own). Any other export fails here, its names unknown: a default export, a re-export, an export
+    // *, an export =, a string name, an exported statement of another kind. scanner.ts takes the modules its static
+    // imports name, listed here (node:buffer, node:crypto, node:http, @tadayo/contracts, ./operations.ts), so a new
+    // import changes the list, for a review to read; a static import whose path holds the word scanner, in any case,
+    // fails here whatever the list says, and so do these other ways of loading a module or reaching its own exports: an
+    // import =, a dynamic import, import.meta, the names require, eval, Function, getBuiltinModule and createRequire
+    // (the slice's narrow check of its twentieth commit, finding 1); the names vitest's module runner binds in each
+    // module (module, exports and any name starting __, as __vite_ssr_dynamic_import__ and __vite_ssr_exports__: its
+    // twenty-first, finding 1); and this as a parameter, outside a class's own members or in a decorator (a function
+    // called as a template's tag gets the module's exports as this: its twenty-second, finding 1; and a decorator the
+    // module's own this, the global object under vitest, once a tsconfig turns experimentalDecorators on: its
+    // twenty-third, nit 7; its twenty-fourth, finding 1). Past these, scanner.ts loads itself or reaches its own
+    // exports only through a module it imports, a new one, which the list shows a review, or one it imports already,
+    // whose code a review reads (a module under tests/ that takes it whole by a path it writes is listed below; one
+    // that puts the path together at run time is not), or in a way named below as outside what this test holds (a
+    // class's member handed out as a function, a global, code run from a string). The names held: every name exported
+    // from LOG_LINES on, the log check; and every value exported before LOG_LINES that the check's code reaches through
+    // any chain of the file's own declarations, comments not read (NEVER_VALUE). Every declaration before LOG_LINES
+    // that the check reaches is pinned too, values and types, and so is every other exported value that reaches a value
+    // the check reaches, the check's own among them (scan, whose code the pin holds): a set added there and read by the
+    // check, or a new way of handing one out through the file's own declarations (a holder, a getter), fails here until
+    // it is named (the slice's narrow checks of its fifteenth to nineteenth commits).
+    // The files: every file under tests/ but the folder tests/node_modules, of any extension, the vitest configs among
+    // them, but scanner.ts and scanner.test.ts, which name them all; a link under tests/, whatever its name, fails
+    // here, as the walk doesn't follow it. Files left under tests/ on a machine (a merge's .orig, an editor's swap
+    // file, a coverage folder) are read too and fail it, named; CI makes none. Each is read as a script whatever its
+    // extension, as vite may run a file of any extension as one: parsed as TSX, JSX, JavaScript or TypeScript when its
+    // extension says so, and both as TypeScript and as JavaScript otherwise. A file holds a name when the name stands
+    // in its text as a whole word (no letter, digit, underscore or $ on either side, or a word boundary on both), or in
+    // an identifier, a string or a regular expression as the parser reads them, their escapes spelled out (\x, \u,
+    // octal, and the rest both as a string reads them and as a regular expression does, and as a URL reads them, the
+    // spaces and control characters at their ends trimmed, their tabs and line breaks dropped and their percent escapes
+    // decoded, as a string handed to a load through a constant, String.raw or new URL is read by a URL parser: the
+    // slice's narrow check of its twenty-fifth commit, finding 1; its twenty-sixth, finding 1), again for a string of
+    // code they hold, and a regular expression's case folded under its i flag or an inline (?i:), and a RegExp call's
+    // strings folded always (the slice's narrow check of its twentieth commit); and it holds a value the pin above
+    // names as handing out what the check reaches (scan) when it imports or re-exports it by name, from any module, as
+    // the word is too common to look for. The word scanner stands in a text when no letter, digit, underscore or $ is
+    // on either side of it and .test, escaped or not, doesn't follow it (scanner.test.ts is this file). A file is
+    // listed too when it takes scanner.ts whole by a path written relative to it or one in which the word scanner
+    // stands ("#scanner", "@privacy/scanner.ts"), as written or as those readings read it (Node's own loader, which
+    // runs every module when vite's module runner is off and a module a config's dependency option sends it, reads a
+    // specifier as a URL: its twenty-sixth, finding 2; its twenty-seventh, finding 1): a default import, by name too (a
+    // type's import aside), a namespace, side-effect (one that binds no value too, import {} or export {} from, or one
+    // whose every name is a type's, which verbatimModuleSyntax keeps as one, though vite's module runner drops such a
+    // re-export: its twenty-eighth, nit 5; its twenty-ninth, nit 3), dynamic, import = or require import, an export *
+    // (export type * too, which is erased: its twenty-ninth, nit 3), a default re-export, a vi.mock, vi.doMock,
+    // vi.importActual or vi.importMock. It is listed when an import or re-export statement in it (a type's too) or a
+    // load in one of those forms names a module by a specifier with a scheme but node:, read after vite's /@id/ prefix
+    // (a file: URL can spell scanner.ts's path in escapes, a data: URL can carry code: its twenty-fourth, finding 2;
+    // its twenty-fifth, nit 2), or by a specifier with a query, or a hash past its first character, as written or as
+    // those readings read it, whatever it names (vite reads a query as a choice of how to load a module: ?raw reads a
+    // file as a string, and a query ending in .tsx or .jsx runs a module as JSX whatever its own extension: its
+    // thirty-first, finding 3; none is under tests/ today); when it calls import.meta.glob, whatever its pattern; when
+    // it names vite's module runner (viteModuleRunner, or vite-module-runner as a flag) in its text, an identifier or a
+    // string, whatever it sets, as with the runner off Node's loader runs every module and reads each specifier as a
+    // URL (its twenty-sixth, finding 2; none is under tests/ today); when its text, an identifier or a string holds a
+    // name vite's or vitest's module runner binds in a module, or a global vitest sets (the sequence __vi_, __vite_ or
+    // __vitest_ anywhere in it, in any case, as written or as one of those readings reads it, so abc__vi_def too,
+    // failing safe: its thirtieth, nit 4; an import's binding, __vite_ssr_import_0__, or __vi_import_0__ in a file that
+    // calls vi.mock, holds every export of the module it imports, whatever names the import binds: its twenty-ninth,
+    // finding 1; none is under tests/ today); when it holds JSX (an element or a fragment) as any of its parses reads
+    // it, whose text no reading reads, nor an attribute's HTML entities (its thirtieth, finding 1; its thirty-first,
+    // finding 3; none is under tests/ today); when the word inspector stands, in any case, in its text (a comment's
+    // too), an identifier or a string as written or as one of those readings reads it, as node:inspector's Runtime
+    // domain hands out any live object of a test's process, scanner.ts's unexported sets among them, with no reference
+    // to the module (a string of code, a data: URL or a file read as text can name it: its thirtieth, finding 2; its
+    // thirty-first, finding 1; none is under tests/ today); and when the word scanner stands in a regular expression,
+    // or in a string with no space in it as written or as one of those readings reads it, or as a path in a string with
+    // a space (after /, \, #, a quote or a backtick, or before .ts or another script extension: a string of code a
+    // config's transform adds), other than the path of an import, a re-export, a load in one of those forms or a type's
+    // import (a config's plugin matching /\/scanner\.ts$/ or "./scanner.ts?copy", a path joined to "scanner", an
+    // alias's path). A file whose extension isn't a script's is listed when the word scanner stands anywhere in its
+    // text; and so is a package.json whose imports or exports, or any file read as a tsconfig's JSON whose
+    // compilerOptions' paths (a tsconfig, or a file one extends, whatever its name), hold a target with a *, whatever
+    // it names, as the import that uses it fills the * and its fill can hold ../ segments, so it can reach files it
+    // doesn't name (the slice's narrow check of its twenty-third commit, finding 2); a target that ends in / (a folder
+    // the import's rest is appended to) or has a scheme but node: (a URL, whose escapes spell a path no word rule
+    // reads: its twenty-fourth, finding 2); or any other target that names scanner.ts against any base: its path from
+    // the machine's root, named with .ts, .js or .jsx (which TypeScript and vite read as .ts) or bare, its backslashes
+    // kept or read as slashes, as written and cut at its first ? or #, and a / or ? after it dropped (its
+    // twenty-second, finding 2; its twenty-third, findings 1 and 2; its twenty-fourth, finding 2). A target that
+    // reaches scanner.ts through a link (/proc/self/cwd) is listed only by the word scanner in the file's text. Each
+    // listed file's imports and re-exports are read: a name it doesn't import from scanner.ts, or binds from any other
+    // module too, is marked; a named import or re-export whose specifier names scanner.ts only as one of those readings
+    // reads it is listed with that specifier, as the marks read a specifier as written (its twenty-seventh, nit 3); so
+    // is each module it takes whole or mocks in one of those forms, and each such string or pattern. So a file that
+    // takes the check whole or names its file, or holds a name and reaches the check through a wrapper or a script it
+    // takes in one of those forms, fails here. The result is compared as text, with toBe, so an equality tester a setup
+    // file adds can't make it pass.
+    // What this test and the pin hold is that list and scanner.ts's bytes. Neither holds what the tests' code or config
+    // does at run time otherwise: a review reads that. Among it, what the slice's narrow checks of its fourteenth to
+    // thirty-first commits found: a name or scanner.ts's path put together at run time (a key built from pieces, a path
+    // built by code or its case changed by code, or a path written in a script file's comment and read back by code
+    // through Function.prototype.toString: its thirty-first, nit 6); scanner.ts's own exports reached through this in a
+    // class's member handed out as a function, through a global by any key, written as a string, put together or found
+    // by walking the global's own names (globalThis, process, vitest's own state; in a file under tests/, a key that
+    // spells a name vitest sets is listed above: its thirtieth, nit 3), through vitest's own exports (vitest/runtime's
+    // __INTERNAL.getWorkerState, whose state holds every module's exports: its thirty-first, finding 4), through the
+    // binding vite's module runner gives an import of scanner.ts, which holds every export, in any file that imports
+    // one of its values by name, a value the check doesn't hold among them (harness.ts and device.ts import
+    // transportProblem), by the binding's name put together at run time, as code a direct eval runs (written out, it is
+    // listed above: its twenty-ninth, finding 1), or by code in a string that Function or another function constructor
+    // runs (AsyncFunction, GeneratorFunction), reached as a function's constructor, and a module it reaches that way; a
+    // name or the word scanner spelled only by what a regular expression matches (a class, a quantifier, an
+    // alternation: scann[e]r, scan{2}er), or in a case its own text doesn't hold, folded by a flag outside the literal,
+    // or the call to RegExp by that name, that holds the text (a pattern held in a constant and given to RegExp, RegExp
+    // under another name); a module outside tests/ (a wrapper or a re-export there, a link there to scanner.ts, or a
+    // config, taken by a file that holds no name, by a listed file under a name it doesn't hold, or by scanner.ts
+    // itself through a new import); Node's own loader running scanner.ts, by vite's module runner turned off from
+    // outside tests/ (a flag on the command line) or by a config's dependency option that names neither the runner nor
+    // the word scanner, under tests/ or outside it (server.deps.external matching scanner.ts, a string entry joined to
+    // deps.moduleDirectories, or vite's ssr.external or an environment's resolve.external, which vitest adds to
+    // server.deps.external: its twenty-sixth, finding 2; its twenty-seventh, finding 1; its twenty-eighth, nit 2); code
+    // a string holds as a data: URL that no reading decodes (in base64, or in percent escapes nested deeper than the
+    // three readings), which Node's own loader runs under vite's module runner too, and what that code does, as the
+    // modules it imports and what they do (its twenty-sixth, finding 2; its twenty-seventh, nit 2; its twenty-eighth,
+    // finding 1); a built-in module's function replaced, by any module or by a preload Node is handed (a config's
+    // execArgv with --import, or NODE_OPTIONS in its env), in a test's process or in vitest's own (a config's code, a
+    // globalSetup), as node:vm's runInThisContext, through which vite's module runner runs each module's code, so that
+    // a module evaluated before scanner.ts can rewrite scanner.ts's code, choosing it by a piece of its path that
+    // doesn't spell the word (its twenty-eighth, finding 1), or node:fs/promises' readFile, through which vite reads
+    // each module's source in vitest's own process, while the pin reads scanner.ts's bytes on disk (its twenty-ninth,
+    // nit 2); node:inspector's Runtime domain (queryObjects, callFunctionOn), which reaches any live object of a test's
+    // process, scanner.ts's unexported sets among them, with no reference to the module and no prototype changed, from
+    // a module that names it in a way no reading reads (a name put together at run time; a file under tests/ in which
+    // the word inspector stands is listed above), from a debugger attached from outside, or from inside the process
+    // over the inspector's own server, opened by the process's own signal (process.kill with SIGUSR1 or its number,
+    // process._debugProcess) or by --inspect handed to it (a config's execArgv or NODE_OPTIONS) and reached by fetch
+    // and a WebSocket, naming no module (its thirtieth, finding 2; its thirty-first, finding 2); a global or a
+    // built-in's prototype changed anywhere (Set.prototype.has, RegExp.prototype.test, reached also through a set a
+    // listed file holds); what a listed file, or scanner.test.ts itself, does with the names it holds or with a named
+    // import of another module (a function of a wrapper under another name, and in other files' processes too when a
+    // config turns isolate off); a setup file, an equality tester, a vi.mock, or a vitest config's plugin, transform or
+    // resolve option (an alias, the extensions it tries) that names none of them, neither takes scanner.ts whole nor
+    // holds the word scanner as above (an alias whose capture fills the word in, an extension that ends it); and what
+    // the modules scanner.ts imports do (./operations.ts, the contract's OPERATIONS, a mutable array a script loaded
+    // first could push onto, a loader added to one).
+    const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
+    const start = "/**\n * The messages a line of the API's log has";
+    expect(source.split(start).length - 1).toBe(1);
+    const at = source.indexOf(start);
+    const parsed = ts.createSourceFile("scanner.ts", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const declared = new Map<string, ts.Statement[]>();
+    const exported = new Map<string, string>();
+    const values = new Set<string>();
+    const unknown: string[] = [];
+    const namesOf = (name: ts.BindingName): string[] =>
+      ts.isIdentifier(name)
+        ? [name.text]
+        : name.elements.flatMap((element) => (ts.isOmittedExpression(element) ? [] : namesOf(element.name)));
+    for (const statement of parsed.statements) {
+      const own = ts.isVariableStatement(statement)
+        ? statement.declarationList.declarations.flatMap((declaration) => namesOf(declaration.name))
+        : (ts.isFunctionDeclaration(statement) ||
+              ts.isClassDeclaration(statement) ||
+              ts.isEnumDeclaration(statement) ||
+              ts.isInterfaceDeclaration(statement) ||
+              ts.isTypeAliasDeclaration(statement)) &&
+            statement.name !== undefined
+          ? [statement.name.text]
+          : [];
+      for (const name of own) declared.set(name, [...(declared.get(name) ?? []), statement]);
+      if (!ts.isInterfaceDeclaration(statement) && !ts.isTypeAliasDeclaration(statement))
+        for (const name of own) values.add(name);
+      const modifiers = ts.canHaveModifiers(statement) ? (ts.getModifiers(statement) ?? []) : [];
+      if (modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)) {
+        if (own.length === 0 || modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword))
+          unknown.push(statement.getText());
+        else for (const name of own) exported.set(name, name);
+      }
+      if (ts.isExportDeclaration(statement)) {
+        if (
+          statement.moduleSpecifier !== undefined ||
+          statement.exportClause === undefined ||
+          !ts.isNamedExports(statement.exportClause)
+        )
+          unknown.push(statement.getText());
+        else
+          for (const element of statement.exportClause.elements)
+            if (!ts.isIdentifier(element.name) || element.name.text === "default") unknown.push(element.getText());
+            else exported.set(element.name.text, (element.propertyName ?? element.name).text);
+      } else if (ts.isExportAssignment(statement)) unknown.push(statement.getText());
+    }
+    for (const [name, local] of exported) if (!declared.has(local)) unknown.push(`${name} (${local})`);
+    const imports: string[] = [];
+    // Whether a this is a class's own: in a member of a class (but its computed name or a decorator), arrow functions
+    // passed through.
+    const classThis = (node: ts.Node): boolean => {
+      let from = node;
+      for (let at = node.parent; !ts.isSourceFile(at); from = at, at = at.parent)
+        if (ts.isDecorator(at)) return false;
+        else if (ts.isClassElement(at) && ts.isClassLike(at.parent) && from !== at.name) return true;
+        else if (ts.isFunctionLike(at) && !ts.isArrowFunction(at)) return false;
+      return false;
+    };
+    const loading = (node: ts.Node): void => {
+      if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+        imports.push(node.moduleSpecifier.text);
+        if (/scanner/iu.test(node.moduleSpecifier.text)) unknown.push(node.getText());
+      } else if (
+        ts.isImportDeclaration(node) ||
+        ts.isImportEqualsDeclaration(node) ||
+        (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) ||
+        (ts.isMetaProperty(node) && node.keywordToken === ts.SyntaxKind.ImportKeyword) ||
+        (ts.isIdentifier(node) &&
+          (["require", "eval", "Function", "getBuiltinModule", "createRequire", "module", "exports", "this"].includes(
+            node.text,
+          ) ||
+            node.text.startsWith("__"))) ||
+        (node.kind === ts.SyntaxKind.ThisKeyword && !classThis(node))
+      )
+        unknown.push(node.getText());
+      ts.forEachChild(node, loading);
+    };
+    loading(parsed);
+    expect(unknown.join("\n")).toBe("");
+    expect(imports.join(" ")).toBe("node:buffer node:crypto node:http @tadayo/contracts ./operations.ts");
+    const isName = (node: ts.Identifier): boolean => {
+      const parent = node.parent;
+      return !(
+        ((ts.isPropertyAccessExpression(parent) || ts.isQualifiedName(parent)) &&
+          (ts.isPropertyAccessExpression(parent) ? parent.name : parent.right) === node) ||
+        ((ts.isPropertyAssignment(parent) ||
+          ts.isMethodDeclaration(parent) ||
+          ts.isPropertyDeclaration(parent) ||
+          ts.isPropertySignature(parent) ||
+          ts.isMethodSignature(parent) ||
+          ts.isGetAccessorDeclaration(parent) ||
+          ts.isSetAccessorDeclaration(parent) ||
+          ts.isEnumMember(parent)) &&
+          parent.name === node)
+      );
+    };
+    const reach = (from: readonly ts.Statement[]): Set<ts.Statement> => {
+      const reached = new Set(from);
+      const queue = [...reached];
+      for (let statement = queue.pop(); statement !== undefined; statement = queue.pop()) {
+        const visit = (node: ts.Node): void => {
+          if (ts.isIdentifier(node) && isName(node))
+            for (const found of declared.get(node.text) ?? [])
+              if (!reached.has(found)) {
+                reached.add(found);
+                queue.push(found);
+              }
+          ts.forEachChild(node, visit);
+        };
+        visit(statement);
+      }
+      return reached;
+    };
+    const reached = reach(parsed.statements.filter((statement) => statement.getStart() >= at));
+    const statementsOf = (name: string): ts.Statement[] => declared.get(exported.get(name) ?? name) ?? [];
+    const inCheck = [...exported.keys()].filter((name) =>
+      statementsOf(name).some((statement) => statement.getStart() >= at),
+    );
+    expect(inCheck.join(" ")).toBe(
+      "LOG_LINES LOG_MESSAGES PINO_KEYS LOG_KEYS TROUBLES ERROR_CLASSES LONG_OPENSSL_CODES LOG_KINDS REQUEST_ID worldTexts Needles LogFacts logProblems",
+    );
+    const reachedBefore = [...declared]
+      .filter(([, statements]) => statements.some((statement) => reached.has(statement) && statement.getStart() < at))
+      .map(([name]) => name);
+    expect(reachedBefore.join(" ")).toBe(
+      "MediaClass WorldDrop WorldDay WorldMember WorldReservation WorldUpload WorldClub WorldAccount WorldInvitation WorldFacts NEVER_VALUE SHORTEST_TEXT strings",
+    );
+    const reachedValues = new Set(
+      [...reached].filter(
+        (statement) => !ts.isInterfaceDeclaration(statement) && !ts.isTypeAliasDeclaration(statement),
+      ),
+    );
+    const handing = [...exported.keys()].filter((name) => {
+      const own = statementsOf(name);
+      return (
+        values.has(exported.get(name) ?? name) &&
+        !inCheck.includes(name) &&
+        [...reach(own)].some((statement) => reachedValues.has(statement) && !own.includes(statement))
+      );
+    });
+    expect(handing.join(" ")).toBe("scan");
+    const before = [...exported.keys()].filter(
+      (name) => !inCheck.includes(name) && statementsOf(name).some((statement) => reachedValues.has(statement)),
+    );
+    expect(before.join(" ")).toBe("NEVER_VALUE");
+    const names = [...inCheck, ...before];
+    const root = join(import.meta.dirname, "..", "..");
+    const files: string[] = [];
+    const links: string[] = [];
+    const walk = (folder: string): void => {
+      for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+        const path = folder === "" ? entry.name : `${folder}/${entry.name}`;
+        if (entry.isSymbolicLink()) links.push(path);
+        else if (entry.isDirectory()) {
+          if (path !== "node_modules") walk(path);
+        } else if (entry.isFile()) files.push(path);
+        else links.push(path);
+      }
+    };
+    walk("");
+    expect(links.join("\n")).toBe("");
+    expect(files).toContain("vitest.privacy.config.ts");
+    const scanner = "src/privacy/scanner";
+    const tester = (...patterns: RegExp[]): ((text: string, fold?: boolean) => boolean) => {
+      const folded = patterns.map((pattern) => new RegExp(pattern.source, `${pattern.flags}i`));
+      return (text, fold = false) => (fold ? folded : patterns).some((pattern) => pattern.test(text));
+    };
+    const scannerWord = tester(/(?<![\p{ID_Continue}$])scanner(?![\p{ID_Continue}$]|\\?\.test)/u);
+    // vite's module runner as a config's key or a flag names it (experimental.viteModuleRunner,
+    // --experimental.vite-module-runner).
+    const runnerWord = /vite[-_]?module[-_]?runner/iu;
+    // A name vite's or vitest's module runner binds in each module (each import's binding, __vite_ssr_import_0__, or
+    // __vi_import_0__ in a file that calls vi.mock, holds every export of the module it imports, whatever names the
+    // import binds), or a global vitest sets (__vitest_worker__, __vitest_mocker__).
+    const bindingWord = /__vi(?:te|test)?_/iu;
+    // The word inspector, node:inspector's name, whose Runtime domain hands out any live object of a test's process
+    // (Runtime.queryObjects, Runtime.callFunctionOn), scanner.ts's unexported sets among them.
+    const inspectorWord = /(?<![\p{ID_Continue}$])inspector(?![\p{ID_Continue}$])/iu;
+    const scannerPath = tester(
+      /[\\/#"'`]scanner(?![\p{ID_Continue}$]|\\?\.test)|(?<![\p{ID_Continue}$])scanner\.[cm]?[jt]sx?(?![\p{ID_Continue}$])/u,
+    );
+    const words = names.map((each) => {
+      const name = each.replaceAll("$", "\\$");
+      const word = new RegExp(`(?<![\\p{ID_Continue}$])${name}(?![\\p{ID_Continue}$])`, "u");
+      return [each, tester(word, new RegExp(`\\b${name}\\b`, "u"))] as const;
+    });
+    // An escape spelled out as a regular expression reads it (a class escape a space) or as a string does (an identity
+    // escape its letter, a line continuation nothing, \n a line break).
+    const controls: Record<string, string> = { b: "\b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v" };
+    const decode = (text: string, regex: boolean): string =>
+      text.replace(
+        /\\(?:x([0-9a-fA-F]{2})|u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|([0-7]{1,3})|(\r\n|[\n\r\u2028\u2029])|(c[A-Za-z]|[pP]\{[^}]*\}|k<[^>]*>|[bBdDsSwWfnrtv])|([^]))/gu,
+        (
+          match: string,
+          two?: string,
+          braced?: string,
+          four?: string,
+          octal?: string,
+          continued?: string,
+          lettered?: string,
+          plain?: string,
+        ) => {
+          const point = Number.parseInt(two ?? braced ?? four ?? octal ?? "", octal === undefined ? 16 : 8);
+          return continued !== undefined
+            ? regex
+              ? continued
+              : ""
+            : lettered !== undefined
+              ? regex
+                ? " "
+                : (controls[lettered] ?? lettered)
+              : plain !== undefined
+                ? plain
+                : point <= 0x10ffff
+                  ? String.fromCodePoint(point)
+                  : match;
+        },
+      );
+    // A text as a URL reads it: the spaces and control characters at its ends trimmed, its tabs and line breaks
+    // dropped, and its percent escapes decoded.
+    const asUrl = (text: string): string =>
+      text
+        .replace(/^[\p{Cc} ]+|[\p{Cc} ]+$/gu, "")
+        .replace(/[\t\n\r]/gu, "")
+        .replace(/%([\da-f]{2})/giu, (_match: string, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+    // A text and its escapes spelled out both ways and as a URL reads them, three times over (a string of code in a
+    // string of code).
+    const layers = (text: string): string[] => {
+      const all = new Set([text]);
+      let edge = [text];
+      for (let depth = 0; depth < 3 && edge.length > 0; depth++) {
+        edge = [...new Set(edge.flatMap((one) => [decode(one, false), decode(one, true), asUrl(one)]))].filter(
+          (one) => !all.has(one),
+        );
+        for (const one of edge) all.add(one);
+      }
+      return [...all];
+    };
+    // A regular expression's case is folded under its i flag or an inline (?i:), and a RegExp call's strings always.
+    const folds = /\(\?[a-z]*i[a-z]*(?:-[a-z]*)?:/u;
+    const regExpCall = (node: ts.Node): boolean => {
+      const value = ts.isTemplateHead(node)
+        ? node.parent
+        : ts.isTemplateMiddle(node) || ts.isTemplateTail(node)
+          ? node.parent.parent
+          : node;
+      const call = value.parent;
+      return (
+        (ts.isCallExpression(call) || ts.isNewExpression(call)) &&
+        call.arguments?.includes(value as ts.Expression) === true &&
+        ((ts.isIdentifier(call.expression) && call.expression.text === "RegExp") ||
+          (ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === "RegExp"))
+      );
+    };
+    // Whether a module's specifier or a target has a scheme but node: (a file: URL, a data: URL), read as vite and a
+    // URL read it: vite's /@id/ prefix dropped and its __x00__ placeholder read as a null, tabs and line breaks dropped
+    // anywhere, and spaces and control characters before it (and more: a space of any kind).
+    const scheme = (spec: string): boolean => {
+      const text = spec
+        .replace(/^(?:\/@id\/)+/u, "")
+        .replaceAll("__x00__", "\0")
+        .replace(/[\t\n\r]/gu, "");
+      const name = /^[\s\p{Cc}]*([a-z][a-z\d+.-]*):/iu.exec(text)?.[1];
+      return name !== undefined && name.toLowerCase() !== "node";
+    };
+    // Whether a module's specifier holds a query, or a hash past its first character, as written or as the readings
+    // read it: vite reads a query as a choice of how to load the module (?raw reads a file as a string, and a query
+    // ending in .tsx or .jsx runs a module as JSX whatever its own extension).
+    const queried = (spec: string): boolean =>
+      layers(spec).some((one) => one.includes("?") || one.indexOf("#", 1) !== -1);
+    const strings = (value: unknown): string[] =>
+      typeof value === "string"
+        ? [value]
+        : typeof value === "object" && value !== null
+          ? Object.values(value as Record<string, unknown>).flatMap(strings)
+          : [];
+    const naming: string[] = [];
+    for (const path of files.sort()) {
+      if (path === `${scanner}.ts` || path === `${scanner}.test.ts`) continue;
+      const text = readFileSync(join(root, path), "utf8");
+      const code = /\.[cm]?[jt]sx?$/.test(path);
+      const raw = words.filter(([, test]) => test(text)).map(([each]) => each);
+      const namesFile = !code && scannerWord(text);
+      let namesRunner = runnerWord.test(text);
+      let namesBinding = bindingWord.test(text);
+      let namesInspector = inspectorWord.test(text);
+      const kinds = path.endsWith(".tsx")
+        ? [ts.ScriptKind.TSX]
+        : path.endsWith(".jsx")
+          ? [ts.ScriptKind.JSX]
+          : /\.[cm]?js$/.test(path)
+            ? [ts.ScriptKind.JS]
+            : code
+              ? [ts.ScriptKind.TS]
+              : [ts.ScriptKind.TS, ts.ScriptKind.JS];
+      const target = (spec: string): string =>
+        spec.startsWith(".") ? posix.join(posix.dirname(path), spec).replace(/\.[cm]?[jt]sx?$/, "") : spec;
+      const fromScanner = new Set<string>();
+      const elsewhere = new Map<string, string[]>();
+      const whole: string[] = namesFile ? ["text naming scanner.ts's file"] : [];
+      const spelled = new Set(raw);
+      const scannerTaken: string[] = [...whole];
+      const loads = (call: ts.CallExpression): string | undefined =>
+        call.expression.kind === ts.SyntaxKind.ImportKeyword
+          ? "dynamic import"
+          : ts.isIdentifier(call.expression) && call.expression.text === "require"
+            ? "require"
+            : ts.isPropertyAccessExpression(call.expression) &&
+                call.expression.expression.getText() === "vi" &&
+                ["mock", "doMock", "importActual", "importMock"].includes(call.expression.name.text)
+              ? `vi.${call.expression.name.text}`
+              : ts.isPropertyAccessExpression(call.expression) &&
+                  ts.isMetaProperty(call.expression.expression) &&
+                  call.expression.name.text === "glob"
+                ? "import.meta.glob"
+                : undefined;
+      const url = (spec: string): void => {
+        if (queried(spec) && !whole.includes(`a query: ${spec}`)) {
+          whole.push(`a query: ${spec}`);
+          scannerTaken.push("a query");
+        }
+        if (!scheme(spec) || whole.includes(`a URL: ${spec}`)) return;
+        whole.push(`a URL: ${spec}`);
+        scannerTaken.push("a URL");
+      };
+      const takes = (how: string, spec: string): void => {
+        url(spec);
+        whole.push(`${how} of ${spec}`);
+        if (how === "import.meta.glob" || layers(spec).some((one) => target(one) === scanner || scannerWord(one)))
+          scannerTaken.push(how);
+      };
+      const targets: string[] = [];
+      if (posix.basename(path) === "package.json") {
+        let json: unknown;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          scannerTaken.push("package.json not read");
+        }
+        if (isObject(json)) targets.push(...strings(json["imports"]), ...strings(json["exports"]));
+      }
+      // Any file read as a tsconfig's JSON: a tsconfig, or a file one extends, whatever its name.
+      const config: unknown = ts.parseConfigFileTextToJson(path, text).config;
+      const options = isObject(config) ? config["compilerOptions"] : undefined;
+      if (isObject(options)) targets.push(...strings(options["paths"]));
+      // A target with a * can reach files it doesn't name, scanner.ts among them: the import that uses it fills the *,
+      // its fill can hold ./ and ../ segments, and the resolver follows them after filling (the slice's narrow check of
+      // its twenty-third commit, finding 2). A target that ends in / maps a folder, the import's rest appended to it; a
+      // target with a scheme but node: is a URL, whose escapes, and the tabs and line breaks a URL drops, spell a path
+      // the word rules don't read (its twenty-fourth, finding 2). So each of these is listed whatever it names; none is
+      // under tests/ today. Any other target is read against any base, as a tsconfig's baseUrl may be set in a file
+      // that extends it and ${configDir} is filled in by whatever reads it (its twenty-first, finding 2): it is listed
+      // when, as written or cut at its first ? or #, ${configDir} and its leading ./, ../ and / dropped, normalised
+      // with its backslashes kept or read as slashes (its twenty-third, finding 1), and a / or ? after it dropped, it
+      // is the end of scanner.ts's path from the machine's root, named with .ts, .js, .jsx or bare. A target that
+      // reaches scanner.ts otherwise (through a link, as /proc/self/cwd) is listed only by the word scanner in its
+      // file's text. The any-base reading is a second guard: a target that names scanner.ts holds the word, and the
+      // string rule reads it too, as every file is read as a script (its twenty-fifth, nit 4), and it alone reads a
+      // target's percent escapes and its escapes as a regular expression reads them (both read JSON's own escapes: its
+      // twenty-seventh; its twenty-eighth, nit 3). Each listed target is named with why (its twenty-fifth, nit 3).
+      const ends = (target: string): boolean =>
+        [target, target.replace(/[?#].*$/su, "")].some((each) => {
+          const tail = posix
+            .normalize(each.replaceAll("${configDir}", "."))
+            .replace(/[/?]+$/u, "")
+            .replace(/^(?:\.\.\/|\/)+/u, "");
+          return (
+            tail !== "" &&
+            ["ts", "js", "jsx", ""].some((extension) =>
+              join(root, `${scanner}${extension && "."}${extension}`).endsWith(`/${tail}`),
+            )
+          );
+        });
+      for (const each of targets) {
+        const why = each.includes("*")
+          ? "with a *"
+          : each.endsWith("/")
+            ? "a folder"
+            : scheme(each)
+              ? "a URL"
+              : ends(each) || ends(each.replaceAll("\\", "/"))
+                ? "naming scanner.ts"
+                : undefined;
+        if (why === undefined) continue;
+        whole.push(`a target, ${why}: ${each}`);
+        scannerTaken.push("a pattern");
+      }
+      const readStatements = (file: ts.SourceFile): void => {
+        for (const statement of file.statements) {
+          if (ts.isImportEqualsDeclaration(statement)) {
+            const reference = statement.moduleReference;
+            if (ts.isExternalModuleReference(reference) && ts.isStringLiteralLike(reference.expression))
+              takes("import = require", reference.expression.text);
+            else whole.push(`import = ${reference.getText()}`);
+          }
+          if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
+          const from = statement.moduleSpecifier;
+          if (from === undefined || !ts.isStringLiteral(from)) continue;
+          url(from.text);
+          const bound: [string, string, boolean][] = [];
+          const read =
+            target(from.text) !== scanner &&
+            !scannerWord(from.text) &&
+            layers(from.text).some((one) => target(one) === scanner || scannerWord(one));
+          if (ts.isImportDeclaration(statement)) {
+            const clause = statement.importClause;
+            if (clause === undefined) takes("side-effect import", from.text);
+            else if (clause.phaseModifier !== ts.SyntaxKind.TypeKeyword) {
+              if (clause.name !== undefined) takes("default import", from.text);
+              if (clause.namedBindings !== undefined && ts.isNamespaceImport(clause.namedBindings))
+                takes("namespace import", from.text);
+              // An import that binds no value (import {} from, or import { type X } from, which verbatimModuleSyntax
+              // keeps as import {} from) loads the module as a side-effect import does.
+              if (
+                clause.name === undefined &&
+                clause.namedBindings !== undefined &&
+                ts.isNamedImports(clause.namedBindings) &&
+                clause.namedBindings.elements.every((element) => element.isTypeOnly)
+              )
+                takes("side-effect import", from.text);
+            }
+            if (clause?.namedBindings !== undefined && ts.isNamedImports(clause.namedBindings))
+              for (const element of clause.namedBindings.elements)
+                bound.push([
+                  (element.propertyName ?? element.name).text,
+                  element.name.text,
+                  clause.phaseModifier === ts.SyntaxKind.TypeKeyword || element.isTypeOnly,
+                ]);
+          } else if (statement.exportClause !== undefined && ts.isNamedExports(statement.exportClause)) {
+            // A re-export that binds no value, export {} from, loads the module as a side-effect import does; one
+            // whose every name is a type's, export { type X } from, does under tsc, which keeps it as export {} from,
+            // though vite's module runner drops it: listed all the same, failing safe.
+            if (!statement.isTypeOnly && statement.exportClause.elements.every((element) => element.isTypeOnly))
+              takes("side-effect re-export", from.text);
+            for (const element of statement.exportClause.elements)
+              bound.push([
+                (element.propertyName ?? element.name).text,
+                element.name.text,
+                statement.isTypeOnly || element.isTypeOnly,
+              ]);
+          } else takes("export *", from.text);
+          if (read && bound.length > 0) {
+            whole.push(`names bound from ${from.text}, read as scanner.ts`);
+            scannerTaken.push("a specifier");
+          }
+          for (const [imported, local, typeOnly] of bound) {
+            if (imported === "default" && !typeOnly)
+              takes(ts.isImportDeclaration(statement) ? "default import" : "default re-export", from.text);
+            for (const each of [imported, local]) if (handing.includes(each)) spelled.add(each);
+            if (target(from.text) === scanner) fromScanner.add(imported);
+            else
+              for (const each of new Set([imported, local]))
+                if (names.includes(each) || handing.includes(each))
+                  elsewhere.set(each, [...(elsewhere.get(each) ?? []), from.text]);
+          }
+        }
+      };
+      const visit = (node: ts.Node): void => {
+        if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) {
+          for (const [each, test] of words) if (test(node.text)) spelled.add(each);
+          if (runnerWord.test(node.text)) namesRunner = true;
+          if (bindingWord.test(node.text)) namesBinding = true;
+          if (inspectorWord.test(node.text)) namesInspector = true;
+        }
+        // JSX's text and an attribute's HTML entities are read by no reading, so a file holding JSX, as any of its
+        // parses reads it, is listed.
+        if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) {
+          whole.push("JSX");
+          scannerTaken.push("JSX");
+        }
+        if (ts.isCallExpression(node)) {
+          const how = loads(node);
+          const [first] = node.arguments;
+          if (how !== undefined)
+            takes(how, first !== undefined && ts.isStringLiteralLike(first) ? first.text : "a module put together");
+        }
+        const regex = ts.isRegularExpressionLiteral(node);
+        if (
+          regex ||
+          ts.isStringLiteralLike(node) ||
+          ts.isTemplateHead(node) ||
+          ts.isTemplateMiddle(node) ||
+          ts.isTemplateTail(node)
+        ) {
+          const slash = node.text.lastIndexOf("/");
+          const texts = layers(regex ? node.text.slice(1, slash) : node.text);
+          const fold =
+            (regex && node.text.slice(slash + 1).includes("i")) ||
+            regExpCall(node) ||
+            texts.some((one) => folds.test(one));
+          for (const [each, test] of words) if (texts.some((one) => test(one, fold))) spelled.add(each);
+          if (texts.some((one) => runnerWord.test(one))) namesRunner = true;
+          if (texts.some((one) => bindingWord.test(one))) namesBinding = true;
+          if (texts.some((one) => inspectorWord.test(one))) namesInspector = true;
+          if (
+            !ts.isImportDeclaration(node.parent) &&
+            !ts.isExportDeclaration(node.parent) &&
+            !ts.isExternalModuleReference(node.parent) &&
+            !(ts.isLiteralTypeNode(node.parent) && ts.isImportTypeNode(node.parent.parent)) &&
+            !(
+              ts.isCallExpression(node.parent) &&
+              node.parent.arguments[0] === node &&
+              loads(node.parent) !== undefined
+            ) &&
+            texts.some((one) =>
+              (regex || !/\s/.test(node.text) || !/\s/.test(one) ? scannerWord : scannerPath)(one, fold),
+            )
+          ) {
+            whole.push(
+              `a string naming ${JSON.stringify(node.text.length > 60 ? `${node.text.slice(0, 60)}…` : node.text)}`,
+            );
+            scannerTaken.push("a string");
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      for (const kind of kinds) {
+        const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, kind);
+        readStatements(file);
+        visit(file);
+      }
+      if (namesRunner) {
+        whole.push("vite's module runner named");
+        scannerTaken.push("the module runner");
+      }
+      if (namesBinding) {
+        whole.push("a name vite or vitest binds");
+        scannerTaken.push("a runner's binding");
+      }
+      if (namesInspector) {
+        whole.push("the word inspector");
+        scannerTaken.push("the inspector");
+      }
+      const held = [...names, ...handing].filter((each) => spelled.has(each)).sort();
+      if (held.length === 0 && scannerTaken.length === 0) continue;
+      const marked = held.map((each) => {
+        const marks = [
+          ...(fromScanner.has(each) ? [] : ["not imported from scanner.ts"]),
+          ...(elsewhere.has(each) ? [`bound from ${[...new Set(elsewhere.get(each))].join(", ")}`] : []),
+        ];
+        return marks.length === 0 ? each : `${each} (${marks.join("; ")})`;
+      });
+      naming.push(`${path}: ${[...marked, ...[...new Set(whole)].map((each) => `[${each}]`)].join(" ")}`);
+    }
+    expect(naming.join("\n")).toBe(
+      [
+        "src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems",
+        "src/privacy/matrix.test.ts: Needles logProblems scan worldTexts",
+      ].join("\n"),
+    );
+  });
+
+  it("names a kind for every key the log may write but reqId, whose form is checked instead (REQUEST_ID)", () => {
+    expect([...LOG_KINDS.keys()].sort()).toEqual([...LOG_KEYS].filter((key) => key !== "reqId").sort());
+  });
+
+  it("names every message the API writes and the keys each line with it has, written out here, so a message or key added to the check fails here (the slice's narrow check of its third commit, S2)", () => {
+    expect(new Map([...LOG_LINES].map(([msg, keys]) => [msg, [...keys].sort()]))).toEqual(
+      new Map([
+        ["request", ["ms", "op", "preflight", "reqId", "status"]],
+        ["failure not counted", ["err", "kept"]],
+        ["database slow", ["reqId"]],
+        ["database unreachable", ["err", "reqId"]],
+        ["sign-in keys unavailable", ["reqId", "trouble"]],
+        ["storage unavailable", ["err", "reqId"]],
+        ["database out of time", ["err", "reqId"]],
+        ["request failed", ["err", "reqId"]],
+        ["error", ["err", "reqId"]],
+        ["Reply was already sent", ["reqId"]],
+        ["request aborted - refusing to accept new requests as server is closing", ["reqId"]],
+      ]),
+    );
+    expect([...LOG_KEYS].sort()).toEqual(
+      ["err", "kept", "level", "ms", "msg", "op", "preflight", "reqId", "status", "time", "trouble"].sort(),
+    );
+    // pino's keys, which every line has whatever its message, and no others: a key added here would go on every line
+    // (the slice's narrow check of its fourth commit, nit 4).
+    expect([...PINO_KEYS].sort()).toEqual(["level", "msg", "time"]);
+  });
+
+  it("refuses a line with no message, and a key on a line whose message the API never writes it with, so a count can't ride on another line (the slice's narrow check of its third commit, S1)", () => {
+    // The review's lines: a count holding a location or a phone number on the request line; a duration, a status
+    // or a count on a failure's line that has none; and the failure counts' line with a request's id.
+    const refused: [string, Record<string, unknown>, string[]][] = [
+      [
+        "a location as a count on the request line",
+        { op: "getHealth", status: 200, ms: 1, kept: 37774900, msg: "request" },
+        [notWith("request", "kept")],
+      ],
+      [
+        "a phone number as a count on the request line",
+        { op: "getHealth", status: 200, ms: 1, kept: 15555550100, msg: "request" },
+        [notWith("request", "kept")],
+      ],
+      [
+        "a status on the sign-in keys' line",
+        { trouble: "unreachable", status: 555, msg: "sign-in keys unavailable" },
+        [notWith("sign-in keys unavailable", "status")],
+      ],
+      ["a count on the slow database's line", { kept: 1, msg: "database slow" }, [notWith("database slow", "kept")]],
+      [
+        "a duration on a failure's line",
+        { err: { type: "Error" }, ms: 15555550100, msg: "request failed" },
+        [notWith("request failed", "ms")],
+      ],
+      [
+        "an error on the request line",
+        { op: "getHealth", status: 500, ms: 1, err: { type: "Error" }, msg: "request" },
+        [notWith("request", "err")],
+      ],
+      [
+        "a trouble on the closing server's line",
+        { trouble: "timeout", msg: "request aborted - refusing to accept new requests as server is closing" },
+        [notWith("request aborted - refusing to accept new requests as server is closing", "trouble")],
+      ],
+      [
+        "a request's id on the failure counts' line",
+        { err: { type: "Error" }, kept: 1, msg: "failure not counted" },
+        [notWith("failure not counted", "reqId")],
+      ],
+      // An operation on a line that isn't the request's: `op` and `preflight` aren't pino's (the narrow check of the
+      // fourth commit, nit 4).
+      [
+        "an operation on the slow database's line",
+        { op: "getHealth", msg: "database slow" },
+        [notWith("database slow", "op")],
+      ],
+      [
+        "the preflight's operation on the failure counts' line",
+        {
+          err: { type: "Error" },
+          kept: 1,
+          preflight: "previewInvitation",
+          msg: "failure not counted",
+          reqId: undefined,
+        },
+        [notWith("failure not counted", "preflight")],
+      ],
+    ];
+    for (const [what, fields, expected] of refused) expect(logProblems(line(fields), facts), what).toEqual(expected);
+    // A line with no message, which no line of the API's is: ownMessage gives a line with an error and none its own.
+    expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000 }), facts)).toEqual([
+      "a line with no message",
+    ]);
+    expect(logProblems(line({ op: "getHealth", status: 200, ms: 1 }), facts)).toEqual(["a line with no message"]);
+    // A message off the list is refused for its kind, and its keys only against every key the log writes.
+    expect(logProblems(line({ op: "getHealth", kept: 1, msg: "served" }), facts)).toEqual([
+      "a value at $.msg that isn't one of the messages the API writes",
+    ]);
+  });
+
+  it("holds every key to its kind against a value of every kind, and names each key's kind in its own words (the slice's first review, S1, N3)", () => {
+    // Each key's kind as its refusal names it, written out here rather than taken from LOG_KINDS.
+    const kinds: Record<string, string> = {
+      level: "one of pino's levels (10, 20, 30, 40, 50 or 60)",
+      time: "a whole number of 0 or more",
+      msg: "one of the messages the API writes",
+      op: "one of the contract's operation ids",
+      preflight: "one of the contract's operation ids",
+      status: "an HTTP status, a whole number from 100 to 599",
+      ms: "a whole number of 0 or more",
+      err: "one of the error classes the API meets and its code, if it has one, in one of their codes' forms, and nothing else",
+      trouble: "one of the sign-in keys' troubles (unreachable, timeout, malformed, empty or paused)",
+      kept: "a whole number of 0 or more",
+    };
+    expect(Object.keys(kinds).sort()).toEqual([...LOG_KINDS.keys()].sort());
+    const anError = { type: "Error" };
+    // A value of every kind JSON has, and numbers at and past the kinds' edges: a fraction (a coordinate among
+    // them), below 0, past the safe whole numbers, a level, a status, past HTTP's; text a location can be, a message,
+    // and a path of the contract, which no operation id is.
+    const samples: unknown[] = [
+      0,
+      1.5,
+      -1,
+      30,
+      37,
+      200,
+      600,
+      122.4194,
+      -122.4194,
+      2 ** 53,
+      "x",
+      "request",
+      "getHealth",
+      "timeout",
+      "37.7749,-122.4194",
+      "/v1/me",
+      true,
+      false,
+      null,
+      {},
+      [],
+      anError,
+      [anError],
+      { type: "Error", lat: 37.7749 },
+    ];
+    // What each key takes of the samples; it refuses every other for its kind.
+    const takes: Record<string, unknown[]> = {
+      level: [30],
+      time: [0, 30, 37, 200, 600],
+      ms: [0, 30, 37, 200, 600],
+      kept: [0, 30, 37, 200, 600],
+      status: [200],
+      msg: ["request"],
+      op: ["getHealth"],
+      preflight: ["getHealth"],
+      trouble: ["timeout"],
+      err: [anError],
+    };
+    const got: string[] = [];
+    const expected: string[] = [];
+    for (const [key, kind] of Object.entries(kinds))
+      for (const sample of samples) {
+        const where = `${key}: ${JSON.stringify(sample)}`;
+        const fields = key === "msg" ? { msg: sample } : { [key]: sample, msg: "request" };
+        for (const problem of logProblems(line(fields), facts))
+          if (problem.startsWith("a value at $.")) got.push(`${where}: ${problem}`);
+        if (!(takes[key] ?? []).includes(sample)) expected.push(`${where}: a value at $.${key} that isn't ${kind}`);
+      }
+    expect(got).toEqual(expected);
+    // 10 keys, 24 samples, and 22 taken.
+    expect(expected).toHaveLength(10 * 24 - 22);
   });
 
   it("holds every text people wrote in the world: captions, comments, names, a club's name and labels, an invitation's names", () => {
@@ -2855,9 +4463,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     const body = `${"x ".repeat(100)}${"from ben's pick the ferry at dawn ".repeat(30)}`;
     expect(alike.holds(body, false)).toBe(true);
     expect(alike.holds(`${"x ".repeat(100)}${"r".repeat(1000)}`, false)).toBe(false);
-    const leaking = line({ msg: "request", trouble: body });
+    const leaking = line({ msg: "sign-in keys unavailable", trouble: body });
     const alikeFacts = { ...facts, texts: alike, keptBack: new Needles(), secrets: new Needles() };
-    expect(logProblems(leaking, alikeFacts)).toEqual(["text people wrote at $.trouble (T52)"]);
+    expect(logProblems(leaking, alikeFacts)).toEqual([troubleNotWord, "text people wrote at $.trouble (T52)"]);
     // Every place's run looked up exactly, and a stop at the first: well under a millisecond each, where
     // collecting every text it holds takes tens of milliseconds and more.
     const started = performance.now();
@@ -2901,12 +4509,13 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(withId("q2ZanaXk1vR3mWq2"), idFacts)).toEqual([]);
     // Anywhere else in a line, the same text is looked for inside a value: under another key, or under an
     // id nested anywhere but the line's own `reqId`.
-    expect(logProblems(line({ msg: "request", trouble: "q2ZbrUnchXk1vR3m" }), idFacts)).toEqual([
+    expect(logProblems(line({ msg: "sign-in keys unavailable", trouble: "q2ZbrUnchXk1vR3m" }), idFacts)).toEqual([
+      troubleNotWord,
       "text people wrote at $.trouble (T52)",
     ]);
-    expect(logProblems(line({ msg: "request", err: { type: "X", reqId: "q2ZbrUnchXk1vR3m" } }), idFacts)).toEqual([
-      "text people wrote at $.err.reqId (T52)",
-    ]);
+    expect(
+      logProblems(line({ msg: "request failed", err: { type: "X", reqId: "q2ZbrUnchXk1vR3m" } }), idFacts),
+    ).toEqual([errNotShaped, "text people wrote at $.err.reqId (T52)"]);
     // A text of 12 characters or more inside the id, or a run of 12 of a longer one, which chance doesn't make
     // in an id, is still found there.
     const wrote = ["text people wrote at $.reqId (T52)"];
@@ -2959,7 +4568,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     expect(logProblems(withId("q2ZbrUnchXk1vR3m"), { ...idFacts, made: new Set() })).toEqual([unmadeHere, ...wrote]);
     expect(logProblems(withId("Q2Zt0b9aXk1vR3mw"), idFacts)).toEqual([unmadeHere]);
     // A line with no id, as the API's own lines outside a request are, has nothing to refuse.
-    expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000, msg: "listening" }), idFacts)).toEqual([]);
+    expect(logProblems(JSON.stringify({ level: 30, time: 1_762_499_999_000, msg: "listening" }), idFacts)).toEqual([
+      "a value at $.msg that isn't one of the messages the API writes",
+    ]);
   });
 
   it("refuses a line that writes a key twice in one object, at any depth and in any spelling, since JSON.parse keeps only the last value and the check would never read the earlier one (PR #173's review of e5ea2fe, P9)", async () => {
@@ -2994,7 +4605,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "a key twice inside an array's object",
         `${head},"trouble":[{"code":"Saturday People","code":"unreachable"}],"msg":"sign-in keys unavailable"}`,
-        ["a key written twice at $.trouble[0].code"],
+        ["a key written twice at $.trouble[0].code", troubleNotWord],
       ],
       [
         "a key twice, once as JSON escapes it",
@@ -3009,67 +4620,87 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       [
         "a key twice around an object inside",
         `${head},"op":"Saturday People","err":{"type":"PostgresError"},"op":"getHealth","msg":"request"}`,
-        ["a key written twice at $.op"],
+        ["a key written twice at $.op", notWith("request", "err")],
       ],
       [
         "a key twice in an array's second object",
         `${head},"trouble":[{"code":"a"},{"code":"Saturday People","code":"unreachable"}],"msg":"sign-in keys unavailable"}`,
-        ["a key written twice at $.trouble[1].code"],
+        ["a key written twice at $.trouble[1].code", troubleNotWord],
       ],
       // PR #174's review of 9b5cddb, F1: a backslash escapes whatever follows it, and `]` ends a container as `}` does.
       [
         "a key twice after a string that ends in a backslash",
         `${head},"trouble":"x\\\\","op":"Saturday People","op":"getHealth","msg":"request"}`,
-        ["a key written twice at $.op"],
+        ["a key written twice at $.op", notWith("request", "trouble"), troubleNotWord],
       ],
       [
         "a key twice after an array",
         `${head},"trouble":["unreachable"],"op":"Saturday People","op":"getHealth","msg":"request"}`,
-        ["a key written twice at $.op"],
+        ["a key written twice at $.op", notWith("request", "trouble"), troubleNotWord],
       ],
       // PR #174's review of 91fc2a5, N1: an object inside an array inside an array.
       [
         "a key twice in an object inside an array inside an array",
         `${head},"trouble":[[{"a":1,"a":2}]],"msg":"sign-in keys unavailable"}`,
-        ["a key written twice at $.trouble[0][0].a"],
+        ["a key written twice at $.trouble[0][0].a", troubleNotWord],
       ],
       // The fresh check of aede47f: the places of an array and of an array inside it, each counted.
       [
         "a key twice in an object at an inner array's second place, the inner array at the second place",
         `${head},"trouble":[[1],[2,{"a":1,"a":2}]],"msg":"sign-in keys unavailable"}`,
-        ["a key written twice at $.trouble[1][1].a"],
+        ["a key written twice at $.trouble[1][1].a", troubleNotWord],
       ],
     ];
     for (const [what, planted, expected] of refused) expect(logProblems(planted, facts), what).toEqual(expected);
 
     // One key in sibling objects, an array's objects, or text that only looks like keys is no key written twice.
-    const passed: [string, string][] = [
+    // A line here that holds an object or array where the API writes a string, or an error of another shape, is
+    // refused for that value's kind (LOG_KINDS), and one with a key its message's line never has, for that key
+    // (LOG_LINES), and for nothing else.
+    const once: [string, string, string[]][] = [
       [
         "one key in an array's objects",
         `${head},"trouble":[{"code":"a"},{"code":"b"}],"msg":"sign-in keys unavailable"}`,
+        [troubleNotWord],
       ],
       [
         "one key at two depths",
         `${head},"err":{"type":"PostgresError","code":"57014"},"trouble":{"code":"x"},"msg":"error"}`,
+        [notWith("error", "trouble"), troubleNotWord],
       ],
       [
         "keys inside a string, and one that ends in a backslash",
         `${head},"op":"getHealth","trouble":"\\"op\\":\\"x\\",\\"op\\":\\\\","msg":"request"}`,
+        [notWith("request", "trouble"), troubleNotWord],
       ],
       // An escaped quote before a comma and a key's name: read as the string's end, `"op"` would look like a key.
       [
         "an escaped quote before a comma inside a string",
         `${head},"op":"getHealth","trouble":"\\",\\"op","msg":"request"}`,
+        [notWith("request", "trouble"), troubleNotWord],
       ],
-      ["an empty object and an empty array", `${head},"err":{},"trouble":[],"msg":"error"}`],
-      ["a key in an object and in the object inside it", `${head},"op":"getHealth","err":{"op":"x"},"msg":"request"}`],
-      ["a value spelled as a key of its object", `${head},"trouble":"op","op":"getHealth","msg":"request"}`],
+      [
+        "an empty object and an empty array",
+        `${head},"err":{},"trouble":[],"msg":"error"}`,
+        [errNotShaped, notWith("error", "trouble"), troubleNotWord],
+      ],
+      [
+        "a key in an object and in the object inside it",
+        `${head},"op":"getHealth","err":{"op":"x"},"msg":"request"}`,
+        [notWith("request", "err"), errNotShaped],
+      ],
+      [
+        "a value spelled as a key of its object",
+        `${head},"trouble":"op","op":"getHealth","msg":"request"}`,
+        [notWith("request", "trouble"), troubleNotWord],
+      ],
       [
         "one value twice in an array",
         `${head},"trouble":["unreachable","unreachable"],"msg":"sign-in keys unavailable"}`,
+        [troubleNotWord],
       ],
     ];
-    for (const [what, line] of passed) expect(logProblems(line, facts), what).toEqual([]);
+    for (const [what, line, expected] of once) expect(logProblems(line, facts), what).toEqual(expected);
   });
 
   it("reads a key below a line's top level as it reads a value, and names the object that holds it (PR #174's review of 9b5cddb, F2)", () => {
@@ -3077,39 +4708,40 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     const head = `{"level":30,"time":1762499999000,"reqId":"q2Zt0b9aXk1vR3mW"`;
     // A key holding a club's name, in an object and deeper inside an array's object.
     expect(logProblems(`${head},"trouble":{"Saturday People":1},"msg":"sign-in keys unavailable"}`, facts)).toEqual([
+      troubleNotWord,
       "text people wrote in a key of $.trouble (T52)",
     ]);
     expect(
       logProblems(`${head},"err":{"type":"E","list":[{"x":{"Saturday People":true}}]},"msg":"error"}`, facts),
-    ).toEqual(["text people wrote in a key of $.err.list[0].x (T52)"]);
+    ).toEqual([errNotShaped, "text people wrote in a key of $.err.list[0].x (T52)"]);
     // PR #174's review of 91fc2a5, S1: a key whose value is an object, a short text inside a longer key (which
     // a random id's reading, Needles.holdsInRandom, wouldn't find), and an object inside an array inside an array.
     const keyed: [string, string, string[]][] = [
       [
         "a key holding an object",
         `${head},"trouble":{"Saturday People":{"n":1}},"msg":"sign-in keys unavailable"}`,
-        ["text people wrote in a key of $.trouble (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble (T52)"],
       ],
       [
         "a caption of 8 characters inside a longer key",
         `${head},"trouble":{"seen From Ben today":1},"msg":"sign-in keys unavailable"}`,
-        ["text people wrote in a key of $.trouble (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble (T52)"],
       ],
       [
         "a key in an object inside an array inside an array",
         `${head},"trouble":[[{"Saturday People":1}]],"msg":"sign-in keys unavailable"}`,
-        ["text people wrote in a key of $.trouble[0][0] (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble[0][0] (T52)"],
       ],
       // The fresh check of aede47f: a key whose value is an array, and an object in an array's second place.
       [
         "a key holding an array",
         `${head},"trouble":{"Saturday People":[1]},"msg":"sign-in keys unavailable"}`,
-        ["text people wrote in a key of $.trouble (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble (T52)"],
       ],
       [
         "a key in an array's second object",
         `${head},"trouble":[1,{"Saturday People":1}],"msg":"sign-in keys unavailable"}`,
-        ["text people wrote in a key of $.trouble[1] (T52)"],
+        [troubleNotWord, "text people wrote in a key of $.trouble[1] (T52)"],
       ],
     ];
     for (const [what, planted, expected] of keyed) expect(logProblems(planted, facts), what).toEqual(expected);
