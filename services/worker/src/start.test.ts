@@ -59,7 +59,7 @@ const SUPABASE = {
 };
 /** The photo safety provider, as fly.toml names it for dev (FQ8; the outside audit's B7). */
 const SAFETY = { TADAYO_SAFETY_PROVIDER: "none" };
-/** Whether the worker sends the reveal push, as fly.toml says for dev until the spike's run (./push.ts). */
+/** Whether the worker sends the reveal push: none, as fly.toml said for dev before spike S4's run (./push.ts). */
 const PUSH = { TADAYO_PUSH: "none" };
 /** One Supabase Auth id, as TADAYO_PUSH_ACCOUNTS lists them with `apns` (./push.ts). */
 const ACCOUNTS = { TADAYO_PUSH_ACCOUNTS: "0b5c7c3e-9f1a-4d2b-8e6f-1a2b3c4d5e6f" };

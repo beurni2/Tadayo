@@ -484,9 +484,10 @@ describe("fly.toml", () => {
     expect(env["TADAYO_SAFETY_PROVIDER"]).toBe("none");
     // Named by each environment's configuration alone: the image names none, so `prod`'s must name its own.
     expect(read("Dockerfile")).not.toContain("TADAYO_SAFETY_PROVIDER");
-    // The reveal push stays off on dev until the founder's yes to spike S4's run, which flips it to `apns` in a PR of
-    // its own (services/worker/src/push.ts; docs/plans/api-b2-spike-push.md, section 3); the image names neither.
-    expect(env["TADAYO_PUSH"]).toBe("none");
+    // The reveal push is on for dev, Apple's, on the founder's yes to spike S4's run, in a PR of its own
+    // (services/worker/src/push.ts; docs/plans/api-b2-spike-push.md, section 3; docs/plans/api-b2-push-on.md), and
+    // reaches only the accounts the founder's secret lists (below); the image names neither value.
+    expect(env["TADAYO_PUSH"]).toBe("apns");
     expect(read("Dockerfile")).not.toContain("TADAYO_PUSH");
     // The accounts the push may reach with `apns` are the founder's, a Fly secret the founder sets: `[env]` holds only
     // ENV_NAMES (above), and no other part of the file sets it either, though its comment names it
@@ -503,7 +504,7 @@ describe("fly.toml", () => {
     expect(dev).toContain("TADAYO_ENVIRONMENT: dev\n");
   });
 
-  it("names no secret anywhere: the database's string and the service key are Fly's, set by the founder", () => {
+  it("names no secret anywhere: the database's string, the service key and the APNs key are Fly's, set by the founder", () => {
     // Its comments say what Fly keeps, by name; what is set is what counts.
     const text = read("fly.toml")
       .split("\n")
@@ -517,6 +518,14 @@ describe("fly.toml", () => {
       "FLY_API_TOKEN",
       "sb_secret_",
       "eyJ",
+      // The reveal push's key, which `apns` reads (docs/plans/api-b2-push-on.md): its comment names them, nothing sets them.
+      "APNS_KEY_ID",
+      "APNS_KEY_P8",
+      "APPLE_TEAM_ID",
+      "-----BEGIN",
+      // A PEM header in base64, and the start of a P-256 private key's body in base64 (a `[[files]]` raw_value, say).
+      "LS0tLS1CRUdJT",
+      "AgEAMBMGByqGSM49",
     ]) {
       expect(text.includes(name), name).toBe(false);
     }
