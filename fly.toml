@@ -39,13 +39,14 @@ kill_timeout = 30
   # trial (FQ8), named here because no image or code names it, so an environment that leaves it out has no worker
   # (the outside audit's B7).
   TADAYO_SAFETY_PROVIDER = "none"
-  # Whether the worker sends the reveal push (services/worker/src/push.ts): `none` sends nothing and reads no APNs key.
-  # `apns` waits for the founder's yes to spike S4's run on dev (docs/plans/api-b2-spike-push.md, section 3), in a PR of
-  # its own; the image names neither, so an environment that leaves it out has no worker. With `apns` the worker also
-  # reads the Fly secret TADAYO_PUSH_ACCOUNTS, the Supabase Auth ids of the founder's own accounts, the only ones the
-  # push may reach, and stops without it (docs/plans/api-b2-push-accounts.md); it names the founder's accounts, so it is
-  # never set in this file.
-  TADAYO_PUSH = "none"
+  # Whether the worker sends the reveal push (services/worker/src/push.ts): `none` sends nothing and reads no APNs key;
+  # `apns`, Apple's, on the founder's yes to spike S4's run on dev (docs/plans/api-b2-spike-push.md, section 3;
+  # docs/plans/api-b2-push-on.md), reads the Fly secrets APNS_KEY_ID, APNS_KEY_P8 and APPLE_TEAM_ID. The image names
+  # neither, so an environment that leaves it out has no worker. With `apns` the worker also reads the Fly secret
+  # TADAYO_PUSH_ACCOUNTS, the Supabase Auth ids of the founder's own accounts, the only ones the push may reach, and
+  # stops without it (docs/plans/api-b2-push-accounts.md); it names the founder's accounts, so it is never set in this
+  # file, and the founder sets it before this value reaches dev.
+  TADAYO_PUSH = "apns"
 
 # Each command starts as root and drops with `setpriv` (the Dockerfile's header; ADR-038). The API, at once, becomes
 # `node` for good: real, effective and saved ids, no capability, no way to gain one. The worker becomes `node` in
