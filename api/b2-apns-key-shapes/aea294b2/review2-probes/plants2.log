@@ -1,0 +1,23 @@
+## P1
+planted P1 -> const SPACES = /[\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\u200b-\\u200d\\u2060]+/g;
+non-ascii lines in planted SPACES: 0
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+restored OK
+## P7
+planted P7 -> const SPACES = /[\\s\\u200b-\\u200d\\u2060]+/;
+non-ascii lines in planted SPACES: 0
+     × with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none 1485ms
+     × with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none 184ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  2 failed | 9 passed (11)
+restored OK
+## P11
+planted P11 -> const SPACES = /[\\t\\n\\v\\f\\r \\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff\\u200b-\\u200d\\u2060]+/g;
+non-ascii lines in planted SPACES: 0
+     × reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+restored OK

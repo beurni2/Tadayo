@@ -1,0 +1,84 @@
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+AssertionError: ('services/worker/src/apns.ts', 0)
+## P1 BOM no longer taken out (SPACES without U+FEFF)
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+restored OK
+## P2 end marker not tied to the begin marker
+     × refuses each setting missing or wrong, naming it and never its value 30ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/apns.test.ts > the key, as the worker's start reads it > refuses each setting missing or wrong, naming it and never its value
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+restored OK
+## P3 PEM match anchored to the whole value
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+restored OK
+## P4 quotes taken before the spaces (spaces after)
+     × reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/apns.test.ts > the key, as the worker's start reads it > reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+restored OK
+## P5 always read as SEC 1
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+restored OK
+## P6 base64 check unanchored
+     × refuses each setting missing or wrong, naming it and never its value 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/apns.test.ts > the key, as the worker's start reads it > refuses each setting missing or wrong, naming it and never its value
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+restored OK
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+AssertionError: ('services/worker/src/apns.ts', 0)
+## P7 SPACES not global
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+restored OK
+## P8 markers ignored, whole text as body
+     × with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none 1366ms
+     × with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none 205ms
+ FAIL  src/apns.test.ts [ src/apns.test.ts ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none
+ FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none
+ Test Files  2 failed (2)
+      Tests  2 failed | 9 passed (11)
+restored OK
+## P9 refusal message changed (no value)
+     × refuses each setting missing or wrong, naming it and never its value 20ms
+     × with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none 1219ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/apns.test.ts > the key, as the worker's start reads it > refuses each setting missing or wrong, naming it and never its value
+ FAIL  src/start.test.ts > the worker's entry (ADR-013) > with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none
+ Test Files  2 failed (2)
+      Tests  2 failed | 31 passed (33)
+restored OK
+## P10 base64 check allows base64url too
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+restored OK
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+AssertionError: ('services/worker/src/apns.ts', 0)
+## P11 no-break space kept (SPACES without U+00A0)
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+restored OK
+## P12 curve check gone
+     × refuses each setting missing or wrong, naming it and never its value 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/apns.test.ts > the key, as the worker's start reads it > refuses each setting missing or wrong, naming it and never its value
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 32 passed (33)
+restored OK
+## P13 only the first quote taken, not a matched pair
+ Test Files  2 passed (2)
+      Tests  33 passed (33)
+restored OK
