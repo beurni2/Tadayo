@@ -20,47 +20,58 @@ these are refused:
 - the whole in quotes;
 - spaces before the first marker.
 
-The founder sets the Fly secrets on the app's Secrets page on fly.io (`docs/plans/B0.md` section 1.3). The worker
-can't say which shape the secret has without quoting it, and no session can read it (no Fly token here, and a secret is
-never printed), so which of these it is isn't known: the likeliest is the first, the page's field dropping the breaks
-of the pasted `.p8` text.
+The founder sets the Fly secrets on the app's Secrets page on fly.io (`docs/plans/B0.md` section 1.3). The worker's
+refusal names no shape, and no session can read the secret (no Fly token here, and a secret is never printed), so which
+of these it is isn't known: the likeliest is the first, the page's field dropping the breaks of the pasted `.p8` text.
 
 ## 2. The change
 
-- `services/worker/src/apns.ts`: `apnsKeyFrom` reads the key's DER from the secret, whatever its shape among those
-  above: `\n` and `\r` written out are line breaks; quotes around the whole and the spaces around it go; the base64
-  between `-----BEGIN PRIVATE KEY-----` and `-----END PRIVATE KEY-----` (Apple's `.p8`, PKCS #8) or `-----BEGIN EC
-  PRIVATE KEY-----` and its end (SEC 1), or the whole value when it has no marker lines, with every space and line break
-  taken out, is the key, read with `createPrivateKey` as DER. A value that is no base64 at all is refused before
-  `createPrivateKey` sees it. The refusal is as before: `worker_apns_4`, "worker: APNS_KEY_P8 isn't a private key in
-  PEM", naming the setting and never its value; and a key that isn't P-256 is still `worker_apns_5`.
+- `services/worker/src/apns.ts`: `derOf`, new, and `apnsKeyFrom` read the key's DER from the secret, whatever its shape
+  among those above. `\n` and `\r` written out go, and so does every space: line breaks, Unicode's spaces, the
+  byte-order mark and the zero-width spaces. Then quotes around the whole go, and the base64 between PKCS #8's marker
+  lines (Apple's `.p8`: `-----BEGIN PRIVATE KEY-----`, matched with its spaces taken out) or SEC 1's (`-----BEGIN EC
+  PRIVATE KEY-----`), or the whole value when it has neither, is the key, read with `createPrivateKey` as DER. What is
+  left must be base64 in its own alphabet, padded: `Buffer.from` would skip any other character, or read base64url, so
+  a key's base64 with a stray character in it would otherwise be read as the key.
+- The refusals: `worker_apns_4`, "worker: APNS_KEY_P8 isn't a private key in PEM", and `worker_apns_5` for a PKCS #8 or
+  SEC 1 key that isn't P-256, each naming the setting and never its value. One moves: an RSA key in PKCS #1's marker
+  lines (`BEGIN RSA PRIVATE KEY`), which `main` read as PEM and refused as `worker_apns_5`, is now `worker_apns_4`,
+  refused all the same.
+- A value holding more than a key, text before or after it or two keys, gives the first key in it, as `main` did for
+  text after a PEM key or two PEM keys: every value read is a real P-256 private key, the one the operator pasted, and
+  the match isn't anchored, so a shell's `%` after a `cat` of the file doesn't refuse it (the review's N1).
 - No other code; no setting, route, table or migration. Nothing is logged that wasn't (T52): the reader returns a key
-  or throws one of the two faults.
+  or throws one of the two faults, whose messages are fixed strings.
 
 ## 3. Tests, first
 
 - `services/worker/src/apns.test.ts` "reads the key however the secret was pasted: its line breaks lost, made spaces
-  or written out, the body alone, in quotes or padded": one P-256 key in sixteen shapes, those of section 1, the
-  three already read, the body on lines of its own, the whole or the body in quotes and padded, and SEC 1 whole and
-  with its line breaks lost; each gives a key whose public half is the original's. On `main`'s `apnsKeyFrom` it fails.
-- "refuses each setting missing or wrong, naming it and never its value" gains seven cases: a value with no marker
-  lines that isn't base64, base64 that isn't a key, marker lines around it, a key's body with a character dropped and
-  with four, and a key whose end line names SEC 1 while its first names PKCS #8; each `worker_apns_4`, its message
-  holding no part of the value; and a P-384 key's body alone, `worker_apns_5`. On `main`'s reader it fails at that
-  last case.
+  or written out, the body alone, in quotes or padded": one P-256 key in nineteen shapes, those of section 1, the
+  three already read, the body on lines of its own, the whole or the body in quotes and padded, a byte-order mark
+  first, a no-break space in a marker line, a zero-width space in the body, and SEC 1 whole and with its line breaks
+  lost; each gives a key whose public half is the original's. On `main`'s `apnsKeyFrom` it fails.
+- "refuses each setting missing or wrong, naming it and never its value" gains eight cases: a value with no marker
+  lines that isn't base64, base64 that isn't a key, marker lines around it, a key's body with a character dropped,
+  with four dropped and with a `*` put in (read as the key without the base64 check), and a key whose end line names
+  SEC 1 while its first names PKCS #8, each `worker_apns_4`; and a P-384 key's body alone, `worker_apns_5`. Each
+  refusal's message is now asserted whole, so it holds no part of any value (the review's N3). On `main`'s reader it
+  fails at that last case.
 - `services/worker/src/start.test.ts` "with TADAYO_PUSH apns, stops before it connects …" keeps its cases, which still
   hold (its PEM around a marker that isn't a key is refused as before).
 
 ## 4. Breakages
 
 The tests first are K1, `main`'s reader: both key tests fail. Then, each planted alone in `derOf` or `apnsKeyFrom`, the
-file restored and its hash checked after (`runs.sh` on `evidence`): K2, the spaces and line breaks not taken out; K3,
-the body alone not read; K4, the quotes kept; K5, SEC 1's marker lines read as PKCS #8; K6, the base64 check gone; K7,
-a refusal that quotes the value; K8, `\n` written out not read as a line break; K9, `\r` written out kept; K10, the
-spaces around the value kept. K6 is expected to pass: what isn't base64 then reaches `createPrivateKey`, which refuses
-it as `worker_apns_4` all the same, so the check only keeps it from being decoded. K4 and K10 passed until the shapes
-held the body alone in quotes: with marker lines present the quotes and the spaces around them fall outside what is
-read.
+file restored and its hash checked after (`runs.sh` on `evidence`): K2, the spaces not taken out; K3, the body alone
+not read; K4, the quotes kept; K5, SEC 1's marker lines read as PKCS #8; K6, the base64 check gone; K7, a refusal that
+quotes the value; K8, `\n` written out not taken out; K9, `\r` written out kept; K10, only ASCII's spaces taken out;
+K11, the zero-width spaces kept. All are caught at the second commit; K2 by `apns.test.ts` failing to load, since its
+module-level key is read from PEM with line breaks (its log counts `start.test.ts`'s 11 tests alone).
+
+At the first commit, K6 passed, and the plan said why wrongly: that `createPrivateKey` refuses whatever isn't base64
+anyway. `Buffer.from` skips characters outside base64's alphabet, so without the check a key's body with a stray `*`
+reads as the key; no case held one until the review (its S1). K4 and K10 (the spaces around the value kept, as the
+first commit's reader had them) passed until the shapes held the body alone in quotes.
 
 ## 5. After the merge
 

@@ -88,26 +88,29 @@ export interface ApnsKey {
   readonly key: KeyObject;
 }
 
-/** A key's PEM: PKCS #8's marker lines, as Apple's `.p8` has, or SEC 1's, around its base64. */
-const PEM_KEY = /-----BEGIN (PRIVATE KEY|EC PRIVATE KEY)-----([^-]*)-----END \1-----/;
-/** Base64, padded, with no spaces. */
+/** A key's PEM, its spaces taken out: PKCS #8's marker lines (Apple's `.p8`) or SEC 1's, around its base64. */
+const PEM_KEY = /-----BEGIN(PRIVATEKEY|ECPRIVATEKEY)-----([^-]*)-----END\1-----/;
+/** Every space a paste may leave: line breaks, Unicode's spaces, the byte-order mark and the zero-width ones. */
+const SPACES = /[\s\u200b-\u200d\u2060]+/g;
+/** Base64, padded, in its own alphabet alone: `Buffer.from` would skip anything else, or read base64url. */
 const BASE64 = /^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
 /**
  * The key's bytes, however the secret was pasted (docs/plans/api-b2-apns-key-shapes.md): the file whole, its line
  * breaks lost (a one-line field drops them), made spaces or written as `\n`, the base64 alone without its marker
- * lines, in quotes, or with spaces around it. Undefined when what is left isn't base64.
+ * lines, in quotes, or with spaces around it or in it. Every space goes first, so the marker lines are matched without
+ * theirs. Undefined when what is left isn't base64.
  */
 function derOf(p8: string): { readonly bytes: Buffer; readonly type: "pkcs8" | "sec1" } | undefined {
   const text = p8
     .replaceAll("\\r", "")
-    .replaceAll("\\n", "\n")
-    .trim()
+    .replaceAll("\\n", "")
+    .replace(SPACES, "")
     .replace(/^(["'])([\s\S]*)\1$/, "$2");
   const marked = PEM_KEY.exec(text);
-  const body = (marked === null ? text : (marked[2] ?? "")).replace(/\s+/g, "");
+  const body = marked === null ? text : (marked[2] ?? "");
   if (!BASE64.test(body)) return undefined;
-  return { bytes: Buffer.from(body, "base64"), type: marked?.[1] === "EC PRIVATE KEY" ? "sec1" : "pkcs8" };
+  return { bytes: Buffer.from(body, "base64"), type: marked?.[1] === "ECPRIVATEKEY" ? "sec1" : "pkcs8" };
 }
 
 /**

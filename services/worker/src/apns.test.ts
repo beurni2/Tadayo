@@ -560,6 +560,9 @@ describe("the key, as the worker's start reads it", () => {
       "the body alone, in single quotes, padded": ` '${body}'\n`,
       "in single quotes, line breaks lost": `'${P8.replaceAll("\n", "")}'`,
       "padded with spaces and line breaks": `  \n${P8}\n  `,
+      "a byte-order mark first": `\ufeff${P8}`,
+      "a no-break space in a marker line": P8.replace("BEGIN PRIVATE", "BEGIN\u00a0PRIVATE"),
+      "a zero-width space in the body": P8.replace(body.slice(0, 8), `${body.slice(0, 4)}\u200b${body.slice(4, 8)}`),
       "SEC 1": sec1,
       "SEC 1, line breaks lost": sec1.replaceAll("\n", ""),
     };
@@ -584,6 +587,14 @@ describe("the key, as the worker's start reads it", () => {
       type: "pkcs8",
       format: "pem",
     });
+    // Each refusal says the same, whatever the value: so it holds no part of one.
+    const SAID: Record<string, string> = {
+      worker_apns_1: "worker: APNS_KEY_ID isn't set as Apple gives it, ten letters and digits",
+      worker_apns_2: "worker: APPLE_TEAM_ID isn't set as Apple gives it, ten letters and digits",
+      worker_apns_3: "worker: APNS_KEY_P8 isn't set",
+      worker_apns_4: "worker: APNS_KEY_P8 isn't a private key in PEM",
+      worker_apns_5: "worker: APNS_KEY_P8 isn't an ES256 key, a P-256 curve's, as Apple's are",
+    };
     const cases: [Record<string, string | undefined>, string][] = [
       [{ ...good, APNS_KEY_ID: undefined }, "worker_apns_1"],
       [{ ...good, APNS_KEY_ID: "key1234567" }, "worker_apns_1"],
@@ -594,6 +605,8 @@ describe("the key, as the worker's start reads it", () => {
       [{ ...good, APNS_KEY_P8: notKey }, "worker_apns_4"],
       [{ ...good, APNS_KEY_P8: `-----BEGIN PRIVATE KEY-----\n${notKey}\n-----END PRIVATE KEY-----` }, "worker_apns_4"],
       [{ ...good, APNS_KEY_P8: body.slice(1) }, "worker_apns_4"],
+      // `Buffer.from` skips what isn't base64, so this would read as the key without the check that refuses it.
+      [{ ...good, APNS_KEY_P8: `${body.slice(0, 8)}*${body.slice(8)}` }, "worker_apns_4"],
       [{ ...good, APNS_KEY_P8: `${body.slice(0, -8)}${body.slice(-4)}` }, "worker_apns_4"],
       [
         { ...good, APNS_KEY_P8: P8.replace("-----END PRIVATE KEY-----", "-----END EC PRIVATE KEY-----") },
@@ -612,6 +625,7 @@ describe("the key, as the worker's start reads it", () => {
       }
       expect((caught as { code?: unknown }).code, code).toBe(code);
       const message = (caught as Error).message;
+      expect(message, code).toBe(SAID[code]);
       for (const value of Object.values(env))
         if (value !== undefined && value.length > 4) expect(message).not.toContain(value);
     }
