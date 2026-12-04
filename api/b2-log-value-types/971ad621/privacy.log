@@ -1,0 +1,22 @@
+04:28
+663bdeeb
+ M tests/src/privacy/scanner.test.ts
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+06074f13cfc1ef8548419f620b29facbc0b406dc2454298ddbdb72f750fb888b  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+vitest's file module cache removed
+ci: privacy: `test:privacy` in tests
++ pnpm -r --workspace-concurrency=1 run test:privacy
+Scope: 7 of 8 workspace projects
+$ vitest run --config vitest.privacy.config.ts
+
+ RUN  v5.0.5 /home/user/Tadayo/tests
+
+
+ Test Files  19 passed (19)
+      Tests  570 passed (570)
+   Start at  04:28:28
+   Duration  1150.21s (tests 99%)
+
+exit 0
+04:47

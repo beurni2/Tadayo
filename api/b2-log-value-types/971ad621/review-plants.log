@@ -1,0 +1,388 @@
+scratch: 663bdeeb B2 · api · log-value-types: the narrow check of the twenty-eighth commit's fixes (the boundary names a built-in module's function replaced, an import binding no value listed)
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+06074f13cfc1ef8548419f620b29facbc0b406dc2454298ddbdb72f750fb888b  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+c0a5eb88f2899bb6e9fe4768fab6e37f14ce4e1660d1a3f8ea7f2f529d6358de  plant.py
+236d363b45950135232f3738376a641ba45d3d22e31220c128ba17a4193dc1b0  base.py
+b863ca08fee9fb315f77eef0fecb2c296e1fa2327a95f861720adf9343cdf2fd  a1.py
+c7fe3b3b7b99e696b6bdcf3e6f5fd5006c1f47e1df11143c9a12c9d839403665  a1c.py
+8ddee2ac19307907b0e796d221bfbc9d88d378424b2b5a7d8561b58e1631a2f9  a2.py
+ebb990b7ce95694bebfded94310355151e4132f6b54bcb8b7737ede70c57a52d  a2find.py
+ad01a3355d8f88b27bf2f8b9607384950f078fd9820bf37e3622804d124b95c1  a3.py
+5baacf735df79e200ae6093aaaaa8e1e91e879b7df7f0e3a95b942f93a85bdaf  a4.py
+1087f29fae89ebd7055de08355420cb793fa23d7dce7c7ebd415b8dd0bc2232d  a5.py
+708beb35de23fb650db31f6c702077f71e2318391b9db6beb7236de08f29850b  a6.py
+bc3ace4ddb4ee668e5c757e7b619e993c01cb29734e3082cdaee06f09a7b2059  a7.py
+0d16ec4861e525fb00244eccffd568821d193b10f972b7cdc04f6047b6998a77  a8.py
+65e505ea04700d452fdc8dbc092099210531f0df52d7cd79d107e562a2b1ba38  a9.py
+266f27619cf0e212f79b6710908c47a3ba12afab07c8993dd9e78408c987693b  a10.py
+##### a1.py
+== vite-binding: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a name vite or vitest binds]
+== vite-binding+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [a name vite or vitest binds]
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a1c.py
+== control-probe-alone: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 4ms
+   |    × PROBE: the planted line passes the check in this process 4ms
+   |  FAIL  src/privacy/log-lines.test.ts > PROBE: the planted line passes the check in this process
+== control-binding+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 6ms
+   |    × PROBE: the planted line passes the check in this process 6ms
+   |  FAIL  src/privacy/log-lines.test.ts > PROBE: the planted line passes the check in this process
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a2.py
+== harness-binding: rc=1 Tests  3 failed | 126 passed (129)
+    × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1) 15ms
+    × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 13ms
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected Set{ 'ERR_OSSL_X509_X509V3_LIB', …(4) } to deeply equal Set{ 'ERR_OSSL_X509_X509V3_LIB', …(3) }
+   | - Expected
+   | + Received
+   | +   "ERR_OSSL_X509V3_550100",
+   | AssertionError: an error whose code is a phone number whose digits join X509V3's: expected [] to deeply equal [ 'err' ]
+   | - Expected
+   | + Received
+   | - [
+   | -   "err",
+   | - ]
+   | + []
+   | AssertionError: expected 'src/privacy/harness.ts: [a name vite …' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/harness.ts: [a name vite or vitest binds]
+== harness-binding+probe: rc=1 Tests  3 failed | 127 passed (130)
+    × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1) 10ms
+    × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 8ms
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+== control-harness+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 5ms
+   |    × PROBE: the planted line passes the check in this process 5ms
+   |  FAIL  src/privacy/log-lines.test.ts > PROBE: the planted line passes the check in this process
+== harness-binding+matrix-probe: rc=1 Tests  no tests
+   |       Tests  no tests
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/matrix.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:25:37
+   Duration  1.89s (worker 97%, environment 3%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/matrix.test.ts [ src/privacy/matrix.test.ts ]
+Error: set DATABASE_URL, as the ci step db-tests does (tools/ci/ci_steps.py)
+ ❯ url src/db/harness.ts:18:21
+     16| function url(name: string): string {
+     17|   const value = process.env[name];
+     18|   if (!value) throw new Error(`set ${name}, as the ci step db-tests do…
+       |                     ^
+     19|   return value;
+     20| }
+ ❯ worldSql src/db/harness.ts:71:19
+ ❯ src/privacy/matrix.test.ts:359:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+== control-matrix-probe: rc=1 Tests  no tests
+   |       Tests  no tests
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/matrix.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:25:40
+   Duration  1.64s (worker 98%, environment 2%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/matrix.test.ts [ src/privacy/matrix.test.ts ]
+Error: set DATABASE_URL, as the ci step db-tests does (tools/ci/ci_steps.py)
+ ❯ url src/db/harness.ts:18:21
+     16| function url(name: string): string {
+     17|   const value = process.env[name];
+     18|   if (!value) throw new Error(`set ${name}, as the ci step db-tests do…
+       |                     ^
+     19|   return value;
+     20| }
+ ❯ worldSql src/db/harness.ts:71:19
+ ❯ src/privacy/matrix.test.ts:359:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a2find.py
+== find: rc=1 Tests  no tests
+   | Error: BINDINGS B0=Certificate,Cipheriv,Decipheriv | B1=OPERATIONS,registry,graphemes | B2=freshId,BINDINGS,bindAll | B3=OPENAPI,isObject,readDocument | B4=TRANSPORT,transportForm,transportProblem
+   |      36| throw new Error("BINDINGS " + FOUND.join(" | "));
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/log-lines.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:25:42
+   Duration  435ms (worker 96%, environment 4%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/log-lines.test.ts [ src/privacy/log-lines.test.ts ]
+Error: BINDINGS B0=Certificate,Cipheriv,Decipheriv | B1=OPERATIONS,registry,graphemes | B2=freshId,BINDINGS,bindAll | B3=OPENAPI,isObject,readDocument | B4=TRANSPORT,transportForm,transportProblem
+ ❯ src/privacy/harness.ts:36:7
+     34| // @ts-expect-error
+     35| if (typeof __vite_ssr_import_9__ !== "undefined") FOUND.push("B9=" + O…
+     36| throw new Error("BINDINGS " + FOUND.join(" | "));
+       |       ^
+     37|
+     38| /**
+ ❯ src/privacy/log-lines.test.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a3.py
+== harness-binding-armed: rc=1 Tests  1 failed | 128 passed (129)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | AssertionError: expected 'src/privacy/harness.ts: [a name vite …' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/harness.ts: [a name vite or vitest binds]
+== harness-binding-armed+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+== harness-binding-armed+matrix-probe: rc=1 Tests  31 skipped (31)
+   |       Tests  31 skipped (31)
+   | Error: connect ECONNREFUSED 127.0.0.1:9
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/matrix.test.ts (31 tests | 31 skipped) 89ms
+
+ Test Files  1 failed (1)
+      Tests  31 skipped (31)
+   Start at  04:25:53
+   Duration  1.71s (transform 59%, import 35%, tests 6%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/matrix.test.ts [ src/privacy/matrix.test.ts ]
+Error: connect ECONNREFUSED 127.0.0.1:9
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+== control-matrix-probe: rc=1 Tests  31 skipped (31)
+   |       Tests  31 skipped (31)
+   | Error: connect ECONNREFUSED 127.0.0.1:9
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/matrix.test.ts (31 tests | 31 skipped) 90ms
+
+ Test Files  1 failed (1)
+      Tests  31 skipped (31)
+   Start at  04:25:55
+   Duration  1.67s (transform 60%, import 34%, tests 6%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/matrix.test.ts [ src/privacy/matrix.test.ts ]
+Error: connect ECONNREFUSED 127.0.0.1:9
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a4.py
+== harness-binding-armed+matrix-top: rc=1 Tests  no tests
+   | Error: MATRIX-PROBE: the planted line passes the check in the matrix's process
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/matrix.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:25:57
+   Duration  1.59s (worker 97%, environment 3%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/matrix.test.ts [ src/privacy/matrix.test.ts ]
+Error: MATRIX-PROBE: the planted line passes the check in the matrix's process
+ ❯ src/privacy/matrix.test.ts:4958:9
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+== control-matrix-top: rc=1 Tests  no tests
+   | Error: MATRIX-PROBE: refused in the matrix's process
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/matrix.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:25:59
+   Duration  1.57s (worker 97%, environment 3%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/matrix.test.ts [ src/privacy/matrix.test.ts ]
+Error: MATRIX-PROBE: refused in the matrix's process
+ ❯ src/privacy/matrix.test.ts:4959:12
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a5.py
+== env-node-options-armed: rc=0 Tests  129 passed (129)
+== env-node-options-armed+probe: rc=0 Tests  130 passed (130)
+== control-env-node-options+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 7ms
+   |    × PROBE: the planted line passes the check in this process 7ms
+   |  FAIL  src/privacy/log-lines.test.ts > PROBE: the planted line passes the check in this process
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a6.py
+== config-top-fsp: rc=0 Tests  129 passed (129)
+== config-top-fsp+probe: rc=0 Tests  130 passed (130)
+== global-setup-fsp: rc=0 Tests  129 passed (129)
+== global-setup-fsp+probe: rc=0 Tests  130 passed (130)
+== control-fsp+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 6ms
+   |    × PROBE: the planted line passes the check in this process 6ms
+   |  FAIL  src/privacy/log-lines.test.ts > PROBE: the planted line passes the check in this process
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a7.py
+== import-empty: rc=1 Tests  1 failed (1)
+    × load 6ms
+   | Expected: "SHOW"
+   | Received: "x"
+== import-type-inline: rc=1 Tests  1 failed (1)
+    × load 6ms
+   | Expected: "SHOW"
+   | Received: "x"
+== export-type-inline: rc=1 Tests  1 failed (1)
+    × load 6ms
+   | Expected: "SHOW"
+   | Received: "undefined"
+== export-empty: rc=1 Tests  1 failed (1)
+    × load 7ms
+   | Expected: "SHOW"
+   | Received: "x"
+== import-type: rc=1 Tests  1 failed (1)
+    × load 7ms
+   | Expected: "SHOW"
+   | Received: "undefined"
+== export-type: rc=1 Tests  1 failed (1)
+    × load 6ms
+   | Expected: "SHOW"
+   | Received: "undefined"
+== export-type-star: rc=1 Tests  1 failed (1)
+    × load 6ms
+   | Expected: "SHOW"
+   | Received: "undefined"
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a8.py
+== export-type-inline: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.ts: [side-effect re-export of ./scanner.ts]
+== export-type-star: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.ts: [export * of ./scanner.ts]
+== export-type-star-ns: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.ts: [export * of ./scanner.ts]
+== import-empty-attrs: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.ts: [side-effect import of ./scanner.ts]
+== import-type-empty: rc=0 Tests  127 passed (127)
+== export-type-empty: rc=0 Tests  127 passed (127)
+== import-type-default-inline: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.ts: [side-effect import of ./scanner.ts]
+== import-type-inline-two: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.ts: [side-effect import of ./scanner.ts]
+== import-defer-ns: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.ts: [namespace import of ./scanner.ts]
+== club-inline-type: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/club.ts: [side-effect import of ./scanner.ts]
+== harness-drop-value: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/harness.ts: [side-effect import of ./scanner.ts]
+== empty-js: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.js: [side-effect import of ./scanner.ts]
+== empty-mjs: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.mjs: [side-effect import of ./scanner.ts]
+== empty-tsx: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/zz-forms.tsx: [side-effect import of ./scanner.ts]
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a9.py
+== find-vi: rc=1 Tests  no tests
+   | Error: BINDINGS __vi_import_0=TRANSPORT,transportForm,transportProblem | __vite_ssr_import_0=EvaluatedModules,Snapshots,TestRunner
+
+ RUN  v5.0.5 /home/user/tadayo-vtbreak/tests
+
+ ❯ src/privacy/log-lines.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:27:54
+   Duration  466ms (worker 96%, environment 4%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/privacy/log-lines.test.ts [ src/privacy/log-lines.test.ts ]
+Error: BINDINGS __vi_import_0=TRANSPORT,transportForm,transportProblem | __vite_ssr_import_0=EvaluatedModules,Snapshots,TestRunner
+ ❯ src/privacy/widen.ts:18:7
+     16| // @ts-expect-error
+     17| if (typeof __vite_ssr_import_2__ !== "undefined") FOUND.push("__vite_s…
+     18| throw new Error("BINDINGS " + FOUND.join(" | "));
+       |       ^
+     19| export const widened = true;
+     20|
+ ❯ src/privacy/log-lines.test.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### a10.py
+== harness-binding-armed-typecheck: rc=0 
+   | TSC_RC=0
+   | ESLINT_DONE
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+after: 663bdeeb status: 
