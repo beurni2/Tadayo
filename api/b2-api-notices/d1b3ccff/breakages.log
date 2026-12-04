@@ -1,0 +1,71 @@
+# breakages: each planted alone, then the files restored and their hashes checked
+323edec5f264 services/api/src/connection.ts
+8649ad5f4fc9 services/worker/src/connection.ts
+aae7bfa42d1e services/api/src/connection.test.ts
+69497d6f5392 tests/src/db/connection.test.ts
+## B1 the API's onnotice removed
+     × prints no notice Postgres sends: a notice can quote a row's values (T52) 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+      Tests  4 passed (4)
+     × prints nothing when Postgres sends a notice quoting a value, through the API's 23ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B2 the API's onnotice console.log
+     × prints no notice Postgres sends: a notice can quote a row's values (T52) 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+      Tests  4 passed (4)
+     × prints nothing when Postgres sends a notice quoting a value, through the API's 18ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B3 the API's onnotice console.error
+      Tests  9 passed (9)
+      Tests  4 passed (4)
+     × prints nothing when Postgres sends a notice quoting a value, through the API's 24ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B4 the API's onnotice set before the spread, then undefined by it
+     × prints no notice Postgres sends: a notice can quote a row's values (T52) 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+      Tests  4 passed (4)
+     × prints nothing when Postgres sends a notice quoting a value, through the API's 17ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B5 the worker's onnotice removed
+      Tests  9 passed (9)
+     × prints no notice Postgres sends: a notice can quote a row's values (T52) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+     × prints nothing when Postgres sends a notice quoting a value, through the worker's 17ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B6 the worker's onnotice console.warn
+      Tests  9 passed (9)
+      Tests  4 passed (4)
+     × prints nothing when Postgres sends a notice quoting a value, through the worker's 19ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B7 the worker's onnotice console.log
+      Tests  9 passed (9)
+     × prints no notice Postgres sends: a notice can quote a row's values (T52) 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+     × prints nothing when Postgres sends a notice quoting a value, through the worker's 17ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B8 the API's onnotice writing to stderr
+      Tests  9 passed (9)
+      Tests  4 passed (4)
+     × prints nothing when Postgres sends a notice quoting a value, through the API's 29ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3 passed (4)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
