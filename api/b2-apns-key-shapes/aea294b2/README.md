@@ -10,3 +10,5 @@ How the runs were made: Node 26.13.1 throughout, with `--fsModuleCache=false` fo
 - `breakages-before.log`: K12 (the byte-order mark kept) and K13 (the match anchored) against the second commit's `apns.test.ts`, put in place by hand and restored after: both passed.
 - `review2.md` and `review2-probes/`: the narrow check as its subagent wrote it, and its probes as it left them.
 - `format.log`, `lint.log`, `typecheck.log`, `copy-lint.log`, `unit.log` (110 files, 2,039 tests), `guards.log`: `python3 tools/ci/ci_steps.py <step>`, all passed.
+
+The check's four `.pem` files (a DSA key it made with a local `openssl` for one probe, in four forms) were copied here with its probes and then removed in the next commit: throwaway keys that sign nothing, but a key file has no place in the evidence. The probe that read them, `probe4.mts`, is kept.
