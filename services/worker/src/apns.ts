@@ -88,6 +88,28 @@ export interface ApnsKey {
   readonly key: KeyObject;
 }
 
+/** A key's PEM: PKCS #8's marker lines, as Apple's `.p8` has, or SEC 1's, around its base64. */
+const PEM_KEY = /-----BEGIN (PRIVATE KEY|EC PRIVATE KEY)-----([^-]*)-----END \1-----/;
+/** Base64, padded, with no spaces. */
+const BASE64 = /^(?:[A-Za-z0-9+/]{4})+(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
+/**
+ * The key's bytes, however the secret was pasted (docs/plans/api-b2-apns-key-shapes.md): the file whole, its line
+ * breaks lost (a one-line field drops them), made spaces or written as `\n`, the base64 alone without its marker
+ * lines, in quotes, or with spaces around it. Undefined when what is left isn't base64.
+ */
+function derOf(p8: string): { readonly bytes: Buffer; readonly type: "pkcs8" | "sec1" } | undefined {
+  const text = p8
+    .replaceAll("\\r", "")
+    .replaceAll("\\n", "\n")
+    .trim()
+    .replace(/^(["'])([\s\S]*)\1$/, "$2");
+  const marked = PEM_KEY.exec(text);
+  const body = (marked === null ? text : (marked[2] ?? "")).replace(/\s+/g, "");
+  if (!BASE64.test(body)) return undefined;
+  return { bytes: Buffer.from(body, "base64"), type: marked?.[1] === "EC PRIVATE KEY" ? "sec1" : "pkcs8" };
+}
+
 /**
  * The key from `APNS_KEY_ID`, `APPLE_TEAM_ID` and `APNS_KEY_P8` (Fly's secrets on `tadayo-api-dev`), or a fault that
  * names what is wrong and never a value.
@@ -101,13 +123,16 @@ export function apnsKeyFrom(env: Readonly<Record<string, string | undefined>>): 
   if (teamId === undefined || !KEY_ID.test(teamId))
     throw new Fault("worker_apns_2", "worker: APPLE_TEAM_ID isn't set as Apple gives it, ten letters and digits");
   if (p8 === undefined || p8 === "") throw new Fault("worker_apns_3", "worker: APNS_KEY_P8 isn't set");
-  let key: KeyObject;
-  try {
-    // A secret set from the file keeps its line breaks; one pasted on a line of its own may have `\n` for them.
-    key = createPrivateKey({ key: p8.includes("\\n") ? p8.replaceAll("\\n", "\n") : p8, format: "pem" });
-  } catch {
-    throw new Fault("worker_apns_4", "worker: APNS_KEY_P8 isn't a private key in PEM");
+  const der = derOf(p8);
+  let key: KeyObject | undefined;
+  if (der !== undefined) {
+    try {
+      key = createPrivateKey({ key: der.bytes, format: "der", type: der.type });
+    } catch {
+      key = undefined;
+    }
   }
+  if (key === undefined) throw new Fault("worker_apns_4", "worker: APNS_KEY_P8 isn't a private key in PEM");
   if (key.asymmetricKeyType !== "ec" || key.asymmetricKeyDetails?.namedCurve !== "prime256v1")
     throw new Fault("worker_apns_5", "worker: APNS_KEY_P8 isn't an ES256 key, a P-256 curve's, as Apple's are");
   return { keyId, teamId, key };
