@@ -60,7 +60,7 @@ function start(
       TADAYO_ENVIRONMENT: environment,
       // The worker's photo safety provider, as fly.toml names it for dev (FQ8; the outside audit's B7).
       TADAYO_SAFETY_PROVIDER: "none",
-      // Whether the worker sends the reveal push, as fly.toml says for dev until the spike's run (./push.ts).
+      // Whether the worker sends the reveal push: none, as fly.toml said for dev before spike S4's run (./push.ts).
       TADAYO_PUSH: "none",
       PORT: "0",
       HOST: "127.0.0.1",
