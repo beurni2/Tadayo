@@ -33,8 +33,9 @@ describe("connect", () => {
   });
 
   it("prints no notice Postgres sends: a notice can quote a row's values (T52)", async () => {
-    const sql = connect("postgres://tadayo_app:a-password@127.0.0.1:5432/postgres");
+    // The spy goes in before the client is built, so an `onnotice` that is `console.log` itself is the spy too.
     const printed = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const sql = connect("postgres://tadayo_app:a-password@127.0.0.1:5432/postgres");
     try {
       expect(sql.options.onnotice).not.toBe(console.log);
       sql.options.onnotice({ severity: "NOTICE", message: "mem_secret's day" });
