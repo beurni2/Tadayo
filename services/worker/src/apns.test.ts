@@ -560,7 +560,9 @@ describe("the key, as the worker's start reads it", () => {
       "the body alone, in single quotes, padded": ` '${body}'\n`,
       "in single quotes, line breaks lost": `'${P8.replaceAll("\n", "")}'`,
       "padded with spaces and line breaks": `  \n${P8}\n  `,
-      "a byte-order mark first": `\ufeff${P8}`,
+      "the body alone, a byte-order mark first": `\ufeff${body}`,
+      // Text after the key, as a shell's `%` after a `cat` of the file: the match isn't anchored.
+      "a % after it": `${P8.trimEnd()}%`,
       "a no-break space in a marker line": P8.replace("BEGIN PRIVATE", "BEGIN\u00a0PRIVATE"),
       "a zero-width space in the body": P8.replace(body.slice(0, 8), `${body.slice(0, 4)}\u200b${body.slice(4, 8)}`),
       "SEC 1": sec1,

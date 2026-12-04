@@ -34,9 +34,9 @@ of these it is isn't known: the likeliest is the first, the page's field droppin
   left must be base64 in its own alphabet, padded: `Buffer.from` would skip any other character, or read base64url, so
   a key's base64 with a stray character in it would otherwise be read as the key.
 - The refusals: `worker_apns_4`, "worker: APNS_KEY_P8 isn't a private key in PEM", and `worker_apns_5` for a PKCS #8 or
-  SEC 1 key that isn't P-256, each naming the setting and never its value. One moves: an RSA key in PKCS #1's marker
-  lines (`BEGIN RSA PRIVATE KEY`), which `main` read as PEM and refused as `worker_apns_5`, is now `worker_apns_4`,
-  refused all the same.
+  SEC 1 key that isn't P-256, each naming the setting and never its value. Two kinds move: an RSA key in PKCS #1's
+  marker lines (`BEGIN RSA PRIVATE KEY`) and a DSA key in its own (`BEGIN DSA PRIVATE KEY`), which `main` read as PEM
+  and refused as `worker_apns_5`, are now `worker_apns_4`, refused all the same.
 - A value holding more than a key, text before or after it or two keys, gives the first key in it, as `main` did for
   text after a PEM key or two PEM keys: every value read is a real P-256 private key, the one the operator pasted, and
   the match isn't anchored, so a shell's `%` after a `cat` of the file doesn't refuse it (the review's N1).
@@ -46,10 +46,11 @@ of these it is isn't known: the likeliest is the first, the page's field droppin
 ## 3. Tests, first
 
 - `services/worker/src/apns.test.ts` "reads the key however the secret was pasted: its line breaks lost, made spaces
-  or written out, the body alone, in quotes or padded": one P-256 key in nineteen shapes, those of section 1, the
-  three already read, the body on lines of its own, the whole or the body in quotes and padded, a byte-order mark
-  first, a no-break space in a marker line, a zero-width space in the body, and SEC 1 whole and with its line breaks
-  lost; each gives a key whose public half is the original's. On `main`'s `apnsKeyFrom` it fails.
+  or written out, the body alone, in quotes or padded": one P-256 key in twenty shapes, those of section 1, the
+  three already read, the body on lines of its own, the whole or the body in quotes and padded, the body alone after
+  a byte-order mark, a no-break space in a marker line, a zero-width space in the body, a `%` after the whole (text
+  after the key, which an anchored match would refuse), and SEC 1 whole and with its line breaks lost; each gives a
+  key whose public half is the original's. On `main`'s `apnsKeyFrom` it fails.
 - "refuses each setting missing or wrong, naming it and never its value" gains eight cases: a value with no marker
   lines that isn't base64, base64 that isn't a key, marker lines around it, a key's body with a character dropped,
   with four dropped and with a `*` put in (read as the key without the base64 check), and a key whose end line names
@@ -65,13 +66,16 @@ The tests first are K1, `main`'s reader: both key tests fail. Then, each planted
 file restored and its hash checked after (`runs.sh` on `evidence`): K2, the spaces not taken out; K3, the body alone
 not read; K4, the quotes kept; K5, SEC 1's marker lines read as PKCS #8; K6, the base64 check gone; K7, a refusal that
 quotes the value; K8, `\n` written out not taken out; K9, `\r` written out kept; K10, only ASCII's spaces taken out;
-K11, the zero-width spaces kept. All are caught at the second commit; K2 by `apns.test.ts` failing to load, since its
-module-level key is read from PEM with line breaks (its log counts `start.test.ts`'s 11 tests alone).
+K11, the zero-width spaces kept; K12, the byte-order mark kept; K13, the match anchored to the whole value. All are
+caught at the third commit; K2 by `apns.test.ts` failing to load, since its module-level key is read from PEM with line
+breaks (its log counts `start.test.ts`'s 11 tests alone).
 
 At the first commit, K6 passed, and the plan said why wrongly: that `createPrivateKey` refuses whatever isn't base64
 anyway. `Buffer.from` skips characters outside base64's alphabet, so without the check a key's body with a stray `*`
-reads as the key; no case held one until the review (its S1). K4 and K10 (the spaces around the value kept, as the
-first commit's reader had them) passed until the shapes held the body alone in quotes.
+reads as the key; no case held one until the review (its S1). K4 and the first commit's K10 (the spaces around the
+value kept, as the first commit's reader had them) passed until the shapes held the body alone in quotes. At the second
+commit, K12 and K13 passed (the narrow check's S1 and N1): a byte-order mark before the marker lines, the shape then
+tested, is text before the key, read whatever `SPACES` holds; and no shape held text after the key.
 
 ## 5. After the merge
 
