@@ -1,0 +1,13 @@
+ci: db-tests: `test:db` in tests
++ pnpm -r --workspace-concurrency=1 run test:db
+Scope: 7 of 8 workspace projects
+$ vitest run --config vitest.db.config.ts
+
+ RUN  v5.0.5 /home/user/Tadayo/tests
+
+
+ Test Files  57 passed (57)
+      Tests  1066 passed (1066)
+   Start at  16:15:52
+   Duration  155.96s (tests 93%, import 6%)
+

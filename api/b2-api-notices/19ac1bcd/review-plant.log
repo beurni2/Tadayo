@@ -1,0 +1,68 @@
+## M1 API: prints WARNING-and-above only (as migrate-cli/noticeLine do)
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:        Tests 4 passed (4)
+  restored
+## M2 worker: prints WARNING-and-above only
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:        Tests 4 passed (4)
+  restored
+## M3 API: console.info
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:       ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 1 failed | 3 passed (4)
+         × prints nothing when Postgres sends a notice quoting a value, through the API's 17ms
+  restored
+## M4 API: console.warn bound
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:       ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 1 failed | 3 passed (4)
+         × prints nothing when Postgres sends a notice quoting a value, through the API's 23ms
+  restored
+## M5 API: process.stdout.write
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:       ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 1 failed | 3 passed (4)
+         × prints nothing when Postgres sends a notice quoting a value, through the API's 21ms
+  restored
+## M6 API: alias of console.log taken at module load
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:        Tests 4 passed (4)
+  restored
+## M7 API: printed only when LOG_LEVEL is debug
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:        Tests 4 passed (4)
+  restored
+## M8 API: fs.writeSync to fd 1 (as pino/sonic-boom writes)
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:        Tests 4 passed (4)
+  restored
+## M9 API: printed on the next tick
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:        Tests 4 passed (4)
+  restored
+## M10 API: process.emitWarning
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:       ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Tests 1 failed | 3 passed (4)
+         × prints nothing when Postgres sends a notice quoting a value, through the API's 18ms
+  restored
+## M11 API: debug option on (query and parameters enumerable on errors)
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:        Tests 4 passed (4)
+  restored
+## M12 API: begin wrapper runs the body on a fresh unwrapped client
+  api unit:  Tests 9 passed (9)
+  wrk unit:  Tests 4 passed (4)
+  db:        Tests 4 passed (4)
+  restored

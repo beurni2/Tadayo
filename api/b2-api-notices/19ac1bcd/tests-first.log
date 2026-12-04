@@ -1,0 +1,12 @@
+# tests first: main's services/api/src/connection.ts (22d62a19) with this branch's tests
+a7a97f1854a0 services/api/src/connection.ts
+8649ad5f4fc9 services/worker/src/connection.ts
+5e6ee9156a41 services/api/src/connection.test.ts
+62bd0c795ce4 services/worker/src/connection.test.ts
+b5efc2b6d60d tests/src/db/connection.test.ts
+     × prints no notice Postgres sends: a notice can quote a row's values (T52) 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 passed (9)
+     × prints nothing when Postgres sends a notice quoting a value, through the API's 47ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed (5)
