@@ -523,6 +523,9 @@ describe("fly.toml", () => {
       "APNS_KEY_P8",
       "APPLE_TEAM_ID",
       "-----BEGIN",
+      // A PEM header in base64, and the start of a P-256 private key's body in base64 (a `[[files]]` raw_value, say).
+      "LS0tLS1CRUdJT",
+      "AgEAMBMGByqGSM49",
     ]) {
       expect(text.includes(name), name).toBe(false);
     }
