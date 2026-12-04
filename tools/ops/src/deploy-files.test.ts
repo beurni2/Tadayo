@@ -504,7 +504,7 @@ describe("fly.toml", () => {
     expect(dev).toContain("TADAYO_ENVIRONMENT: dev\n");
   });
 
-  it("names no secret anywhere: the database's string and the service key are Fly's, set by the founder", () => {
+  it("names no secret anywhere: the database's string, the service key and the APNs key are Fly's, set by the founder", () => {
     // Its comments say what Fly keeps, by name; what is set is what counts.
     const text = read("fly.toml")
       .split("\n")
@@ -518,6 +518,11 @@ describe("fly.toml", () => {
       "FLY_API_TOKEN",
       "sb_secret_",
       "eyJ",
+      // The reveal push's key, which `apns` reads (docs/plans/api-b2-push-on.md): its comment names them, nothing sets them.
+      "APNS_KEY_ID",
+      "APNS_KEY_P8",
+      "APPLE_TEAM_ID",
+      "-----BEGIN",
     ]) {
       expect(text.includes(name), name).toBe(false);
     }
