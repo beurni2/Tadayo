@@ -33,12 +33,13 @@ EXISTS` that finds nothing) would reach the API's output whole.
   `onnotice`).
 - `tests/src/db/connection.test.ts` "prints nothing when Postgres sends a notice quoting a value, through the API's"
   and "…, through the worker's" (the ci step `db-tests`): Postgres itself sends a notice, a warning and an info
-  (`RAISE` in a `DO` block, inside the service's `begin`, so the API's transaction limits run too), with the five
-  console methods and `process.stdout`'s and `process.stderr`'s writes spied before the client is built and kept
-  until the client has ended and a timer has fired; none is called. On `main` the API's fails and the worker's
+  (`RAISE` in a `DO` block, inside the service's `begin`, so the API's transaction limits run too), with seven
+  console methods (`log`, `info`, `warn`, `error`, `debug`, `dir` and `dirxml`: in vitest's worker `dir` and `dirxml`
+  go through none of the other five, nor through `process.stdout`) and `process.stdout`'s and `process.stderr`'s
+  writes spied before the client is built and kept until the client has ended and a timer has fired; none is called. On `main` the API's fails and the worker's
   passes. Beside them, a control, "Postgres sends the notice, the warning and the info the tests raise to a client
   that records them (the control)": the same statement on a plain client whose `onnotice` records each severity, which
-  must see all three. Postgres sends an info whatever the session's `client_min_messages` says, so a session that
+  must see all three, so the statement is shown to raise what a client receives. Postgres sends an info whatever the session's `client_min_messages` says, so a session that
   asks for fewer notices still gets one and can't make the two tests pass with nothing sent.
 - `services/worker/src/connection.test.ts`: its notice test now spies before the client is built, as the API's does,
   and hands it every severity. Spied after, an `onnotice` that was `console.log` itself kept the original function
@@ -53,17 +54,23 @@ files, the file restored and its hash checked after (`runs.sh` on `evidence`):
 - B1: the API's `onnotice` removed. B2: the API's `onnotice` is `console.log`. B3: it calls `console.error`. B4: it is
   overwritten by `undefined` from a spread after it. B5: the worker's `onnotice` removed. B6: the worker's calls
   `console.warn`. B7: the worker's is `console.log`. B8: the API's writes the notice's message to stderr.
-- Since the review: B9 and B10, the API's and the worker's `onnotice` printing every notice but a `NOTICE` (the
-  `ops` scripts' own filter, `tools/ops/src/output.ts` `noticeLine`); B11, the API's `onnotice` removed and the
-  session asking only for warnings (`client_min_messages`); B12, the API's printing a moment later (`setTimeout`);
-  B13, the API's a bound `console.warn`.
+- Since the review: B9 and B10, the API's and the worker's `onnotice` printing every notice but a `NOTICE` (close to
+  the `ops` scripts' filter, `tools/ops/src/output.ts` `noticeLine`, which drops a `DEBUG` and a `LOG` too); B11, the
+  API's `onnotice` removed and the session asking only for warnings (`client_min_messages`); B12, the API's printing
+  a moment later (`setTimeout`); B13, the API's a bound `console.warn`.
+- Since the narrow check: B14 and B15, the API's and the worker's `onnotice` calling `console.dir`; B16, the API's
+  calling `console.dirxml`; B17, the API's a bound `console.dir`; B18, the API's the `ops` scripts' exact filter
+  (`noticeLine`'s); B19, the API's calling `console.count` with the message; B20, the API's calling `console.time` and
+  `console.timeLog` with it.
 
 Before the spies moved ahead of `connect`, B2 passed every test (the client kept the original `console.log`), and so
 did B7 against `main`'s worker test: that is why the tests spy first. Against the first commit's tests
 (`breakages-before.log`), B9 and B10 passed every test, since the tests raised and handed over a `NOTICE` alone; the
 database test missed B11, with no info raised and no control (the unit test caught it, by the missing `onnotice`); and
 a print put off by a timer, caught there as B12, passed in the review's own run, since the test asserted before it
-could run. B13 was caught there too.
+could run. B13 was caught there too. Against the second commit's database test (`breakages-before.log` beside its
+runs), B14 to B17 passed every test: in vitest's worker `console.dir` and `console.dirxml` print through neither the
+five methods it spied nor `process.stdout`, so it spies them too now.
 
 ## 5. What the tests don't hold
 

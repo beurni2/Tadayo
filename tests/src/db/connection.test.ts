@@ -46,7 +46,9 @@ const RAISED =
 
 describe("the services' connections: no notice Postgres sends is printed (T52)", () => {
   it("Postgres sends the notice, the warning and the info the tests raise to a client that records them (the control)", async () => {
-    // Without it, a session that asks for fewer notices would make the tests below pass with nothing sent.
+    // It shows the statement raises what a client receives: on a plain client with the same URL, all three arrive.
+    // That an info arrives whatever `client_min_messages` says is what keeps a session asking for fewer notices
+    // from making the tests below pass with nothing sent.
     expect(url, "set DATABASE_URL, as the ci step db-tests does").not.toBe("");
     const seen: string[] = [];
     const control = postgres(url, {
@@ -72,12 +74,13 @@ describe("the services' connections: no notice Postgres sends is printed (T52)",
     it(`prints nothing when Postgres sends a notice quoting a value, through ${name}`, async () => {
       // A notice can quote a row's values, and postgres.js prints one whole with `console.log` unless it's given
       // `onnotice`, past pino and its redaction. Nor does another console method, `process.stdout` or
-      // `process.stderr` print it (a write to file descriptor 1 or 2 through `node:fs` isn't seen here). The spies
-      // go in before the client is built, so an `onnotice` that is one of them is the spy too, and they stay until
-      // the client has ended and a timer has fired, so a print put off a moment is seen as well.
+      // `process.stderr` print it (a write to file descriptor 1 or 2 through `node:fs` isn't seen here): `dir` and
+      // `dirxml` are spied beside the other five, since in vitest's worker neither goes through them. The spies go
+      // in before the client is built, so an `onnotice` that is one of them is the spy too, and they stay until the
+      // client has ended and a timer has fired, so a print put off a moment is seen as well.
       expect(url, "set DATABASE_URL, as the ci step db-tests does").not.toBe("");
       const printed = [
-        ...(["log", "info", "warn", "error", "debug"] as const).map((method) =>
+        ...(["log", "info", "warn", "error", "debug", "dir", "dirxml"] as const).map((method) =>
           vi.spyOn(console, method).mockImplementation(() => undefined),
         ),
         vi.spyOn(process.stdout, "write").mockImplementation(() => true),
