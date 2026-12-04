@@ -15,6 +15,7 @@ final class AppLaunchTests: XCTestCase {
 
     private let testService = "app.tadayo.session.tests.launch"
     private let testLinks = "app.tadayo.invitations.tests.launch"
+    private let testDevices = "app.tadayo.devices.tests.launch"
     private let earlierSession = AuthSession(
         accessToken: "access-earlier", refreshToken: "refresh-earlier",
         expiresAt: Date(timeIntervalSince1970: 1_793_847_600))
@@ -71,11 +72,31 @@ final class AppLaunchTests: XCTestCase {
         guard
             case .live(let graph) = AppLaunch.configured(
                 info: settings, container: container, service: testService,
-                invitationsService: testLinks)
+                invitationsService: testLinks, devicesService: testDevices)
         else { return XCTFail("the app built nothing from good settings") }
         XCTAssertNil(try store.load())
         await graph.root.start()
         XCTAssertEqual(graph.root.route, .signIn)
+    }
+
+    func testTheFirstLaunchAfterAnInstallKeepsTheDevicesRemovalSecrets() throws {
+        // Spike S4 (docs/plans/ios-b2-spike-push.md section 3.2): an earlier install's secrets
+        // aren't forgotten with its session, so their removals can still go. The root isn't
+        // started here: with a secret kept and no session, it would send the removal to dev.
+        let keys = KeychainDeviceKeys(environment: "dev", service: testDevices)
+        let kept = DeviceKeyring(
+            current: .init(secret: RemovalSecret(String(repeating: "k", count: 43))!))
+        try keys.save(kept)
+        defer { try? keys.delete() }
+        let container = try emptyContainer()
+        defer { try? FileManager.default.removeItem(at: container) }
+        guard
+            case .live(let graph) = AppLaunch.configured(
+                info: settings, container: container, service: testService,
+                invitationsService: testLinks, devicesService: testDevices)
+        else { return XCTFail("the app built nothing from good settings") }
+        XCTAssertNotNil(graph.devices)
+        XCTAssertEqual(try keys.load(), kept)
     }
 
     func testALaterLaunchKeepsTheSession() throws {
@@ -85,12 +106,12 @@ final class AppLaunchTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: container) }
         _ = AppLaunch.configured(
             info: settings, container: container, service: testService,
-            invitationsService: testLinks)
+            invitationsService: testLinks, devicesService: testDevices)
         try store.save(earlierSession)
         guard
             case .live = AppLaunch.configured(
                 info: settings, container: container, service: testService,
-                invitationsService: testLinks)
+                invitationsService: testLinks, devicesService: testDevices)
         else { return XCTFail("the app built nothing from good settings") }
         XCTAssertEqual(try store.load(), earlierSession)
     }
@@ -101,7 +122,7 @@ final class AppLaunchTests: XCTestCase {
         guard
             case .unconfigured = AppLaunch.configured(
                 info: noEnvironment, container: nil, service: testService,
-                invitationsService: testLinks)
+                invitationsService: testLinks, devicesService: testDevices)
         else { return XCTFail("the app built its services with no environment") }
     }
 

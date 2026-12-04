@@ -137,12 +137,40 @@ import UIKit
 }
 
 /// The app's delegate, for what SwiftUI's lifecycle doesn't hand over: a background upload
-/// session's events (section 0.8).
+/// session's events (section 0.8), and spike S4's notification delegate and push token
+/// (`PushCenter`; `docs/plans/ios-b2-spike-push.md` section 3.1).
 final class TadayoAppDelegate: NSObject, UIApplicationDelegate {
+    /// The notification centre's delegate is set before this returns, so a launch from a tapped
+    /// push is handed over.
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        PushCenter.shared.launched()
+        return true
+    }
+
+    func application(
+        _ application: UIApplication,
+        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+    ) {
+        PushCenter.shared.received(token: deviceToken)
+    }
+
+    func application(
+        _ application: UIApplication,
+        didFailToRegisterForRemoteNotificationsWithError error: any Error
+    ) {
+        PushCenter.shared.failedToGetToken()
+    }
+
     func application(
         _ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
         completionHandler: @escaping () -> Void
     ) {
         ShareFinisher.shared.backgroundEvents(identifier, completion: completionHandler)
+        // Spike S4: woken for the uploads, the removals past their delay go too, once the graph
+        // is made (`PushCenter.configure`); before then, nothing (`docs/LIMITATIONS.md`).
+        Task { await PushCenter.shared.wake() }
     }
 }

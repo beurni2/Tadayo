@@ -44,9 +44,10 @@
         }
     }
 
-    /// The spikes' workbenches the Lab opens: S3's video, S6's links and S1's share adds.
+    /// The spikes' workbenches the Lab opens: S3's video, S6's links, S1's share adds and S4's
+    /// pushes.
     enum LabSpike: String, CaseIterable, Identifiable, Hashable {
-        case video, links, share
+        case video, links, share, push
 
         var id: String { rawValue }
 
@@ -55,6 +56,7 @@
             case .video: "Video (S3)"
             case .links: "Links (S6)"
             case .share: "Share (S1)"
+            case .push: "Push (S4)"
             }
         }
 
@@ -63,6 +65,7 @@
             case .video: LabVideoSpike()
             case .links: LabLinkSpike(links: .shared)
             case .share: LabShareSpike()
+            case .push: LabPushSpike(center: .shared)
             }
         }
     }
