@@ -3492,7 +3492,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     );
   });
 
-  it("names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module it takes whole, and refuses a link, so such a file is seen here (the slice's narrow checks of its thirteenth to twenty-eighth commits)", () => {
+  it("names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module it takes whole, and refuses a link, so such a file is seen here (the slice's narrow checks of its thirteenth to twenty-ninth commits)", () => {
     // A script that imports a set, a map or a class of the log check could change it at run time (an add through a
     // cast, a method on a class), in its own process, outside scanner.ts's pin (the slice's narrow check of its
     // thirteenth commit, finding 1). So this test reads scanner.ts with the TypeScript parser, each statement on its
@@ -3542,18 +3542,23 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // runs every module when vite's module runner is off and a module a config's dependency option sends it, reads a
     // specifier as a URL: its twenty-sixth, finding 2; its twenty-seventh, finding 1): a default import, by name too (a
     // type's import aside), a namespace, side-effect (one that binds no value too, import {} or export {} from, or one
-    // whose every name is a type's, which verbatimModuleSyntax keeps as one: its twenty-eighth, nit 5), dynamic, import
-    // = or require import, an export *, a default re-export, a vi.mock, vi.doMock, vi.importActual or vi.importMock. It
-    // is listed when an import or re-export statement in it (a type's too) or a load in one of those forms names a
-    // module by a specifier with a scheme but node:, read after vite's /@id/ prefix (a file: URL can spell scanner.ts's
-    // path in escapes, a data: URL can carry code: its twenty-fourth, finding 2; its twenty-fifth, nit 2); when it
-    // calls import.meta.glob, whatever its pattern; when it names vite's module runner (viteModuleRunner, or
-    // vite-module-runner as a flag) in its text, an identifier or a string, whatever it sets, as with the runner off
-    // Node's loader runs every module and reads each specifier as a URL (its twenty-sixth, finding 2; none is under
-    // tests/ today); and when the word scanner stands in a regular expression, or in a string with no space in it as
-    // written or as one of those readings reads it, or as a path in a string with a space (after /, \, #, a quote or a
-    // backtick, or before .ts or another script extension: a string of code a config's transform adds), other than the
-    // path of an import, a re-export, a load in one of those forms or a type's import (a config's plugin matching
+    // whose every name is a type's, which verbatimModuleSyntax keeps as one, though vite's module runner drops such a
+    // re-export: its twenty-eighth, nit 5; its twenty-ninth, nit 3), dynamic, import = or require import, an export *
+    // (export type * too, which is erased: its twenty-ninth, nit 3), a default re-export, a vi.mock, vi.doMock,
+    // vi.importActual or vi.importMock. It is listed when an import or re-export statement in it (a type's too) or a
+    // load in one of those forms names a module by a specifier with a scheme but node:, read after vite's /@id/ prefix
+    // (a file: URL can spell scanner.ts's path in escapes, a data: URL can carry code: its twenty-fourth, finding 2;
+    // its twenty-fifth, nit 2); when it calls import.meta.glob, whatever its pattern; when it names vite's module
+    // runner (viteModuleRunner, or vite-module-runner as a flag) in its text, an identifier or a string, whatever it
+    // sets, as with the runner off Node's loader runs every module and reads each specifier as a URL (its twenty-sixth,
+    // finding 2; none is under tests/ today); when a name vite's or vitest's module runner binds in a module, or a
+    // global vitest sets, stands in its text, an identifier or a string (a name starting __vi_, __vite_ or __vitest_,
+    // in any case: an import's binding, __vite_ssr_import_0__, or __vi_import_0__ in a file that calls vi.mock, holds
+    // every export of the module it imports, whatever names the import binds: its twenty-ninth, finding 1; none is
+    // under tests/ today); and when the word scanner stands in a regular expression, or in a string with no space in it
+    // as written or as one of those readings reads it, or as a path in a string with a space (after /, \, #, a quote or
+    // a backtick, or before .ts or another script extension: a string of code a config's transform adds), other than
+    // the path of an import, a re-export, a load in one of those forms or a type's import (a config's plugin matching
     // /\/scanner\.ts$/ or "./scanner.ts?copy", a path joined to "scanner", an alias's path). A file whose extension
     // isn't a script's is listed when the word scanner stands anywhere in its text; and so is a package.json whose
     // imports or exports, or any file read as a tsconfig's JSON whose compilerOptions' paths (a tsconfig, or a file one
@@ -3574,36 +3579,41 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // is compared as text, with toBe, so an equality tester a setup file adds can't make it pass.
     // What this test and the pin hold is that list and scanner.ts's bytes. Neither holds what the tests' code or config
     // does at run time otherwise: a review reads that. Among it, what the slice's narrow checks of its fourteenth to
-    // twenty-eighth commits found: a name or scanner.ts's path put together at run time (a key built from pieces, a
-    // path built by code or its case changed by code); scanner.ts's own exports reached through this in a class's
-    // member handed out as a function, through a global by a key written as a string (globalThis, process, vitest's own
-    // state), or by code in a string that Function or another function constructor runs (AsyncFunction,
-    // GeneratorFunction), reached as a function's constructor, and a module it reaches that way; a name or the word
-    // scanner spelled only by what a regular expression matches (a class, a quantifier, an alternation: scann[e]r,
-    // scan{2}er), or in a case its own text doesn't hold, folded by a flag outside the literal, or the call to RegExp
-    // by that name, that holds the text (a pattern held in a constant and given to RegExp, RegExp under another name);
-    // a module outside tests/ (a wrapper or a re-export there, a link there to scanner.ts, or a config, taken by a file
-    // that holds no name, by a listed file under a name it doesn't hold, or by scanner.ts itself through a new import);
-    // Node's own loader running scanner.ts, by vite's module runner turned off from outside tests/ (a flag on the
-    // command line) or by a config's dependency option that names neither the runner nor the word scanner, under tests/
-    // or outside it (server.deps.external matching scanner.ts, a string entry joined to deps.moduleDirectories, or
-    // vite's ssr.external or an environment's resolve.external, which vitest adds to server.deps.external: its
-    // twenty-sixth, finding 2; its twenty-seventh, finding 1; its twenty-eighth, nit 2); code a string holds as a data:
-    // URL that no reading decodes (in base64, or in percent escapes nested deeper than the three readings), which
-    // Node's own loader runs under vite's module runner too, and what that code does, as the modules it imports and
-    // what they do (its twenty-sixth, finding 2; its twenty-seventh, nit 2; its twenty-eighth, finding 1); a built-in
-    // module's function replaced, by any module or by a preload Node is handed (a config's execArgv with --import), as
-    // node:vm's runInThisContext, through which vite's module runner runs each module's code, so that a module
-    // evaluated before scanner.ts can rewrite scanner.ts's code, choosing it by a piece of its path that doesn't spell
-    // the word (its twenty-eighth, finding 1); a global or a built-in's prototype changed anywhere (Set.prototype.has,
-    // RegExp.prototype.test, reached also through a set a listed file holds); what a listed file, or scanner.test.ts
-    // itself, does with the names it holds or with a named import of another module (a function of a wrapper under
-    // another name, and in other files' processes too when a config turns isolate off); a setup file, an equality
-    // tester, a vi.mock, or a vitest config's plugin, transform or resolve option (an alias, the extensions it tries)
-    // that names none of them, neither takes scanner.ts whole nor holds the word scanner as above (an alias whose
-    // capture fills the word in, an extension that ends it); and what the modules scanner.ts imports do
-    // (./operations.ts, the contract's OPERATIONS, a mutable array a script loaded first could push onto, a loader
-    // added to one).
+    // twenty-ninth commits found: a name or scanner.ts's path put together at run time (a key built from pieces, a path
+    // built by code or its case changed by code); scanner.ts's own exports reached through this in a class's member
+    // handed out as a function, through a global by a key written as a string (globalThis, process, vitest's own
+    // state), through the binding vite's module runner gives an import of scanner.ts, which holds every export, in any
+    // file that imports one of its values by name, a value the check doesn't hold among them (harness.ts and device.ts
+    // import transportProblem), by the binding's name put together at run time, as code a direct eval runs (written
+    // out, it is listed above: its twenty-ninth, finding 1), or by code in a string that Function or another function
+    // constructor runs (AsyncFunction, GeneratorFunction), reached as a function's constructor, and a module it reaches
+    // that way; a name or the word scanner spelled only by what a regular expression matches (a class, a quantifier, an
+    // alternation: scann[e]r, scan{2}er), or in a case its own text doesn't hold, folded by a flag outside the literal,
+    // or the call to RegExp by that name, that holds the text (a pattern held in a constant and given to RegExp, RegExp
+    // under another name); a module outside tests/ (a wrapper or a re-export there, a link there to scanner.ts, or a
+    // config, taken by a file that holds no name, by a listed file under a name it doesn't hold, or by scanner.ts
+    // itself through a new import); Node's own loader running scanner.ts, by vite's module runner turned off from
+    // outside tests/ (a flag on the command line) or by a config's dependency option that names neither the runner nor
+    // the word scanner, under tests/ or outside it (server.deps.external matching scanner.ts, a string entry joined to
+    // deps.moduleDirectories, or vite's ssr.external or an environment's resolve.external, which vitest adds to
+    // server.deps.external: its twenty-sixth, finding 2; its twenty-seventh, finding 1; its twenty-eighth, nit 2); code
+    // a string holds as a data: URL that no reading decodes (in base64, or in percent escapes nested deeper than the
+    // three readings), which Node's own loader runs under vite's module runner too, and what that code does, as the
+    // modules it imports and what they do (its twenty-sixth, finding 2; its twenty-seventh, nit 2; its twenty-eighth,
+    // finding 1); a built-in module's function replaced, by any module or by a preload Node is handed (a config's
+    // execArgv with --import, or NODE_OPTIONS in its env), in a test's process or in vitest's own (a config's code, a
+    // globalSetup), as node:vm's runInThisContext, through which vite's module runner runs each module's code, so that
+    // a module evaluated before scanner.ts can rewrite scanner.ts's code, choosing it by a piece of its path that
+    // doesn't spell the word (its twenty-eighth, finding 1), or node:fs/promises' readFile, through which vite reads
+    // each module's source in vitest's own process, while the pin reads scanner.ts's bytes on disk (its twenty-ninth,
+    // nit 2); a global or a built-in's prototype changed anywhere (Set.prototype.has, RegExp.prototype.test, reached
+    // also through a set a listed file holds); what a listed file, or scanner.test.ts itself, does with the names it
+    // holds or with a named import of another module (a function of a wrapper under another name, and in other files'
+    // processes too when a config turns isolate off); a setup file, an equality tester, a vi.mock, or a vitest config's
+    // plugin, transform or resolve option (an alias, the extensions it tries) that names none of them, neither takes
+    // scanner.ts whole nor holds the word scanner as above (an alias whose capture fills the word in, an extension that
+    // ends it); and what the modules scanner.ts imports do (./operations.ts, the contract's OPERATIONS, a mutable array
+    // a script loaded first could push onto, a loader added to one).
     const source = readFileSync(join(import.meta.dirname, "scanner.ts"), "utf8");
     const start = "/**\n * The messages a line of the API's log has";
     expect(source.split(start).length - 1).toBe(1);
@@ -3775,6 +3785,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
     // vite's module runner as a config's key or a flag names it (experimental.viteModuleRunner,
     // --experimental.vite-module-runner).
     const runnerWord = /vite[-_]?module[-_]?runner/iu;
+    // A name vite's or vitest's module runner binds in each module (each import's binding, __vite_ssr_import_0__, or
+    // __vi_import_0__ in a file that calls vi.mock, holds every export of the module it imports, whatever names the
+    // import binds), or a global vitest sets (__vitest_worker__, __vitest_mocker__).
+    const bindingWord = /__vi(?:te|test)?_/iu;
     const scannerPath = tester(
       /[\\/#"'`]scanner(?![\p{ID_Continue}$]|\\?\.test)|(?<![\p{ID_Continue}$])scanner\.[cm]?[jt]sx?(?![\p{ID_Continue}$])/u,
     );
@@ -3876,6 +3890,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       const raw = words.filter(([, test]) => test(text)).map(([each]) => each);
       const namesFile = !code && scannerWord(text);
       let namesRunner = runnerWord.test(text);
+      let namesBinding = bindingWord.test(text);
       const kinds = path.endsWith(".tsx")
         ? [ts.ScriptKind.TSX]
         : path.endsWith(".jsx")
@@ -4015,8 +4030,9 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
                   clause.phaseModifier === ts.SyntaxKind.TypeKeyword || element.isTypeOnly,
                 ]);
           } else if (statement.exportClause !== undefined && ts.isNamedExports(statement.exportClause)) {
-            // A re-export that binds no value (export {} from, or export { type X } from) loads the module as a
-            // side-effect import does.
+            // A re-export that binds no value (export {} from, or export { type X } from, which tsc keeps as export {}
+            // from) loads the module as a side-effect import does; vite's module runner drops the second, listed all
+            // the same, failing safe.
             if (!statement.isTypeOnly && statement.exportClause.elements.every((element) => element.isTypeOnly))
               takes("side-effect re-export", from.text);
             for (const element of statement.exportClause.elements)
@@ -4046,6 +4062,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
         if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) {
           for (const [each, test] of words) if (test(node.text)) spelled.add(each);
           if (runnerWord.test(node.text)) namesRunner = true;
+          if (bindingWord.test(node.text)) namesBinding = true;
         }
         if (ts.isCallExpression(node)) {
           const how = loads(node);
@@ -4069,6 +4086,7 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
             texts.some((one) => folds.test(one));
           for (const [each, test] of words) if (texts.some((one) => test(one, fold))) spelled.add(each);
           if (texts.some((one) => runnerWord.test(one))) namesRunner = true;
+          if (texts.some((one) => bindingWord.test(one))) namesBinding = true;
           if (
             !ts.isImportDeclaration(node.parent) &&
             !ts.isExportDeclaration(node.parent) &&
@@ -4099,6 +4117,10 @@ describe("the API's log as the scanner reads it (T52, T16; the outside audit's A
       if (namesRunner) {
         whole.push("vite's module runner named");
         scannerTaken.push("the module runner");
+      }
+      if (namesBinding) {
+        whole.push("a name vite or vitest binds");
+        scannerTaken.push("a runner's binding");
       }
       const held = [...names, ...handing].filter((each) => spelled.has(each)).sort();
       if (held.length === 0 && scannerTaken.length === 0) continue;
