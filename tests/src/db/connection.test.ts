@@ -6,6 +6,7 @@
 
 import { connect as apiConnect } from "@tadayo/api";
 import { connect as workerConnect } from "@tadayo/worker";
+import postgres from "postgres";
 import { describe, expect, it, vi } from "vitest";
 
 const url = process.env.DATABASE_URL ?? "";
@@ -38,16 +39,42 @@ describe("the services' connections: INSTANT_TYPE for every timestamptz (T1, T3)
   }
 });
 
+// A notice, a warning and an info, each quoting a value: Postgres sends all three to the client as notices, and
+// sends an info whatever the session's `client_min_messages` says, so the services' clients get at least that one.
+const RAISED =
+  "DO $$ BEGIN RAISE NOTICE 'mem_secret''s day'; RAISE WARNING 'mem_secret''s day'; RAISE INFO 'mem_secret''s day'; END $$";
+
 describe("the services' connections: no notice Postgres sends is printed (T52)", () => {
+  it("Postgres sends the notice, the warning and the info the tests raise to a client that records them (the control)", async () => {
+    // Without it, a session that asks for fewer notices would make the tests below pass with nothing sent.
+    expect(url, "set DATABASE_URL, as the ci step db-tests does").not.toBe("");
+    const seen: string[] = [];
+    const control = postgres(url, {
+      max: 1,
+      onnotice: (notice) => {
+        seen.push(String(notice.severity));
+      },
+    });
+    try {
+      await control.begin(async (tx) => {
+        await tx.unsafe(RAISED);
+      });
+    } finally {
+      await control.end();
+    }
+    expect(seen).toEqual(["NOTICE", "WARNING", "INFO"]);
+  });
+
   for (const [name, connect] of [
     ["the API's", apiConnect],
     ["the worker's", workerConnect],
   ] as const) {
     it(`prints nothing when Postgres sends a notice quoting a value, through ${name}`, async () => {
       // A notice can quote a row's values, and postgres.js prints one whole with `console.log` unless it's given
-      // `onnotice`, past pino and its redaction. Neither another console method nor a write to stdout or stderr
-      // prints it either. The spies go in before the client is built, so an `onnotice` that is one of them is
-      // the spy too.
+      // `onnotice`, past pino and its redaction. Nor does another console method, `process.stdout` or
+      // `process.stderr` print it (a write to file descriptor 1 or 2 through `node:fs` isn't seen here). The spies
+      // go in before the client is built, so an `onnotice` that is one of them is the spy too, and they stay until
+      // the client has ended and a timer has fired, so a print put off a moment is seen as well.
       expect(url, "set DATABASE_URL, as the ci step db-tests does").not.toBe("");
       const printed = [
         ...(["log", "info", "warn", "error", "debug"] as const).map((method) =>
@@ -56,15 +83,19 @@ describe("the services' connections: no notice Postgres sends is printed (T52)",
         vi.spyOn(process.stdout, "write").mockImplementation(() => true),
         vi.spyOn(process.stderr, "write").mockImplementation(() => true),
       ];
-      const sql = connect(url);
+      let sql: ReturnType<typeof connect> | undefined;
       try {
+        sql = connect(url);
         await sql.begin(async (tx) => {
-          await tx.unsafe("DO $$ BEGIN RAISE NOTICE 'mem_secret''s day'; END $$");
+          await tx.unsafe(RAISED);
         });
+        await sql.end();
+        sql = undefined;
+        await new Promise((resolve) => setTimeout(resolve, 20));
         for (const method of printed) expect(method).not.toHaveBeenCalled();
       } finally {
         for (const method of printed) method.mockRestore();
-        await sql.end();
+        await sql?.end();
       }
     });
   }

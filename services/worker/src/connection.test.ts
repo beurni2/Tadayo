@@ -33,16 +33,22 @@ describe("connect", () => {
   });
 
   it("prints no notice Postgres sends: a notice can quote a row's values (T52)", async () => {
-    // The spy goes in before the client is built, so an `onnotice` that is `console.log` itself is the spy too.
+    // The spy goes in before the client is built, so an `onnotice` that is `console.log` itself is the spy too;
+    // every severity Postgres sends as a notice is handed to it, since a filter that keeps warnings would print them.
     const printed = vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const sql = connect("postgres://tadayo_app:a-password@127.0.0.1:5432/postgres");
+    let sql: ReturnType<typeof connect> | undefined;
     try {
-      expect(sql.options.onnotice).not.toBe(console.log);
-      sql.options.onnotice({ severity: "NOTICE", message: "mem_secret's day" });
+      sql = connect("postgres://tadayo_app:a-password@127.0.0.1:5432/postgres");
+      const { onnotice } = sql.options;
+      expect(onnotice).toBeTypeOf("function");
+      expect(onnotice).not.toBe(console.log);
+      for (const severity of ["NOTICE", "WARNING", "INFO", "LOG", "DEBUG"]) {
+        onnotice({ severity, message: "mem_secret's day" });
+      }
       expect(printed).not.toHaveBeenCalled();
     } finally {
       printed.mockRestore();
-      await sql.end();
+      await sql?.end();
     }
   });
 
