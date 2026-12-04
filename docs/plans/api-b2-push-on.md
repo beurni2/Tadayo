@@ -1,11 +1,12 @@
-# The reveal push turned on for `dev`, for spike S4's run (`api/b2-push-on`)
+# The reveal push turned on for `dev`, for spike S4's run (`api/b2-push-on-dev`, PR #185)
 
-Step 11 (x) (3) of the api lane's block (`docs/JOURNAL.md` section 1.2): spike S4's run on `dev` with the founder
-(`docs/plans/api-b2-spike-push.md` section 3). The server's halves are merged (PR #120, device registration; PR #159,
-the reveal push; PR #171, the accounts it may reach), and so is the ios lane's (PR #183, the app's registration, its
-removal at logout and a tapped push's club), whose TestFlight build 12.1 the ios lane uploaded from `main` at 05:12 UTC
-on 2026-12-04 (`ios-release` run 47270226161), with the founder's steps; App Store Connect processes a build before
-TestFlight shows it.
+PR #185 replaced PR #184 (`api/b2-push-on`), closed unmerged because its third commit changed a line of an earlier
+journal entry, which `journal_check` refuses; the commits are the same. Step 11 (x) (3) of the api lane's block
+(`docs/JOURNAL.md` section 1.2): spike S4's run on `dev` with the founder (`docs/plans/api-b2-spike-push.md` section 3).
+The server's halves are merged (PR #120, device registration; PR #159, the reveal push; PR #171, the accounts it may
+reach), and so is the ios lane's (PR #183, the app's registration, its removal at logout and a tapped push's club),
+whose TestFlight build 12.1 the ios lane uploaded from `main` at 05:12 UTC on 2026-12-04 (`ios-release` run
+47270226161), with the founder's steps; App Store Connect processes a build before TestFlight shows it.
 
 ## 1. The change
 
