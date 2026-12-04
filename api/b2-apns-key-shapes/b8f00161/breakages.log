@@ -1,0 +1,51 @@
+# breakages: each planted alone in services/worker/src/apns.ts, then the file restored and its hash checked
+4b770eaa515d services/worker/src/apns.ts
+85f6dfbb5382 services/worker/src/apns.test.ts
+84afc6a96e04 services/worker/src/start.test.ts
+## K2 the spaces and line breaks not taken out
+     × with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none 1475ms
+     × with TADAYO_PUSH apns, stops before it connects when TADAYO_PUSH_ACCOUNTS is missing or isn't one to six ids, echoing none 222ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 9 passed (11)
+services/worker/src/apns.ts: OK 
+## K3 the body alone not read
+     × reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded 8ms
+     × refuses each setting missing or wrong, naming it and never its value 21ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 31 passed (33)
+services/worker/src/apns.ts: OK 
+## K4 the quotes kept
+     × reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 32 passed (33)
+services/worker/src/apns.ts: OK 
+## K5 SEC 1 read as PKCS 8
+     × reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 32 passed (33)
+services/worker/src/apns.ts: OK 
+## K6 the base64 check gone (expected to pass: createPrivateKey refuses what is left)
+      Tests  33 passed (33)
+services/worker/src/apns.ts: OK 
+## K7 the refusal quoting the value
+     × refuses each setting missing or wrong, naming it and never its value 19ms
+     × with TADAYO_PUSH apns, stops before it connects when the APNs key's settings are missing or aren't Apple's, echoing none 1301ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 31 passed (33)
+services/worker/src/apns.ts: OK 
+## K8 \n written out not read as a line break
+     × reads a PEM key, whether its line breaks are real or written as \n 6ms
+     × reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 31 passed (33)
+services/worker/src/apns.ts: OK 
+## K9 \r written out kept
+     × reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 32 passed (33)
+services/worker/src/apns.ts: OK 
+## K10 the spaces around it kept
+     × reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 32 passed (33)
+services/worker/src/apns.ts: OK 
