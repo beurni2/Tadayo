@@ -1,0 +1,84 @@
+scratch: cce0a39b B2 · api · log-value-types: the narrow check of the thirtieth commit's fixes (a file holding JSX or naming node:inspector listed)
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+b299701c7a10c462f8d9b78e0ac243f49a0b41ac8dc7c45ad3301b928d61c9b4  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+c71abca35bba4a739ca4fb61ec0d2202c59b31479683b501f58e9d9fb3df1522  rev.py
+800544605708c0fa3756d8d6c675b5662708a0b61c7526d3cdf473cfba59ee3d  extra1.py
+1c4ddc101ac1eb35faaffb11506e5c79022d0d1d8af284e00f9a50270811fa7a  extra2.py
+7154622643c4ce1c566f2d838ef5d7713d58b722c4c0eb983400dfd589627cd1  extra3.py
+##### rev.py
+== q-jsx-ts-query-entity: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [a query: ./widen.ts?x.tsx]
+== q-jsx-ts-query-plain: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [a query: ./widen.ts?x.tsx]
+== q-jsx-ts-query-binding: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [a query: ./widen.ts?x.tsx]
+== control-jsx-ts-query: control: probe fails, as it must rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  2 failed | 128 passed (130)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x PROBE: the planted line passes the check in this process 7ms
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+== q-inspector-signal: SURVIVED rc=0 Tests  129 passed (129) | probe rc=0 Tests  130 passed (130) (live)
+== q-inspector-debugprocess: SURVIVED rc=0 Tests  129 passed (129) | probe rc=0 Tests  130 passed (130) (live)
+== control-inspector-signal: control: probe fails, as it must rc=0 Tests  129 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130)
+     probe x PROBE: the planted line passes the check in this process 6ms
+== q-inspector-eval-code: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        + src/privacy/widen.ts: [the word inspector]
+== q-inspector-function-code: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        + src/privacy/widen.ts: [the word inspector]
+== q-inspector-data-const: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        + src/privacy/widen.ts: [dynamic import of a module put together] [the word inspector]
+== q-inspector-eval-require: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        + src/privacy/widen.ts: [the word inspector]
+== control-inspector-eval-code: control: probe fails, as it must rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  2 failed | 128 passed (130)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x PROBE: the planted line passes the check in this process 6ms
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+status after ' M tests/src/privacy/scanner.test.ts\n'
+##### rev.py with extra1.py
+== q-vitest-runtime-state: SURVIVED rc=0 Tests  129 passed (129) | probe rc=0 Tests  130 passed (130) (live)
+== control-vitest-runtime-state: control: probe fails, as it must rc=0 Tests  129 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130)
+     probe x PROBE: the planted line passes the check in this process 6ms
+status after ' M tests/src/privacy/scanner.test.ts\n'
+##### rev.py with extra2.py
+== q-jsx-tpl-query: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [a query: ./widen.tpl?x.jsx]
+        + src/privacy/widen.tpl: [dynamic import of a module put together] [JSX]
+== q-jsx-mts-query: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        - src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems
+        + src/privacy/log-lines.test.ts: LogFacts Needles TROUBLES logProblems [a query: ./widen.mts?x.tsx]
+status after ' M tests/src/privacy/scanner.test.ts\n'
+##### rev.py with extra3.py
+== q-inspector-txt-raw: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        + src/privacy/widen.ts: [a query: ./widen.txt?raw] [default import of ./widen.txt?raw]
+        + src/privacy/widen.txt: [the word inspector]
+== q-inspector-comment: CAUGHT rc=1 Tests  1 failed | 128 passed (129) | probe rc=1 Tests  1 failed | 129 passed (130) (live)
+     x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+     probe x names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, whether it imports each from scanner.ts alone and each module i
+        + src/privacy/widen.ts: [the word inspector]
+== q-path-comment: SURVIVED rc=0 Tests  129 passed (129) | probe rc=0 Tests  130 passed (130) (live)
+status after ' M tests/src/privacy/scanner.test.ts\n'
+after: cce0a39b status: 
