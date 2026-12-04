@@ -7,7 +7,7 @@
 // certificate are made here, so no secret is in the repository.
 
 import { execFileSync } from "node:child_process";
-import { generateKeyPairSync, verify, type KeyObject } from "node:crypto";
+import { createPublicKey, generateKeyPairSync, verify, type KeyObject } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import {
   constants,
@@ -538,20 +538,85 @@ describe("the key, as the worker's start reads it", () => {
     expect(apnsKeyFrom({ ...good, APNS_KEY_P8: P8.replaceAll("\n", "\\n") }).keyId).toBe("KEY1234567");
   });
 
+  it("reads the key however the secret was pasted: its line breaks lost, made spaces or written out, the body alone, in quotes or padded", () => {
+    // A one-line field drops a pasted text's line breaks, and PEM needs its marker lines on lines of their own
+    // (docs/plans/api-b2-apns-key-shapes.md, section 1): each shape gives the same key.
+    const body = P8.split("\n")
+      .filter((line) => line !== "" && !line.startsWith("-----"))
+      .join("");
+    const sec1 = pair.privateKey.export({ type: "sec1", format: "pem" });
+    const shapes: Record<string, string> = {
+      whole: P8,
+      "line breaks as \\r\\n": P8.replaceAll("\n", "\r\n"),
+      "line breaks written as \\n": P8.replaceAll("\n", "\\n"),
+      "line breaks written as \\r\\n": P8.replaceAll("\n", "\\r\\n"),
+      "line breaks lost": P8.replaceAll("\n", ""),
+      "line breaks made spaces": P8.replaceAll("\n", " ").trim(),
+      "the body alone": body,
+      "the body alone, on lines": (body.match(/.{1,64}/g) ?? []).join("\n"),
+      "in double quotes": `"${P8}"`,
+      "in double quotes, padded": ` "${P8}"\n`,
+      "the body alone, in double quotes": `"${body}"`,
+      "the body alone, in single quotes, padded": ` '${body}'\n`,
+      "in single quotes, line breaks lost": `'${P8.replaceAll("\n", "")}'`,
+      "padded with spaces and line breaks": `  \n${P8}\n  `,
+      "the body alone, a byte-order mark first": `\ufeff${body}`,
+      // Text after the key, as a shell's `%` after a `cat` of the file: the match isn't anchored.
+      "a % after it": `${P8.trimEnd()}%`,
+      "a no-break space in a marker line": P8.replace("BEGIN PRIVATE", "BEGIN\u00a0PRIVATE"),
+      "a zero-width space in the body": P8.replace(body.slice(0, 8), `${body.slice(0, 4)}\u200b${body.slice(4, 8)}`),
+      "SEC 1": sec1,
+      "SEC 1, line breaks lost": sec1.replaceAll("\n", ""),
+    };
+    const original = pair.publicKey.export({ type: "spki", format: "der" });
+    for (const [shape, p8] of Object.entries(shapes)) {
+      const { key } = apnsKeyFrom({ ...good, APNS_KEY_P8: p8 });
+      expect(createPublicKey(key).export({ type: "spki", format: "der" }).equals(original), shape).toBe(true);
+    }
+  });
+
   it("refuses each setting missing or wrong, naming it and never its value", () => {
+    const bodyOf = (pem: string) =>
+      pem
+        .split("\n")
+        .filter((line) => line !== "" && !line.startsWith("-----"))
+        .join("");
+    const body = bodyOf(P8);
+    // Base64 of a text that isn't a key, a multiple of four characters long.
+    const notKey = Buffer.from("not a key, though base64 all the same.").toString("base64");
     const rsa = generateKeyPairSync("rsa", { modulusLength: 1024 }).privateKey.export({ type: "pkcs8", format: "pem" });
     const p384 = generateKeyPairSync("ec", { namedCurve: "secp384r1" }).privateKey.export({
       type: "pkcs8",
       format: "pem",
     });
+    // Each refusal says the same, whatever the value: so it holds no part of one.
+    const SAID: Record<string, string> = {
+      worker_apns_1: "worker: APNS_KEY_ID isn't set as Apple gives it, ten letters and digits",
+      worker_apns_2: "worker: APPLE_TEAM_ID isn't set as Apple gives it, ten letters and digits",
+      worker_apns_3: "worker: APNS_KEY_P8 isn't set",
+      worker_apns_4: "worker: APNS_KEY_P8 isn't a private key in PEM",
+      worker_apns_5: "worker: APNS_KEY_P8 isn't an ES256 key, a P-256 curve's, as Apple's are",
+    };
     const cases: [Record<string, string | undefined>, string][] = [
       [{ ...good, APNS_KEY_ID: undefined }, "worker_apns_1"],
       [{ ...good, APNS_KEY_ID: "key1234567" }, "worker_apns_1"],
       [{ ...good, APPLE_TEAM_ID: "" }, "worker_apns_2"],
       [{ ...good, APNS_KEY_P8: undefined }, "worker_apns_3"],
       [{ ...good, APNS_KEY_P8: "-----BEGIN PRIVATE KEY-----\nnot a key\n-----END PRIVATE KEY-----" }, "worker_apns_4"],
+      [{ ...good, APNS_KEY_P8: "this is not a key, nor base64" }, "worker_apns_4"],
+      [{ ...good, APNS_KEY_P8: notKey }, "worker_apns_4"],
+      [{ ...good, APNS_KEY_P8: `-----BEGIN PRIVATE KEY-----\n${notKey}\n-----END PRIVATE KEY-----` }, "worker_apns_4"],
+      [{ ...good, APNS_KEY_P8: body.slice(1) }, "worker_apns_4"],
+      // `Buffer.from` skips what isn't base64, so this would read as the key without the check that refuses it.
+      [{ ...good, APNS_KEY_P8: `${body.slice(0, 8)}*${body.slice(8)}` }, "worker_apns_4"],
+      [{ ...good, APNS_KEY_P8: `${body.slice(0, -8)}${body.slice(-4)}` }, "worker_apns_4"],
+      [
+        { ...good, APNS_KEY_P8: P8.replace("-----END PRIVATE KEY-----", "-----END EC PRIVATE KEY-----") },
+        "worker_apns_4",
+      ],
       [{ ...good, APNS_KEY_P8: rsa }, "worker_apns_5"],
       [{ ...good, APNS_KEY_P8: p384 }, "worker_apns_5"],
+      [{ ...good, APNS_KEY_P8: bodyOf(p384) }, "worker_apns_5"],
     ];
     for (const [env, code] of cases) {
       let caught: unknown;
@@ -562,6 +627,7 @@ describe("the key, as the worker's start reads it", () => {
       }
       expect((caught as { code?: unknown }).code, code).toBe(code);
       const message = (caught as Error).message;
+      expect(message, code).toBe(SAID[code]);
       for (const value of Object.values(env))
         if (value !== undefined && value.length > 4) expect(message).not.toContain(value);
     }
