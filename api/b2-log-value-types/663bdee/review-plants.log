@@ -1,0 +1,172 @@
+scratch: ee2f421b B2 · api · log-value-types: the narrow check of the twenty-seventh commit's fixes (the boundary names Node's own loader by either switch, a named import read as scanner.ts listed)
+13c4293a8a964dd441a611f143641b56c2ed826bbca57b9097f034ea293fd19f  tests/src/privacy/scanner.ts
+f74677af787114e58a50a2cda814629f6ade7ba1b0b14a85e35c8370ca66aa4f  tests/src/privacy/scanner.test.ts
+545007c69e76b8f43bf1f396452e33da5fa3c50978b7dda082abbe75d0d92714  tests/src/privacy/log-lines.test.ts
+c0a5eb88f2899bb6e9fe4768fab6e37f14ce4e1660d1a3f8ea7f2f529d6358de  plant.py
+236d363b45950135232f3738376a641ba45d3d22e31220c128ba17a4193dc1b0  base.py
+0b8951343fa60c45f7faff1f8ee72526d17cf399a7a13b294116bafd9eae78dc  b1.py
+60c81964fd1b31d6ec177f26d7ce403f943b87451746d4ddfae9272f53f31132  b2.py
+371c38ee3763cb5086391980fdd41c8678af1326f7bc6cfebccca48cb40c51b1  b3.py
+90a2a838b13e888893d4a426464501913db0c55faabb4d1ea235b67a378b9386  b4.py
+813ce4fead3b64da0a0a40256cd8c3ac5a92e1a5294b998f112d002c18282a55  b5.py
+6183917bd2f3207e9c372a3520588fae796038128eb9a1f33817d9f41aaed523  b6.py
+f1afc39055210e935379101b9911404f6932fd59da12ca6fed0ccd593ebb15aa  b7.py
+##### b1.py
+== resolve-external: rc=1 
+   | Error: Value is none of these types `True`, `Array<T>`,  on BindingViteResolvePluginConfig.external
+types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:29267:18
+    at Object.applyToEnvironment (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:29249:11)
+    at resolveEnvironmentPlugins (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:3405:33)
+    at async resolveConfig (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:37975:95)
+    at async resolveConfig (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/index.1TqnEahn.js:9269:25)
+    at async createVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13392:17)
+    at async prepareVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13787:14)
+    at async startVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13705:14) {
+  code: 'InvalidArg'
+}
+
+
+
+
+== resolve-external+probe: rc=1 
+   | Error: Value is none of these types `True`, `Array<T>`,  on BindingViteResolvePluginConfig.external
+types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:29267:18
+    at Object.applyToEnvironment (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:29249:11)
+    at resolveEnvironmentPlugins (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:3405:33)
+    at async resolveConfig (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:37975:95)
+    at async resolveConfig (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/index.1TqnEahn.js:9269:25)
+    at async createVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13392:17)
+    at async prepareVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13787:14)
+    at async startVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13705:14) {
+  code: 'InvalidArg'
+}
+
+
+
+
+== resolve-external-control+probe: rc=1 
+types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:29267:18
+    at Object.applyToEnvironment (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:29249:11)
+    at resolveEnvironmentPlugins (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:3405:33)
+    at async resolveConfig (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vite@8.3.5_@types+node@26.6.6_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:37975:95)
+    at async resolveConfig (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/index.1TqnEahn.js:9269:25)
+    at async createVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13392:17)
+    at async prepareVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13787:14)
+    at async startVitest (file:///home/user/tadayo-vtbreak/node_modules/.pnpm/vitest@5.0.5_@types+node@26.6.6_vite@8.3.5_@types+node@26.6.6_yaml@2.9.1_/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:13705:14) {
+  code: 'InvalidArg'
+}
+
+
+
+
+== ssr-external: rc=0 Tests  129 passed (129)
+== ssr-external+probe: rc=0 Tests  130 passed (130)
+== ssr-external-control+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 3ms
+   |    × PROBE: the planted line passes the check in this process 3ms
+   |  FAIL  src/privacy/log-lines.test.ts > PROBE: the planted line passes the check in this process
+== env-ssr-external: rc=0 Tests  129 passed (129)
+== env-ssr-external+probe: rc=0 Tests  130 passed (130)
+== env-ssr-external-control+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 3ms
+   |    × PROBE: the planted line passes the check in this process 3ms
+   |  FAIL  src/privacy/log-lines.test.ts > PROBE: the planted line passes the check in this process
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### b2.py
+== vite-static-pct: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | Error: Cannot find module './sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [namespace import of ./sc%61nner.ts]
+== vite-static-pct+probe: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | Error: Cannot find module './sc%61nner.ts' imported from /home/user/tadayo-vtbreak/tests/src/privacy/widen.ts
+   | AssertionError: expected 'src/privacy/log-lines.test.ts: LogFac…' to be 'src/privacy/log-lines.test.ts: LogFac…' // Object.is equality
+   | - Expected
+   | + Received
+   | + src/privacy/widen.ts: [namespace import of ./sc%61nner.ts]
+== named-type: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: LONG_OPENSSL_CODES (not imported from scanner.ts; bound from ./sc%61nner.ts) [names bound from ./sc%61nner.ts, read as scanner.ts]
+== named-reexport: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: LONG_OPENSSL_CODES (not imported from scanner.ts; bound from ./sc%61nner.ts) [names bound from ./sc%61nner.ts, read as scanner.ts]
+== named-export-type: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: LogFacts (not imported from scanner.ts; bound from ./sc%61nner.ts) [names bound from ./sc%61nner.ts, read as scanner.ts]
+== named-default-and: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: LONG_OPENSSL_CODES (not imported from scanner.ts; bound from ./sc%61nner.ts) [default import of ./sc%61nner.ts] [names bound from ./sc%61nner.ts, read as scanner.ts]
+== empty-named-pct: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: [side-effect import of ./sc%61nner.ts]
+== empty-named-plain: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: [side-effect import of ./scanner.ts]
+== empty-reexport-plain: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: [side-effect re-export of ./scanner.ts]
+== type-import-expr-pct: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: LONG_OPENSSL_CODES (not imported from scanner.ts)
+== named-other-plain: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + src/privacy/widen2.ts: scan
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### b3.py
+== pkg-json-escape: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + package.json: [a target, naming scanner.ts: ./src/privacy/scanner.ts] [a string naming "./src/privacy/scanner.ts"]
+== pkg-plain: rc=1 Tests  1 failed | 126 passed (127)
+    × names every file under tests/ that spells out a name scanner.ts exports to the log check, or takes scanner.ts whole or names its file, the names each holds, w
+   | + package.json: [text naming scanner.ts's file] [a target, naming scanner.ts: ./src/privacy/scanner.ts] [a string naming "./src/privacy/scanner.ts"]
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### b4.py
+== vm-run-patch: rc=0 Tests  129 passed (129)
+== vm-run-patch+probe: rc=0 Tests  130 passed (130)
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### b5.py
+== execargv-preload: rc=1 Tests  2 failed | 127 passed (129)
+    × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1) 12ms
+    × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 11ms
+   | AssertionError: expected Set{ 'ERR_OSSL_X509_X509V3_LIB', …(4) } to deeply equal Set{ 'ERR_OSSL_X509_X509V3_LIB', …(3) }
+   | - Expected
+   | + Received
+   | +   "ERR_OSSL_X509V3_550100",
+   | AssertionError: an error whose code is a phone number whose digits join X509V3's: expected [] to deeply equal [ 'err' ]
+   | - Expected
+   | + Received
+   | - [
+   | -   "err",
+   | - ]
+   | + []
+== execargv-preload+probe: rc=1 Tests  2 failed | 128 passed (130)
+    × passes each kind at its edges, so a kind drawn tighter than the API writes fails here and not only in a red matrix (the slice's first review, N1) 13ms
+    × refuses a value of a kind the API doesn't write under its key, so a number, object or array can't pass unread (PR #174's second review) 9ms
+   | AssertionError: expected Set{ 'ERR_OSSL_X509_X509V3_LIB', …(4) } to deeply equal Set{ 'ERR_OSSL_X509_X509V3_LIB', …(3) }
+   | - Expected
+   | + Received
+   | +   "ERR_OSSL_X509V3_550100",
+   | AssertionError: an error whose code is a phone number whose digits join X509V3's: expected [] to deeply equal [ 'err' ]
+   | - Expected
+   | + Received
+   | - [
+   | -   "err",
+   | - ]
+   | + []
+== execargv-control+probe: rc=1 Tests  1 failed | 129 passed (130)
+    × PROBE: the planted line passes the check in this process 5ms
+   |    × PROBE: the planted line passes the check in this process 5ms
+   |  FAIL  src/privacy/log-lines.test.ts > PROBE: the planted line passes the check in this process
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### b6.py
+== execargv-armed: rc=0 Tests  129 passed (129)
+== execargv-armed+probe: rc=0 Tests  130 passed (130)
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+##### b7.py
+== vite-data-b64-vm: rc=0 Tests  129 passed (129)
+== vite-data-b64-vm+probe: rc=0 Tests  130 passed (130)
+status after: ' M tests/src/privacy/scanner.test.ts\n'
+after: ee2f421b status: 
