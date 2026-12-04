@@ -1,0 +1,26 @@
+# the round-2 check's new breakages against 19ac1bcd's tests
+323edec5f264 services/api/src/connection.ts
+8649ad5f4fc9 services/worker/src/connection.ts
+5e6ee9156a41 services/api/src/connection.test.ts
+62bd0c795ce4 services/worker/src/connection.test.ts
+b5efc2b6d60d tests/src/db/connection.test.ts
+## B14 the API's onnotice console.dir
+      Tests  9 passed (9)
+      Tests  4 passed (4)
+      Tests  5 passed (5)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B15 the worker's onnotice console.dir
+      Tests  9 passed (9)
+      Tests  4 passed (4)
+      Tests  5 passed (5)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B16 the API's onnotice console.dirxml
+      Tests  9 passed (9)
+      Tests  4 passed (4)
+      Tests  5 passed (5)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
+## B17 the API's onnotice a bound console.dir
+      Tests  9 passed (9)
+      Tests  4 passed (4)
+      Tests  5 passed (5)
+services/api/src/connection.ts: OK services/worker/src/connection.ts: OK 
